@@ -31,6 +31,7 @@ import { suggestEmail } from "@/lib/email-typo";
 import { TERMS_REQUIRED_TEXT, TermsConsent, isTermsRequired } from "@/components/account/terms-consent";
 import { setConsent } from "@/lib/consent";
 import { FORM, FormDivider, FormField, SocialButtons } from "@/components/ui/form-field";
+import { USE_CASES, toUseCaseKey } from "./use-case";
 import { SignupSteps } from "@/components/ui/signup-steps";
 
 const API = API_BASE;
@@ -41,8 +42,8 @@ type CodeStep = "email" | "code" | "done";
 
 /** Funnel: the Google door was taken (the API then records magic_link_opened
  *  when its hand-off token is redeemed). Flushed now: the page is leaving. */
-function googleClicked(where: "signup" | "login"): void {
-  trackWebEvent("signup_google_clicked", { where });
+function googleClicked(where: "signup" | "login", useCase?: string): void {
+  trackWebEvent("signup_google_clicked", useCase ? { where, use_case: useCase } : { where });
   // On the sign-up card the Google button starts a sign-up: Meta Lead and the
   // cookieless signup_click, once per page load each (24 Nov 2026).
   if (where === "signup") {
@@ -72,15 +73,15 @@ function Field({ label, children }: { label: React.ReactNode; children: React.Re
   return <FormField label={label}>{children}</FormField>;
 }
 
-function GoogleBlock({ api, below = false }: { api: string; below?: boolean }) {
+function GoogleBlock({ api, below = false, useCase }: { api: string; below?: boolean; useCase?: string }) {
   return (
     // Button -> divider 24px, divider -> social buttons 24px.
     <div className={`${FORM.stack} ${below ? "mt-6" : "mb-6"}`}>
       <FormDivider />
       <SocialButtons>
       <a
-        href={`${api}/auth/google`}
-        onClick={(e) => { googleClicked("signup"); goToGoogleSignIn(e, api); }}
+        href={`${api}/auth/google${useCase ? `?u=${encodeURIComponent(useCase)}` : ""}`}
+        onClick={(e) => { googleClicked("signup", useCase); goToGoogleSignIn(e, api, useCase); }}
         className="flex min-h-11 w-full items-center justify-center gap-3 rounded-cf border border-rule-strong bg-paper py-3 text-sm font-medium text-ink shadow-[0_1px_2px_rgba(16,17,19,0.06)] transition hover:bg-paper-2"
       >
         <GoogleIcon />
@@ -408,6 +409,11 @@ export default function LoginForm({
   // invoices carry it and the place of supply is right; nothing else differs.
   const [linkAccountType, setLinkAccountType] = useState<"b2c" | "b2b">("b2c");
   const [linkGstin, setLinkGstin] = useState("");
+  // "What will you use it for?" (optional, owner 29 Nov 2026). Asked once, on
+  // the sign-up card's first step, so it reaches both doors that create an
+  // account there: the email link (sent with the details) and Google (as `u`).
+  // "" = not answered; the API stores only a known key.
+  const [useCase, setUseCase] = useState("");
   // Cloudflare's country for this connection. India chosen from elsewhere gets
   // one "Are you in India?" step (owner, 16 Oct 2026); never a block.
   const [ipCountry, setIpCountry] = useState<string | null>(null);
@@ -607,6 +613,7 @@ export default function LoginForm({
           // which is different from empty: the server can then tell "we
           // looked and found none" from "this client never looked".
           attribution: readAttribution() ?? undefined,
+          use_case: toUseCaseKey(useCase),
           accept_terms: termsOk,
           whatsapp_marketing_opt_in: waOffers,
         }),
@@ -617,7 +624,9 @@ export default function LoginForm({
       // NOT a conversion yet: no account exists until the link is redeemed.
       // This only lets /auth/magic recognise that redemption as a new signup.
       markPendingSignup(linkEmail);
-      trackWebEvent("signup_email_submitted", { door: "link", step: "details" });
+      trackWebEvent("signup_email_submitted", toUseCaseKey(useCase)
+        ? { door: "link", step: "details", use_case: useCase }
+        : { door: "link", step: "details" });
       setLinkStep("sent");
     } catch (err: unknown) {
       setError(caughtErrorText(err, "Something went wrong."));
@@ -842,6 +851,26 @@ export default function LoginForm({
                     </p>
                   )}
                 </Field>
+                {isStart && (
+                  <FormField
+                    htmlFor="signup-use-case"
+                    label={<>What will you use it for? <span className="text-ink-3">(optional)</span></>}
+                  >
+                    <select
+                      id="signup-use-case"
+                      value={useCase}
+                      onChange={(e) => setUseCase(e.target.value)}
+                      className={selectCls}
+                    >
+                      <option value="" className="bg-paper text-ink">Choose one (optional)</option>
+                      {USE_CASES.map((u) => (
+                        <option key={u.key} value={u.key} className="bg-paper text-ink">
+                          {u.label}
+                        </option>
+                      ))}
+                    </select>
+                  </FormField>
+                )}
                 {!isStart && (
                   <div className="cf-glass-inset px-4 py-3">
                     <p className="text-sm font-medium text-ink">Sign in with a link.</p>
@@ -1144,7 +1173,7 @@ export default function LoginForm({
           </div>
         )}
 
-        {isStart && <GoogleBlock api={API} below />}
+        {isStart && <GoogleBlock api={API} below useCase={toUseCaseKey(useCase)} />}
 
         {/* The password tab was removed here.
 

@@ -84,6 +84,9 @@ export interface ConversionParams {
   method?: string;
   /** Where on the site it happened. GA4 only; Meta has no use for it. */
   location?: string;
+  /** sign_up only: the optional "What will you use it for?" key
+   *  (app/login/use-case.ts). GA4 + dataLayer; never sent to Meta. */
+  use_case?: string;
   /** Meta eventID, when the conversion has no payment id. The server-side
    *  Conversions API must send the SAME id for Meta to deduplicate:
    *  sign-up = `signup_<user id>`, purchase = the Razorpay payment id. */
@@ -107,6 +110,7 @@ export function trackConversion(name: ConversionName, params: ConversionParams =
     transaction_id: params.transaction_id,
     method: params.method,
     location: params.location,
+    use_case: params.use_case,
   });
 
   // A plain dataLayer event as well, for a Google Tag Manager container if
@@ -121,6 +125,7 @@ export function trackConversion(name: ConversionName, params: ConversionParams =
       transaction_id: params.transaction_id,
       method: params.method,
       location: params.location,
+      use_case: params.use_case,
     });
   } catch {
     // never let analytics break the page
@@ -328,7 +333,7 @@ export function markPendingSignup(email: string): void {
 }
 
 export function trackSignupIfNew(
-  data: { is_new_user?: boolean; user?: { id?: number | string; email?: string } | null },
+  data: { is_new_user?: boolean; user?: { id?: number | string; email?: string; use_case?: string | null } | null },
   method: string,
 ): void {
   try {
@@ -351,6 +356,8 @@ export function trackSignupIfNew(
 
     trackConversion("sign_up", {
       method,
+      // The optional sign-up answer the API stored (29 Nov 2026), or nothing.
+      use_case: typeof data.user?.use_case === "string" ? data.user.use_case : undefined,
       // Only a numeric/opaque account id, never the email (the fallback id).
       event_id: data.user?.id != null ? `signup_${data.user.id}` : undefined,
     });
