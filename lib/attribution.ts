@@ -358,8 +358,11 @@ const SIGNUP_KEYS = [
  * the server, and reading it while rendering would make the server and
  * client markup disagree.
  */
-export function googleSignInUrl(api: string): string {
-  const base = `${api}/auth/google`;
+export function googleSignInUrl(api: string, useCase?: string): string {
+  // The optional sign-up use case (29 Nov 2026) rides as `u`; the API signs it
+  // into the OAuth state and drops anything it does not know.
+  const u = useCase ? `u=${encodeURIComponent(useCase)}` : "";
+  const base = `${api}/auth/google${u ? `?${u}` : ""}`;
   try {
     const a = readAttribution();
     if (!a) return base;
@@ -375,7 +378,7 @@ export function googleSignInUrl(api: string): string {
       if (Object.keys(lt).length) slim.last_touch = lt;
     }
     if (Object.keys(slim).length === 0) return base;
-    return `${base}?a=${encodeURIComponent(JSON.stringify(slim))}`;
+    return `${api}/auth/google?a=${encodeURIComponent(JSON.stringify(slim))}${u ? `&${u}` : ""}`;
   } catch {
     return base;
   }
@@ -389,8 +392,9 @@ export function googleSignInUrl(api: string): string {
 export function goToGoogleSignIn(
   e: { preventDefault: () => void; button: number; metaKey: boolean; ctrlKey: boolean; shiftKey: boolean; altKey: boolean },
   api: string,
+  useCase?: string,
 ): void {
   if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
-  window.location.assign(googleSignInUrl(api));
+  window.location.assign(googleSignInUrl(api, useCase));
 }
