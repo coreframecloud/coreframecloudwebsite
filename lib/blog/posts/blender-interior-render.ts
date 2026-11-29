@@ -70,7 +70,7 @@ export const blenderInteriorRender: BlogPost = {
       alt: "The Coreframe Connect app showing the wallet balance and one available RTX 5080 workstation with 16 GB VRAM, region India, and a Launch button.",
       width: 923,
       height: 597,
-      caption: "Connect on the laptop, recorded 30 Sep 2026. The account name has been blurred.",
+      caption: "Connect on the laptop, recorded 30 Sep 2026. The account name, balance and price have been blurred.",
     },
     ctx.hourly
       ? {

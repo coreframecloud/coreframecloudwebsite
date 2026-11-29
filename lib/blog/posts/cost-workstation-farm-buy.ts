@@ -131,7 +131,7 @@ export const costWorkstationFarmBuy: BlogPost = {
         alt: "The Coreframe Connect app showing the wallet balance and an available RTX 5080 workstation with 16 GB VRAM in India, billed per minute.",
         width: 923,
         height: 597,
-        caption: "Launching a workstation from the Connect app. The wallet is prepaid and the session draws from it by the minute. Account name blurred.",
+        caption: "Launching a workstation from the Connect app. The wallet is prepaid and the session draws from it by the minute. Account name, balance and price blurred.",
       },
 
       { type: "h2", text: "When does buying become cheaper than renting?" },

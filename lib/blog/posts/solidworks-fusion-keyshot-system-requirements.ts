@@ -58,7 +58,7 @@ export const solidworksFusionKeyshotSystemRequirements: BlogPost = {
     width: 923,
     height: 597,
     caption:
-      "Picking a workstation in the Connect app (recorded 30 Sep 2026, account name blurred). Your CAD software then runs on that machine, with your own licence.",
+      "Picking a workstation in the Connect app (recorded 30 Sep 2026; account name, balance and price blurred, current prices are on the pricing page). Your CAD software then runs on that machine, with your own licence.",
   },
   answer: () =>
     `SOLIDWORKS needs 64-bit Windows 10 or 11, 16 GB of RAM (32 GB recommended) and a graphics card and driver that SOLIDWORKS has certified. Autodesk Fusion needs Windows 11 and 8 GB of RAM, and recommends 32 GB and a GPU with 8 GB or more of dedicated memory. KeyShot's GPU mode needs an NVIDIA RTX card with at least 8 GB. So a thin laptop with integrated graphics is below what all three ask for, and a Mac can't run SOLIDWORKS directly. If yours falls short, you can run them on a cloud Windows workstation with your own licence and stream it to the laptop.`,

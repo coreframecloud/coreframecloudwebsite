@@ -46,7 +46,6 @@ export const runComfyuiFluxWithoutAPowerfulPc: BlogPost = {
     "comfyui on laptop without nvidia",
   ],
   datePublished: "2026-11-30",
-  draft: true,
   eyebrow: "Guide · Generative AI",
   hero: {
     src: `${IMG}/connect-pick-workstation.webp`,
@@ -54,7 +53,7 @@ export const runComfyuiFluxWithoutAPowerfulPc: BlogPost = {
     width: 923,
     height: 597,
     caption:
-      "Picking a workstation in the Connect app (recorded 30 Sep 2026, account name blurred). ComfyUI then runs on that machine's GPU, not on your laptop.",
+      "Picking a workstation in the Connect app (recorded 30 Sep 2026; account name, balance and price blurred, current prices are on the pricing page). ComfyUI then runs on that machine's GPU, not on your laptop.",
   },
   answer: () =>
     `ComfyUI runs best on an NVIDIA graphics card, and how much video memory (VRAM) you need depends on the model, not on ComfyUI itself. ComfyUI's own docs give no VRAM minimum. For models, the published figures range from about 8 GB for the Wan2.2 5B video model with offloading, to 24 GB or more for FLUX.2 at high resolution, to 90 GB to load FLUX.2 in full. If your PC has no NVIDIA card or too little VRAM, you can run ComfyUI on a cloud Windows workstation with a large GPU and use it from your laptop through a stream.`,
