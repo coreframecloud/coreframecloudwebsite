@@ -1,4 +1,6 @@
 import { HeroBackdrop } from "@/components/home/redesign/depth";
+import type { Currency } from "@/lib/money";
+import { ExplainerVideoButton } from "@/components/video/explainer-video";
 import { HeroOfferingCards, type IntroShort, type OfferingPrices } from "@/components/home/redesign/offerings";
 
 /**
@@ -20,7 +22,7 @@ import { HeroOfferingCards, type IntroShort, type OfferingPrices } from "@/compo
  * The intro offer line is passed in from the live rate card and disappears
  * when the offer is switched off. No workstation price is typed here.
  */
-export function RedesignHero({ introLabel, prices }: { introLabel: IntroShort | null; prices: OfferingPrices }) {
+export function RedesignHero({ introLabel, prices, currency = "INR" }: { introLabel: IntroShort | null; prices: OfferingPrices; currency?: Currency }) {
   return (
     <section className="relative isolate overflow-hidden bg-night text-white" data-cf-section="hero">
       <HeroBackdrop
@@ -49,6 +51,11 @@ export function RedesignHero({ introLabel, prices }: { introLabel: IntroShort | 
             software, billed by the minute. Plus CFD for ducts and pipes, and concept images from a
             floor plan.
           </p>
+          {/* "How it works" right under the headline (funnel review, owner
+              approved 30 Nov 2026): the home page converts best, and the reel
+              answers "what is this" before the cards. Dollar visitors get the
+              cut without rupee prices. */}
+          <ExplainerVideoButton video="how" currency={currency} where="home_hero" tone="dark" className="mt-5 max-w-[340px]" />
         </div>
 
         <div className="mt-6 sm:mt-8">

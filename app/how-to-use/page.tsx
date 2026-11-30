@@ -9,6 +9,7 @@ import { Fold } from "@/components/visuals/fold";
 import { NODE } from "@/lib/node-spec";
 import { BANDWIDTH_SENTENCE } from "@/lib/streaming-terms";
 import { FaqList } from "@/components/ui/faq-list";
+import { ExplainerVideo } from "@/components/video/explainer-video";
 
 export const metadata: Metadata = {
   title: "How to use Coreframe Cloud, step by step",
@@ -161,6 +162,9 @@ export default function HowToUsePage() {
       <div className="cf-col">
         <section className="mt-14">
           <h2 className="cf-section-title">Six steps.</h2>
+          {/* The six steps as a 1-minute reel, then the quick answers (owner
+              approved 30 Nov 2026). No price in it, so one copy serves all. */}
+          <ExplainerVideo video="faq" where="how_to_use" className="mt-8" />
           <ol className="mt-8 space-y-8">
             {STEPS.map((step) => (
               <li key={step.title} className="cf-card">

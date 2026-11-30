@@ -30,6 +30,7 @@ import { cfdServiceTiles } from "@/lib/cfd-services";
 import { ServiceSwitch, ServiceTiles } from "./service-tiles";
 import { HvacEngineers } from "./hvac-engineers";
 import { PhoneLaterNote } from "@/components/cfd/phone-later-note";
+import { MidCta } from "@/components/ui/mid-cta";
 import { FaqList } from "@/components/ui/faq-list";
 
 /**
@@ -480,6 +481,12 @@ export default async function CfdView({ currency }: { currency: Currency }) {
             </div>
           </div>
         </section>
+
+        {/* A way back to the form mid-page (funnel review, owner approved
+            30 Nov 2026): no CFD visitor reached sign-up in 30 days. */}
+        <div className="cf-wide px-5">
+          <MidCta text="Have the STL? Upload it now and see the price. No account until you pay." href="#start" label="Upload my STL" cta="cfd_mid" />
+        </div>
 
         {/* ── How it works ─────────────────────────────────────────────
             Explainer style: numbered head, the geometry → mesh → solve strip,

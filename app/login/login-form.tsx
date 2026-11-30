@@ -73,20 +73,37 @@ function Field({ label, children }: { label: React.ReactNode; children: React.Re
   return <FormField label={label}>{children}</FormField>;
 }
 
-function GoogleBlock({ api, below = false, useCase }: { api: string; below?: boolean; useCase?: string }) {
+function GoogleBlock({ api, below = false, lead = false, useCase, className = "" }: { api: string; below?: boolean; lead?: boolean; useCase?: string; className?: string }) {
+  const link = (
+    <a
+      href={`${api}/auth/google${useCase ? `?u=${encodeURIComponent(useCase)}` : ""}`}
+      onClick={(e) => { googleClicked("signup", useCase); goToGoogleSignIn(e, api, useCase); }}
+      className={`flex w-full items-center justify-center gap-3 rounded-cf border border-rule-strong bg-paper font-medium text-ink shadow-[0_1px_2px_rgba(16,17,19,0.06)] transition hover:bg-paper-2 ${lead ? "min-h-14 py-3.5 text-[16px]" : "min-h-11 py-3 text-sm"}`}
+    >
+      <GoogleIcon />
+      Continue with Google
+    </a>
+  );
+  // Phones, sign-up (funnel review, owner approved 30 Nov 2026): most phone
+  // visitors who tried to sign up used Google, so on a small screen it leads,
+  // one big tap, with the email form after the divider.
+  if (lead) {
+    return (
+      <div className={`${FORM.stack} mb-6 ${className}`}>
+        <SocialButtons>
+          {link}
+          <GoogleTermsNote />
+        </SocialButtons>
+        <FormDivider />
+      </div>
+    );
+  }
   return (
     // Button -> divider 24px, divider -> social buttons 24px.
-    <div className={`${FORM.stack} ${below ? "mt-6" : "mb-6"}`}>
+    <div className={`${FORM.stack} ${below ? "mt-6" : "mb-6"} ${className}`}>
       <FormDivider />
       <SocialButtons>
-      <a
-        href={`${api}/auth/google${useCase ? `?u=${encodeURIComponent(useCase)}` : ""}`}
-        onClick={(e) => { googleClicked("signup", useCase); goToGoogleSignIn(e, api, useCase); }}
-        className="flex min-h-11 w-full items-center justify-center gap-3 rounded-cf border border-rule-strong bg-paper py-3 text-sm font-medium text-ink shadow-[0_1px_2px_rgba(16,17,19,0.06)] transition hover:bg-paper-2"
-      >
-        <GoogleIcon />
-        Continue with Google
-      </a>
+      {link}
       <GoogleTermsNote />
       </SocialButtons>
     </div>
@@ -802,6 +819,12 @@ export default function LoginForm({
           </>
         )}
 
+        {isStart && tab === "link" && linkStep === "email" && (
+          <div className="sm:hidden">
+            <GoogleBlock api={API} lead useCase={toUseCaseKey(useCase)} />
+          </div>
+        )}
+
         {/* Tab switcher.
             Only the email link can CREATE an account — the 6-digit code path
             signs in an existing one and silently does nothing for an address it
@@ -1173,7 +1196,11 @@ export default function LoginForm({
           </div>
         )}
 
-        {isStart && <GoogleBlock api={API} below useCase={toUseCaseKey(useCase)} />}
+        {isStart && (
+          <div className={tab === "link" && linkStep === "email" ? "hidden sm:block" : undefined}>
+            <GoogleBlock api={API} below useCase={toUseCaseKey(useCase)} />
+          </div>
+        )}
 
         {/* The password tab was removed here.
 

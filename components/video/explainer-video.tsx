@@ -1,0 +1,278 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { track } from "@/lib/web-events";
+import type { Currency } from "@/lib/money";
+
+/**
+ * The two explainer videos (owner, 30 Nov 2026, after the funnel review in
+ * plans/ "The Pit"): "How it works" (32 s) and the setup FAQ (64 s). Both are
+ * vertical 9:16 reels, re-encoded for the web at 1080x1920 (originals in the
+ * owner's Downloads, untouched).
+ *
+ * ONE CURRENCY PER VISITOR: the how-it-works reel shows ₹ prices, so the
+ * dollar pages play a cut without them (two price scenes removed, the A4000
+ * card's ₹99 filled in, the end card held before "GST included"; 27 s).
+ * The FAQ reel quotes no price and plays everywhere.
+ *
+ * Two looks:
+ *   frame   — the reel itself in a phone-shaped frame. Muted autoplay once
+ *             it scrolls into view (never before: no bytes until then), a
+ *             button for sound.
+ *   compact — one row (thumbnail + label) that opens the reel full screen.
+ *             For places where a 9:16 frame would push the page's one job
+ *             (the button, the form) below the fold on a phone.
+ *
+ * Events (web_events): video_play {video, where}, video_sound, video_done.
+ */
+
+export type ExplainerId = "how" | "faq";
+
+const VIDEOS: Record<ExplainerId, { label: string; length: string; poster: string; src: (c: Currency) => string; aria: string }> = {
+  how: {
+    label: "How Coreframe works",
+    length: "30 sec",
+    poster: "/video/how-it-works-poster.webp",
+    src: (c) => (c === "USD" ? "/video/how-it-works-usd.mp4" : "/video/how-it-works-inr.mp4"),
+    aria: "How Coreframe works: a full Windows workstation in the cloud, your tools streamed to your laptop, your files kept, ready in four clicks.",
+  },
+  faq: {
+    label: "Setup in 6 steps + quick answers",
+    length: "1 min",
+    poster: "/video/faq-poster.webp",
+    src: () => "/video/setup-faq.mp4",
+    aria: "Setting up Coreframe in six steps: create your account, confirm your mobile, add credit, install Coreframe Connect, press Connect, save to drive N. Then quick answers: not a render farm, what is installed, keeping your apps with a disk, privacy, internet speed.",
+  },
+};
+
+function SoundIcon({ on }: { on: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M11 5 6 9H3v6h3l5 4V5z" />
+      {on ? <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /> : <path d="m16 9 5 6M21 9l-5 6" />}
+    </svg>
+  );
+}
+
+function PlayIcon({ size = 22 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-hidden>
+      <path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z" />
+    </svg>
+  );
+}
+
+/** The reel in a phone-shaped frame. */
+export function ExplainerVideo({
+  video,
+  currency = "INR",
+  where,
+  className = "",
+  autoPlay = true,
+}: {
+  video: ExplainerId;
+  currency?: Currency;
+  where: string;
+  className?: string;
+  /** Muted autoplay when in view. False: poster + play button. */
+  autoPlay?: boolean;
+}) {
+  const v = VIDEOS[video];
+  const ref = useRef<HTMLVideoElement>(null);
+  const [muted, setMuted] = useState(true);
+  const [started, setStarted] = useState(false);
+  const sent = useRef(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !autoPlay) return;
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          el.play().then(() => setStarted(true)).catch(() => {});
+        } else if (!el.paused) el.pause();
+      },
+      { threshold: 0.5 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [autoPlay]);
+
+  const onPlay = () => {
+    setStarted(true);
+    if (!sent.current) {
+      sent.current = true;
+      track("video_play", { video, where });
+    }
+  };
+
+  const toggleSound = () => {
+    const el = ref.current;
+    if (!el) return;
+    const next = !muted;
+    el.muted = next;
+    setMuted(next);
+    if (!next) {
+      // Sound on from the start, like a person pressing play on a reel.
+      if (el.paused) el.play().catch(() => {});
+      track("video_sound", { video, where });
+    }
+  };
+
+  const start = () => {
+    const el = ref.current;
+    if (!el) return;
+    el.muted = false;
+    setMuted(false);
+    el.play().catch(() => {});
+  };
+
+  return (
+    <figure className={`relative mx-auto w-full max-w-[300px] ${className}`}>
+      <div className="relative overflow-hidden rounded-[22px] bg-night shadow-[0_24px_60px_-28px_rgba(16,17,19,0.6)] ring-1 ring-black/10">
+        <video
+          ref={ref}
+          className="block aspect-[9/16] w-full bg-night object-cover"
+          src={v.src(currency)}
+          poster={v.poster}
+          muted={muted}
+          playsInline
+          loop={autoPlay}
+          preload="none"
+          controls={started && !autoPlay}
+          onPlay={onPlay}
+          onEnded={() => track("video_done", { video, where })}
+          aria-label={v.aria}
+        />
+        {!started && !autoPlay ? (
+          <button
+            type="button"
+            onClick={start}
+            className="absolute inset-0 flex items-center justify-center bg-black/25 text-white"
+            aria-label={`Play: ${v.label}, ${v.length}`}
+          >
+            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/90 pl-1 text-night shadow-lg">
+              <PlayIcon size={26} />
+            </span>
+          </button>
+        ) : null}
+        {autoPlay ? (
+          <button
+            type="button"
+            onClick={toggleSound}
+            className="absolute right-3 bottom-3 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-black/60 px-3.5 text-[13px] font-medium text-white backdrop-blur-sm"
+            aria-label={muted ? "Turn sound on" : "Turn sound off"}
+          >
+            <SoundIcon on={!muted} />
+            {muted ? "Sound" : null}
+          </button>
+        ) : null}
+      </div>
+      <figcaption className="mt-2 text-center text-[13px] text-ink-3">
+        {v.label} · {v.length}
+      </figcaption>
+    </figure>
+  );
+}
+
+/** One row that opens the reel full screen, with sound. */
+export function ExplainerVideoButton({
+  video,
+  currency = "INR",
+  where,
+  label,
+  tone = "light",
+  className = "",
+}: {
+  video: ExplainerId;
+  currency?: Currency;
+  where: string;
+  label?: string;
+  /** "dark" on a dark band (the home hero). */
+  tone?: "light" | "dark";
+  className?: string;
+}) {
+  const v = VIDEOS[video];
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLVideoElement>(null);
+  const sent = useRef(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    ref.current?.play().catch(() => {});
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [open]);
+
+  const dark = tone === "dark";
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        data-cf-cta={`video_${video}`}
+        className={`group flex min-h-14 w-full items-center gap-3 rounded-[16px] border p-2 pr-4 text-left transition ${
+          dark ? "border-white/20 bg-white/10 text-white hover:bg-white/15" : "border-rule bg-paper text-ink hover:bg-paper-2"
+        } ${className}`}
+      >
+        <span className="relative h-[72px] w-[41px] shrink-0 overflow-hidden rounded-[9px] bg-night">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={v.poster} alt="" width={41} height={72} className="h-full w-full object-cover" loading="lazy" />
+          <span className="absolute inset-0 flex items-center justify-center bg-black/30 pl-0.5 text-white">
+            <PlayIcon size={16} />
+          </span>
+        </span>
+        <span className="min-w-0">
+          <span className="block text-[15px] leading-5 font-semibold">{label ?? v.label}</span>
+          <span className={`block text-[13px] leading-5 ${dark ? "text-white/75" : "text-ink-3"}`}>Watch · {v.length}</span>
+        </span>
+      </button>
+
+      {open ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={v.label}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4"
+          onClick={(e) => e.target === e.currentTarget && setOpen(false)}
+        >
+          <div className="relative h-full max-h-[min(100dvh-32px,860px)] aspect-[9/16] max-w-full">
+            <video
+              ref={ref}
+              className="h-full w-full rounded-[18px] bg-night object-contain"
+              src={v.src(currency)}
+              poster={v.poster}
+              playsInline
+              controls
+              autoPlay
+              onPlay={() => {
+                if (!sent.current) {
+                  sent.current = true;
+                  track("video_play", { video, where });
+                }
+              }}
+              onEnded={() => track("video_done", { video, where })}
+              aria-label={v.aria}
+            />
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="absolute top-2 right-2 flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-[22px] leading-none text-white"
+              aria-label="Close video"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+}

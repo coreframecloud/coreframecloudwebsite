@@ -72,7 +72,7 @@ export default async function HomeView({ currency }: { currency: Currency }) {
 
   return (
     <main className="text-ink">
-      <RedesignHero introLabel={introLabel} prices={prices} />
+      <RedesignHero introLabel={introLabel} prices={prices} currency={currency} />
       <div className="cfh-sheet">
         {/* The payroll tagline, first thing on the sheet (owner, 11 Nov 2026). */}
         <PayrollBand location="home_payroll_band" className="pt-16 sm:pt-20" />
