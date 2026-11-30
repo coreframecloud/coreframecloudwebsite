@@ -56,7 +56,10 @@ export const d5RenderSystemRequirementsLaptop: BlogPost = {
   // Fourth pass 23 Nov 2026: "d5 render requirements" fell from 1.0 to 11.1
   // after the third pass dropped the phrase from the front of the title;
   // it leads again, with the year.
-  absoluteTitle: "D5 Render Requirements 2026: Will Your Laptop Run It?",
+  // Fifth pass 30 Nov 2026: the biggest search, "d5 render system requirements"
+  // (368 impressions, position 9.1, 0 clicks in November), was the one phrase
+  // the title no longer carried. "D5 Render" still leads (23 Nov lesson).
+  absoluteTitle: "D5 Render System Requirements 2026: Minimum & Laptop",
   description:
     "D5 Render system requirements for 2026, minimum and recommended, and a 30-second check of your own laptop's GPU, VRAM and RAM. Falls short? What to do next.",
   targetQueries: [
@@ -70,7 +73,7 @@ export const d5RenderSystemRequirementsLaptop: BlogPost = {
     "d5 lite system requirements",
   ],
   datePublished: "2026-10-19",
-  dateModified: "2026-11-23",
+  dateModified: "2026-11-30",
   draft: false,
   eyebrow: "Guide · Hardware",
   hero: {

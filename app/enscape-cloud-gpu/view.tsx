@@ -255,6 +255,7 @@ export default async function EnscapeView({ currency }: { currency: Currency }) 
             <ul className="mt-8 space-y-1">
               {[
                 ["/", "Home"],
+                ["/blog/enscape-system-requirements", "Enscape system requirements 2026"],
                 ["/d5-render-cloud-workstation", "D5 Render on a GPU workstation"],
                 ["/lumion-cloud-gpu", "Lumion on a GPU workstation"],
                 ["/software/revit-cloud-workstation", "Revit on a cloud workstation"],

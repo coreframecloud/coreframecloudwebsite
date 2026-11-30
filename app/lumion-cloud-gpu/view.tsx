@@ -251,6 +251,7 @@ export default async function LumionView({ currency }: { currency: Currency }) {
             <ul className="mt-8 space-y-1">
               {[
                 ["/", "Home"],
+                ["/blog/lumion-system-requirements", "Lumion system requirements 2026"],
                 ["/d5-render-cloud-workstation", "D5 Render on a GPU workstation"],
                 ["/enscape-cloud-gpu", "Enscape on a GPU workstation"],
                 ["/cloud-workstation-vs-render-farm", "Cloud workstation vs render farm"],

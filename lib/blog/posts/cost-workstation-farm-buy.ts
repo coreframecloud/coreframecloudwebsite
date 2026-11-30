@@ -32,6 +32,7 @@ export const costWorkstationFarmBuy: BlogPost = {
     "rent vs buy gpu workstation india",
     "rtx 5080 workstation price india",
     "render farm cost india",
+    "render farm price in india",
     "cloud workstation cost india",
     "cloud workstation vs render farm",
   ],
@@ -149,7 +150,8 @@ export const costWorkstationFarmBuy: BlogPost = {
         text: `That calculation flatters buying slightly, because it ignores the extras above and assumes the machine is worth nothing at the end. It also flatters renting slightly, because it ignores the time you spend uploading files and the occasional session where the connection is poor. For most people the hours-per-month figure dominates everything else.`,
       },
 
-      { type: "h2", text: "What does a render farm cost?" },
+      // "render farm price in india" slid from 1.0 to 8.6 (week report 27 Nov 2026).
+      { type: "h2", text: usd ? "What does a render farm cost?" : "What does a render farm cost in India?" },
       {
         type: "p",
         text: `A farm charges for the compute your finished job consumes. Farms publish rates per GHz-hour or per benchmark-hour, often with three priority levels, and a few offer a trial credit. Converting that into ${ctx.currency === "USD" ? "dollars" : "rupees"} per frame needs a benchmark of your own scene on their hardware, which is why we're not going to print anyone's rate here: the honest comparison is your scene, on their trial.`,

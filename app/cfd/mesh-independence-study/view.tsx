@@ -48,7 +48,10 @@ const ART = "/cfd/explainer";
 // Third pass 16 Nov 2026 (week report): 1,462 impressions at 1.1 %, position
 // 8.0. Searchers want to know how to do one, so the title says "how to" and
 // the description gives the steps and our real bend result (BEND_RECORD).
-const TITLE = "Mesh Independence Study in CFD: How to Do It, With GCI";
+// Fourth pass 30 Nov 2026: position slid 7.3 -> 13.2 in a week; the biggest
+// search, "grid independence" (215 impressions at 15.9), left the title in the
+// third pass. Both names now, the method promise kept.
+const TITLE = "Mesh (Grid) Independence Study in CFD: How to Do It, With GCI";
 const DESCRIPTION =
   `How to do a mesh independence study: solve on 3 meshes (r ≈ 1.3), compare the result, compute the GCI. Formulas and a worked bend: ${BEND_RECORD.resultPa.toFixed(2)} Pa ± ${BEND_RECORD.bandPct} %.`;
 

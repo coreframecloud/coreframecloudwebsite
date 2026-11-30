@@ -91,9 +91,12 @@ export const lumionSystemRequirements: BlogPost = {
     "lumion minimum requirements",
     "lumion workstation",
     "lumion size gb",
+    "lumion 12 system requirements",
+    "lumion 11 system requirements",
+    "lumion 10 system requirements",
   ],
   datePublished: "2026-11-11",
-  dateModified: "2026-11-23",
+  dateModified: "2026-11-30",
   draft: false,
   eyebrow: "Guide · Hardware",
   hero: {
@@ -134,6 +137,11 @@ export const lumionSystemRequirements: BlogPost = {
     {
       type: "p",
       text: "VRAM is the line that decides whether a scene opens. A card with a high G3DMark score but too little memory will still stall or refuse a large scene, while a slower card with enough memory gets there. [Our VRAM guide](/vram-for-architectural-rendering) shows how to measure what your own project uses.",
+    },
+
+    {
+      type: "note",
+      text: "Running an older version? Lumion keeps its earlier requirement tables in its knowledge base: [Lumion 12](https://support.lumion.com/hc/en-us/articles/360003476793), [Lumion 11](https://support.lumion.com/hc/en-us/articles/4408659276434) and [Lumion 10](https://support.lumion.com/hc/en-us/articles/360016797220-What-kind-of-computer-does-Lumion-10-need). Lumion no longer officially supports 11 or 12.",
     },
 
     { type: "h2", text: "Can a laptop run Lumion?" },
@@ -202,6 +210,14 @@ export const lumionSystemRequirements: BlogPost = {
       {
         q: "How many GB is Lumion 2026?",
         a: "Lumion lists the full Lumion 2026 version as a 46.4 GB download and 115 GB installed, and the trial as 11.8 GB. Keep at least 30 GB, preferably 50 GB or more, free on C: after installing.",
+      },
+      {
+        // 30 Nov 2026: about 130 impressions a month ask for an older version
+        // ("lumion 10 / 11 / 12 / 12.5 / 9 / 6 system requirements"). Only
+        // facts read on Lumion's own knowledge base; its version tables are
+        // linked, not copied.
+        q: "What are the system requirements for older Lumion versions (10, 11, 12)?",
+        a: "Each Lumion version has its own requirements, and the table on this page is for the current one. Lumion keeps the older tables in its own knowledge base, one article per version (\"What kind of computer does Lumion 12 need?\", and the same for 11 and 10); they are linked under the requirements table above. Lumion marks 11 and 12 as no longer officially supported, and Lumion 12 needs Windows 10 version 1809 or newer, or Windows 11 21H2 or newer. A machine that meets today's requirements will generally run an older version too, since each new version asks for more.",
       },
       {
         q: "Does Lumion work on a Mac?",
