@@ -46,6 +46,7 @@ export const runComfyuiFluxWithoutAPowerfulPc: BlogPost = {
     "comfyui on laptop without nvidia",
   ],
   datePublished: "2026-11-30",
+  draft: false,
   eyebrow: "Guide · Generative AI",
   hero: {
     src: `${IMG}/connect-pick-workstation.webp`,
