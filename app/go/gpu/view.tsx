@@ -14,6 +14,8 @@ import { startGpus } from "@/lib/gpu-start-server";
 import { adhocRate, adhocRateHourly, getRateCard, introOfferFor, introOfferShort, introOfferVariant, introPrice, ladderRanges, shortGpuName } from "@/lib/rate-card";
 import { CookieSettingsLink } from "@/components/consent/consent-banner";
 import { FaqList } from "@/components/ui/faq-list";
+import { ExplainerVideoButton } from "@/components/video/explainer-video";
+import { LaptopLink } from "@/components/go/laptop-link";
 
 /**
  * /go/gpu — the paid landing page for the GPU workstation ads. Paid traffic
@@ -154,6 +156,14 @@ export default async function GpuLandingView({ currency }: { currency: Currency 
                 No monthly plan · billed per minute{hourly ? ` · ${ladder && ladder.count > 1 ? "from " : ""}${hourly} after` : ""}
               </p>
             </div>
+
+            {/* Funnel review, 30 Nov 2026 (owner approved): phones are most of
+                this page's visitors and the product runs on a laptop. Sign-up
+                stays the one button; sending the link to the laptop is an
+                option beside it, and the 30-second reel answers "what is
+                this" without a scroll. */}
+            <LaptopLink where="go_gpu_hero" className="mt-1 sm:hidden" />
+            <ExplainerVideoButton video="how" currency={currency} where="go_gpu_hero" className="mt-4 sm:max-w-[380px]" />
           </section>
         </div>
 
@@ -185,6 +195,7 @@ export default async function GpuLandingView({ currency }: { currency: Currency 
         {faq.length ? (
           <section className="mt-12 max-w-[760px]" data-cf-section="faq">
             <h2 className="font-heading text-[22px] leading-tight font-medium text-ink">Questions</h2>
+            <ExplainerVideoButton video="faq" currency={currency} where="go_gpu_faq" className="mt-4 sm:max-w-[380px]" />
             <FaqList items={faq} className="mt-4" />
           </section>
         ) : null}

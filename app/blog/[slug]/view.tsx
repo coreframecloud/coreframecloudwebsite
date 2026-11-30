@@ -10,6 +10,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { SITE, breadcrumbList, faqPage } from "@/lib/seo";
 import { ArticleBody } from "@/components/blog/article-body";
 import { BlogCta } from "@/components/blog/blog-cta";
+import { MidCta } from "@/components/ui/mid-cta";
 import { plainText } from "@/components/blog/rich-text";
 import { PreferredSourceButton } from "@/components/seo/preferred-source";
 import type { Currency } from "@/lib/money";
@@ -29,6 +30,21 @@ import { FaqList } from "@/components/ui/faq-list";
  * exists only under /blog (it carries no price, and the proxy never rewrites
  * it).
  */
+/** The mid-post line: the post's own, else matched to its topic. */
+function midCtaFor(post: BlogPost): { text: string; href: string; label: string } {
+  if (post.midCta) return post.midCta;
+  const topic = `${post.slug} ${post.eyebrow} ${post.targetQueries.join(" ")}`.toLowerCase();
+  if (/\b(cfd|hvac|airflow|duct|pipe|pressure drop|openfoam)\b/.test(topic)) {
+    return { text: "Have the STL? Upload it and see the price before you sign up.", href: "/cfd#start", label: "Get a CFD price" };
+  }
+  const app = ["D5 Render", "Lumion", "Enscape", "Twinmotion", "Unreal Engine", "Blender", "3ds Max", "Revit", "V-Ray"].find((a) => topic.includes(a.toLowerCase()));
+  return {
+    text: app ? `Run ${app} on an RTX workstation from the laptop you own.` : "Run your heaviest scene on an RTX workstation from the laptop you own.",
+    href: "/signup",
+    label: "Start a workstation",
+  };
+}
+
 export function blogStaticParams() {
   return visiblePosts().map((p) => ({ slug: p.slug }));
 }
@@ -186,7 +202,22 @@ export default async function BlogPostView({ slug, currency }: { slug: string; c
 
           <p className="cf-lead mt-8 text-ink">{plainText(answer)}</p>
 
-          <ArticleBody blocks={post.body(ctx)} />
+          {(() => {
+            // A way forward mid-post, before the third section (or the second
+            // when the post has only two). Owner approved 30 Nov 2026.
+            const blocks = post.body(ctx).filter((b): b is Block => Boolean(b));
+            const h2s = blocks.map((b, i) => (b.type === "h2" ? i : -1)).filter((i) => i > 0);
+            const at = h2s[1] ?? h2s[0] ?? -1;
+            const mid = midCtaFor(post);
+            if (at < 0) return <ArticleBody blocks={blocks} />;
+            return (
+              <>
+                <ArticleBody blocks={blocks.slice(0, at)} />
+                <MidCta {...mid} cta={`blog_mid:${post.slug}`.slice(0, 40)} />
+                <ArticleBody blocks={blocks.slice(at)} />
+              </>
+            );
+          })()}
 
           {faqs.length ? (
             <section className="mt-16 border-t border-rule pt-10">

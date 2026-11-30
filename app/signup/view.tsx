@@ -15,6 +15,7 @@ import Link from "next/link";
 import { CoreframeWordmarkAtlas } from "@/components/brand/coreframe-wordmark-atlas";
 import { CookieSettingsLink } from "@/components/consent/consent-banner";
 import LoginForm from "../login/login-form";
+import { ExplainerVideoButton } from "@/components/video/explainer-video";
 
 /**
  * /signup used to be `redirect("/login")`.
@@ -95,6 +96,11 @@ export default async function SignupView({ currency }: { currency: Currency }) {
           <div data-cf-section="signup_form">
             <LoginForm variant="start" offer={offer} />
           </div>
+
+          {/* The 1-minute setup reel (funnel review, owner approved 30 Nov
+              2026): the six steps and the questions people ask, under the
+              form so nothing moves the email field down. No price in it. */}
+          <ExplainerVideoButton video="faq" currency={currency} where="signup" label="What happens after sign-up" className="mt-6" />
 
           {/* The three steps in full, collapsed (27 Nov 2026): the strip in the
               card names them, so the detail waits behind one tap. Still in the

@@ -142,4 +142,7 @@ export type BlogPost = {
   body: (ctx: BlogContext) => MaybeBlock[];
   faqs: (ctx: BlogContext) => (Faq | null)[];
   related: { href: string; label: string }[];
+  /** The line and button in the middle of the post (owner, 30 Nov 2026).
+   *  Unset: picked from the post's topic (CFD posts → /cfd, else sign-up). */
+  midCta?: { text: string; href: string; label: string };
 };
