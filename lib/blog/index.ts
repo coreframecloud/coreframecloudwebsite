@@ -12,9 +12,19 @@ import { checkDwgDimensionsWithoutAutocad } from "./posts/check-dwg-dimensions-w
 import { lumionSystemRequirements } from "./posts/lumion-system-requirements";
 import { enscapeSystemRequirements } from "./posts/enscape-system-requirements";
 import { switchingToD5RenderModelChanges } from "./posts/switching-to-d5-render-model-changes";
+import { runComfyuiFluxWithoutAPowerfulPc } from "./posts/run-comfyui-flux-without-a-powerful-pc";
+import { davinciResolvePremiereLaptopCloudGpu } from "./posts/davinci-resolve-premiere-laptop-cloud-gpu";
+import { unrealEngineUnityLaptopCloudGpu } from "./posts/unreal-engine-unity-laptop-cloud-gpu";
+import { solidworksFusionKeyshotSystemRequirements } from "./posts/solidworks-fusion-keyshot-system-requirements";
 
 /** Newest first; posts with the same date keep this editorial order. */
 export const POSTS: BlogPost[] = [
+  // DRAFTS, segment batch 1 (29 Nov 2026, plans/blog-calendar-segments-20261129.md).
+  // draft: true keeps them off production; the owner flips each one to publish.
+  solidworksFusionKeyshotSystemRequirements,
+  unrealEngineUnityLaptopCloudGpu,
+  davinciResolvePremiereLaptopCloudGpu,
+  runComfyuiFluxWithoutAPowerfulPc,
   // Published 16 Nov 2026 (weekly loop: that week's Reddit pain point).
   switchingToD5RenderModelChanges,
   // Published 11 Nov 2026 (content quick wins: the D5 requirements format).
