@@ -33,12 +33,11 @@ export const afterEffectsRemoteGpu: BlogPost = {
   draft: false,
   eyebrow: "Guide · Video",
   hero: {
-    src: `${IMG}/connect-files-download.webp`,
-    alt: "The Files tab of the Coreframe Connect app listing a project file and a rendered result with download buttons.",
-    width: 923,
-    height: 597,
-    caption:
-      "The project drive in the Connect app. Footage goes up here before a session; finished exports come back down the same way. Account name blurred.",
+    src: "/home/connect-1312-05-files.webp",
+    alt: "The Files page in Coreframe Connect: personal files available on the workstation as the project drive, with upload and download buttons for project files and renders.",
+    width: 2048,
+    height: 1152,
+    caption: "The project drive in the Connect app. Footage goes up here before a session; finished exports come back down the same way.",
   },
   answer: () =>
     `After Effects runs well on a remote GPU workstation for motion graphics, heavy compositions and exports, because the work happens on the remote machine and your laptop only shows a video stream of it. Two things need planning. Your footage has to be uploaded first, which is quick for a motion-graphics project and slow for hundreds of gigabytes of camera originals. And the stream is compressed video, so judge final colour on the downloaded export, not on the stream.`,

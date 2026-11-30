@@ -128,11 +128,11 @@ export const costWorkstationFarmBuy: BlogPost = {
       planRows.length ? { type: "spec", label: "Monthly plans", rows: planRows } : null,
       {
         type: "figure",
-        src: `${IMG}/connect-pick-workstation.webp`,
-        alt: "The Coreframe Connect app showing the wallet balance and an available RTX 5080 workstation with 16 GB VRAM in India, billed per minute.",
-        width: 923,
-        height: 597,
-        caption: "Launching a workstation from the Connect app. The wallet is prepaid and the session draws from it by the minute. Account name, balance and price blurred.",
+        src: "/home/connect-1312-03-starting.webp",
+        alt: "Coreframe Connect starting a workstation, each step ticking off: reserving the workstation, starting the machine, setting up Windows, starting the streaming service.",
+        width: 2048,
+        height: 1152,
+        caption: "Launching a workstation from the Connect app. The wallet is prepaid and the session draws from it by the minute.",
       },
 
       { type: "h2", text: "When does buying become cheaper than renting?" },

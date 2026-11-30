@@ -66,11 +66,11 @@ export const blenderInteriorRender: BlogPost = {
     },
     {
       type: "figure",
-      src: `${IMG}/connect-pick-workstation.webp`,
-      alt: "The Coreframe Connect app showing the wallet balance and one available RTX 5080 workstation with 16 GB VRAM, region India, and a Launch button.",
-      width: 923,
-      height: 597,
-      caption: "Connect on the laptop, recorded 30 Sep 2026. The account name, balance and price have been blurred.",
+      src: "/home/connect-1312-03-starting.webp",
+      alt: "Coreframe Connect starting a workstation, each step ticking off: reserving the workstation, starting the machine, setting up Windows, starting the streaming service.",
+      width: 2048,
+      height: 1152,
+      caption: "Connect on the laptop: pick a GPU, press Launch, and the workstation starts.",
     },
     ctx.hourly
       ? {
@@ -199,11 +199,11 @@ export const blenderInteriorRender: BlogPost = {
     },
     {
       type: "figure",
-      src: `${IMG}/connect-files-download.webp`,
-      alt: "The Files tab in Coreframe Connect listing blender-4.1-splash.blend (289.5 MB) and Result-Living Room.tif (16.6 MB) with download buttons.",
-      width: 923,
-      height: 597,
-      caption: "The same drive seen from Connect on the laptop. The render is ready to download.",
+      src: "/home/connect-1312-05-files.webp",
+      alt: "The Files page in Coreframe Connect: personal files available on the workstation as the project drive, with upload and download buttons for project files and renders.",
+      width: 2048,
+      height: 1152,
+      caption: "The same drive seen from Connect on the laptop. Finished renders are ready to download.",
     },
 
     { type: "h2", text: "Step 9: close the session so billing stops" },

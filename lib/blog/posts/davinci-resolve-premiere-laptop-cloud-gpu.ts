@@ -53,12 +53,11 @@ export const davinciResolvePremiereLaptopCloudGpu: BlogPost = {
   draft: true,
   eyebrow: "Guide · Video",
   hero: {
-    src: `${IMG}/connect-files-download.webp`,
-    alt: "The Files tab of the Coreframe Connect app listing a project file and a rendered result with download buttons.",
-    width: 923,
-    height: 597,
-    caption:
-      "The project drive in the Connect app. Footage goes up here before a session; finished exports come back down the same way. Account name blurred.",
+    src: "/home/connect-1312-05-files.webp",
+    alt: "The Files page in Coreframe Connect: personal files available on the workstation as the project drive, with upload and download buttons for project files and renders.",
+    width: 2048,
+    height: 1152,
+    caption: "The project drive in the Connect app. Footage goes up here before a session; finished exports come back down the same way.",
   },
   answer: () =>
     `DaVinci Resolve leans on the graphics card for playback, effects, noise reduction and exports, so a laptop with integrated graphics or a small GPU stutters and exports slowly. Blackmagic's minimum for Resolve 21 on Windows is 16 GB of RAM and a GPU with at least 4 GB of VRAM, and it asks for 16 GB of VRAM for the advanced AI tools. If your laptop is below that, you can edit on a cloud GPU workstation instead. Plan for the upload of your footage, which depends on your internet upload speed.`,

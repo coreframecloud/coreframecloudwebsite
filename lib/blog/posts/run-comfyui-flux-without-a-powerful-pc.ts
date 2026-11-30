@@ -49,12 +49,11 @@ export const runComfyuiFluxWithoutAPowerfulPc: BlogPost = {
   draft: false,
   eyebrow: "Guide · Generative AI",
   hero: {
-    src: `${IMG}/connect-pick-workstation.webp`,
-    alt: "The Coreframe Connect app showing the wallet balance and an available RTX 5080 workstation with 16 GB VRAM, region India, and a Launch button.",
-    width: 923,
-    height: 597,
-    caption:
-      "Picking a workstation in the Connect app (recorded 30 Sep 2026; account name, balance and price blurred, current prices are on the pricing page). ComfyUI then runs on that machine's GPU, not on your laptop.",
+    src: "/home/connect-1312-03-starting.webp",
+    alt: "Coreframe Connect starting a workstation, each step ticking off: reserving the workstation, starting the machine, setting up Windows, starting the streaming service.",
+    width: 2048,
+    height: 1152,
+    caption: "Launching a workstation from the Connect app. ComfyUI then runs on that machine's GPU, not on your laptop.",
   },
   answer: () =>
     `ComfyUI runs best on an NVIDIA graphics card, and how much video memory (VRAM) you need depends on the model, not on ComfyUI itself. ComfyUI's own docs give no VRAM minimum. For models, the published figures range from about 8 GB for the Wan2.2 5B video model with offloading, to 24 GB or more for FLUX.2 at high resolution, to 90 GB to load FLUX.2 in full. If your PC has no NVIDIA card or too little VRAM, you can run ComfyUI on a cloud Windows workstation with a large GPU and use it from your laptop through a stream.`,
