@@ -289,15 +289,17 @@ export default function TopUpDialog({
   useEffect(() => {
     if (open) setDone(null);
   }, [open]);
-  // Paid: party paper once, then on to the download (unless `next` keeps the
-  // customer here). "Stay here" cancels the move.
+  // Paid: party paper once; a FIRST payment then moves on to the download
+  // (unless `next` keeps the customer here). "Stay here" cancels the move.
   const [leaving, setLeaving] = useState(false);
   const stopLeaving = useRef<() => void>(() => {});
   const downloadHref = forGpu?.href ?? (paidFirst ? "/download?step=4" : "/download");
   useEffect(() => {
     if (!done) return;
     confettiBurst();
-    if (next) return;
+    // Only a first-time payer is taken to the download page (owner, 1 Dec
+    // 2026); returning customers already have Connect and stay put.
+    if (next || !paidFirst) return;
     setLeaving(true);
     const t = setTimeout(() => window.location.assign(downloadHref), 2200);
     const stop = () => clearTimeout(t);
