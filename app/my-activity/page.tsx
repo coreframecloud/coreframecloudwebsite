@@ -155,18 +155,39 @@ function FilesCard({ wallet }: { wallet: WalletData | null }) {
         </span>
       </div>
 
-      <div className="mt-4 flex items-end gap-2">
-        <span className="font-display text-3xl leading-none font-bold tabular-nums text-ink">{formatBytes(used)}</span>
-        {quotaGb ? <span className="pb-0.5 text-sm text-ink-2">of {quotaGb} GB</span> : null}
-      </div>
-      {quotaGb ? (
-        <div className="mt-3 h-2 overflow-hidden rounded-full bg-ink/10" aria-hidden="true">
-          <div
-            className={`h-full rounded-full ${frac > 0.9 ? "bg-destructive" : "bg-blue"}`}
-            style={{ width: `${used > 0 ? Math.max(1.5, frac * 100) : 0}%` }}
-          />
+      {/* Ring instead of a bar (owner, 1 Dec 2026: easier to read at a glance). */}
+      <div className="mt-4 flex items-center gap-5">
+        {quotaGb ? (
+          <svg viewBox="0 0 64 64" className="h-24 w-24 flex-none -rotate-90" role="img" aria-label={`${Math.round(frac * 100)}% of ${quotaGb} GB used`}>
+            <circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" strokeWidth="8" className="text-ink/10" />
+            <circle
+              cx="32"
+              cy="32"
+              r="26"
+              fill="none"
+              strokeWidth="8"
+              strokeLinecap="round"
+              className={frac > 0.9 ? "stroke-destructive" : "stroke-blue"}
+              strokeDasharray={`${(used > 0 ? Math.max(0.015, frac) : 0) * 2 * Math.PI * 26} ${2 * Math.PI * 26}`}
+            />
+          </svg>
+        ) : null}
+        <div className="min-w-0">
+          <div className="flex items-end gap-2">
+            <span className="font-display text-3xl leading-none font-bold tabular-nums text-ink">{formatBytes(used)}</span>
+            {quotaGb ? <span className="pb-0.5 text-sm text-ink-2">of {quotaGb} GB</span> : null}
+          </div>
+          {quotaGb ? (
+            <p className="mt-1 text-[13px] text-ink-2 tabular-nums">
+              {Math.round(frac * 100)}% used · {Math.max(0, quotaGb - used / 1024 ** 3).toFixed(1)} GB free
+            </p>
+          ) : null}
+          <p className="mt-2 text-[13px] leading-5 text-ink-2">
+            Above your {wallet.storage_allowance_gb ?? 50} GB allowance, storage is charged pro rata from your wallet
+            {wallet.storage_rate_rupees_per_tb_month != null ? ` (${sym}${wallet.storage_rate_rupees_per_tb_month}/TB a month, daily)` : ""}.
+          </p>
         </div>
-      ) : null}
+      </div>
       <p className="mt-3 text-[14px] leading-6 text-ink">{kept}</p>
       {!wallet.storage_paid_unlocked && capGb > 0 && wallet.paid_access === false ? (
         <p className="text-[13px] leading-5 text-ink-3">{capGb} GB unlocks with your first top-up.</p>
