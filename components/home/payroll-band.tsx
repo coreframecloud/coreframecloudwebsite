@@ -2,6 +2,8 @@ import { TrackedLink } from "@/components/analytics/tracked-link";
 import { OFFERINGS } from "@/lib/offerings";
 import { BuilderSheetButton } from "@/components/pricing/builder-sheet";
 import type { VisitorBuilderData } from "@/lib/offer-ladder";
+import type { Currency } from "@/lib/money";
+import { PayrollCounter } from "@/components/home/payroll-counter";
 
 // The GPU entry (price first, account at Start).
 const GPU_ENTRY = OFFERINGS.find((o) => o.id === "gpu")?.cta.href ?? "/software/gpu-workstation-rental-india#pick-a-gpu";
@@ -25,11 +27,13 @@ export function PayrollBand({
   className = "",
   hero = false,
   builder = null,
+  currency = "INR",
 }: {
   location: string;
   className?: string;
   hero?: boolean;
   builder?: VisitorBuilderData | null;
+  currency?: Currency;
 }) {
   const Heading = hero ? "h1" : "h2";
   const label = "Put the render on our GPU";
@@ -57,6 +61,7 @@ export function PayrollBand({
         >
           Three people watching a progress bar is three salaries standing still.
         </p>
+        {hero ? <PayrollCounter currency={currency} /> : null}
         {hero ? (
           // The home page's hero has no button since the second pass of 1 Dec
           // 2026: "Build your workstation" is the very next thing on the page.

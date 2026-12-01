@@ -180,7 +180,9 @@ export function WorkstationBuilder({
   const gpuSlug = picked && gpus.some((g) => g.slug === picked) ? picked : defaultGpu;
   const [hours, setHours] = useState(10);
   const [hoursTouched, setHoursTouched] = useState(false);
-  const [diskOn, setDiskOn] = useState(false);
+  // On by default (owner, 1 Dec 2026): My disk is part of the order unless the
+  // customer switches it off; it shows as its own priced line in the receipt.
+  const [diskOn, setDiskOn] = useState(true);
   const [diskGb, setDiskGb] = useState<number | null>(null);
   // One reminder per visit when someone pays on the RTX 5080 without My disk
   // (owner, 1 Dec 2026). Neutral wording and an equal "no" (India's 2023
@@ -398,7 +400,7 @@ export function WorkstationBuilder({
                     aria-checked={on}
                     onClick={() => {
                       pickBuilderGpu(g.slug);
-                      if (diskGpu && g.slug !== diskGpu.slug) setDiskOn(false);
+                      if (diskGpu) setDiskOn(g.slug === diskGpu.slug);
                     }}
                     className={`relative flex min-w-0 flex-col gap-1 rounded-[14px] border-2 px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue sm:px-3.5 ${
                       on ? "border-blue bg-blue-soft" : "border-rule bg-paper-2 hover:border-blue/40"
@@ -480,7 +482,7 @@ export function WorkstationBuilder({
                 <div className="min-w-0 flex-1">
                   <h3 id={`${headingId}-disk`} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] font-semibold text-ink">
                     Keep my Windows (My disk)
-                    <span className="rounded-full bg-ink/[0.07] px-2 py-px text-[11.5px] font-semibold text-ink-2">Recommended</span>
+                    <span className="rounded-full bg-hl px-2 py-px text-[11.5px] font-bold text-hl-ink">Recommended</span>
                   </h3>
                   <p className="mt-0.5 text-[13px] leading-[18px] text-ink-2">
                     {diskHere ? (

@@ -1,0 +1,80 @@
+"use client";
+
+/**
+ * The payroll counter under the home hero (owner, 1 Dec 2026).
+ *
+ * NOT a statistic about anyone: an illustration with its basis printed under
+ * it. Three designers at a typical salary, waiting on renders since the start
+ * of today's working day (09:30 India time, or 09:30 in the visitor's own
+ * day for the dollar page), ticking up every second. It starts big because it
+ * counts from the start of the day, and it keeps growing while you read.
+ */
+
+import { useEffect, useState } from "react";
+import type { Currency } from "@/lib/money";
+
+const BASIS = {
+  // ₹60,000 a month per designer, 176 working hours: ≈ ₹341/h; three people ≈ ₹1,023/h.
+  INR: { perPersonMonth: 60000, label: "₹60,000 a month", locale: "en-IN", sym: "₹" },
+  // $4,500 a month per designer: ≈ $25.57/h; three people ≈ $76.70/h.
+  USD: { perPersonMonth: 4500, label: "$4,500 a month", locale: "en-US", sym: "$" },
+} as const;
+const PEOPLE = 3;
+const HOURS_PER_MONTH = 176;
+
+function startOfWorkday(now: Date, cur: Currency): number {
+  // INR: 09:30 IST. USD: 09:30 in the visitor's own time zone.
+  if (cur === "INR") {
+    const ist = new Date(now.getTime() + (330 + now.getTimezoneOffset()) * 60000);
+    const start = new Date(ist);
+    start.setHours(9, 30, 0, 0);
+    let ms = ist.getTime() - start.getTime();
+    if (ms < 0) ms += 24 * 3600 * 1000; // before 09:30: count from yesterday's start
+    return ms;
+  }
+  const start = new Date(now);
+  start.setHours(9, 30, 0, 0);
+  let ms = now.getTime() - start.getTime();
+  if (ms < 0) ms += 24 * 3600 * 1000;
+  return ms;
+}
+
+export function PayrollCounter({ currency = "INR" }: { currency?: Currency }) {
+  const b = BASIS[currency === "USD" ? "USD" : "INR"];
+  const perSecond = (b.perPersonMonth / HOURS_PER_MONTH / 3600) * PEOPLE;
+  const [value, setValue] = useState<number | null>(null);
+
+  useEffect(() => {
+    const tick = () => {
+      // Cap at a ten-hour working day so the number stays sensible at night.
+      const secs = Math.min(startOfWorkday(new Date(), currency) / 1000, 10 * 3600);
+      setValue(secs * perSecond);
+    };
+    tick();
+    const id = window.setInterval(tick, 1000);
+    return () => window.clearInterval(id);
+  }, [currency, perSecond]);
+
+  const shown =
+    value == null
+      ? "—"
+      : `${b.sym}${Math.floor(value).toLocaleString(b.locale)}`;
+
+  return (
+    <div className="mx-auto mt-6 flex max-w-[44rem] flex-col items-center">
+      <p className="text-[12px] font-semibold tracking-[0.14em] text-ink-3 uppercase">Payroll spent waiting on renders today</p>
+      <p
+        className="mt-1 font-heading text-[clamp(40px,6vw,64px)] leading-none font-semibold tabular-nums tracking-[-0.02em] text-ink"
+        aria-live="off"
+      >
+        {shown}
+      </p>
+      <p className="mt-2 text-[12px] text-ink-3">
+        Illustration: {PEOPLE} designers at {b.label}, waiting since 9:30 this morning.
+      </p>
+      <p className="mt-4 text-[15px] leading-6 text-ink-2 sm:text-[16px]">
+        Want to stop it? Put the render on our GPU and deliver on time, then move on to the next paying project.
+      </p>
+    </div>
+  );
+}
