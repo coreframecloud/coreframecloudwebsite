@@ -1,5 +1,4 @@
 import { formatMoney, type Currency } from "@/lib/money";
-import { BillingMeter } from "@/components/visuals/billing-meter";
 import { PageByline } from "@/components/seo/page-byline";
 import { GenImage } from "@/components/visuals/media";
 import type { Metadata } from "next";
@@ -250,19 +249,14 @@ export default async function VsIrenderView({ currency }: { currency: Currency }
           </p>
             <PageByline path="/coreframe-vs-irender" className="mt-4 opacity-75" />
           </div>
-          <GenImage src="/visuals/gen-night-desk-laptop.webp" alt="A laptop on a desk at night with a client message waiting" width={1000} height={1750} sizes="(max-width: 1024px) 100vw, 480px" parallax priority />
+          <GenImage src="/visuals/gen-night-desk-laptop.webp" alt="A laptop on a desk at night with a client message waiting" width={1000} height={1750} sizes="(max-width: 1024px) 100vw, 480px" priority className="max-h-[400px]" />
         </div>
         </section>
-      <section className="cf-section px-5 pb-0">
-        <div className="cf-wide grid items-center gap-8 rounded-[28px] bg-tint-blue p-6 sm:p-10 lg:grid-cols-[0.8fr_1.2fr]">
-          <h2 className="cf-section-title">Billed by the minute. Close it and it stops.</h2>
-          <div className="min-w-0"><BillingMeter ratePerHour={rateValue} currency={currency} /></div>
-        </div>
-      </section>
-
-        <div className="cf-rule" />
-
-        <section className="cf-section px-5">
+        {/* 1 Dec 2026 (owner: cut to what is required). Gone: the billing
+            meter band (per-minute billing is in the list under the rates) and
+            the rules between sections. The two "better choice" lists sit side
+            by side; "iRender alternatives" is a row of the questions. */}
+        <section className="cf-band px-5 pt-[clamp(32px,4vw,56px)]">
           <div className="cf-wide">
             <SpecBlock label={`Published rates (iRender read ${IRENDER_CHECKED})`}>
               {"  "}
@@ -352,88 +346,68 @@ export default async function VsIrenderView({ currency }: { currency: Currency }
           </div>
         </section>
 
-        <div className="cf-rule" />
-
-        <section className="cf-section px-5">
-          <div className="cf-col">
-            <h2 className="cf-title">Where iRender is the better choice</h2>
-            <p className="cf-lead mt-5">
-              There are real ones. If any of these describes you, ignore the
-              price comparison above.
-            </p>
-            <ul className="mt-7 grid gap-4">
-              {irenderWins.map((t) => (
-                <li key={t} className="cf-card-sm text-ink-2">{t}</li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <div className="cf-rule" />
-
-        <section className="cf-section px-5">
-          <div className="cf-col">
-            <h2 className="cf-title">Where we&apos;re the better choice</h2>
-            <ul className="mt-7 grid gap-4">
-              {coreframeWins.map((t) => (
-                <li key={t} className="cf-card-sm text-ink-2">{t}</li>
-              ))}
-            </ul>
-            <ul className="mt-8 list-disc space-y-1 pl-5 text-[17px] leading-7 text-ink-2">
+        <section className="cf-band px-5">
+          <div className="cf-wide">
+            <div className="grid items-start gap-8 lg:grid-cols-2">
+              <div className="min-w-0">
+                <h2 className="cf-title">Where iRender is the better choice</h2>
+                <ul className="mt-5 list-disc space-y-2 pl-5 text-[15.5px] leading-7 text-ink-2">
+                  {irenderWins.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="min-w-0">
+                <h2 className="cf-title">Where we&apos;re the better choice</h2>
+                <ul className="mt-5 list-disc space-y-2 pl-5 text-[15.5px] leading-7 text-ink-2">
+                  {coreframeWins.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <ul className="mt-7 list-disc space-y-1 pl-5 text-[16px] leading-7 text-ink">
               <li>
                 {usdView
                   ? `In short: for one GPU at a time${maxVram ? `, up to ${maxVram} GB of VRAM` : ""}, we cost less per hour`
                   : `In short: for one GPU at a time${maxVram ? `, up to ${maxVram} GB of VRAM` : ""}, and invoicing an Indian client, we\u2019re cheaper and the paperwork is simpler`}
               </li>
               <li>If you need several GPUs in one machine, use theirs</li>
-              <li>We&apos;d rather tell you that than take an hour of your money</li>
             </ul>
           </div>
         </section>
 
-        <div className="cf-rule" />
-
-        {/* "irender alternatives" (week report 6 Nov 2026): answered by kind of
-            tool, not by a list of named rivals, so nothing here can go stale. */}
-        <section id="irender-alternatives" className="cf-section px-5">
-          <div className="cf-col">
-            <h2 className="cf-title">iRender alternatives, by what you need</h2>
-            <ul className="mt-7 grid gap-4">
-              {ALTERNATIVES.map((a) => (
-                <li key={a.need} className="cf-card-sm text-ink-2">
-                  <b className="text-ink">{a.need}</b> {a.pick}{" "}
-                  <Link href={a.href} className="text-blue underline underline-offset-2">
-                    {a.link}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <div className="cf-rule" />
-
-        {/* The FAQ was in the JSON-LD only; FAQ markup has to match questions
-            a reader can see (16 Nov 2026, with "What is iRender?" added). */}
-        <section id="questions" className="cf-section px-5">
-          <div className="cf-col">
+        {/* The questions a reader can see match the FAQPage data (16 Nov
+            2026). "iRender alternatives, by what you need" (week report 6 Nov
+            2026) is the last row: by kind of tool, not named rivals. */}
+        <section id="questions" className="cf-band scroll-mt-24 px-5">
+          <div className="cf-wide">
             <h2 className="cf-title">Questions about iRender</h2>
-            <FaqList items={ALTERNATIVES_FAQ} openFirst heading className="mt-6" />
-          </div>
-        </section>
-
-        <div className="cf-rule" />
-
-        <section className="cf-section px-5">
-          <div className="cf-col">
-            <h2 className="cf-title">Try it on your own project</h2>
-            <p className="cf-lead mt-5">
-              {intro
-                ? `Your first top-up of ${introPrice(intro)} buys ${hoursLabel(intro.hours)} on the same machine every customer uses.`
-                : "The same machine every customer uses, billed per minute."}{" "}
-              Open your own scene and judge us on that.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:gap-4">
+            <span id="irender-alternatives" className="block scroll-mt-24" />
+            <div className="mt-5 grid items-start gap-3 lg:grid-cols-2">
+              <FaqList items={ALTERNATIVES_FAQ} heading />
+              <FaqList
+                heading
+                items={[
+                  {
+                    q: "iRender alternatives, by what you need",
+                    a: (
+                      <ul className="list-disc space-y-1 pl-5">
+                        {ALTERNATIVES.map((a) => (
+                          <li key={a.need}>
+                            <b className="text-ink">{a.need}</b> {a.pick}{" "}
+                            <Link href={a.href} className="text-ink underline underline-offset-2">
+                              {a.link}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    ),
+                  },
+                ]}
+              />
+            </div>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
               <Link href="/login" className="cf-btn-primary">
                 {intro ? `Get started: ${introPrice(intro)} for ${hoursLabel(intro.hours)}` : "Create an account"}
               </Link>
