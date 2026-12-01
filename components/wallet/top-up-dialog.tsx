@@ -102,6 +102,9 @@ type PaymentsConfig = {
   /** First top-up bonus as a percent of the amount, capped (23 Nov 2026). */
   intro_offer_bonus_percent_now?: number | null;
   intro_offer_bonus_cap_now?: number | null;
+  /** Offer ladder (1 Dec 2026): open second-top-up offer, else null. The server credits the larger
+   *  of this and the bulk bonus, never both. */
+  second_topup_offer?: { percent: number; cap: number; currency: string; ends_at: string } | null;
 };
 
 // Razorpay attaches itself to window; typed loosely because we only ever call
@@ -712,12 +715,21 @@ export default function TopUpDialog({
     }
     return intro.bonus ?? 0;
   };
+  // The bonus a later top-up earns: the larger of the bulk tier and an open second-top-up offer
+  // (what the server credits, services/topup_bonus.py).
+  const second = config?.second_topup_offer && config.second_topup_offer.currency === currency
+    ? config.second_topup_offer : null;
+  const laterBonusFor = (p: number): number => {
+    const bulk = bulkBonusFor(p, tiers);
+    const sec = second ? Math.min(Math.round(p * second.percent) / 100, second.cap) : 0;
+    return Math.max(bulk, sec);
+  };
   const cardNote = (p: number): string => {
     if (intro) {
       const b = introBonusFor(p);
       return b > 0 ? `+${bonusMoney(b, currency)} credit` : "";
     }
-    const b = bulkBonusFor(p, tiers);
+    const b = laterBonusFor(p);
     return b > 0 ? `+${bonusMoney(b, currency)}` : "";
   };
 
@@ -741,7 +753,7 @@ export default function TopUpDialog({
         </>
       );
     } else {
-      const b = intro ? 0 : bulkBonusFor(paying, tiers);
+      const b = intro ? 0 : laterBonusFor(paying);
       summary = (
         <>
           You pay <b className="font-semibold text-ink">{money(paying)}</b> · wallet gets{" "}
