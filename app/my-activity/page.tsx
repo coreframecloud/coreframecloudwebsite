@@ -858,7 +858,7 @@ export default function MyActivityPage() {
         {unpaidRetail && startCard}
 
         {/* 1. The wallet and the three things to do with it, then Connect. */}
-        <div className={`grid grid-cols-1 gap-5 lg:gap-6 ${unpaidRetail ? "md:grid-cols-2" : "lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]"}`}>
+        <div className={`grid grid-cols-1 items-start gap-5 lg:gap-6 ${unpaidRetail ? "md:grid-cols-2" : "lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]"}`}>
           {unpaidRetail ? null : (
           <div className="flex min-w-0 flex-col gap-5 lg:gap-6">
           <section id="add-funds" className="cf-glass scroll-mt-24 flex flex-1 flex-col p-5 sm:p-6" aria-labelledby="wallet-heading" data-cf-section="wallet">
