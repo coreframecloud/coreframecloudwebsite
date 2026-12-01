@@ -8,7 +8,7 @@ import Link from "next/link";
 import { OfferingsStrip } from "@/components/home/redesign/offerings";
 import { Fold } from "@/components/visuals/fold";
 import { ReadMore } from "@/components/visuals/pointers";
-import { AtAGlance, glanceProps } from "@/components/home/redesign/at-a-glance";
+import { HowGraphic } from "@/components/home/compact/how-graphic";
 import { Reveal } from "@/components/home/redesign/reveal";
 import { BackgroundGlow } from "@/components/home/background-glow";
 import { COMPANY_ADDRESS_FULL, COMPANY_VISITING_ADDRESS_LINE } from "@/lib/company";
@@ -278,7 +278,7 @@ export default async function AboutView({ currency }: { currency: Currency }) {
         <div className="cf-wide">
           <h2 id="gpu-at-a-glance" className="cf-section-title">GPU workstations at a glance.</h2>
           <Reveal className="mt-8">
-            <AtAGlance {...glanceProps(card, currency)} />
+            <HowGraphic />
           </Reveal>
         </div>
       </section>

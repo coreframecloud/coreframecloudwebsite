@@ -98,8 +98,7 @@ export function PricingSection({
             as you go, team plans, more storage) instead of two tall cards and
             a bar. The pay-as-you-go card lost its own "Sign up" button: the
             builder at the top of the page is the one place to pay. */}
-        <p className="text-[12.5px] font-semibold tracking-[0.12em] text-ink-2 uppercase">Ways to pay</p>
-        <h2 className="cf-section-title mt-2">By the minute, or a plan for the studio.</h2>
+        <h2 className="cf-section-title">By the minute, or a plan for the studio.</h2>
         {/* NO HEADER HERE. This component used to carry its own "PRICING /
             Two ways to render." because it lived three-quarters of the way
             down the homepage and needed to announce itself. It is now the body

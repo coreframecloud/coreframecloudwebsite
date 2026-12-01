@@ -270,13 +270,6 @@ export default async function EnterpriseView({ currency }: { currency: Currency 
                   <li>No copying drives around</li>
                   <li>Open a project, and the whole team sees the latest version</li>
                 </ul>
-                <GenImage
-                  src="/visuals/gen-studio-shared-storage-iso-16x9.webp"
-                  alt="Five desks working from one cloud storage above them"
-                  width={1600}
-                  height={914}
-                  className="mt-6"
-                />
               </div>
             </div>
           </div>
@@ -322,19 +315,8 @@ export default async function EnterpriseView({ currency }: { currency: Currency 
           </div>
         </section>
 
-        {/* CTA */}
-        <section className="cf-section px-5 pt-0">
-          <div className="cf-wide">
-            <div className="relative isolate overflow-hidden rounded-[32px] bg-night px-7 py-14 text-white sm:px-14">
-              <h2 className="font-heading text-[30px] leading-tight font-medium sm:text-[38px]">Bring the whole studio.</h2>
-              <p className="mt-3 max-w-md text-white/70">Sign up, add your team, and start on the plan that fits.</p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/signup" className="cfh-pill-light">Sign up</Link>
-                <Link href="/pricing" className="cfh-pill-ghost">Pricing</Link>
-              </div>
-            </div>
-          </div>
-        </section>
+        {/* The closing "Bring the whole studio" band went on 1 Dec 2026: every
+            plan card ends on Sign up, and the hero carries the same two actions. */}
       </main>
     </div>
   );

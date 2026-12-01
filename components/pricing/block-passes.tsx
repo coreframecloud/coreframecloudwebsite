@@ -39,8 +39,7 @@ export function BlockPasses({ card, currency }: { card: RateCard | null; currenc
   return (
     <section className="cf-band px-5" data-cf-section="passes" aria-labelledby="passes-title">
       <div className="cf-page">
-        <p className="text-[13px] font-semibold tracking-[0.12em] text-ink-2 uppercase">Passes</p>
-        <h2 id="passes-title" className="cf-section-title mt-2">{title.charAt(0).toUpperCase() + title.slice(1)}</h2>
+        <h2 id="passes-title" className="cf-section-title">{title.charAt(0).toUpperCase() + title.slice(1)}</h2>
         <p className="mt-1 text-[14px] leading-6 text-ink-2">Hours paid up front at a lower hourly price. Prices {taxWords(currency)}.</p>
 
         <div className="mt-5 grid gap-4">

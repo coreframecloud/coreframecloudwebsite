@@ -7,6 +7,16 @@
  * are the home page's per-resolution figures, and every page reads them from
  * here so they cannot drift apart again.
  */
+/**
+ * Source check, 1 Dec 2026 (owner: remove what cannot be sourced). The figures
+ * agree with what Connect itself asks for (control-plane repo,
+ * apps/desktop-client/electron): moonlight.cjs requests 60 fps;
+ * stream-resolution.cjs caps the stream at 3840x2160 and sets the bitrate to
+ * 30 Mbps above 1440p and 20 Mbps up to it, at most ~70% of the measured
+ * link, with Sunshine adding ~20% error correction. So 4K takes about 36 Mbps
+ * on the wire and wants a ~45-50 Mbps line to run at full bitrate. Change the
+ * numbers here when those constants change.
+ */
 export const STREAM_BANDWIDTH = {
   /** Mbps at which the 4K / 60 fps stream looks its best. */
   best4kMbps: 50,

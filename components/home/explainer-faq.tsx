@@ -119,8 +119,7 @@ export function ExplainerFaq({
   return (
     <section id="faq" className={columns ? "cf-band scroll-mt-24 px-5" : "cf-wide scroll-mt-24 px-5 py-20"} data-cf-section="faq">
       <div className={columns ? "cf-page" : undefined}>
-      <p className={columns ? "text-[12.5px] font-semibold tracking-[0.12em] text-ink-2 uppercase" : "cf-eyebrow"}>Questions people actually ask</p>
-      <h2 className={`cf-section-title ${columns ? "mt-2" : "mt-4"}`}>Straight answers.</h2>
+      <h2 className="cf-section-title">Questions</h2>
 
       {columns ? (
         <div className="mt-5 grid items-start gap-3 lg:grid-cols-2">
