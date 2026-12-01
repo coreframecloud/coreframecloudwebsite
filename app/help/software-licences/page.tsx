@@ -94,10 +94,11 @@ export default function SoftwareLicencesHelpPage() {
       <section className="cf-section px-5 pb-0">
         <div className="cf-col">
           <h2 className="cf-section-title">Why sign out.</h2>
-          <p className="cf-section-copy mt-4">
-            When your session ends, the workstation is cleared. Many vendors still count a signed-in computer as one
-            of your activations until you sign out. Signing out first frees it for your own computer.
-          </p>
+          <ul className="cf-section-copy mt-4 list-disc space-y-1.5 pl-5">
+            <li>When your session ends, the workstation is cleared.</li>
+            <li>Many vendors still count a signed-in computer as one of your activations until you sign out.</li>
+            <li>Signing out first frees it for your own computer.</li>
+          </ul>
           <p className="cf-section-copy mt-4">
             If you have a persistent workstation, your C: drive and apps are kept. Sign out anyway if you want the
             licence free elsewhere between sessions.

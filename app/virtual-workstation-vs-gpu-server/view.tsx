@@ -211,13 +211,11 @@ export default async function WorkstationVsServerView({ currency }: { currency: 
         <div className="cf-col">
           <section className="mt-14">
             <h2 className="cf-section-title">The short answer.</h2>
-            <p className="mt-4 leading-8 text-ink-2">
-              If you open design software and work in it, you want a ready-to-work cloud virtual workstation. If
-              you run code, containers or AI training from a terminal, you want a bare GPU server. Coreframe sells
-              only the first: a full Windows desktop with a dedicated NVIDIA RTX GPU
-              {machine ? ` (${machine})` : ""}, ready in four clicks, billed per minute, with all infrastructure
-              and data in India.
-            </p>
+            <ul className="mt-4 leading-8 text-ink-2 list-disc space-y-1.5 pl-5">
+              <li>If you open design software and work in it, you want a ready-to-work cloud virtual workstation.</li>
+              <li>If you run code, containers or AI training from a terminal, you want a bare GPU server.</li>
+              <li>Coreframe sells only the first: a full Windows desktop with a dedicated NVIDIA RTX GPU {machine ? ` (${machine})` : ""}, ready in four clicks, billed per minute, with all infrastructure and data in India.</li>
+            </ul>
           </section>
 
           <section className="mt-14">
@@ -245,39 +243,29 @@ export default async function WorkstationVsServerView({ currency }: { currency: 
           </section>
 
           <Fold title="Where a bare GPU server wins.">
-            <p className="mt-4 leading-8 text-ink-2">
-              A bare server is the right tool when nobody needs to see a screen. Training or fine-tuning a model,
-              serving inference, running Docker containers or a scripted batch job all work best on a Linux
-              machine you control from a terminal, with root access and the image of your choice. Several GPUs in
-              one machine is also server territory. Coreframe workstations have no SSH and no Linux image, so for
-              that work a GPU cloud built for AI is the better fit, and we would rather say so here.
-            </p>
+            <ul className="mt-4 leading-8 text-ink-2 list-disc space-y-1.5 pl-5">
+              <li>A bare server is the right tool when nobody needs to see a screen.</li>
+              <li>Training or fine-tuning a model, serving inference, running Docker containers or a scripted batch job all work best on a Linux machine you control from a terminal, with root access and the image of your choice.</li>
+              <li>Several GPUs in one machine is also server territory.</li>
+              <li>Coreframe workstations have no SSH and no Linux image, so for that work a GPU cloud built for AI is the better fit, and we would rather say so here.</li>
+            </ul>
           </Fold>
 
           <Fold title="Where a ready-to-work workstation wins.">
-            <p className="mt-4 leading-8 text-ink-2">
-              Design work is interactive. You orbit the model, change a material and watch the render resolve,
-              and that needs a desktop with a display driver and the application already installed, not a
-              terminal. On a Coreframe workstation the{" "}
-              <Link href="/apps" className={LINK}>
-                preinstalled software
-              </Link>{" "}
-              is there before you connect, licensed applications such as SketchUp Pro, Revit, AutoCAD, Lumion and
-              Enscape run on your own licence, and the files you upload stay on your project drive between
-              sessions. Nobody on your team has to become a system administrator.
-            </p>
+            <ul className="mt-4 leading-8 text-ink-2 list-disc space-y-1.5 pl-5">
+              <li>Design work is interactive.</li>
+              <li>You orbit the model, change a material and watch the render resolve, and that needs a desktop with a display driver and the application already installed, not a terminal.</li>
+              <li>On a Coreframe workstation the{" "} <Link href="/apps" className={LINK}> preinstalled software </Link>{" "} is there before you connect, licensed applications such as SketchUp Pro, Revit, AutoCAD, Lumion and Enscape run on your own licence, and the files you upload stay on your project drive between sessions.</li>
+              <li>Nobody on your team has to become a system administrator.</li>
+            </ul>
           </Fold>
 
           <Fold title="How fast you can start.">
-            <p className="mt-4 leading-8 text-ink-2">
-              Sign up with an email address and a mobile number, top up your wallet and install the Coreframe
-              Connect app for Windows or Mac. From then on a workstation is four clicks away and the desktop appears in
-              about two minutes. Preparing it is free; billing starts when you connect.{" "}
-              <Link href="/how-to-use" className={LINK}>
-                How to use Coreframe
-              </Link>{" "}
-              walks through a first session.
-            </p>
+            <ul className="mt-4 leading-8 text-ink-2 list-disc space-y-1.5 pl-5">
+              <li>Sign up with an email address and a mobile number, top up your wallet and install the Coreframe Connect app for Windows or Mac.</li>
+              <li>From then on a workstation is four clicks away and the desktop appears in about two minutes.</li>
+              <li>Preparing it is free; billing starts when you connect.{" "} <Link href="/how-to-use" className={LINK}> How to use Coreframe </Link>{" "} walks through a first session.</li>
+            </ul>
           </Fold>
 
           <Fold title="For design firms and teams.">

@@ -177,23 +177,15 @@ export default async function D5VsLocalView({ currency }: { currency: Currency }
           <div className="cf-col">
             <p className="cf-eyebrow mb-5">The capital</p>
             <h2 className="cf-section-title">What owning actually costs.</h2>
-            <p className="cf-section-copy mt-4">
-              A machine that renders the way a Coreframe node does (a{" "}
-              {NODE.gpu} with {NODE.vram}, {NODE.ram} of system memory, an{" "}
-              {NODE.cpu} and a {NODE.disk}){" "}
-              costs about{" "}
-              <strong className="font-semibold text-ink">{machineCost}</strong>{" "}
-              {usdView ? "by our estimate." : "in India once GST and import costs are in."}{" "}
-              And that&rsquo;s only the purchase. The machine depreciates, takes desk space and power,
-              and stays on the books if a hire doesn&rsquo;t work out or a project
-              gets cancelled.
-            </p>
-            <p className="cf-section-copy mt-4">
-              The part studios underestimate is utilisation. You render hard for
-              four days before a client presentation and barely at all for the
-              three weeks after. The machine sits idle for most of its life, and
-              you paid for those idle weeks up front.
-            </p>
+            <ul className="cf-section-copy mt-4 list-disc space-y-1.5 pl-5">
+              <li>A machine that renders the way a Coreframe node does (a{" "} {NODE.gpu} with {NODE.vram}, {NODE.ram} of system memory, an{" "} {NODE.cpu} and a {NODE.disk}){" "} costs about{" "} <strong className="font-semibold text-ink">{machineCost}</strong>{" "} {usdView ? "by our estimate." : "in India once GST and import costs are in."}{" "} And that&rsquo;s only the purchase.</li>
+              <li>The machine depreciates, takes desk space and power, and stays on the books if a hire doesn&rsquo;t work out or a project gets cancelled.</li>
+            </ul>
+            <ul className="cf-section-copy mt-4 list-disc space-y-1.5 pl-5">
+              <li>The part studios underestimate is utilisation.</li>
+              <li>You render hard for four days before a client presentation and barely at all for the three weeks after.</li>
+              <li>The machine sits idle for most of its life, and you paid for those idle weeks up front.</li>
+            </ul>
           </div>
         </section>
 
@@ -206,28 +198,20 @@ export default async function D5VsLocalView({ currency }: { currency: Currency }
                   {machineCost} buys about{" "}
                   {breakEvenHours.toLocaleString("en-IN")} rented hours.
                 </h2>
-                <p className="cf-section-copy mt-4">
-                  At {hourly} {usdView ? "with no GST" : "including GST"}, that&rsquo;s what the hardware money
-                  buys in workstation time. At {hoursPerWeek} hours of
-                  rendering a week, which is fair for a small studio, it takes
-                  roughly{" "}
-                  <strong className="font-semibold text-ink">
-                    {breakEvenYears} years
-                  </strong>{" "}
-                  to get there, by which point the card is{" "}
-                  {breakEvenYears != null && breakEvenYears >= 2.5 ? "two generations" : "a generation"} old.
-                </p>
-                <p className="cf-section-copy mt-4">
-                  Render more than that and owning starts to win on cost. Render
-                  less and you&rsquo;re paying for idle time. Both figures are
-                  worked out on this page from the live rate card, so you&rsquo;re
-                  checking the arithmetic against the price we actually charge.
-                </p>
-                <p className="mt-4 text-sm leading-[1.62] text-ink-2">
-                  This compares hardware costs and isn&rsquo;t financial advice. It
-                  leaves out tax treatment, financing and resale value. Those
-                  differ by business, so ask your accountant.
-                </p>
+                <ul className="cf-section-copy mt-4 list-disc space-y-1.5 pl-5">
+                  <li>At {hourly} {usdView ? "with no GST" : "including GST"}, that&rsquo;s what the hardware money buys in workstation time.</li>
+                  <li>At {hoursPerWeek} hours of rendering a week, which is fair for a small studio, it takes roughly{" "} <strong className="font-semibold text-ink"> {breakEvenYears} years </strong>{" "} to get there, by which point the card is{" "} {breakEvenYears != null && breakEvenYears >= 2.5 ? "two generations" : "a generation"} old.</li>
+                </ul>
+                <ul className="cf-section-copy mt-4 list-disc space-y-1.5 pl-5">
+                  <li>Render more than that and owning starts to win on cost.</li>
+                  <li>Render less and you&rsquo;re paying for idle time.</li>
+                  <li>Both figures are worked out on this page from the live rate card, so you&rsquo;re checking the arithmetic against the price we actually charge.</li>
+                </ul>
+                <ul className="mt-4 text-sm leading-[1.62] text-ink-2 list-disc space-y-1.5 pl-5">
+                  <li>This compares hardware costs and isn&rsquo;t financial advice.</li>
+                  <li>It leaves out tax treatment, financing and resale value.</li>
+                  <li>Those differ by business, so ask your accountant.</li>
+                </ul>
               </div>
             </div>
           </section>
@@ -238,13 +222,13 @@ export default async function D5VsLocalView({ currency }: { currency: Currency }
         <section className="cf-section px-5">
           <div className="cf-col">
 <Fold title="What buying does better.">
-            <p className="cf-section-copy mt-4">
-              A machine on your desk has no per-minute cost and no network
-              dependency. It works on a site with no signal and on an office
-              network that cannot reach the internet. You install a plugin once
-              and it&rsquo;s still there next year. Nobody can change its price.
-              Those are real advantages, and renting doesn&rsquo;t give you them.
-            </p>
+            <ul className="cf-section-copy mt-4 list-disc space-y-1.5 pl-5">
+              <li>A machine on your desk has no per-minute cost and no network dependency.</li>
+              <li>It works on a site with no signal and on an office network that cannot reach the internet.</li>
+              <li>You install a plugin once and it&rsquo;s still there next year.</li>
+              <li>Nobody can change its price.</li>
+              <li>Those are real advantages, and renting doesn&rsquo;t give you them.</li>
+            </ul>
             <p className="cf-section-copy mt-4">
               So look at the two lists below and see which one sounds like your
               week.
@@ -292,14 +276,13 @@ export default async function D5VsLocalView({ currency }: { currency: Currency }
             <div className="mt-6 rounded-[24px] bg-tint-blue p-6">
               <VramDiagram />
             </div>
-            <p className="cf-section-copy mt-4">
-              Check it before anything else. Geometry, textures and lightmaps
-              have to fit on the card. When they don&rsquo;t, you have to cut the
-              scene down, and the client gets a smaller image than the one they
-              asked for. Plenty of laptops and entry
-              desktops sold for design work ship with 6 to 8 GB. A Coreframe
-              node has {NODE.vram}.
-            </p>
+            <ul className="cf-section-copy mt-4 list-disc space-y-1.5 pl-5">
+              <li>Check it before anything else.</li>
+              <li>Geometry, textures and lightmaps have to fit on the card.</li>
+              <li>When they don&rsquo;t, you have to cut the scene down, and the client gets a smaller image than the one they asked for.</li>
+              <li>Plenty of laptops and entry desktops sold for design work ship with 6 to 8 GB.</li>
+              <li>A Coreframe node has {NODE.vram}.</li>
+            </ul>
             <p className="cf-section-copy mt-4">
               We don&rsquo;t publish render times or speed multiples for either
               option. They depend on your scene and your settings, so the only
@@ -313,12 +296,11 @@ export default async function D5VsLocalView({ currency }: { currency: Currency }
         <section className="cf-section px-5">
           <div className="cf-col">
 <Fold title="What renting gives up.">
-            <p className="cf-section-copy mt-4">
-              Three things you should know before you sign up. First, the
-              workstation resets to a clean image between sessions. Your files
-              persist on separate storage but software doesn&rsquo;t, so on a
-              committed plan we build what you need into your baseline image.
-            </p>
+            <ul className="cf-section-copy mt-4 list-disc space-y-1.5 pl-5">
+              <li>Three things you should know before you sign up.</li>
+              <li>First, the workstation resets to a clean image between sessions.</li>
+              <li>Your files persist on separate storage but software doesn&rsquo;t, so on a committed plan we build what you need into your baseline image.</li>
+            </ul>
             <p className="cf-section-copy mt-4">
               Second, you need a steady connection. {BANDWIDTH_SENTENCE} Steady
               matters more than fast.

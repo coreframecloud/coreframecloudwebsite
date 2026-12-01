@@ -194,17 +194,10 @@ export default async function VastAlternativeView({ currency }: { currency: Curr
         <div className="cf-col">
           <section>
             <h2 className="cf-section-title">The short answer.</h2>
-            <p className="mt-4 leading-8 text-ink-2">
-              If you train models or run containers from a terminal, Vast.ai is built for that. If you open design
-              software and work in it, you want a ready-to-work cloud virtual workstation: Windows, the GPU, the
-              drivers and the applications already there, ready in four clicks and billed per minute
-              {hourly ? (
-                <>
-                  , <strong className="font-semibold text-ink">{from}{hourly}</strong> {tax}
-                </>
-              ) : null}
-              .
-            </p>
+            <ul className="mt-4 leading-8 text-ink-2 list-disc space-y-1.5 pl-5">
+              <li>If you train models or run containers from a terminal, Vast.ai is built for that.</li>
+              <li>If you open design software and work in it, you want a ready-to-work cloud virtual workstation: Windows, the GPU, the drivers and the applications already there, ready in four clicks and billed per minute {hourly ? ( <> , <strong className="font-semibold text-ink">{from}{hourly}</strong> {tax} </> ) : null} .</li>
+            </ul>
           </section>
 
           <section className="mt-14">
@@ -238,25 +231,19 @@ export default async function VastAlternativeView({ currency }: { currency: Curr
           </section>
 
           <Fold title="Choose Vast.ai if you train models.">
-            <p className="mt-4 leading-8 text-ink-2">
-              Training or fine-tuning a model, serving inference, running Docker containers or a scripted batch job
-              all work best on a Linux machine you control from a terminal, with the image of your choice. Vast.ai is
-              built for that, with a wide choice of GPUs and hosts and per-second billing. Coreframe has no SSH and no
-              Linux image, so for that work we would point you to a GPU cloud like Vast.ai.
-            </p>
+            <ul className="mt-4 leading-8 text-ink-2 list-disc space-y-1.5 pl-5">
+              <li>Training or fine-tuning a model, serving inference, running Docker containers or a scripted batch job all work best on a Linux machine you control from a terminal, with the image of your choice.</li>
+              <li>Vast.ai is built for that, with a wide choice of GPUs and hosts and per-second billing.</li>
+              <li>Coreframe has no SSH and no Linux image, so for that work we would point you to a GPU cloud like Vast.ai.</li>
+            </ul>
           </Fold>
 
           <Fold title="Choose Coreframe if you open design software.">
-            <p className="mt-4 leading-8 text-ink-2">
-              Design work is interactive: you orbit the model, change a material and watch the render resolve. That
-              needs a Windows desktop with a display driver and the application installed, not a terminal. On
-              Coreframe the{" "}
-              <Link href="/apps" className={LINK}>
-                preinstalled software
-              </Link>{" "}
-              is there before you connect, licensed applications run on your own licence, your files stay on your
-              project drive between sessions, and the workstation is hosted in a Tier III data centre in India.
-            </p>
+            <ul className="mt-4 leading-8 text-ink-2 list-disc space-y-1.5 pl-5">
+              <li>Design work is interactive: you orbit the model, change a material and watch the render resolve.</li>
+              <li>That needs a Windows desktop with a display driver and the application installed, not a terminal.</li>
+              <li>On Coreframe the{" "} <Link href="/apps" className={LINK}> preinstalled software </Link>{" "} is there before you connect, licensed applications run on your own licence, your files stay on your project drive between sessions, and the workstation is hosted in a Tier III data centre in India.</li>
+            </ul>
           </Fold>
 
           <section className="mt-14" aria-labelledby="alternatives">

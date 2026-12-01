@@ -181,13 +181,11 @@ export default function AppsPage() {
               Anything left on the desktop is wiped when the session ends. Every
               customer starts from the same clean machine.
             </p>
-            <p className="cf-section-copy mt-4">
-              We built it that way on purpose. It means nothing from anyone
-              else&apos;s project can reach you, which matters when your work is
-              under NDA. Keep your files on the
-              NAS drive, which persists between sessions and is mapped into
-              every workstation you launch.
-            </p>
+            <ul className="cf-section-copy mt-4 list-disc space-y-1.5 pl-5">
+              <li>We built it that way on purpose.</li>
+              <li>It means nothing from anyone else&apos;s project can reach you, which matters when your work is under NDA.</li>
+              <li>Keep your files on the NAS drive, which persists between sessions and is mapped into every workstation you launch.</li>
+            </ul>
             <p className="cf-section-copy mt-4">
               Using the same application every day? A persistent workstation (available on
               selected GPUs) keeps your own Windows disk, with your installed software, between

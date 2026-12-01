@@ -270,11 +270,10 @@ export default async function VideoView({ currency }: { currency: Currency }) {
             <div className="min-w-0">
               <p className="cf-eyebrow mb-5">Blender animation</p>
               <h2 className="cf-section-title">Frames on the card, video on the same machine.</h2>
-              <p className="cf-section-copy mt-4">
-                In Blender&rsquo;s preferences choose OptiX, which uses the RTX card&rsquo;s ray-tracing cores, and set Cycles
-                to GPU Compute. Render the animation as an image sequence to your project drive, so a frame finished is a
-                frame kept, then join the sequence into a video with FFmpeg or HandBrake before you download it.
-              </p>
+              <ul className="cf-section-copy mt-4 list-disc space-y-1.5 pl-5">
+                <li>In Blender&rsquo;s preferences choose OptiX, which uses the RTX card&rsquo;s ray-tracing cores, and set Cycles to GPU Compute.</li>
+                <li>Render the animation as an image sequence to your project drive, so a frame finished is a frame kept, then join the sequence into a video with FFmpeg or HandBrake before you download it.</li>
+              </ul>
               <p className="cf-section-copy mt-4">
                 It is one GPU. For a long animation of hundreds of frames, a render farm that splits frames across many
                 machines will often be the better choice, and{" "}

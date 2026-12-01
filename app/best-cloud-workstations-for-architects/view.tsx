@@ -259,10 +259,11 @@ export default async function CloudWorkstationsRoundupView({ currency }: { curre
             </section>
           ))}
 
-          <p className="mt-8 text-[13px] leading-5 text-ink-3">
-            Facts about other providers were read on their own websites on {CHECKED}. Their prices change often, so none
-            are quoted here. Coreframe Cloud publishes this page and is listed in its own category.
-          </p>
+          <ul className="mt-8 text-[13px] leading-5 text-ink-3 list-disc space-y-1.5 pl-5">
+            <li>Facts about other providers were read on their own websites on {CHECKED}.</li>
+            <li>Their prices change often, so none are quoted here.</li>
+            <li>Coreframe Cloud publishes this page and is listed in its own category.</li>
+          </ul>
 
           <section className="mt-14">
             <h2 className="cf-section-title">Questions.</h2>

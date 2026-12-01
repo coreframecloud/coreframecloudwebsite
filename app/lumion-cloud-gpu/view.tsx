@@ -206,11 +206,11 @@ export default async function LumionView({ currency }: { currency: Currency }) {
             <h2 className="cf-section-title">The machine.</h2>
             <SpecTable rows={FIXED_SPECS} caption="The Lumion workstation: hardware and access" />
             <SpecTable rows={vramCompare(vram)} caption="VRAM compared" showCaption />
-            <p className="cf-section-copy mt-5">
-              Each node has one GPU and one customer at a time. We don&rsquo;t publish
-              render times because they depend on your scene and your settings.
-              Open your heaviest project on it and see for yourself.
-            </p>
+            <ul className="cf-section-copy mt-5 list-disc space-y-1.5 pl-5">
+              <li>Each node has one GPU and one customer at a time.</li>
+              <li>We don&rsquo;t publish render times because they depend on your scene and your settings.</li>
+              <li>Open your heaviest project on it and see for yourself.</li>
+            </ul>
           </div>
         </section>
 
@@ -223,13 +223,11 @@ export default async function LumionView({ currency }: { currency: Currency }) {
               adhocNote={`${storage.paidGb} GB of persistent storage included, kept until 30 days after your last top-up. Session scratch is cleared when the session ends.`}
             />
             <div className="cf-note mt-8">
-              <p className="cf-section-copy">
-                <span className="font-semibold text-ink">
-                  The Lumion licence is yours to bring.
-                </span>{" "}
-                Named-user and floating seats both work. Install Lumion, activate
-                your seat and start. {taxSentence(currency)}
-              </p>
+              <ul className="cf-section-copy list-disc space-y-1.5 pl-5">
+                <li><span className="font-semibold text-ink"> The Lumion licence is yours to bring. </span>{" "} Named-user and floating seats both work.</li>
+                <li>Install Lumion, activate your seat and start.</li>
+                <li>{taxSentence(currency)}</li>
+              </ul>
             </div>
           </div>
         </section>

@@ -141,10 +141,11 @@ export default function EducationPage() {
           <div className="cf-wide grid items-start gap-10 lg:grid-cols-2">
             <div className="min-w-0">
               <h2 className="cf-section-title">Software ready on day one.</h2>
-              <p className="cf-section-copy mt-3">
-                D5 Render, Twinmotion, Blender and Unreal Engine come installed. Lumion runs on your own licence.
-                Hosted in a Tier III data centre in India, so student work stays in India.
-              </p>
+              <ul className="cf-section-copy mt-3 list-disc space-y-1.5 pl-5">
+                <li>D5 Render, Twinmotion, Blender and Unreal Engine come installed.</li>
+                <li>Lumion runs on your own licence.</li>
+                <li>Hosted in a Tier III data centre in India, so student work stays in India.</li>
+              </ul>
             </div>
             <div className="min-w-0">
               <h2 className="cf-section-title">Your logo on the app.</h2>

@@ -270,18 +270,12 @@ export default async function CompareView({ currency }: { currency: Currency }) 
                 </tbody>
               </table>
             </div>
-            <p className="mt-4 text-[13px] leading-5 text-ink-3">
-              Specs from NVIDIA&apos;s datasheets for the{" "}
-              <a href={SOURCES.a4000} className="underline underline-offset-2" rel="noopener" target="_blank">
-                RTX A4000
-              </a>{" "}
-              and the{" "}
-              <a href={SOURCES.a5000} className="underline underline-offset-2" rel="noopener" target="_blank">
-                RTX A5000
-              </a>
-              , read {CHECKED}. FP32 is NVIDIA&apos;s peak figure at boost clock. Prices are Coreframe&apos;s live rates.
-              {a4 && a5 && a4.ram_gb === a5.ram_gb ? ` On Coreframe both come with ${a4.ram_gb} GB of system RAM.` : ""}
-            </p>
+            <ul className="mt-4 text-[13px] leading-5 text-ink-3 list-disc space-y-1.5 pl-5">
+              <li>Specs from NVIDIA&apos;s datasheets for the{" "} <a href={SOURCES.a4000} className="underline underline-offset-2" rel="noopener" target="_blank"> RTX A4000 </a>{" "} and the{" "} <a href={SOURCES.a5000} className="underline underline-offset-2" rel="noopener" target="_blank"> RTX A5000 </a> , read {CHECKED}.</li>
+              <li>FP32 is NVIDIA&apos;s peak figure at boost clock.</li>
+              <li>Prices are Coreframe&apos;s live rates.</li>
+              <li>{a4 && a5 && a4.ram_gb === a5.ram_gb ? ` On Coreframe both come with ${a4.ram_gb} GB of system RAM.` : ""}</li>
+            </ul>
           </div>
         </section>
 
@@ -348,16 +342,12 @@ export default async function CompareView({ currency }: { currency: Currency }) 
         <section className="cf-section px-5" data-cf-section="speed">
           <div className="cf-col">
             <h2 className="cf-title">What about render speed?</h2>
-            <p className="mt-4 text-[15px] leading-6 text-ink-2">
-              We haven&apos;t timed renders on either card ourselves yet, so this page has no speed figures. More CUDA
-              cores, RT cores and memory bandwidth usually mean shorter GPU renders, but how much depends on the
-              renderer and the scene. For a rough estimate based on public benchmark medians, with the assumptions
-              shown, use the{" "}
-              <Link href="/tools/render-time" className="text-blue underline underline-offset-2">
-                render-time calculator
-              </Link>
-              . Or run your own scene on {a5Offered ? "both" : "the cards we rent"}: you pay per minute for the time you use.
-            </p>
+            <ul className="mt-4 text-[15px] leading-6 text-ink-2 list-disc space-y-1.5 pl-5">
+              <li>We haven&apos;t timed renders on either card ourselves yet, so this page has no speed figures.</li>
+              <li>More CUDA cores, RT cores and memory bandwidth usually mean shorter GPU renders, but how much depends on the renderer and the scene.</li>
+              <li>For a rough estimate based on public benchmark medians, with the assumptions shown, use the{" "} <Link href="/tools/render-time" className="text-blue underline underline-offset-2"> render-time calculator </Link> .</li>
+              <li>Or run your own scene on {a5Offered ? "both" : "the cards we rent"}: you pay per minute for the time you use.</li>
+            </ul>
           </div>
         </section>
 

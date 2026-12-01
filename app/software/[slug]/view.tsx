@@ -35,11 +35,11 @@ import { breadcrumbList, faqPage, OG_IMAGE, softwareServiceLd } from "@/lib/seo"
 import { MeasuredFacts } from "@/components/gpu/measured-facts";
 import { softwareFacts } from "@/lib/software-facts";
 import { billingPoints } from "@/lib/rate-card";
-import { GpuCineBand } from "@/components/gpu-cine-band";
+import { QuotesRow } from "@/components/software/quotes-row";
 import { GPU_HEROES } from "@/lib/gpu-heroes";
 import { Pointers, type Pointer } from "@/components/visuals/pointers";
 import { softwareStart } from "@/lib/software-start";
-import { SoftwareFitPanel, SoftwarePickSection, SoftwareStartHero } from "@/components/software/software-start";
+import { SoftwarePickSection, SoftwareStartHero } from "@/components/software/software-start";
 import { FaqList, type FaqItem } from "@/components/ui/faq-list";
 import { PointerText } from "@/components/ui/pointer-text";
 import { ScrollCue } from "@/components/ui/scroll-cue";
@@ -434,9 +434,6 @@ export default async function SoftwareView({ slug, currency }: { slug: string; c
                     ? `${appName} is already on the machine: no paid minutes go on installing it`
                     : `You sign in to ${appName} with your own licence; the price is for the machine`}
                 </li>
-                {billingPoints(card, currency).map((b) => (
-                  <li key={b}>{b}</li>
-                ))}
                 <li>
                   <Link href="/pricing" className="text-ink underline underline-offset-4">
                     Full pricing
@@ -460,7 +457,7 @@ export default async function SoftwareView({ slug, currency }: { slug: string; c
         approved customer quotes. The GPU workstations page has none (owner,
         31 Oct 2026: "shorten it"). "Why rent a GPU for this" is the first row
         of the accordion below. */}
-    {pointers ? null : <GpuCineBand page={page.slug} tight className="!mt-[clamp(28px,3.6vw,48px)]" />}
+    {pointers ? null : <QuotesRow page={page.slug} />}
 
     <main className="cf-gpu-page cf-band px-5">
       <ViewContent name={page.metaTitle ?? page.title} category="workstation" />
@@ -476,19 +473,17 @@ export default async function SoftwareView({ slug, currency }: { slug: string; c
         })}
       />
 
-      <div className={`cf-page grid items-start gap-x-10 gap-y-10 lg:grid-cols-2 ${!facts && pointers ? "hidden" : ""}`}>
-        {/* Preinstalled vs bring your own licence, and the recommended card (11 Nov 2026). */}
-        {pointers ? null : <SoftwareFitPanel data={start} className="!mx-0 !max-w-none" />}
-        {facts ? <MeasuredFacts app={facts.app} rows={facts.measured} className="min-w-0" /> : null}
-
-      </div>
+      {/* The "what's installed, what you bring" panel went on 1 Dec 2026 (second
+          premium pass): the Licensing row and the first question below say the
+          same thing. The measured figures keep the page's full width. */}
+      {facts ? <MeasuredFacts app={facts.app} rows={facts.measured} className="cf-page min-w-0" /> : null}
 
       {/* ONE section (owner, 1 Dec 2026: "More details" and "Questions" were
           two): the questions first, then the long answers that used to be
           "More details" (why rent, the callouts, the detail sections,
           licensing) as rows of the same list. All of it stays in the HTML;
           the FAQPage data above carries the questions only. */}
-      <section className={`cf-page ${facts || !pointers ? "mt-[clamp(28px,3.6vw,48px)]" : ""}`} aria-labelledby="questions">
+      <section className={`cf-page ${facts ? "mt-[clamp(28px,3.6vw,48px)]" : ""}`} aria-labelledby="questions">
         <h2 id="questions" className="cf-section-title">Questions.</h2>
         {pointers ? (
           <p className="mt-2 max-w-[60ch] text-[15px] leading-6 text-ink-2">

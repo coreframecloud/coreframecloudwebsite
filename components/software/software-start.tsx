@@ -141,15 +141,8 @@ export function SoftwareFitPanel({ data, className = "" }: { data: SoftwareStart
           Everything on the machine
         </Link>
       </p>
-      {data.rec ? (
-        <div className="mt-6 rounded-[20px] bg-tint-blue p-5">
-          <p className="text-[13px] font-semibold tracking-[0.06em] text-blue-ink uppercase">The GPU we recommend for {fit.app}</p>
-          <p className="mt-2 font-heading text-[20px] leading-tight font-medium text-ink">
-            {data.rec.name}, {data.rec.vram} GB VRAM
-          </p>
-          <p className="mt-1 text-[15px] leading-6 text-ink-2">{fit.gpu.why}</p>
-        </div>
-      ) : null}
+      {/* "The GPU we recommend" box went on 1 Dec 2026: the hero names the
+          card and "What GPU do I need?" below gives the reason. */}
     </section>
   );
 }

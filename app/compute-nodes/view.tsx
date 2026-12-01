@@ -231,11 +231,12 @@ export default async function ComputeNodesView({ currency }: { currency: Currenc
             ) : (
               <>
                 <h2 className="cf-section-title">Licences are yours.</h2>
-                <p className="cf-section-copy mt-4">
-                  Bring your own D5 Render, Lumion, Enscape or SolidWorks seat. You install it on the
-                  workstation and sign in as yourself. We rent you the hardware and do the install. The
-                  licence is always your own.
-                </p>
+                <ul className="cf-section-copy mt-4 list-disc space-y-1.5 pl-5">
+                  <li>Bring your own D5 Render, Lumion, Enscape or SolidWorks seat.</li>
+                  <li>You install it on the workstation and sign in as yourself.</li>
+                  <li>We rent you the hardware and do the install.</li>
+                  <li>The licence is always your own.</li>
+                </ul>
               </>
             )}
             <p className="cf-section-copy mt-4">

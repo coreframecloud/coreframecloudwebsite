@@ -199,21 +199,15 @@ export default async function D5View({ currency }: { currency: Currency }) {
           <h2 className="cf-section-title">
             The problem D5 users actually have.
           </h2>
-          <p className="mt-4 leading-8 text-ink-2">
-            D5 is a real-time renderer, which is why weak hardware hurts it so
-            much. You use it because you move the camera and the image resolves
-            while you watch. On an underpowered card that loop
-            breaks: the viewport stutters, you stop exploring options, and a 4K
-            still becomes something you set running and walk away from.
-          </p>
-          <p className="mt-4 leading-8 text-ink-2">
-            The usual answer is to buy a workstation.{" "}
-            A machine that renders comfortably costs roughly {machineCost}
-            {currency === "USD" ? "" : " in India"}.{" "}
-            You buy it once and it sits idle most of the week, because
-            visualisation work comes in bursts. You need serious hardware for the four days before a client
-            presentation and almost none for the three weeks after it.
-          </p>
+          <ul className="mt-4 leading-8 text-ink-2 list-disc space-y-1.5 pl-5">
+            <li>D5 is a real-time renderer, which is why weak hardware hurts it so much.</li>
+            <li>You use it because you move the camera and the image resolves while you watch.</li>
+            <li>On an underpowered card that loop breaks: the viewport stutters, you stop exploring options, and a 4K still becomes something you set running and walk away from.</li>
+          </ul>
+          <ul className="mt-4 leading-8 text-ink-2 list-disc space-y-1.5 pl-5">
+            <li>The usual answer is to buy a workstation.{" "} A machine that renders comfortably costs roughly {machineCost} {currency === "USD" ? "" : " in India"}.{" "} You buy it once and it sits idle most of the week, because visualisation work comes in bursts.</li>
+            <li>You need serious hardware for the four days before a client presentation and almost none for the three weeks after it.</li>
+          </ul>
           <p className="mt-4 leading-8 text-ink-2">
             Renting flips that around: you have the machine for those four days and don&rsquo;t pay for the three weeks.
           </p>
@@ -234,15 +228,13 @@ export default async function D5View({ currency }: { currency: Currency }) {
               </div>
             ))}
           </dl>
-          <p className="mt-5 leading-8 text-ink-2">
-            Each node has one GPU and one customer at a time. You don&rsquo;t share the
-            card, and you don&rsquo;t get a virtualised slice of it. The number we&rsquo;d
-            compare is VRAM: {ladder ? `${ladder.vram} here` : "16 GB or more here"}, while many laptops and
-            entry desktops sold for design work have 6 to 8 GB. VRAM decides
-            whether a scene loads at full texture resolution or has to be cut
-            down. We publish a render time only once we have measured it on
-            this hardware ourselves; the table below says which ones we have.
-          </p>
+          <ul className="mt-5 leading-8 text-ink-2 list-disc space-y-1.5 pl-5">
+            <li>Each node has one GPU and one customer at a time.</li>
+            <li>You don&rsquo;t share the card, and you don&rsquo;t get a virtualised slice of it.</li>
+            <li>The number we&rsquo;d compare is VRAM: {ladder ? `${ladder.vram} here` : "16 GB or more here"}, while many laptops and entry desktops sold for design work have 6 to 8 GB.</li>
+            <li>VRAM decides whether a scene loads at full texture resolution or has to be cut down.</li>
+            <li>We publish a render time only once we have measured it on this hardware ourselves; the table below says which ones we have.</li>
+          </ul>
         </section>
 
         <MeasuredFacts app="D5 Render" rows={SOFTWARE_FACTS["d5-render-cloud-workstation"].measured} className="mt-14" />
@@ -267,38 +259,28 @@ export default async function D5View({ currency }: { currency: Currency }) {
               </li>
             ))}
           </ol>
-          <p className="mt-5 leading-8 text-ink-2">
-            <Link href="/how-to-use" className="text-blue underline underline-offset-4">
-              The full setup walkthrough
-            </Link>{" "}
-            covers sign-up and installing Coreframe Connect. Checking whether your own laptop is enough first? D5&rsquo;s
-            published minimums are in{" "}
-            <Link href="/blog/d5-render-system-requirements-laptop" className="text-blue underline underline-offset-4">
-              D5 Render system requirements
-            </Link>
-            .
-          </p>
+          <ul className="mt-5 leading-8 text-ink-2 list-disc space-y-1.5 pl-5">
+            <li><Link href="/how-to-use" className="text-blue underline underline-offset-4"> The full setup walkthrough </Link>{" "} covers sign-up and installing Coreframe Connect.</li>
+            <li>Checking whether your own laptop is enough first?</li>
+            <li>D5&rsquo;s published minimums are in{" "} <Link href="/blog/d5-render-system-requirements-laptop" className="text-blue underline underline-offset-4"> D5 Render system requirements </Link> .</li>
+          </ul>
         </section>
 
         <section className="mt-14">
           <h2 className="cf-section-title">
             The revision that happens in the room.
           </h2>
-          <p className="mt-4 leading-8 text-ink-2">
-            Studios feel this most in client meetings. A
-            client asks for the kitchen in a different finish, and the normal
-            answer is to go back to the office, re-render overnight and book a
-            second meeting. With the workstation reachable from a laptop, you
-            can make the change where you&rsquo;re sitting and put the result on
-            the client&rsquo;s own screen before the meeting ends.
-          </p>
-          <p className="mt-4 leading-8 text-ink-2">
-            Two caveats. Test the connection at the client&rsquo;s office first,
-            or tether, because a demo that stalls in front of the client is worse
-            than no demo. And the high-resolution still is a file rendered on the
-            workstation. You won&rsquo;t see it as a live stream at that
-            resolution.
-          </p>
+          <ul className="mt-4 leading-8 text-ink-2 list-disc space-y-1.5 pl-5">
+            <li>Studios feel this most in client meetings.</li>
+            <li>A client asks for the kitchen in a different finish, and the normal answer is to go back to the office, re-render overnight and book a second meeting.</li>
+            <li>With the workstation reachable from a laptop, you can make the change where you&rsquo;re sitting and put the result on the client&rsquo;s own screen before the meeting ends.</li>
+          </ul>
+          <ul className="mt-4 leading-8 text-ink-2 list-disc space-y-1.5 pl-5">
+            <li>Two caveats.</li>
+            <li>Test the connection at the client&rsquo;s office first, or tether, because a demo that stalls in front of the client is worse than no demo.</li>
+            <li>And the high-resolution still is a file rendered on the workstation.</li>
+            <li>You won&rsquo;t see it as a live stream at that resolution.</li>
+          </ul>
         </section>
 
         {hourly ? (

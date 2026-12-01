@@ -241,14 +241,11 @@ export default async function VramView({ currency }: { currency: Currency }) {
                 </>
               ) : null}
             </SpecBlock>
-            <p className="mt-6 text-sm text-ink-3">
-              Enscape figures from Chaos&apos;s published system requirements.
-              D5&apos;s own specification page lists GPU models and states that
-              video memory determines how well complex scenes are handled, but
-              gives no figure for it. Both read on {VENDOR_CHECKED}; vendor
-              requirements change with major releases, so check the date before
-              relying on this.
-            </p>
+            <ul className="mt-6 text-sm text-ink-3 list-disc space-y-1.5 pl-5">
+              <li>Enscape figures from Chaos&apos;s published system requirements.</li>
+              <li>D5&apos;s own specification page lists GPU models and states that video memory determines how well complex scenes are handled, but gives no figure for it.</li>
+              <li>Both read on {VENDOR_CHECKED}; vendor requirements change with major releases, so check the date before relying on this.</li>
+            </ul>
           </div>
         </section>
 
@@ -336,17 +333,11 @@ export default async function VramView({ currency }: { currency: Currency }) {
                 <Link href="/pricing" className="text-blue underline underline-offset-2">pricing page</Link>.
               </p>
             )}
-            <p className="mt-6 text-ink-2">
-              Between 16 and 24 GB?{" "}
-              <Link href="/rtx-a4000-vs-rtx-a5000" className="text-blue underline underline-offset-2">
-                RTX A4000 vs RTX A5000
-              </Link>{" "}
-              sets the two side by side. Wondering how long the render takes on each? The{" "}
-              <Link href="/tools/render-time" className="text-blue underline underline-offset-2">
-                render-time calculator
-              </Link>{" "}
-              gives an estimate per card.
-            </p>
+            <ul className="mt-6 text-ink-2 list-disc space-y-1.5 pl-5">
+              <li>Between 16 and 24 GB?{" "} <Link href="/rtx-a4000-vs-rtx-a5000" className="text-blue underline underline-offset-2"> RTX A4000 vs RTX A5000 </Link>{" "} sets the two side by side.</li>
+              <li>Wondering how long the render takes on each?</li>
+              <li>The{" "} <Link href="/tools/render-time" className="text-blue underline underline-offset-2"> render-time calculator </Link>{" "} gives an estimate per card.</li>
+            </ul>
             {pick.defaultSlug ? (
               <div id="cf-hero-cta" className="mt-9" data-cf-section="vram-start">
                 {cheapest?.rate != null ? (

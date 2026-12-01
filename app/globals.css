@@ -177,12 +177,26 @@ body {
    ───────────────────────────────────────────────────────────────────────── */
 @layer components {
 
+  /* ONE content width (1 Dec 2026, second premium pass). cf-wide was 960 and
+     cf-col 680, both centred, while the header, the footer, the builder and
+     the home page sat on 1180: three left edges on one site. Now every
+     container is 1180 wide, so every page starts on the header's line.
+     cf-col keeps its job as the reading column: the text inside it holds a
+     760px measure from that same left edge, and blocks that need the room
+     (grids, tables, pictures, question lists) run the full width. */
   .cf-col {
-    @apply mx-auto w-full max-w-[680px];
+    @apply mx-auto w-full max-w-[1180px];
+  }
+  :where(.cf-col) :where(p, ul, ol, h1, h2, h3, h4, blockquote, dl) {
+    max-width: 760px;
+  }
+  /* Text set straight into a wide container holds the same measure. */
+  :where(.cf-wide) > :where(p, ul, ol) {
+    max-width: 760px;
   }
 
   .cf-wide {
-    @apply mx-auto w-full max-w-[960px];
+    @apply mx-auto w-full max-w-[1180px];
   }
 
   .cf-section {
@@ -190,7 +204,7 @@ body {
   }
 
   .cf-rule {
-    @apply mx-auto w-full max-w-[960px] border-t border-rule;
+    @apply mx-auto w-full max-w-[1180px] border-t border-rule;
   }
 
   /* The pay pages (1 Dec 2026, UX review). The pricing page and the software
@@ -1787,4 +1801,3 @@ html.cf-consent-open { overflow: hidden; }
    shot, a chart on white): multiply makes that white take the colour of the
    card under it, so no white box shows. Never on photos or renders. */
 .cf-on-white { mix-blend-mode: multiply; }
-

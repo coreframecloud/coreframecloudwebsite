@@ -147,34 +147,19 @@ export default function TrustPage() {
           </Fold>
 
           <Fold title="Billing, invoices and teams.">
-            <p className="mt-4 leading-8 text-ink-2">
-              You pay from a prepaid wallet and are billed per minute from when you connect. Nothing is charged
-              automatically and there is no lock-in. Accounts billed in India get a GST tax invoice for every top-up;
-              accounts billed outside India pay in US dollars with no GST and get an invoice for every top-up too.
-              Team accounts can have several admins, a login per member and a monthly spending limit per member.{" "}
-              <Link href="/enterprise" className={LINK}>
-                Team plans
-              </Link>
-              .
-            </p>
+            <ul className="mt-4 leading-8 text-ink-2 list-disc space-y-1.5 pl-5">
+              <li>You pay from a prepaid wallet and are billed per minute from when you connect.</li>
+              <li>Nothing is charged automatically and there is no lock-in.</li>
+              <li>Accounts billed in India get a GST tax invoice for every top-up; accounts billed outside India pay in US dollars with no GST and get an invoice for every top-up too.</li>
+              <li>Team accounts can have several admins, a login per member and a monthly spending limit per member.{" "} <Link href="/enterprise" className={LINK}> Team plans </Link> .</li>
+            </ul>
           </Fold>
 
           <Fold title="Policies.">
-            <p className="mt-4 leading-8 text-ink-2">
-              How we handle personal data, including breach notification under India&rsquo;s DPDP Act, is in the{" "}
-              <Link href="/privacy-policy" className={LINK}>
-                privacy policy
-              </Link>
-              . What you may run on a workstation is in the{" "}
-              <Link href="/fair-use-policy" className={LINK}>
-                fair use policy
-              </Link>
-              , and the agreement itself is the{" "}
-              <Link href="/terms-of-service" className={LINK}>
-                terms of service
-              </Link>
-              .
-            </p>
+            <ul className="mt-4 leading-8 text-ink-2 list-disc space-y-1.5 pl-5">
+              <li>How we handle personal data, including breach notification under India&rsquo;s DPDP Act, is in the{" "} <Link href="/privacy-policy" className={LINK}> privacy policy </Link> .</li>
+              <li>What you may run on a workstation is in the{" "} <Link href="/fair-use-policy" className={LINK}> fair use policy </Link> , and the agreement itself is the{" "} <Link href="/terms-of-service" className={LINK}> terms of service </Link> .</li>
+            </ul>
           </Fold>
 
           <section className="mt-14">

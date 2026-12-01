@@ -202,12 +202,11 @@ export default async function EnscapeView({ currency }: { currency: Currency }) 
             <h2 className="cf-section-title">The machine.</h2>
             <SpecTable rows={FIXED_SPECS} caption="The Enscape workstation: hardware and access" />
             <SpecTable rows={vramCompare(vram)} caption="VRAM compared" showCaption />
-            <p className="cf-section-copy mt-5">
-              Each node has one GPU and one customer at a time. The number to
-              compare is VRAM: {vram}, against the 6 to 8 GB in most laptops
-              sold for design work. VRAM decides whether a scene loads at full
-              texture resolution or has to be cut down.
-            </p>
+            <ul className="cf-section-copy mt-5 list-disc space-y-1.5 pl-5">
+              <li>Each node has one GPU and one customer at a time.</li>
+              <li>The number to compare is VRAM: {vram}, against the 6 to 8 GB in most laptops sold for design work.</li>
+              <li>VRAM decides whether a scene loads at full texture resolution or has to be cut down.</li>
+            </ul>
           </div>
         </section>
 
@@ -220,13 +219,11 @@ export default async function EnscapeView({ currency }: { currency: Currency }) 
               adhocNote={`${storage.paidGb} GB of persistent storage included, kept until 30 days after your last top-up. Session scratch is cleared when the session ends.`}
             />
             <div className="cf-note mt-8">
-              <p className="cf-section-copy">
-                <span className="font-semibold text-ink">
-                  The Enscape licence is yours to bring.
-                </span>{" "}
-                Sign in to your Enscape account on the workstation to activate your
-                seat. Named-user and floating both work. {taxSentence(currency)}
-              </p>
+              <ul className="cf-section-copy list-disc space-y-1.5 pl-5">
+                <li><span className="font-semibold text-ink"> The Enscape licence is yours to bring. </span>{" "} Sign in to your Enscape account on the workstation to activate your seat.</li>
+                <li>Named-user and floating both work.</li>
+                <li>{taxSentence(currency)}</li>
+              </ul>
             </div>
             <p className="mt-5 text-[15px] leading-6 text-ink-2">
               Studio of 3 or more?{" "}

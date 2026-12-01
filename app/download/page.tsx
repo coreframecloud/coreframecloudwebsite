@@ -595,14 +595,12 @@ export default function DownloadPage() {
                     helps" is a fact rather than a line - which is the only reason it is
                     worth saying. The earlier copy ("our certificate is still being
                     issued") implied it was days away and quietly aged into a promise. */}
-                <p className="mt-2 text-sm leading-6 text-ink-2">
-                  Our installer isn&apos;t code-signed yet, so Windows can&apos;t check the publisher and
-                  treats it as unknown. Windows builds that reputation as more people install it,
-                  so clicking through does help us get there. We&apos;re a young company and
-                  we&apos;d rather tell you that than pretend the warning isn&apos;t there. Nothing is
-                  wrong with your machine or with the file, and you can check it yourself against
-                  the checksum above.
-                </p>
+                <ul className="mt-2 text-sm leading-6 text-ink-2 list-disc space-y-1.5 pl-5">
+                  <li>Our installer isn&apos;t code-signed yet, so Windows can&apos;t check the publisher and treats it as unknown.</li>
+                  <li>Windows builds that reputation as more people install it, so clicking through does help us get there.</li>
+                  <li>We&apos;re a young company and we&apos;d rather tell you that than pretend the warning isn&apos;t there.</li>
+                  <li>Nothing is wrong with your machine or with the file, and you can check it yourself against the checksum above.</li>
+                </ul>
                 <ol className="mt-4 space-y-3 text-sm leading-6 text-ink-2">
                   {/* Edge does NOT behave like Chrome here - it blocks the download
                       outright rather than offering Keep, observed first-hand on 30 Sep.

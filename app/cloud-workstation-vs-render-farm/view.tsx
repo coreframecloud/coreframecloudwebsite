@@ -158,35 +158,26 @@ export default async function WorkstationVsFarmView({ currency }: { currency: Cu
           </section>
 
           <Fold title="Where a render farm wins.">
-            <p className="mt-4 leading-8 text-ink-2">
-              A farm is the right answer when the creative work is done and what
-              is left is volume. Hundreds of animation frames in V-Ray, Corona,
-              Arnold or Cycles can be split across many machines working at the same
-              time, which one computer cannot do. A single
-              rented workstation, ours included, does not do that. We sell one
-              machine at a time, and we would rather say so here than have you
-              find out mid-deadline.
-            </p>
+            <ul className="mt-4 leading-8 text-ink-2 list-disc space-y-1.5 pl-5">
+              <li>A farm is the right answer when the creative work is done and what is left is volume.</li>
+              <li>Hundreds of animation frames in V-Ray, Corona, Arnold or Cycles can be split across many machines working at the same time, which one computer cannot do.</li>
+              <li>A single rented workstation, ours included, does not do that.</li>
+              <li>We sell one machine at a time, and we would rather say so here than have you find out mid-deadline.</li>
+            </ul>
           </Fold>
 
           <Fold title="Where a workstation wins.">
-            <p className="mt-4 leading-8 text-ink-2">
-              Real-time renderers are interactive by design. You use D5, Lumion,
-              Enscape or Twinmotion because you move the camera and the image
-              resolves while you watch, and that loop needs a person at a machine
-              with a capable GPU. The same goes for look development, the client
-              who wants the kitchen in a different finish, and the scene too heavy
-              to open on your laptop at all. None of that is a job you can submit
-              to a queue.
-            </p>
-            <p className="mt-4 leading-8 text-ink-2">
-              A Coreframe workstation is a full Windows desktop ({NODE.os}) with{" "}
-              {ladderPhrase(card) ?? "a dedicated NVIDIA RTX GPU"},
-              hosted in {NODE.location} and streamed to the laptop you already
-              own. Your project files sit on a drive that persists between
-              sessions. We don&rsquo;t publish render times, because they depend
-              on your scene and settings.
-            </p>
+            <ul className="mt-4 leading-8 text-ink-2 list-disc space-y-1.5 pl-5">
+              <li>Real-time renderers are interactive by design.</li>
+              <li>You use D5, Lumion, Enscape or Twinmotion because you move the camera and the image resolves while you watch, and that loop needs a person at a machine with a capable GPU.</li>
+              <li>The same goes for look development, the client who wants the kitchen in a different finish, and the scene too heavy to open on your laptop at all.</li>
+              <li>None of that is a job you can submit to a queue.</li>
+            </ul>
+            <ul className="mt-4 leading-8 text-ink-2 list-disc space-y-1.5 pl-5">
+              <li>A Coreframe workstation is a full Windows desktop ({NODE.os}) with{" "} {ladderPhrase(card) ?? "a dedicated NVIDIA RTX GPU"}, hosted in {NODE.location} and streamed to the laptop you already own.</li>
+              <li>Your project files sit on a drive that persists between sessions.</li>
+              <li>We don&rsquo;t publish render times, because they depend on your scene and settings.</li>
+            </ul>
           </Fold>
 
           <Fold title="And the third option: buying.">
