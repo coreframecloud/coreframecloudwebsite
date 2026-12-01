@@ -9,8 +9,8 @@ import { GPU_HEROES } from "@/lib/gpu-heroes";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumbList, OG_IMAGE, softwareServiceLd } from "@/lib/seo";
-import { MeasuredFacts } from "@/components/gpu/measured-facts";
-import { SOFTWARE_FACTS } from "@/lib/software-facts";
+import { MeasuredFacts, MeasuredRunLine } from "@/components/gpu/measured-facts";
+import { SOFTWARE_FACTS, hasMeasured } from "@/lib/software-facts";
 import Link from "next/link";
 import { BackgroundGlow } from "@/components/home/background-glow";
 import {
@@ -148,6 +148,8 @@ export default async function D5View({ currency }: { currency: Currency }) {
   // The questions, then what used to be two more sections as rows of the same
   // list. The FAQPage data above carries the questions only.
   const body = "text-[15px] leading-7 break-words text-ink-2";
+  const d5Facts = SOFTWARE_FACTS["d5-render-cloud-workstation"];
+  const measuredAny = hasMeasured(d5Facts);
   const rows: FaqItem[] = [
     ...faqs,
     {
@@ -242,14 +244,16 @@ export default async function D5View({ currency }: { currency: Currency }) {
       </div>
       <QuotesRow page="d5-render-cloud-workstation" />
       <main className="cf-gpu-page relative cf-band px-5">
-        <MeasuredFacts app="D5 Render" rows={SOFTWARE_FACTS["d5-render-cloud-workstation"].measured} className="cf-page min-w-0" />
+        {/* Drawn only when at least one figure is measured (1 Dec 2026). */}
+        {measuredAny ? <MeasuredFacts app="D5 Render" rows={d5Facts.measured} className="cf-page min-w-0" /> : null}
 
-        <section className="cf-page mt-[clamp(28px,3.6vw,48px)]" aria-labelledby="questions">
+        <section className={`cf-page ${measuredAny ? "mt-[clamp(28px,3.6vw,48px)]" : ""}`} aria-labelledby="questions">
           <h2 id="questions" className="cf-section-title">Questions.</h2>
           <div className="mt-5 grid items-start gap-3 lg:grid-cols-2">
             <FaqList items={rows.slice(0, Math.ceil(rows.length / 2))} heading />
             <FaqList items={rows.slice(Math.ceil(rows.length / 2))} heading />
           </div>
+          {measuredAny ? null : <MeasuredRunLine app="D5 Render" className="mt-4" />}
         </section>
 
         <nav className="cf-page mt-8 border-t border-rule pt-5" aria-label="Related guides">

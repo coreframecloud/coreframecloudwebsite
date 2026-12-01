@@ -32,8 +32,8 @@ import { LastUpdated } from "@/components/gpu/spec-table";
 import { SOFTWARE_CONTENT_DATE } from "@/lib/page-dates";
 import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumbList, faqPage, OG_IMAGE, softwareServiceLd } from "@/lib/seo";
-import { MeasuredFacts } from "@/components/gpu/measured-facts";
-import { softwareFacts } from "@/lib/software-facts";
+import { MeasuredFacts, MeasuredRunLine } from "@/components/gpu/measured-facts";
+import { hasMeasured, softwareFacts } from "@/lib/software-facts";
 import { billingPoints } from "@/lib/rate-card";
 import { QuotesRow } from "@/components/software/quotes-row";
 import { GPU_HEROES } from "@/lib/gpu-heroes";
@@ -353,6 +353,8 @@ export default async function SoftwareView({ slug, currency }: { slug: string; c
   const heroBg = GPU_HEROES[page.slug];
   // The application's identity and its measured-facts rows (lib/software-facts.ts).
   const facts = softwareFacts(page.slug);
+  // The measured table is drawn only when at least one row holds a real figure.
+  const measuredAny = hasMeasured(facts);
   const appName = facts?.app ?? "it";
   return (
     <>
@@ -476,14 +478,14 @@ export default async function SoftwareView({ slug, currency }: { slug: string; c
       {/* The "what's installed, what you bring" panel went on 1 Dec 2026 (second
           premium pass): the Licensing row and the first question below say the
           same thing. The measured figures keep the page's full width. */}
-      {facts ? <MeasuredFacts app={facts.app} rows={facts.measured} className="cf-page min-w-0" /> : null}
+      {facts && measuredAny ? <MeasuredFacts app={facts.app} rows={facts.measured} className="cf-page min-w-0" /> : null}
 
       {/* ONE section (owner, 1 Dec 2026: "More details" and "Questions" were
           two): the questions first, then the long answers that used to be
           "More details" (why rent, the callouts, the detail sections,
           licensing) as rows of the same list. All of it stays in the HTML;
           the FAQPage data above carries the questions only. */}
-      <section className={`cf-page ${facts ? "mt-[clamp(28px,3.6vw,48px)]" : ""}`} aria-labelledby="questions">
+      <section className={`cf-page ${measuredAny ? "mt-[clamp(28px,3.6vw,48px)]" : ""}`} aria-labelledby="questions">
         <h2 id="questions" className="cf-section-title">Questions.</h2>
         {pointers ? (
           <p className="mt-2 max-w-[60ch] text-[15px] leading-6 text-ink-2">
@@ -494,6 +496,9 @@ export default async function SoftwareView({ slug, currency }: { slug: string; c
           <FaqList items={allRows.slice(0, Math.ceil(allRows.length / 2))} />
           <FaqList items={allRows.slice(Math.ceil(allRows.length / 2))} />
         </div>
+        {/* No measured figure for this application yet: the table is not drawn,
+            and this one line says how to ask for one. */}
+        {facts && !measuredAny ? <MeasuredRunLine app={facts.app} className="mt-4" /> : null}
         {!pointers && page.teamPlansLink ? (
           <p className="mt-4 text-[15px] leading-6 text-ink-2">
             Studio of 3 or more?{" "}

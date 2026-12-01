@@ -8,23 +8,23 @@ import type { MeasuredFact } from "@/lib/software-facts";
  * GPU and date beside it) or "measured on request".
  *
  * The wording is the rule: we publish only numbers measured on our own
- * hardware. A null value is not hidden, it is shown as not-yet-measured, with
- * a way to ask for it. Nothing here is schema'd until it is measured, so an
- * answer engine cannot lift a placeholder as a fact.
+ * hardware. Nothing here is schema'd until it is measured, so an answer
+ * engine cannot lift a placeholder as a fact.
+ *
+ * With NO measured row the whole section is not drawn (owner, 1 Dec 2026: a
+ * table of "Measured on request" looks worse than none); the page then shows
+ * <MeasuredRunLine/> with its questions instead. With at least one measured
+ * row the table is drawn in full, unmeasured rows marked as such.
  */
 export function MeasuredFacts({ app, rows, className = "" }: { app: string; rows: MeasuredFact[]; className?: string }) {
-  if (!rows.length) return null;
   const measured = rows.filter((r) => r.value && r.measuredOn && r.measuredAt);
+  if (!measured.length) return null;
   return (
     <section className={className}>
       <h2 className="cf-section-title">How {app} runs here: measured, not quoted.</h2>
       <PointerText
         className="cf-section-copy mt-4"
-        text={
-          measured.length
-            ? `The figures below were measured on our own workstation, with the GPU and date beside each one. Your scene and settings will differ; these are the reference runs.`
-            : `We publish only figures we have measured on our own workstation, and we have not published ${app} timings yet. Each row says so. Ask and we will run your scene, or a reference one, and send the numbers.`
-        }
+        text="The figures below were measured on our own workstation, with the GPU and date beside each one. Your scene and settings will differ; these are the reference runs."
       />
       <div className="mt-6 overflow-hidden rounded-cf border border-rule bg-paper-2">
         <table className="block w-full border-collapse text-sm sm:table">
@@ -70,5 +70,21 @@ export function MeasuredFacts({ app, rows, className = "" }: { app: string; rows
         . We will tell you the GPU, the scene and the settings with every figure.
       </p>
     </section>
+  );
+}
+
+/**
+ * The one line that stands in for the table on a page with nothing measured
+ * yet: how to ask for a figure. Sits with the page's questions.
+ */
+export function MeasuredRunLine({ app, className = "" }: { app: string; className?: string }) {
+  return (
+    <p className={`text-[15px] leading-6 text-ink-2 ${className}`}>
+      Want a measured {app} figure before you top up?{" "}
+      <Link href="/request-demo" className="text-ink underline underline-offset-4">
+        Ask for a measured run
+      </Link>
+      . We will tell you the GPU, the scene and the settings with every figure.
+    </p>
   );
 }
