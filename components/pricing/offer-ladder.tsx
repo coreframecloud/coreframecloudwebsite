@@ -1,0 +1,160 @@
+/**
+ * The offer ladder as a compact list (owner, 1 Dec 2026), for the landing
+ * page and /pricing: first top-up, first month of My disk, second top-up,
+ * passes, bulk tiers. Check marks, struck prices and ONE yellow highlight
+ * (the disk's first-month tag), in the page's currency only.
+ *
+ * Every line is drawn from the live rate card (lib/offer-ladder.ts) and drops
+ * out when its block is missing; with nothing to show, nothing renders.
+ * Wording: top-up bonuses are "extra" (never "off"); "off" is only for the
+ * disk's first month and the passes.
+ *
+ * A server component.
+ */
+
+import type { ReactNode } from "react";
+import { formatMoney, type Currency } from "@/lib/money";
+import { introBonus, ladderBulkTiers, ladderDisk, ladderPasses, ladderSecond } from "@/lib/offer-ladder";
+import { publicGpus, shortGpuName, taxWords, type RateCard } from "@/lib/rate-card";
+
+function Check() {
+  return (
+    <span aria-hidden="true" className="mt-[2px] grid h-6 w-6 flex-none place-items-center rounded-full bg-blue text-white">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
+        <path d="M3 8.5l3.2 3L13 4.5" />
+      </svg>
+    </span>
+  );
+}
+
+export function offerLadderLines(card: RateCard | null, cur: Currency): { key: string; main: ReactNode; sub?: ReactNode }[] {
+  const m = (v: number) => formatMoney(v, cur);
+  const lines: { key: string; main: ReactNode; sub?: ReactNode }[] = [];
+
+  const intro = introBonus(card, cur);
+  if (intro) {
+    lines.push({
+      key: "intro",
+      main: (
+        <>
+          First top-up: <b className="font-semibold">{intro.percent}% extra</b> GPU credit{intro.cap ? `, up to ${m(intro.cap)}` : ""}
+        </>
+      ),
+      sub: intro.validityDays ? `The bonus is for GPU hours, to use within ${intro.validityDays} days.` : "The bonus is for GPU hours.",
+    });
+  }
+
+  const disk = ladderDisk(card, cur);
+  const d0 = disk?.options[0];
+  if (disk && d0) {
+    const gpu = publicGpus(card).find((g) => g.slug === disk.gpuSlug);
+    const pct = disk.firstMonthPercent ?? (d0.firstMonth != null ? Math.round((1 - d0.firstMonth / d0.price) * 100) : null);
+    lines.push({
+      key: "disk",
+      main:
+        d0.firstMonth != null ? (
+          <>
+            Your first month of My disk: <s className="text-ink-3">{m(d0.price)}</s> <b className="font-semibold">{m(d0.firstMonth)}</b>
+            {pct ? <span className="ml-2 inline-block rounded-full bg-hl px-2 py-0.5 align-[2px] text-[12px] font-bold text-hl-ink">{pct}% off</span> : null}
+          </>
+        ) : (
+          <>
+            My disk, your own Windows kept between sessions: <b className="font-semibold">{m(d0.price)}</b> a month
+          </>
+        ),
+      sub: `${d0.firstMonth != null ? `Then ${m(d0.price)} a month for ${d0.sizeGb} GB` : `${d0.sizeGb} GB`}${
+        gpu ? ` on the ${shortGpuName(gpu.name)}` : ""
+      }. Your apps and settings stay installed.${d0.firstMonth != null ? " First disk per account." : ""}`,
+    });
+  }
+
+  const second = ladderSecond(card, cur);
+  if (second) {
+    lines.push({
+      key: "second",
+      main: (
+        <>
+          Top up again{second.windowDays ? ` within ${second.windowDays} days` : ""}: <b className="font-semibold">{second.percent}% extra</b>
+          {second.cap ? `, up to ${m(second.cap)}` : ""}
+        </>
+      ),
+      sub: "GPU credit on your second top-up, or the bulk bonus if that is larger.",
+    });
+  }
+
+  for (const p of ladderPasses(card, cur)) {
+    const packs = p.packs.filter((x) => x.pct > 0);
+    if (!packs.length) continue;
+    lines.push({
+      key: `passes-${p.gpu}`,
+      main: (
+        <>
+          Passes on the {p.gpu}: {packs.map((x, i) => (
+            <span key={x.label}>
+              {i > 0 ? ", " : ""}
+              {Math.round(x.hours * 10) / 10} h <b className="font-semibold">{x.pct}% off</b>
+            </span>
+          ))}
+        </>
+      ),
+      sub: "A block of hours paid up front at a lower hourly price.",
+    });
+  }
+
+  const tiers = ladderBulkTiers(card, cur);
+  if (tiers.length) {
+    const lo = tiers[0].percent;
+    const hi = tiers[tiers.length - 1].percent;
+    lines.push({
+      key: "bulk",
+      main: (
+        <>
+          Every top-up from {m(tiers[0].min)} earns <b className="font-semibold whitespace-nowrap">{lo === hi ? `${lo}%` : `${lo}-${hi}%`} extra</b>
+        </>
+      ),
+      sub: tiers.map((t) => `${m(t.min)}: ${t.percent}%`).join(" · "),
+    });
+  }
+  return lines;
+}
+
+export function OfferLadder({
+  card,
+  currency,
+  className = "cf-section px-5 pb-0",
+  inner = "cf-wide",
+  id = "offers",
+}: {
+  card: RateCard | null;
+  currency: Currency;
+  className?: string;
+  inner?: string;
+  id?: string;
+}) {
+  const lines = offerLadderLines(card, currency);
+  if (!lines.length) return null;
+  return (
+    <section id={id} className={`${className} scroll-mt-20`} aria-labelledby={`${id}-title`} data-cf-section="offer-ladder">
+      <div className={inner}>
+        <div className="rounded-[24px] border border-rule bg-paper-2 p-5 sm:p-8">
+          <p className="text-[13px] font-semibold tracking-[0.12em] text-ink-2 uppercase">Offers</p>
+          <h2 id={`${id}-title`} className="cf-section-title mt-3">More credit at every step.</h2>
+          <ul className="mt-6 grid gap-x-8 gap-y-5 md:grid-cols-2">
+            {lines.map((l) => (
+              <li key={l.key} className="flex min-w-0 gap-3">
+                <Check />
+                <div className="min-w-0">
+                  <p className="text-[16px] leading-6 text-ink tabular-nums">{l.main}</p>
+                  {l.sub ? <p className="mt-0.5 text-[14px] leading-5 text-ink-2 tabular-nums">{l.sub}</p> : null}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 text-[13px] leading-5 text-ink-2">
+            The first-top-up bonus and the bulk bonus never stack. Prices {taxWords(currency)}.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -21,6 +21,7 @@ import SignInSecurity from "@/components/account/sign-in-security";
 import MobileNumberCard from "@/components/account/mobile-number-card";
 import MyTeamCard from "@/components/team/my-team-card";
 import PersistentWorkstationCard from "@/components/account/persistent-workstation-card";
+import BuildWorkstationPanel from "@/components/wallet/build-workstation-panel";
 import { LicenceCard, PassesCard, StorageAllowanceCard, useGpuExtras } from "@/components/my-activity/gpu-extras";
 import { apiFetch, forgetLocalSession, isSignedIn, rememberUser, sessionMarker } from "@/lib/session";
 import { trackEvent } from "@/lib/analytics";
@@ -51,6 +52,8 @@ interface WalletData {
   gpu_only_bonus_rupees?: number;
   gpu_only_bonus_expires_at?: string | null;
   bulk_topup_tiers?: BulkTier[];
+  /** Offer ladder (1 Dec 2026): the open second-top-up offer, else null. */
+  second_topup_offer?: { percent?: number | null; cap?: number | null; currency?: string; ends_at?: string; validity_days?: number | null } | null;
   // The Rs 99 Studio starter (13 Oct 2026): the whole wallet, the Studio-only
   // part of it, and whether the starter can still be bought.
   wallet_total_rupees?: number;
@@ -529,6 +532,12 @@ export default function MyActivityPage() {
     if (wallet.paid_access === false) setTopUpOpen(true);
   }, [topUpIfUnpaid, wallet]);
   const [topUpPreset, setTopUpPreset] = useState<number | null>(null);
+  // Build your workstation (offer ladder, 1 Dec 2026): the panel is open, and
+  // the disk size chosen in it for the payment now in the dialog; once that
+  // payment is credited, `diskNext` points the customer to the My disk card.
+  const [builderOpen, setBuilderOpen] = useState(false);
+  const builderDisk = useRef<number | null>(null);
+  const [diskNext, setDiskNext] = useState<number | null>(null);
   // The card picked before sign-up (lib/gpu-start.ts, 10 Nov 2026): ?gpu= on the
   // payment link, or this browser's saved choice. Named in the top-up dialog;
   // after payment the customer goes to /download with it.
@@ -1052,14 +1061,54 @@ export default function MyActivityPage() {
                     : "Top up by card, UPI or netbanking. A GST invoice is issued automatically."}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => openTopUp(null, "add_funds")}
-                className="cf-btn-primary mt-6 w-full sm:w-auto"
-              >
-                Add funds
-              </button>
+              <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => openTopUp(null, "add_funds")}
+                  className="cf-btn-primary w-full sm:w-auto"
+                >
+                  Add funds
+                </button>
+                <button
+                  type="button"
+                  aria-expanded={builderOpen}
+                  aria-controls="build"
+                  onClick={() => {
+                    const open = !builderOpen;
+                    setBuilderOpen(open);
+                    if (open) {
+                      trackEvent("builder_open", { location: "my_activity" });
+                      setTimeout(() => document.getElementById("build")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+                    }
+                  }}
+                  className="cf-btn-secondary w-full sm:w-auto"
+                >
+                  {builderOpen ? "Hide the builder" : "Build your workstation"}
+                </button>
+              </div>
             </div>
+            {builderOpen ? (
+              <section id="build" className="cf-glass scroll-mt-20 p-5 sm:p-6" aria-label="Build your workstation">
+                <BuildWorkstationPanel
+                  card={card}
+                  currency={cur}
+                  wallet={wallet}
+                  introOffer={introOffer}
+                  onPay={(r) => {
+                    builderDisk.current = r.diskGb;
+                    openTopUp(r.amount, "add_funds");
+                  }}
+                />
+              </section>
+            ) : null}
+            {diskNext ? (
+              <div className="cf-glass-inset flex flex-wrap items-center justify-between gap-3 border-l-2! border-l-blue! px-4 py-3">
+                <p className="text-sm leading-6 text-ink">
+                  Paid. Next, set up your {diskNext} GB My disk in the card below; its first month comes from your wallet.
+                </p>
+                <a href="#my-disk" className="cf-btn-primary">Set up My disk</a>
+              </div>
+            ) : null}
           </div>
         ) : (
           /* B2B engineer: the balance is in the tiles (managed by the org admin) */
@@ -1095,7 +1144,13 @@ export default function MyActivityPage() {
             the per-session workstations. Paid from the wallet, so a change here
             re-reads the balance and the ledger. Renders nothing while the API has
             the feature switched off. */}
-        <PersistentWorkstationCard onChanged={() => void refresh()} onHasDisk={setHasDisk} />
+        <PersistentWorkstationCard
+          onChanged={() => {
+            setDiskNext(null);
+            void refresh();
+          }}
+          onHasDisk={setHasDisk}
+        />
 
         {/* Working disk allowance and day / week / month passes
             (gpu-product-1110, items 1 and 5): each only while the API sends
@@ -1216,6 +1271,7 @@ export default function MyActivityPage() {
         onClose={() => {
           setTopUpOpen(false);
           setTopUpPreset(null);
+          builderDisk.current = null;
           // Clear the deep link so a refresh does not reopen the dialog.
           if (
             typeof window !== "undefined" &&
@@ -1227,6 +1283,11 @@ export default function MyActivityPage() {
           void refresh();
         }}
         onCredited={() => {
+          // Paid from the builder with My disk in it: point to the My disk card.
+          if (builderDisk.current) {
+            setDiskNext(builderDisk.current);
+            setBuilderOpen(false);
+          }
           // Paid for a card chosen before sign-up: straight on to Connect, with that card.
           if (chosenGpu) {
             const to = downloadPath(chosenGpu);

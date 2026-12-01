@@ -1,5 +1,6 @@
 /**
- * Day, week and month passes on /pricing (gpu-product-1110, item 5).
+ * Passes on /pricing (gpu-product-1110, item 5; offer ladder, 1 Dec 2026:
+ * the packs are a 20-hour pass, a Week pass and a Month pass, named by the API).
  *
  * Drawn only from the rate card's optional `block_bookings` block, in the
  * page's currency only (owner, 18 Oct 2026: one currency per visitor). No
@@ -19,11 +20,27 @@ export function BlockPasses({ card, currency }: { card: RateCard | null; currenc
   if (!offers.length) return null;
   const terms = card?.block_bookings?.terms ?? [];
 
+  // The heading names the packs the API sends ("A 20-hour pass, a Week pass
+  // and a Month pass."), so a renamed pack never leaves stale copy here.
+  const labels = [...new Set(offers.flatMap((o) => o.packs.map((p) => p.label)))];
+  const article = (l: string) => (/^[aeiou8]/i.test(l) || /^1[18]\b/.test(l) ? "an" : "a");
+  const named = labels.map((l) => `${article(l)} ${l}`);
+  const title = named.length
+    ? `${named.length > 1 ? `${named.slice(0, -1).join(", ")} and ${named[named.length - 1]}` : named[0]}.`
+    : "Passes.";
+  const check = (
+    <span aria-hidden="true" className="mt-[3px] grid h-[18px] w-[18px] flex-none place-items-center rounded-full bg-tint-blue text-blue-ink">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className="h-[11px] w-[11px]">
+        <path d="M3 8.5l3.2 3L13 4.5" />
+      </svg>
+    </span>
+  );
+
   return (
     <section className="cf-section px-5 pt-0" data-cf-section="passes" aria-labelledby="passes-title">
       <div className="cf-wide">
         <p className="text-[13px] font-semibold tracking-[0.12em] text-ink-2 uppercase">Passes</p>
-        <h2 id="passes-title" className="cf-section-title mt-3">Day, week and month passes.</h2>
+        <h2 id="passes-title" className="cf-section-title mt-3">{title.charAt(0).toUpperCase() + title.slice(1)}</h2>
         <p className="cf-section-copy mt-3 max-w-[40rem]">
           A block of hours on one GPU, paid up front at a lower hourly price. Prices {taxWords(currency)}.
         </p>
@@ -38,20 +55,28 @@ export function BlockPasses({ card, currency }: { card: RateCard | null; currenc
               <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {o.packs.map((p) => (
                   <li key={p.key} className="min-w-0 rounded-[16px] border border-rule bg-paper px-4 py-4">
-                    <p className="text-[13px] font-semibold tracking-[0.04em] text-ink-2 uppercase">{p.label}</p>
-                    <p className="mt-2 flex flex-wrap items-baseline gap-x-2">
-                      <span className="text-[24px] leading-none font-semibold text-ink">{formatMoney(p.price, currency)}</span>
+                    <p className="flex items-center justify-between gap-2">
+                      <span className="text-[13px] font-semibold tracking-[0.04em] text-ink-2 uppercase">{p.label}</span>
+                      {p.discount_pct > 0 ? (
+                        <span className="shrink-0 rounded-full border border-ink/15 px-2 py-0.5 text-[12px] font-bold text-ink">{p.discount_pct}% off</span>
+                      ) : null}
+                    </p>
+                    <p className="mt-2 flex flex-wrap items-baseline gap-x-2 tabular-nums">
                       {p.list_price > p.price ? (
                         <s className="text-[14px] text-ink-3">{formatMoney(p.list_price, currency)}</s>
                       ) : null}
+                      <span className="text-[24px] leading-none font-semibold text-ink">{formatMoney(p.price, currency)}</span>
                     </p>
-                    <p className="mt-2 text-[14px] leading-5 text-ink-2">
-                      {passHours(p.hours)} within {windowLabel(p.window_hours)}
-                    </p>
-                    <p className="mt-1 text-[14px] leading-5 text-ink-2">
-                      {effectiveHourly(p, currency)}/hr
-                      {p.discount_pct > 0 ? <span className="font-semibold text-ink"> · save {p.discount_pct}%</span> : null}
-                    </p>
+                    <ul className="mt-3 space-y-1.5 text-[14px] leading-5 text-ink-2">
+                      <li className="flex gap-2">
+                        {check}
+                        <span>{passHours(p.hours)} within {windowLabel(p.window_hours)}</span>
+                      </li>
+                      <li className="flex gap-2 tabular-nums">
+                        {check}
+                        <span>{effectiveHourly(p, currency)}/hr instead of {formatMoney(o.hourly_rate, currency)}</span>
+                      </li>
+                    </ul>
                   </li>
                 ))}
               </ul>

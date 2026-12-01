@@ -8,6 +8,7 @@ import { PayrollBand } from "@/components/home/payroll-band";
 import { Testimonials } from "@/components/home/redesign/testimonials";
 import { OfferingBands, offeringPrices } from "@/components/home/redesign/offerings";
 import type { Currency } from "@/lib/money";
+import { OfferLadder } from "@/components/pricing/offer-ladder";
 import {
   adhocRateValue,
   getRateCard,
@@ -94,6 +95,8 @@ export default async function HomeView({ currency }: { currency: Currency }) {
       <BuiltFor />
       <Testimonials />
       <LatestPosts />
+      {/* The offer ladder (owner, 1 Dec 2026), from the live rate card. */}
+      <OfferLadder card={rateCard} currency={currency} className="cfh-wrap pb-12 sm:pb-16" inner="" />
       <OfferBand adhocRate={adhocRate} intro={intro} currency={currency} />
       {/* Who and when (GEO check 18 Oct 2026, G-DATES / G-BYLINE). */}
       <div className="cf-wide px-5 py-6">

@@ -250,7 +250,7 @@ export default function PersistentWorkstationCard({
   };
 
   return (
-    <section className="cf-glass mt-4 p-5 sm:p-6" aria-labelledby="pw-heading">
+    <section id="my-disk" className="cf-glass mt-4 scroll-mt-20 p-5 sm:p-6" aria-labelledby="pw-heading">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h2 id="pw-heading" className="cf-eyebrow">
           {status.name}

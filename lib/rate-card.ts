@@ -15,6 +15,7 @@
 import { API_BASE } from "@/lib/api-base";
 import { formatMoney, usdRates, type Currency, type UsdRateCard } from "@/lib/money";
 import type { RateCardBlockBookings } from "@/lib/block-bookings";
+import type { OfferLadderApi } from "@/lib/offer-ladder";
 
 const API = API_BASE;
 
@@ -281,6 +282,10 @@ export type RateCard = {
   /** Day, week and month passes (gpu-product-1110, item 5). Sent only while
    *  the API's BLOCK_BOOKINGS_ENABLED is on; absent means no section. */
   block_bookings?: RateCardBlockBookings | null;
+  /** The offer ladder (1 Dec 2026): My disk prices, bulk tiers, second
+   *  top-up terms. Optional: absent on an older API, and the builder then
+   *  hides the disk step and the ladder lines (lib/offer-ladder.ts). */
+  offer_ladder?: OfferLadderApi | null;
 };
 
 /**

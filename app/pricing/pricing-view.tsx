@@ -7,6 +7,9 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { ORG_ID, SITE, breadcrumbList, gpuLadderOffers, regionalOffers } from "@/lib/seo";
 import { GpuLadder } from "@/components/pricing/gpu-ladder";
 import { BlockPasses } from "@/components/pricing/block-passes";
+import { OfferLadder } from "@/components/pricing/offer-ladder";
+import { WorkstationBuilder } from "@/components/pricing/workstation-builder";
+import { builderGpus, firstTopupMin, introBonus, ladderBulkTiers, ladderDisk, topupMax } from "@/lib/offer-ladder";
 import { CFD_PREPROCESS_INR } from "@/lib/cfd-prices";
 import { studioPrices } from "@/lib/studio-prices";
 import { PricingSection } from "@/components/home/pricing-section";
@@ -233,6 +236,9 @@ export default async function PricingView({ currency }: { currency: Currency }) 
         <p className="cf-wide text-[14px] leading-6 text-ink-2">{otherCurrencyLine(currency)}</p>
       </section>
 
+      {/* The offer ladder (owner, 1 Dec 2026): every line from the rate card. */}
+      <OfferLadder card={rateCard} currency={currency} />
+
       <div id="gpu-workstations" className="scroll-mt-20" />
 
       {/* First on the page since 27 Nov 2026 (it sat under the billing meter):
@@ -258,6 +264,28 @@ export default async function PricingView({ currency }: { currency: Currency }) 
           </div>
         </div>
       </section>
+
+      {/* Build your workstation (offer ladder, owner 1 Dec 2026): GPU, hours,
+          My disk, and one yellow Pay that is the sign-up CTA, the same route
+          as Launch above (sign-up, then the payment step with this amount). */}
+      {builderGpus(rateCard, currency).length ? (
+        <section id="build" className="cf-section scroll-mt-20 px-5 pb-0" data-cf-section="builder">
+          <div className="cf-wide">
+            <WorkstationBuilder
+              currency={currency}
+              gpus={builderGpus(rateCard, currency)}
+              disk={ladderDisk(rateCard, currency)}
+              intro={introBonus(rateCard, currency)}
+              second={null}
+              tiers={ladderBulkTiers(rateCard, currency)}
+              minTopup={firstTopupMin(rateCard, currency)}
+              maxTopup={topupMax(rateCard, currency)}
+              where="pricing_builder"
+              payWord="Sign up and pay"
+            />
+          </div>
+        </section>
+      ) : null}
 
       {/* The billing idea as motion, not a paragraph: a session meter at the
           live rate, the two rates side by side, and a generated scene. */}

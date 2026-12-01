@@ -218,3 +218,13 @@
   .cf-reveal, .cf-reveal.cf-stagger > * { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; }
   .cfx-hl { background-size: 100% 100% !important; }
 }
+
+/* ── Price builder (offer ladder, 1 Dec 2026): a new receipt line slides in,
+   the total bumps as it rolls. Nothing moves under reduced motion. ── */
+@keyframes cf-line-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@keyframes cf-total-bump { from { opacity: 0.55; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+.cf-line-in { animation: cf-line-in 0.35s ease-out; }
+.cf-total-bump { animation: cf-total-bump 0.35s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .cf-line-in, .cf-total-bump { animation: none; }
+}

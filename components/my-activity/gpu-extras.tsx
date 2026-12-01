@@ -224,7 +224,7 @@ export function PassesCard({
 
   return (
     <section id="passes" className="cf-glass scroll-mt-20 p-5 sm:p-6" aria-labelledby="passes-heading">
-      <h2 id="passes-heading" className="cf-eyebrow">Day, week and month passes</h2>
+      <h2 id="passes-heading" className="cf-eyebrow">Passes</h2>
 
       {active.length ? (
         <ul className="mt-4 space-y-2">
