@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { flush as flushWebEvents } from "@/lib/web-events";
+import { useSignedIn } from "@/lib/use-signed-in";
 
 /**
  * The one button on a paid landing page (/go/*), carrying the page's own
@@ -48,10 +49,20 @@ export function KeepQueryLink({
     () => window.location.search,
     () => "",
   );
+  // A signed-in visitor on an ad page already has an account: the sign-up
+  // button becomes the way to their own page (1 Dec 2026). null = not known yet.
+  const signedIn = useSignedIn();
+  if (signedIn && href === "/signup") {
+    return (
+      <a href="/my-activity" className={className} data-cf-cta={cta ? `${cta}_signed_in` : undefined} onClick={() => { trackEvent(event, { link_url: "/my-activity" }); flushWebEvents(); }}>
+        Open My Activity <span aria-hidden>→</span>
+      </a>
+    );
+  }
   return (
     <a
       href={withQuery(href, search)}
-      className={className}
+      className={`${className ?? ""} ${signedIn === null && href === "/signup" ? "cf-auth-pending" : ""}`}
       data-cf-cta={cta}
       onClick={() => { trackEvent(event, { link_url: href }); flushWebEvents(); }}
     >

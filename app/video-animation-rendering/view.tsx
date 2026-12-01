@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AccountLink } from "@/components/ui/account-link";
 import Image from "next/image";
 import Link from "next/link";
 import { ViewContent } from "@/components/analytics/view-content";
@@ -410,9 +411,9 @@ export default async function VideoView({ currency }: { currency: Currency }) {
             <FaqList items={faqs} heading className="mt-6" />
             <p className="mt-8 text-[14.5px] leading-6 text-ink-2">
               Ready to try one project?{" "}
-              <Link href="/signup" className="text-ink underline underline-offset-4">
+              <AccountLink className="text-ink underline underline-offset-4">
                 Create an account
-              </Link>
+              </AccountLink>
               .
             </p>
           </div>

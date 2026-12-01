@@ -1,4 +1,5 @@
 import type { Currency } from "@/lib/money";
+import { AccountLink } from "@/components/ui/account-link";
 import { BillingPoints } from "@/components/pricing/billing-points";
 import { StreamDiagram } from "@/components/visuals/diagrams";
 import { PageByline } from "@/components/seo/page-byline";
@@ -218,9 +219,9 @@ export default async function WorkstationVsFarmView({ currency }: { currency: Cu
               workstation and see how it behaves. That tells you more than any
               comparison page can.
             </p>
-            <Link href="/signup" className="cf-btn-primary mt-6">
+            <AccountLink className="cf-btn-primary mt-6">
               Get started
-            </Link>
+            </AccountLink>
           </section>
 
           <nav className="mt-14 border-t border-rule pt-8">

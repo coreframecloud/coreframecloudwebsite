@@ -1,4 +1,5 @@
 import { formatMoney, type Currency } from "@/lib/money";
+import { AccountLink } from "@/components/ui/account-link";
 import { PageByline } from "@/components/seo/page-byline";
 import { GenImage } from "@/components/visuals/media";
 import type { Metadata } from "next";
@@ -408,9 +409,9 @@ export default async function VsIrenderView({ currency }: { currency: Currency }
               />
             </div>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-              <Link href="/login" className="cf-btn-primary">
+              <AccountLink href="/login" className="cf-btn-primary">
                 {intro ? `Get started: ${introPrice(intro)} for ${hoursLabel(intro.hours)}` : "Create an account"}
-              </Link>
+              </AccountLink>
               <Link href="/d5-render-vs-local-gpu" className="cf-btn-secondary">
                 Or compare against buying a machine
               </Link>

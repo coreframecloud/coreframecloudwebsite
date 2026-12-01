@@ -1,4 +1,5 @@
 import { GenImage } from "@/components/visuals/media";
+import { AccountLink } from "@/components/ui/account-link";
 import { PageByline } from "@/components/seo/page-byline";
 import { StreamDiagram } from "@/components/visuals/diagrams";
 import type { Metadata } from "next";
@@ -467,9 +468,9 @@ export default async function AboutView({ currency }: { currency: Currency }) {
               <li>We won&rsquo;t guess how fast your scenes will render.</li>
               <li>Bring the heaviest file you have and run it on one of our machines.</li>
             </ul>
-            <Link href="/signup" className="cf-btn-primary mt-6 min-h-[44px]">
+            <AccountLink className="cf-btn-primary mt-6 min-h-[44px]">
               Get started
-            </Link>
+            </AccountLink>
           </section>
         </div>
       </main>

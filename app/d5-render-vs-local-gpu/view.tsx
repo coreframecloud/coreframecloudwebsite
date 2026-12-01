@@ -1,4 +1,5 @@
 import type { Currency } from "@/lib/money";
+import { AccountLink } from "@/components/ui/account-link";
 import { VramDiagram } from "@/components/visuals/diagrams";
 import { PageByline } from "@/components/seo/page-byline";
 import { GenImage } from "@/components/visuals/media";
@@ -328,9 +329,9 @@ export default async function D5VsLocalView({ currency }: { currency: Currency }
                 Load the project that eats your afternoon and see how a rented
                 workstation handles it before you decide either way.
               </p>
-              <Link href="/signup" className="cf-btn-primary mt-6 w-full sm:w-auto min-h-[44px]">
+              <AccountLink className="cf-btn-primary mt-6 w-full sm:w-auto min-h-[44px]">
                 {intro ? "Get started" : "Create an account"}
-              </Link>
+              </AccountLink>
             </div>
           </div>
         </section>

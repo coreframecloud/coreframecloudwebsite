@@ -1839,3 +1839,9 @@ html.cf-consent-open { overflow: hidden; }
   .cf-shot:hover .cf-shot-frame, .cf-shot:hover .cf-shot-frame img, .cf-shot:active .cf-shot-frame { transform: none; }
   .cf-lb-img { animation: cf-lb-in 150ms ease; }
 }
+
+/* An account-dependent call to action before the browser knows whether the
+   visitor is signed in (components/ui/account-link.tsx, 1 Dec 2026): in the
+   HTML, taking its space, not shown. The root layout's noscript rule shows
+   it where scripts never run. */
+.cf-auth-pending { visibility: hidden; }

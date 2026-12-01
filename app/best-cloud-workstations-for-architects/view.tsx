@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AccountLink } from "@/components/ui/account-link";
 import Link from "next/link";
 import type { Currency } from "@/lib/money";
 import { PageByline } from "@/components/seo/page-byline";
@@ -273,9 +274,9 @@ export default async function CloudWorkstationsRoundupView({ currency }: { curre
           <section className="mt-14 rounded-cf border border-rule p-6">
             <h2 className="cf-section-title">Try the first kind on your own project.</h2>
             <p className="mt-3 leading-7 text-ink-2">Open the scene your laptop struggles with and judge it yourself.</p>
-            <Link href="/signup" className="cf-btn-primary mt-6">
+            <AccountLink className="cf-btn-primary mt-6">
               Get started
-            </Link>
+            </AccountLink>
           </section>
 
           <nav className="mt-14 border-t border-rule pt-8">
