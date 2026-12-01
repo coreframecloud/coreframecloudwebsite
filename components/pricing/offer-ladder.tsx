@@ -14,7 +14,7 @@
 
 import type { ReactNode } from "react";
 import { formatMoney, type Currency } from "@/lib/money";
-import { introBonus, ladderBulkTiers, ladderDisk, ladderPasses, ladderSecond } from "@/lib/offer-ladder";
+import { introBonus, ladderBulkTiers, ladderDisk, ladderLoyalty, ladderPasses, ladderSecond } from "@/lib/offer-ladder";
 import { publicGpus, shortGpuName, taxWords, type RateCard } from "@/lib/rate-card";
 
 function Check() {
@@ -113,6 +113,20 @@ export function offerLadderLines(card: RateCard | null, cur: Currency): { key: s
         </>
       ),
       sub: tiers.map((t) => `${m(t.min)}: ${t.percent}%`).join(" · "),
+    });
+  }
+
+  const loyal = ladderLoyalty(card, cur);
+  if (loyal && disk) {
+    const gpu = publicGpus(card).find((g) => g.slug === disk.gpuSlug);
+    lines.push({
+      key: "loyalty",
+      main: (
+        <>
+          Loyal customers: <b className="font-semibold">+{loyal.bonusGb} GB on My disk, free</b>, once you have paid {m(loyal.minPaid)} in total
+        </>
+      ),
+      sub: `Added automatically the next time your disk${gpu ? ` on the ${shortGpuName(gpu.name)}` : ""} is not in use. Your monthly price stays the same.`,
     });
   }
   return lines;

@@ -37,6 +37,8 @@ export type LadderDiskOptionApi = {
 export type LadderTierApi = { min?: number; min_rupees?: number; percent: number; bonus?: number; bonus_rupees?: number };
 
 export type OfferLadderApi = {
+  /** Loyalty perk (1 Dec 2026): +bonus_gb on the RTX 5080 My disk after min_paid lifetime; null while off. */
+  loyalty?: { bonus_gb?: number | null; min_paid?: { INR?: number | null; USD?: number | null } | null } | null;
   disk?: {
     gpu_slug?: string | null;
     first_month_percent?: number | null;
@@ -129,6 +131,15 @@ export function ladderSecond(card: RateCard | null | undefined, cur: Currency): 
   if (!s || pct == null || pct <= 0) return null;
   const cap = num(s.cap?.[cur]);
   return { percent: pct, cap: cap != null && cap > 0 ? cap : null, windowDays: num(s.window_days), validityDays: num(s.validity_days) };
+}
+
+/** The loyalty perk in `cur`, or null while it is off. */
+export function ladderLoyalty(card: RateCard | null | undefined, cur: Currency): { bonusGb: number; minPaid: number } | null {
+  const l = ladderOf(card)?.loyalty;
+  const gb = num(l?.bonus_gb);
+  const min = num(l?.min_paid?.[cur]);
+  if (!l || gb == null || gb <= 0 || min == null || min <= 0) return null;
+  return { bonusGb: gb, minPaid: min };
 }
 
 /** The bonus percent that a top-up of `amount` reaches on the bulk ladder (0 below the first tier). */
