@@ -84,8 +84,9 @@ export function storageShort(t: StorageTerms): string {
  */
 export function storageRetention(_t?: StorageTerms): string {
   return (
-    "Your project files stay on your drive between sessions. We do not delete " +
-    "them on a timer - they are kept while your account is active."
+    "Your project files stay on your drive between sessions. They are kept until " +
+    "30 days after your last top-up (on a package, 10 days after it ends), and any " +
+    "top-up extends that. We email you 7 days and 1 day before."
   );
 }
 

@@ -235,7 +235,7 @@ function rentalFaqs(card: RateCard | null, currency: Currency): { q: string; a: 
     },
     {
       q: "Where do my files live, and do they stay?",
-      a: `In your own file storage in India: ${st.paidGb} GB on a paid account, kept between sessions.${scratch ? ` Each session also has a ${scratch} GB scratch drive, which is cleared when the session ends.` : ""} Save to your storage, not to the desktop.`,
+      a: `In your own file storage in India: ${st.paidGb} GB on a paid account, kept between sessions and until 30 days after your last top-up.${scratch ? ` Each session also has a ${scratch} GB scratch drive, which is cleared when the session ends.` : ""} Save to your storage, not to the desktop.`,
     },
     {
       q: "Do I need to install anything? Does it work on a Mac?",

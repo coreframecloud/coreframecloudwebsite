@@ -220,7 +220,7 @@ export default async function LumionView({ currency }: { currency: Currency }) {
             <PricingCards
               card={card}
               currency={currency}
-              adhocNote={`${storage.paidGb} GB of persistent storage included, kept while your account is active. Session scratch is cleared when the session ends.`}
+              adhocNote={`${storage.paidGb} GB of persistent storage included, kept until 30 days after your last top-up. Session scratch is cleared when the session ends.`}
             />
             <div className="cf-note mt-8">
               <p className="cf-section-copy">

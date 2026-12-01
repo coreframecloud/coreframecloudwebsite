@@ -157,7 +157,7 @@ export default async function ArchitectsView({ currency }: { currency: Currency 
       price: adhocRateHourly(card, currency) ?? "—",
       note:
         `${billingSentence(card, currency)} No commitment. ${storage.paidGb} GB of persistent storage included, ` +
-        "kept while your account is active. Session scratch is cleared at session end, so " +
+        "kept until 30 days after your last top-up. Session scratch is cleared at session end, so " +
         "download outputs first.",
       cta: "Get started",
       href: "/signup",

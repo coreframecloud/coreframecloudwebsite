@@ -385,8 +385,8 @@ function UsageCards({ wallet }: { wallet: WalletData | null }) {
           <span className="mt-0.5 text-sm text-blue" aria-hidden="true">↻</span>
           <p className="text-xs leading-5 text-ink-2">
             <b className="text-ink">Your files stay put.</b> Everything on your drive is
-            kept between sessions while your account is active. We do not clear it on a timer,
-            and we will always tell you before anything changes.
+            kept until 30 days after your last top-up (on a package, 10 days after it ends).
+            Any top-up extends it, and we email you 7 days and 1 day before.
           </p>
         </div>
         <p className="mt-2 text-xs text-ink-3">

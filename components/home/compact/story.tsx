@@ -87,7 +87,7 @@ export function ReelAndFacts({
   const facts: { k: string; v: string }[] = [
     ...(data?.gpus ?? []).map((g) => ({ k: g.name, v: `${g.spec} · ${g.cpu}` })),
     { k: "Installed", v: "Unreal Engine, D5 Render, Blender, Twinmotion" },
-    { k: "Your files", v: `${storage.paidGb} GB of storage, kept between sessions` },
+    { k: "Your files", v: `${storage.paidGb} GB of storage, kept 30 days after your last top-up` },
     ...(d0
       ? [{ k: "My disk", v: `Keep your own Windows, from ${formatMoney(d0.price, currency)} a month${diskGpu ? ` (${diskGpu.name})` : ""}` }]
       : []),

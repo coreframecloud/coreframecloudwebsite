@@ -199,7 +199,7 @@ export default function PrivacyPolicyPage() {
           </Section>
 
           <Section title="10. Customer data responsibility">
-            <p>We keep your files while your account is active, but no storage is immune to failure. Please keep your own backups of important project files and results. Anything saved only on a workstation, outside your persistent drive, is wiped at the end of the session.</p>
+            <p>We keep your files until 30 days after your last top-up (or 10 days after a package ends), and we email you before they are deleted, but no storage is immune to failure. Please keep your own backups of important project files and results. Anything saved only on a workstation, outside your persistent drive, is wiped at the end of the session.</p>
           </Section>
 
           <Section title="11. Changes to this policy">
