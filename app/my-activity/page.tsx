@@ -84,6 +84,10 @@ interface WalletData {
   storage_dunning_stage?: string;
   storage_paid_cap_gb: number;
   storage_paid_unlocked: boolean;
+  /** 1 Dec 2026 (owner: no free storage): true = no drive until the first paid
+   *  top-up. Absent on an older control plane. */
+  storage_starts_on_topup?: boolean;
+  storage_status_text?: string | null;
   storage_retention_days: number;
   storage_retention_active_minutes: number;
   // Paid-first onboarding (10 Oct 2026). Optional: an older control plane
@@ -139,12 +143,24 @@ function FilesCard({ wallet }: { wallet: WalletData | null }) {
   const quotaGb =
     wallet.storage_quota_gb ||
     (wallet.storage_quota_bytes ? Math.round(wallet.storage_quota_bytes / 1024 ** 3) : 0);
-  const capGb = wallet.storage_paid_cap_gb || quotaGb || 0;
   const used = wallet.storage_used_bytes ?? 0;
   const frac = quotaGb > 0 ? Math.min(1, used / (quotaGb * 1024 ** 3)) : 0;
   const kept =
     wallet.files_kept_text ||
     "Kept until 30 days after your last top-up (10 days after a package ends). Any top-up extends it.";
+
+  // No free storage (owner, 1 Dec 2026): an unpaid account has no drive yet, so
+  // no ring, no quota and no "where to save" pointers - one line only.
+  if (wallet.storage_starts_on_topup) {
+    return (
+      <section id="where-work-is-saved" className="cf-glass scroll-mt-24 p-5 sm:p-6" aria-labelledby="files-heading" data-cf-section="files">
+        <h2 id="files-heading" className="font-heading text-[22px] leading-7 font-medium text-ink">Your files</h2>
+        <p className="mt-3 text-[14px] leading-6 text-ink" data-cf-storage="starts-on-topup">
+          {wallet.storage_paid_cap_gb || 50} GB of storage starts with your first top-up.
+        </p>
+      </section>
+    );
+  }
 
   return (
     <section id="where-work-is-saved" className="cf-glass scroll-mt-24 p-5 sm:p-6" aria-labelledby="files-heading" data-cf-section="files">
@@ -182,8 +198,7 @@ function FilesCard({ wallet }: { wallet: WalletData | null }) {
               {Math.round(frac * 100)}% used · {Math.max(0, quotaGb - used / 1024 ** 3).toFixed(1)} GB free
             </p>
           ) : null}
-          {/* Only where the 50 GB allowance applies (a paid account); an unpaid
-              account's drive is the smaller trial size and cannot go above it. */}
+          {/* Only where the 50 GB allowance applies (a paid account). */}
           {wallet.storage_paid_unlocked || wallet.paid_access ? (
             <p className="mt-2 text-[13px] leading-5 text-ink-2">
               Above your {wallet.storage_allowance_gb ?? 50} GB allowance, storage is charged pro rata from your wallet
@@ -193,9 +208,6 @@ function FilesCard({ wallet }: { wallet: WalletData | null }) {
         </div>
       </div>
       <p className="mt-3 text-[14px] leading-6 text-ink">{kept}</p>
-      {!wallet.storage_paid_unlocked && capGb > 0 && wallet.paid_access === false ? (
-        <p className="text-[13px] leading-5 text-ink-3">{capGb} GB unlocks with your first top-up.</p>
-      ) : null}
 
       {/* The standing daily charge, shown before it has taken anything. */}
       {(wallet.storage_daily_charge_rupees ?? 0) > 0 && (

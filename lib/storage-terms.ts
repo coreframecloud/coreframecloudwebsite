@@ -29,7 +29,8 @@ import type { RateCard } from "@/lib/rate-card";
  * true if the fetch fails, rather than rendering nothing.
  */
 export type StorageTerms = {
-  /** Legacy trial allowance. Not shown anywhere since paid-first onboarding. */
+  /** Legacy trial allowance. Always 0 since 1 Dec 2026 (owner: no free
+   *  storage; the drive starts with the first paid top-up). Kept for the type. */
   trialGb: number;
   paidGb: number;
   retentionDays: number;
@@ -38,7 +39,7 @@ export type StorageTerms = {
 };
 
 export const STORAGE: StorageTerms = {
-  trialGb: 20,
+  trialGb: 0,
   paidGb: 50,
   retentionDays: 30,
   activeMinutes: 60,
@@ -56,7 +57,7 @@ export function storageTerms(card: RateCard | null): StorageTerms {
   const b = card?.b2c_storage;
   if (!b) return STORAGE;
   return {
-    trialGb: b.trial_gb || STORAGE.trialGb,
+    trialGb: 0, // no free storage (owner, 1 Dec 2026), whatever an older API says
     paidGb: b.paid_gb || STORAGE.paidGb,
     retentionDays: b.retention_days || STORAGE.retentionDays,
     activeMinutes: b.retention_active_minutes || STORAGE.activeMinutes,
@@ -64,7 +65,8 @@ export function storageTerms(card: RateCard | null): StorageTerms {
 }
 
 /** "50 GB persistent storage included" — from live terms. Trial storage went
- *  with the free trial (10 Oct 2026); every account now has paid. */
+ *  with the free trial (10 Oct 2026); since 1 Dec 2026 the drive starts with the
+ *  first paid top-up, so nothing here may say an account gets it for free. */
 export function storageShort(t: StorageTerms): string {
   return `${t.paidGb} GB persistent storage included`;
 }
@@ -125,7 +127,7 @@ export function storageBillingShort(t: StorageBilling): string {
   return t.active
     ? `${t.allowanceGb} GB included. Above that, Rs ${t.ratePerTbMonth}/TB/month, ` +
       `charged daily from your wallet. Delete what you don't need and it stops the same day.`
-    : `${t.allowanceGb} GB included with every account.`;
+    : `${t.allowanceGb} GB included from your first top-up.`;
 }
 
 /**
@@ -139,11 +141,11 @@ export function storageBillingShort(t: StorageBilling): string {
 export function storageBillingTerms(t: StorageBilling): string[] {
   if (!t.active) {
     return [
-      `Every account includes ${t.allowanceGb} GB of persistent storage.`,
+      `${t.allowanceGb} GB of persistent storage is included from your first top-up.`,
     ];
   }
   return [
-    `Every account includes ${t.allowanceGb} GB of persistent storage. ` +
+    `${t.allowanceGb} GB of persistent storage is included from your first top-up. ` +
       `That ${t.allowanceGb} GB is yours whatever else happens on the account.`,
     `Storage above ${t.allowanceGb} GB costs Rs ${t.ratePerTbMonth} per TB per month, ` +
       `charged once a day from your wallet for that day only. Bring your storage back ` +

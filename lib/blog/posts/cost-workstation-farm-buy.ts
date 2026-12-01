@@ -185,7 +185,7 @@ export const costWorkstationFarmBuy: BlogPost = {
         items: [
           "Software licences. You need your own licence for commercial tools on your own PC and on a rented workstation. Farms differ on whether renderer licences are included in their rate, so check before comparing.",
           "Upload time. A big project travels over your own connection to a farm or a cloud drive. Plan it before the deadline, not during it.",
-          `Storage. ${ctx.storageGb} GB of persistent project storage comes with every Coreframe account; check what your farm keeps and for how long.`,
+          `Storage. ${ctx.storageGb} GB of persistent project storage comes with every Coreframe account once you have topped up; check what your farm keeps and for how long.`,
           ...(ctx.currency === "USD"
             ? []
             : ["GST. Our prices include it and every top-up gets a GST invoice. If your practice is GST-registered, ask your accountant about claiming it as input credit; the same goes for a hardware purchase."]),

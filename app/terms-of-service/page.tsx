@@ -105,7 +105,7 @@ const parts: Part[] = [
       "What happens to your files:",
       {
         list: [
-          "Your persistent drive keeps your project files between sessions, tied to your account. Every account includes 50 GB. If you need more, ask us. We will tell you the price, and give you at least 30 days' notice, before we start charging for storage above the included amount.",
+          "Your persistent drive keeps your project files between sessions, tied to your account. Your drive starts with your first paid top-up and includes 50 GB. If you need more, ask us. We will tell you the price, and give you at least 30 days' notice, before we start charging for storage above the included amount.",
           "Everything else on the machine is temporary. At the end of every session, the workstation is wiped and restored to a clean image, including the desktop, downloads, scratch drive, caches and any software you installed yourself. Save your work to your persistent drive before you end a session.",
           "Keep your own backups of anything important. We look after storage carefully, but no storage is immune to failure.",
         ],

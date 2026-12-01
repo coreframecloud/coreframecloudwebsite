@@ -175,7 +175,7 @@ export const runComfyuiFluxWithoutAPowerfulPc: BlogPost = {
         type: "ul",
         items: [
           "A persistent disk, on the RTX 5080. It keeps your own Windows disk between sessions, so ComfyUI, your custom nodes and your models are all there when you start again. Set it up in the Connect app: open Disk in the menu and pick a size.",
-          `Your project drive (N:), which every account has and which persists between sessions (${ctx.storageGb} GB is included). It suits workflows, outputs and a few models. It's a network drive, so loading very large model files from it can be slower than from a local disk.`,
+          `Your project drive (N:), which persists between sessions (${ctx.storageGb} GB is included from your first top-up). It suits workflows, outputs and a few models. It's a network drive, so loading very large model files from it can be slower than from a local disk.`,
         ],
       },
       {
