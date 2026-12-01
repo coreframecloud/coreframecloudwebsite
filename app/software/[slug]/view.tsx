@@ -18,28 +18,28 @@ import {
   introOfferFor,
   ladderRanges,
   pricingFaqAnswer,
-  worldwidePriceFaq,
-  storageSpec,
   type RateCard,
   introPrice,
 } from "@/lib/rate-card";
-import { GpuLadder } from "@/components/pricing/gpu-ladder";
 import { PayBuilder } from "@/components/pricing/pay-builder";
 import { OfferLadder } from "@/components/pricing/offer-ladder";
 import { LicenceNotice } from "@/components/licence/licence-notice";
 import type { Currency } from "@/lib/money";
-import { NODE } from "@/lib/node-spec";
-import { LastUpdated, SpecTable } from "@/components/gpu/spec-table";
+import { CARD_FACTS, NODE } from "@/lib/node-spec";
+import { ladderDisk, visitorBuilderData } from "@/lib/offer-ladder";
+import { storageTerms } from "@/lib/storage-terms";
+import { BANDWIDTH_SENTENCE } from "@/lib/streaming-terms";
+import { formatMoney } from "@/lib/money";
+import { LastUpdated } from "@/components/gpu/spec-table";
 import { SOFTWARE_CONTENT_DATE } from "@/lib/page-dates";
 import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumbList, faqPage, OG_IMAGE, softwareServiceLd } from "@/lib/seo";
 import { MeasuredFacts } from "@/components/gpu/measured-facts";
 import { softwareFacts } from "@/lib/software-facts";
-import { billingSentence, introBonusPhrase } from "@/lib/rate-card";
+import { billingSentence, introBonusPhrase, introMoreGpusNote, withArticle } from "@/lib/rate-card";
 import { GpuCineBand } from "@/components/gpu-cine-band";
 import { GPU_HEROES } from "@/lib/gpu-heroes";
 import { Pointers, ReadMore, type Pointer } from "@/components/visuals/pointers";
-import { MemoryLadder } from "@/components/visuals/gpu-infographics";
 import { softwareStart } from "@/lib/software-start";
 import { SoftwareFitPanel, SoftwarePickSection, SoftwareStartHero } from "@/components/software/software-start";
 import { FaqList } from "@/components/ui/faq-list";
@@ -157,7 +157,7 @@ function rentalAnswer(card: RateCard | null, currency: Currency): string | null 
   const from = many ? "from " : "";
   return [
     intro
-      ? `Your first ${introPrice(intro)} top-up buys ${hoursLabel(intro.hours)} of ${many ? `a ${gpu?.name ?? "GPU"} workstation running ${NODE.os}` : machine}${introBonusPhrase(intro) ? `, because new customers get ${introBonusPhrase(intro)}` : ""}. After that it is ${from}${r.rate} an hour ${r.tax}${billed}.`
+      ? `Your first ${introPrice(intro)} top-up buys ${hoursLabel(intro.hours)}${intro.gpuName ? ` on ${withArticle(intro.gpuName)}` : ""}${introMoreGpusNote(intro)}${introBonusPhrase(intro) ? `, because new customers get ${introBonusPhrase(intro)}` : ""}. After that it is ${from}${r.rate} an hour ${r.tax}${billed}.`
       : `${machine.charAt(0).toUpperCase()}${machine.slice(1)} costs ${from}${r.rate} an hour, ${r.tax}${billed}.`,
     `Hosted in ${NODE.location}, streamed to your laptop with the Coreframe Connect app.`,
   ].join(" ");
@@ -192,15 +192,68 @@ function rentalPointers(card: RateCard | null, currency: Currency, priceInHero =
   ];
 }
 
-/** The fixed facts of every node; the GPU rows and prices are the ladder
- *  (<GpuLadder/>, from the rate card; owner, 21 Oct 2026). */
-function specRows(card: RateCard | null): [string, string][] {
-  const gpu = cheapestGpu(card);
-  return [
-    ["Storage", gpu ? `${storageSpec(gpu.storage_gb)} NVMe` : NODE.disk],
-    ["Operating system", NODE.osShort],
-    ["Location", NODE.locationShort],
+/**
+ * The GPU workstations page's questions (owner, 1 Dec 2026: "keep only
+ * questions customers actually ask"). Eight, each answered from the machines'
+ * own facts: the rate card (prices, VRAM, RAM, vCPU, system disk, storage,
+ * My disk), CPU_MODELS and CARD_FACTS (CPU name, Windows edition, the A4000's
+ * scratch drive), and the streaming figures the site already publishes. A
+ * figure the card does not carry drops its sentence. The search-phrased
+ * questions this page had ("Where can I rent a GPU workstation in India?")
+ * and the worldwide-price question no longer show on the page or in its
+ * FAQPage data (they remain in lib/software-pages.ts).
+ */
+function rentalFaqs(card: RateCard | null, currency: Currency): { q: string; a: string }[] {
+  const m = (v: number) => formatMoney(v, currency);
+  const r = liveRate(card, currency);
+  const many = (ladderRanges(card)?.count ?? 0) > 1;
+  const gpus = visitorBuilderData(card, currency)?.gpus ?? [];
+  const st = storageTerms(card);
+  const scratch = card?.b2c_storage?.scratch_gb;
+  const disk = ladderDisk(card, currency);
+  const diskGpu = disk ? gpus.find((g) => g.slug === disk.gpuSlug) : null;
+  const diskPct = disk?.firstMonthPercent ?? null;
+  const diskSizes = disk?.options.map((o) => `${o.sizeGb} GB for ${m(o.price)} a month`).join(" or ");
+  const specs = gpus
+    .map((g) => {
+      const f = CARD_FACTS[g.slug];
+      return `${g.name}: ${g.spec.replace(" · ", ", ")}, ${g.cpu}${f ? `, ${f.os}` : ""}, a ${g.disk} system disk${f?.extra ? ` and ${f.extra}` : ""}.`;
+    })
+    .join(" ");
+  const out: { q: string; a: string }[] = [
+    {
+      q: "Is it a render farm, or do I get a full desktop?",
+      a: "A full desktop. Each workstation is a Windows PC with a dedicated NVIDIA RTX GPU, streamed to your own computer through the Coreframe Connect app. You open your own applications, work in the viewport and render, as you would at your desk. A render farm takes a finished file and sends back images; this is the whole machine.",
+    },
+    {
+      q: "How am I billed?",
+      a: `${r ? `${many ? "From " : ""}${r.rate} an hour, ${r.tax}. ` : ""}${billingSentence(card, currency)} You add money to your wallet and sessions draw from it; there is no subscription.`,
+    },
+    {
+      q: "What internet do I need?",
+      a: `${BANDWIDTH_SENTENCE} A stable connection matters as much as speed.`,
+    },
+    {
+      q: "Where do my files live, and do they stay?",
+      a: `In your own file storage in India: ${st.paidGb} GB on a paid account, kept between sessions.${scratch ? ` Each session also has a ${scratch} GB scratch drive, which is cleared when the session ends.` : ""} Save to your storage, not to the desktop.`,
+    },
+    {
+      q: "Do I need to install anything? Does it work on a Mac?",
+      a: "One app, Coreframe Connect, for Windows or Mac. Download it after signing up, sign in with the same email and start a workstation from inside it.",
+    },
+    {
+      q: "Can I install my own software?",
+      a: `Yes, during a session. A one-time workstation is reset when the session ends, so what you installed is gone the next time.${diskGpu ? ` With My disk on the ${diskGpu.name} your own Windows, apps and settings stay installed.` : ""} Commercial software runs on your own licence.`,
+    },
   ];
+  if (specs) out.push({ q: "What GPU, CPU and RAM do I get?", a: `${specs} One customer per GPU: the whole card is yours for the session.` });
+  if (disk && diskGpu && diskSizes) {
+    out.push({
+      q: "Can I keep my setup between sessions?",
+      a: `Yes, with My disk on the ${diskGpu.name}: your own Windows disk, kept between sessions, ${diskSizes}${diskPct ? `, with ${diskPct}% off the first month of your first disk` : ""}. It is not offered on other cards.`,
+    });
+  }
+  return out;
 }
 
 export default async function SoftwareView({ slug, currency }: { slug: string; currency: Currency }) {
@@ -220,7 +273,6 @@ export default async function SoftwareView({ slug, currency }: { slug: string; c
   // the page data, and are dropped (not blanked) when it is unreachable.
   const card = await getRateCard();
   const priceAnswer = pricingFaqAnswer(card, currency);
-  const worldwide = worldwidePriceFaq(card, currency);
   const intro = introOfferFaq(card, currency);
   // Price first, one action, account at Start (owner, 10-11 Nov 2026).
   const start = softwareStart(page.slug, card, currency);
@@ -232,14 +284,17 @@ export default async function SoftwareView({ slug, currency }: { slug: string; c
           a: `For ${start.fit.app} we recommend the ${start.rec.name} with ${start.rec.vram} GB of VRAM. ${start.fit.gpu.why} Every card on the price list runs it; you pick the card when you start.`,
         }
       : null;
-  const faqs = [
-    ...page.faqs,
-    ...(gpuFaq && !page.faqs.some((f) => /(what|which) gpu|need a gpu/i.test(f.q)) ? [gpuFaq] : []),
-    ...(priceAnswer ? [{ q: "How much does a Coreframe workstation cost?", a: priceAnswer }] : []),
-    // AEO plan A12 (6 Nov 2026): the worldwide answer, in this copy's currency only.
-    ...(worldwide ? [worldwide] : []),
-    ...(intro ? [intro] : []),
-  ];
+  // Pricing in other countries and currencies is not asked on these pages
+  // (owner, 1 Dec 2026); the worldwide-price question stays on /pricing only.
+  const faqs =
+    page.livePrice === "answer"
+      ? rentalFaqs(card, currency)
+      : [
+          ...page.faqs,
+          ...(gpuFaq && !page.faqs.some((f) => /(what|which) gpu|need a gpu/i.test(f.q)) ? [gpuFaq] : []),
+          ...(priceAnswer ? [{ q: "How much does a Coreframe workstation cost?", a: priceAnswer }] : []),
+          ...(intro ? [intro] : []),
+        ];
 
   const answer = page.livePrice === "answer" ? rentalAnswer(card, currency) : null;
   // The GPU rental page (the nav's "GPU workstations"): pointers + bubbles.
@@ -308,21 +363,9 @@ export default async function SoftwareView({ slug, currency }: { slug: string; c
               />
             </div>
           ) : null}
-          <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-10">
-            <MemoryLadder card={card} />
-            <div className="min-w-0">
-              <GpuLadder card={card} currency={currency} compact {...(start.builder ? { choose: true } : { launch: { location: "gpu_page_ladder" } })} licence="full" />
-              <details className="group mt-4 rounded-[20px] border border-rule px-5">
-                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 font-medium text-ink [&::-webkit-details-marker]:hidden">
-                  Storage, system and location
-                  <span aria-hidden className="text-ink-3 transition group-open:rotate-45">+</span>
-                </summary>
-                <div className="pb-4">
-                  <SpecTable rows={specRows(card)} caption="The workstation you rent: storage, system and location" />
-                </div>
-              </details>
-            </div>
-          </div>
+          {/* The memory chart and the GPU card list that followed went on
+              1 Dec 2026 (owner: redundant after the builder); each card's
+              VRAM, RAM, CPU and system disk are on the builder's GPU choice. */}
         </div>
       </section>
     ) : (
@@ -350,8 +393,13 @@ export default async function SoftwareView({ slug, currency }: { slug: string; c
         />
       </div>
     )}
-    {/* The offers, one strip, below the builder (never above it). */}
-    <OfferLadder card={card} currency={currency} className="px-5" inner="cf-page" compact moreHref="/pricing#offers" />
+    {/* The offers as one line of subtext, below the builder (never above it). */}
+    <div className="px-5">
+      <div className="cf-page">
+        <OfferLadder card={card} currency={currency} />
+        {pointers ? <LicenceNotice variant="short" className="mt-1" /> : null}
+      </div>
+    </div>
 
     {/* The cinema band (owner, 16 Oct 2026) on the application pages: the
         approved customer quotes. The GPU workstations page has none (owner,

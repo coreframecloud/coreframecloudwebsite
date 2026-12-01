@@ -62,7 +62,7 @@ export function Bento({ youtubeId, ladder = null, ticker = null }: { youtubeId: 
               </li>
             )}
             <li>
-              <span className="font-semibold">{NODE.disk}</span> working disk
+              <span className="font-semibold">{NODE.disk}</span> system disk
             </li>
           </ul>
           <Drift className="mt-8 lg:mt-auto lg:pt-8">

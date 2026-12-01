@@ -23,6 +23,7 @@ import {
   isPricedGpu,
   publicGpus,
   shortGpuName,
+  storageSpec,
   type RateCard,
 } from "@/lib/rate-card";
 
@@ -150,7 +151,8 @@ export function tierPercent(amount: number, tiers: Tier[]): number {
 }
 
 /** A GPU card in the builder. */
-export type BuilderGpu = { slug: string; name: string; spec: string; badge: string | null; rate: number };
+/** `spec`: "16 GB VRAM · 48 GB RAM"; `cpu`: "AMD Ryzen 7 9700X, 14 vCPU"; `disk`: "250 GB NVMe". */
+export type BuilderGpu = { slug: string; name: string; spec: string; cpu: string; disk: string; badge: string | null; rate: number };
 
 export function builderGpus(card: RateCard | null | undefined, cur: Currency): BuilderGpu[] {
   return publicGpus(card ?? null)
@@ -161,7 +163,9 @@ export function builderGpus(card: RateCard | null | undefined, cur: Currency): B
         ? {
             slug: g.slug,
             name: shortGpuName(g.name),
-            spec: `${g.vram_gb} GB VRAM · ${g.ram_gb} GB RAM · ${cpuSpec(g)}`,
+            spec: `${g.vram_gb} GB VRAM · ${g.ram_gb} GB RAM`,
+            cpu: cpuSpec(g),
+            disk: `${storageSpec(g.storage_gb)} NVMe`,
             badge: g.badge ?? null,
             rate,
           }

@@ -1011,7 +1011,7 @@ export function ladderPhrase(card: RateCard | null): string | null {
 
 /** "an RTX 5080" / "a Quadro": the article English wants before a GPU name. */
 export function withArticle(name: string): string {
-  return /^(RTX|A\d|[AEIOU]|[FHLMNRSX]\b)/i.test(name) ? `an ${name}` : `a ${name}`;
+  return /^(RTX|NVIDIA|A\d|[AEIOU]|[FHLMNRSX]\b)/i.test(name) ? `an ${name}` : `a ${name}`;
 }
 
 /* ────────────────────────────────────────────────────────────────────────────
@@ -1327,10 +1327,25 @@ export function planStorageIsFree(plan: RateCardPlan): boolean {
  * since the GPU ladder, "CPU cores" on the API before it); an API without
  * `cpu_label` at all gets "vCPU" rather than a made-up label.
  */
-export function cpuSpec(gpu: Pick<RateCardGpu, "vcpu" | "cpu_cores" | "cpu_label">): string {
+export function cpuSpec(gpu: Pick<RateCardGpu, "vcpu" | "cpu_cores" | "cpu_label"> & { slug?: string }): string {
   const count = gpu.cpu_cores ?? gpu.vcpu;
-  return gpu.cpu_label ? `${count} ${gpu.cpu_label}` : `${count} vCPU`;
+  const cores = gpu.cpu_label ? `${count} ${gpu.cpu_label}` : `${count} vCPU`;
+  const model = gpu.slug ? CPU_MODELS[gpu.slug] : undefined;
+  return model ? `${model}, ${cores}` : cores;
 }
+
+/**
+ * The CPU behind each card (owner, 1 Dec 2026, read off the machines). The
+ * rate card publishes the vCPU count but not the processor, so the name is
+ * kept here, by profile slug: the RTX 5080 nodes are our own AMD Ryzen 7
+ * 9700X machines; the RTX A4000 workstations run on AMD EPYC, shown without a
+ * model number. A card with no entry prints its vCPU count alone, never a
+ * guessed processor. This replaces the 11 Oct 2026 rule of never naming one.
+ */
+export const CPU_MODELS: Record<string, string> = {
+  "rtx-5080": "AMD Ryzen 7 9700X",
+  "cloud-a4000": "AMD EPYC",
+};
 
 /** "1 TB" / "500 GB" from `storage_gb` (decimal TB, as drives are sold). */
 export function storageSpec(storageGb: number): string {

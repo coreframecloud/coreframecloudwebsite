@@ -18,8 +18,8 @@ type Chip = { text: string; highlight?: boolean };
 
 const FACTS: Chip[] = [
   { text: "Workstation-class RTX GPUs" },
-  { text: "64 GB RAM" },
-  { text: "8-core dedicated workstation" },
+  { text: "48 to 64 GB RAM" },
+  { text: "14 to 16 vCPU" },
   { text: "Optimized BIOS for rendering" },
   { text: "Cloud storage included" },
   // The owner's highlight: accent glass and a "Studios" tag; the loop starts

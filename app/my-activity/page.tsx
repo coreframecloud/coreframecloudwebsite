@@ -530,6 +530,10 @@ export default function MyActivityPage() {
     if (wallet.paid_access === false) setTopUpOpen(true);
   }, [topUpIfUnpaid, wallet]);
   const [topUpPreset, setTopUpPreset] = useState<number | null>(null);
+  // The minimal checkout step (1 Dec 2026): "fixed" when the amount was already
+  // chosen in the builder (here, or before sign-up), "any" for the builder's
+  // "add any amount"; null is the full Add funds dialog with its preset cards.
+  const [topUpMode, setTopUpMode] = useState<"fixed" | "any" | null>(null);
   // Build your workstation (offer ladder, 1 Dec 2026): the panel is open, and
   // the disk size chosen in it for the payment now in the dialog; once that
   // payment is credited, `diskNext` points the customer to the My disk card.
@@ -633,7 +637,8 @@ export default function MyActivityPage() {
     };
   }, [refresh]);
 
-  function openTopUp(amount: number | null, source: "intro_offer" | "first_topup" | "add_funds") {
+  function openTopUp(amount: number | null, source: "intro_offer" | "first_topup" | "add_funds", mode: "fixed" | "any" | null = null) {
+    setTopUpMode(mode);
     setTopUpPreset(amount);
     setTopUpOpen(true);
     // Intent, not a conversion: the purchase conversion fires only when
@@ -660,7 +665,12 @@ export default function MyActivityPage() {
       if (window.location.hash === "#add-funds" || params.get("topup") === "1") {
         // &amount= from a checkout follow-up link (/pay/<token>): preselect it.
         const preset = Number(params.get("amount"));
-        if (Number.isFinite(preset) && preset > 0 && preset <= 1_000_000) setTopUpPreset(preset);
+        const hasPreset = Number.isFinite(preset) && preset > 0 && preset <= 1_000_000;
+        if (hasPreset) setTopUpPreset(preset);
+        // Arriving from a builder (after sign-up, or signed in on a public
+        // page): a GPU was chosen, so this is the minimal checkout step, with
+        // the amount fixed when one came along and one amount field when not.
+        if (params.get("topup") === "1" && cleanSlug(params.get("gpu"))) setTopUpMode(hasPreset ? "fixed" : "any");
         setTopUpOpen(true);
       }
       const gpuParam = cleanSlug(params.get("gpu"));
@@ -1091,7 +1101,7 @@ export default function MyActivityPage() {
                   introOffer={introOffer}
                   onPay={(r) => {
                     builderDisk.current = r.diskGb;
-                    openTopUp(r.amount > 0 ? r.amount : null, "add_funds");
+                    openTopUp(r.amount > 0 ? r.amount : null, "add_funds", r.amount > 0 ? "fixed" : "any");
                   }}
                   layout={{ reel: { where: "my_activity_builder" } }}
                 />
@@ -1261,6 +1271,7 @@ export default function MyActivityPage() {
         onClose={() => {
           setTopUpOpen(false);
           setTopUpPreset(null);
+          setTopUpMode(null);
           builderDisk.current = null;
           // Clear the deep link so a refresh does not reopen the dialog.
           if (
@@ -1317,6 +1328,7 @@ export default function MyActivityPage() {
         walletCurrency={wallet?.wallet_currency ?? null}
         forGpu={chosenGpuView}
         studioStarter={null}
+        checkout={topUpMode}
       />
     </main>
   );

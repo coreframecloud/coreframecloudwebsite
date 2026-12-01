@@ -98,7 +98,7 @@ const COMPANY = [
 const SPECS = [
   // The GPU, VRAM, CPU and RAM rows are the ladder from the live rate card
   // (<GpuLadder/>; owner, 21 Oct 2026). These are the fixed facts of every node.
-  ["Working disk", NODE.disk],
+  ["System disk", NODE.disk],
   ["Operating system", `${NODE.osShort}, a full interactive desktop`],
   ["Stream", `${NODE.stream}, through the Coreframe Connect app`],
   ["Where it runs", NODE.locationShort],

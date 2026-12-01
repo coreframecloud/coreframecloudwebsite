@@ -226,6 +226,9 @@ export function WorkstationBuilder({
   }, [gpu, hours, cur, diskActive, diskOpt, minTopup, maxTopup, tiers, intro, second]);
 
   const shown = useRolling(r.pay);
+  // What the wallet receives: the payment plus the bonus this order earns.
+  const getTotal = roundMoney(r.pay + r.bonus, cur);
+  const shownGet = useRolling(getTotal);
 
   // The phone bar shows while the receipt's own Pay is off screen.
   useEffect(() => {
@@ -258,16 +261,17 @@ export function WorkstationBuilder({
 
   if (!gpu) return null;
 
-  const nextTier = tiers.find((t) => r.pay < t.min);
-  const tierNote = intro
-    ? `Your first top-up gets ${intro.percent}% extra GPU credit${intro.cap ? `, up to ${m(intro.cap)}` : ""}.`
-    : second
-      ? `This top-up gets ${second.percent}% extra GPU credit${second.cap ? `, up to ${m(second.cap)}` : ""}, or the bulk bonus if larger.`
+  // One line under the hours, only when it changes what this order should be
+  // (owner, 1 Dec 2026: no offer explanations in the builder): how much more
+  // reaches the next bonus. A bonus this order already earns is the yellow
+  // line in the receipt, not a sentence here.
+  const nextTier = !intro && !(second && r.bonus > 0) ? tiers.find((t) => r.pay < t.min) : undefined;
+  const tierNote =
+    intro && r.pay < intro.min
+      ? `Top up ${m(intro.min)} or more for ${intro.percent}% extra GPU credit.`
       : nextTier
-        ? `Top up ${m(roundMoney(nextTier.min - r.pay, cur))} more to get +${nextTier.percent}% extra credit.`
-        : tiers.length
-          ? "You have the highest bonus."
-          : "";
+        ? `${m(roundMoney(nextTier.min - r.pay, cur))} more gets +${nextTier.percent}% extra credit.`
+        : "";
 
   const renew = (() => {
     if (!today) return null;
@@ -298,7 +302,9 @@ export function WorkstationBuilder({
     if (onPay) onPay(res);
     else if (where) startGpu({ gpu: gpu.slug, amount: 0 }, `${where}_any_amount`);
   };
-  const shownMoney = m(r.pay === shown ? r.pay : cur === "USD" ? Math.round(shown * 100) / 100 : Math.round(shown));
+  const rolled = (target: number, v: number) => m(target === v ? target : cur === "USD" ? Math.round(v * 100) / 100 : Math.round(v));
+  const shownMoney = rolled(r.pay, shown);
+  const shownGetMoney = rolled(getTotal, shownGet);
   const firstDisk = disk?.options[0] ?? null;
   const showDisk = Boolean(disk && diskGpu);
 
@@ -320,7 +326,12 @@ export function WorkstationBuilder({
               <p className="text-[12px] leading-4 text-ink-2">
                 {gpu.name} · {hours} h{diskActive && diskOpt ? ` · My disk ${diskOpt.sizeGb} GB` : ""}
               </p>
-              <p className="font-heading text-[22px] leading-7 font-semibold tabular-nums text-ink">{m(r.pay)}</p>
+              <p className="flex flex-wrap items-baseline gap-x-2 tabular-nums">
+                <span className="font-heading text-[22px] leading-7 font-semibold text-ink">{m(r.pay)}</span>
+                {r.bonus > 0 ? (
+                  <span className="rounded-[5px] bg-hl px-1.5 text-[12.5px] leading-5 font-bold text-hl-ink">get {m(getTotal)}</span>
+                ) : null}
+              </p>
             </div>
             <button type="button" onClick={pay} disabled={r.tooBig} tabIndex={barOn ? 0 : -1} data-cf-cta={`${where ?? "builder"}_bar`} className={`${payBtnBar} shrink-0 px-5 text-[16px]`}>
               {payWord === "Pay" ? "Pay" : payWord} <span aria-hidden="true">→</span>
@@ -393,9 +404,11 @@ export function WorkstationBuilder({
                       {g.badge ? (
                         <span className="block font-semibold text-blue-ink">{g.badge}</span>
                       ) : null}
-                      {/* VRAM and RAM; the vCPU count is in the GPU list below. */}
-                      <span className="sm:hidden">{g.spec.split(" · ")[0]}</span>
-                      <span className="hidden sm:inline">{g.spec.split(" · ").slice(0, 2).join(" · ")}</span>
+                      {/* The whole spec on the card (owner, 1 Dec 2026: no
+                          separate GPU list under the builder). */}
+                      <span className="block">{g.spec}</span>
+                      <span className="block">{g.cpu}</span>
+                      <span className="hidden sm:block">{g.disk} system disk</span>
                     </span>
                   </button>
                 );
@@ -436,32 +449,6 @@ export function WorkstationBuilder({
                 ))}
               </div>
             </div>
-            {!intro && tiers.length ? (
-              <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Top-up bonus">
-                {tiers.map((t) => {
-                  const on = r.pay >= t.min;
-                  return (
-                    <li
-                      key={t.min}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12.5px] tabular-nums transition-colors ${
-                        on ? "border-blue/40 bg-blue-soft text-ink" : "border-rule text-ink-2"
-                      }`}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className={`grid h-4 w-4 flex-none place-items-center rounded-full border-2 ${
-                          on ? "border-blue bg-blue text-white" : "border-rule-strong text-transparent"
-                        }`}
-                      >
-                        <Check className="h-2.5 w-2.5" />
-                      </span>
-                      <b className="font-semibold text-ink">+{t.percent}%</b> from {m(t.min)}
-                      <span className="sr-only">{on ? " (reached)" : ""}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : null}
             {tierNote ? (
               <p className="mt-2 text-[12.5px] leading-[18px] text-ink-2" aria-live="polite">
                 {tierNote}
@@ -477,12 +464,12 @@ export function WorkstationBuilder({
                 <div className="min-w-0 flex-1">
                   <h3 id={`${headingId}-disk`} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] font-semibold text-ink">
                     Keep my Windows (My disk)
-                    <span className="rounded-full bg-hl px-2 py-px text-[11.5px] font-bold text-hl-ink">Recommended</span>
+                    <span className="rounded-full bg-ink/[0.07] px-2 py-px text-[11.5px] font-semibold text-ink-2">Recommended</span>
                   </h3>
                   <p className="mt-0.5 text-[13px] leading-[18px] text-ink-2">
                     {diskHere ? (
                       <>
-                        Apps, plugins and files stay installed between sessions.
+                        Your apps and settings stay installed.
                         {firstDisk && !diskActive ? (
                           firstDisk.firstMonth != null ? (
                             <>
@@ -495,7 +482,7 @@ export function WorkstationBuilder({
                         ) : null}
                       </>
                     ) : (
-                      `Available on the ${diskGpu.name}. Choose it above to keep your own Windows.`
+                      `On the ${diskGpu.name} only.`
                     )}
                   </p>
                 </div>
@@ -599,7 +586,7 @@ export function WorkstationBuilder({
                 <span className="min-w-0 text-ink-2">
                   My disk {diskOpt.sizeGb} GB, first month
                   {diskOpt.firstMonth != null ? (
-                    <span className="ml-1.5 inline-block rounded-full bg-hl px-1.5 text-[11px] font-bold text-hl-ink">{pctOff(diskOpt)}% off</span>
+                    <span className="ml-1.5 inline-block rounded-full bg-ink/[0.07] px-1.5 text-[11px] font-semibold text-ink">{pctOff(diskOpt)}% off</span>
                   ) : null}
                   <span className="block text-[12px] text-ink-3">then {m(diskOpt.price)}/month</span>
                 </span>
@@ -615,63 +602,36 @@ export function WorkstationBuilder({
                 <span className="text-ink">{m(r.topUp)}</span>
               </li>
             ) : null}
-            {r.bonus > 0 ? (
-              <li key={r.label} className="cf-line-in flex justify-between gap-3 tabular-nums">
-                <span className="min-w-0 text-ink-2">{r.label}</span>
-                <span className="font-semibold text-blue">+{m(r.bonus)}</span>
-              </li>
-            ) : null}
           </ul>
           <hr className="border-0 border-t border-dashed border-rule-strong" />
-          <div className="flex items-end justify-between gap-3">
-            <span className="text-[14px] text-ink-2">Total today</span>
-            <span key={r.pay} className="cf-total-bump font-heading text-[38px] leading-none font-semibold tracking-[-0.02em] tabular-nums text-ink" aria-hidden="true">
-              {shownMoney}
+          {/* The reward is the headline (owner, 1 Dec 2026): what you pay and
+              what your wallet gets side by side, and the extra credit as the
+              receipt's one yellow line. Both figures count to their new value. */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="min-w-0">
+              <p className="text-[13px] leading-5 text-ink-2">You pay</p>
+              <p key={r.pay} className="cf-total-bump font-heading text-[30px] leading-none font-semibold tracking-[-0.02em] tabular-nums text-ink sm:text-[32px]" aria-hidden="true">
+                {shownMoney}
+              </p>
+            </div>
+            <div className="min-w-0 text-right">
+              <p className="text-[13px] leading-5 text-ink-2">You get</p>
+              <p key={getTotal} className={`cf-total-bump font-heading text-[30px] leading-none font-semibold tracking-[-0.02em] tabular-nums sm:text-[32px] ${r.bonus > 0 ? "text-blue-ink" : "text-ink"}`} aria-hidden="true">
+                {shownGetMoney}
+              </p>
+            </div>
+            <span className="sr-only" aria-live="polite">
+              You pay {m(r.pay)}. Your wallet gets {m(getTotal)}.
             </span>
-            <span className="sr-only" aria-live="polite">Total today {m(r.pay)}</span>
           </div>
-          <div className="flex gap-1.5" aria-hidden="true">
-            {steps.slice(0, showDisk ? 3 : 2).map((on, i) => (
-              <i key={i} className={`h-1.5 flex-1 rounded-full transition-colors duration-300 motion-reduce:transition-none ${on ? "bg-hl" : "bg-rule"}`} />
-            ))}
-          </div>
-          {showDisk && diskGpu && !diskActive && firstDisk ? (
-            <button
-              type="button"
-              onClick={() => {
-                pickBuilderGpu(diskGpu.slug);
-                setDiskGb(firstDisk.sizeGb);
-                setDiskOn(true);
-              }}
-              className="flex items-center justify-between gap-3 rounded-cf border border-dashed border-ink/30 px-3 py-2 text-left text-[13.5px] text-ink transition-colors hover:bg-paper-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
-            >
-              <span>
-                <b className="font-semibold">Add My disk</b> · recommended
-                <span className="block text-[12px] text-ink-2">Keep your Windows between sessions</span>
-              </span>
-              <span className="shrink-0 text-right tabular-nums">
-                {firstDisk.firstMonth != null ? (
-                  <>
-                    <s className="text-ink-3">{m(firstDisk.price)}</s> +{m(firstDisk.firstMonth)}
-                    <span className="block text-[12px] text-ink-3">first month</span>
-                  </>
-                ) : (
-                  <>+{m(firstDisk.price)}/mo</>
-                )}
-              </span>
-            </button>
-          ) : null}
-          <div className="flex justify-between gap-3 rounded-cf bg-tint-blue px-3 py-2 text-[14px] tabular-nums text-ink">
-            <span>
-              Goes into your wallet
-              {r.bonus > 0 ? (
-                <span className="block text-[12px] text-ink-2">
-                  includes {m(r.bonus)} bonus {r.gpuOnly ? "for GPU hours" : "credit"}
-                </span>
-              ) : null}
-            </span>
-            <b className="font-semibold">{m(roundMoney(r.pay + r.bonus, cur))}</b>
-          </div>
+          {r.bonus > 0 ? (
+            <p key={r.bonus} className="cf-total-bump flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[13px] leading-5 text-ink-2">
+              <span className="rounded-[6px] bg-hl px-2 py-0.5 text-[15px] font-bold tabular-nums text-hl-ink">+{m(r.bonus)} extra credit</span>
+              <span>{r.label}{r.gpuOnly ? ", for GPU hours" : ""}</span>
+            </p>
+          ) : (
+            <p className="text-[13px] leading-5 text-ink-2">All of it goes into your wallet.</p>
+          )}
           <button ref={payRef} type="button" onClick={pay} disabled={r.tooBig} data-cf-cta={where ?? "builder"} className={`${payBtn} w-full`}>
             <span className="tabular-nums">
               {payWord} {m(r.pay)}
@@ -683,15 +643,10 @@ export function WorkstationBuilder({
             {signedIn ? "Or add any amount to your wallet" : "Or sign up and add any amount"}
           </button>
           <p className="text-[12px] leading-[1.45] text-ink-2">
-            {cur === "USD" ? "No GST (export of services)." : "GST included."} Hours are taken from your wallet by the minute
+            {cur === "USD" ? "No GST (export of services)." : "GST included."} Billed by the minute from your wallet
             {diskActive ? "; the disk renews monthly from the same wallet" : ""}.
             {r.topUp > 0 && minTopup ? ` The smallest top-up is ${m(minTopup)}.` : ""}
-            {r.gpuOnly && r.bonus > 0 ? " The bonus is for GPU hours only." : ""}
-            {diskActive
-              ? signedIn
-                ? " After paying, set the disk up in the My disk card; its first month comes from this top-up."
-                : " After sign-up and payment, set the disk up in My Activity; its first month comes from this top-up."
-              : ""}
+            {diskActive ? " Set the disk up in My Activity after paying." : ""}
             {r.tooBig && maxTopup ? ` The largest single top-up is ${m(maxTopup)}; choose fewer hours.` : ""}
           </p>
         </aside>

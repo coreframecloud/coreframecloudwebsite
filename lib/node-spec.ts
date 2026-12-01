@@ -45,20 +45,20 @@ export const NODE = {
   vram: "16 GB GDDR7",
   /** 256-bit at 30 Gbps. Memory bandwidth on the card — NOT a disk figure. */
   memoryBandwidth: "960 GB/s",
-  /** Non-ECC. Do not add "ECC": it is a consumer platform. */
-  ram: "64 GB",
   /**
-   * Owner's rule (11 Oct 2026): never name the CPU's maker or model anywhere
-   * on the site. Describe it by its cores and threads only.
+   * Corrected 1 Dec 2026 from the node itself (owner): the RTX 5080
+   * workstation is an AMD Ryzen 7 9700X with 14 vCPU and 48 GB of RAM
+   * allotted, Windows 11 Pro, and a 250 GB NVMe system disk of which Windows
+   * and the preinstalled apps use about 110 GB. The site said 64 GB, "8-core,
+   * 16-thread" and "1 TB NVMe" until then. Non-ECC: do not add "ECC".
    */
-  cpu: "8-core, 16-thread high-performance CPU",
+  ram: "48 GB",
+  /** Named since 1 Dec 2026 (owner); reads after "an" in a sentence. */
+  cpu: "AMD Ryzen 7 9700X CPU",
   /** Where space is tight (spec tiles, chips). */
-  cpuShort: "8 cores / 16 threads",
-  /**
-   * 2 × 480 GB Crucial E100 NVMe (PCIe Gen 4), shown as one figure on the
-   * owner's call (11 Oct 2026). Do not say "Gen 5": it is a Gen 4 drive.
-   */
-  disk: "1 TB NVMe",
+  cpuShort: "Ryzen 7 9700X, 14 vCPU",
+  /** The system disk. Customer files live on their own storage, not here. */
+  disk: "250 GB NVMe",
   stream: "4K at 60 fps",
   /**
    * Owner, 31 Oct 2026: "Windows 11 claim is not anymore. We are also using
@@ -119,3 +119,19 @@ export function replacementCost(cur: "INR" | "USD"): string {
 /** One line, for a meta description or a dense spec strip. */
 export const NODE_SUMMARY =
   `${NODE.gpu} · ${NODE.vram} · ${NODE.memoryBandwidth} · ${NODE.ram} RAM · ${NODE.cpu}`;
+
+/**
+ * What the rate card does not publish about each card (owner, 1 Dec 2026, read
+ * off the machines and the live catalogue). Keyed by profile slug; a card with
+ * no entry says nothing here rather than borrow another card's facts.
+ *   - RTX 5080: our own hardware in India, Windows 11 Pro; Windows and the
+ *     preinstalled apps use about 110 GB of the system disk.
+ *   - RTX A4000: a cloud image of Windows, plus a 30 GB scratch drive. No My
+ *     disk on new A4000 orders.
+ * VRAM, RAM, vCPU, the system disk size and every price come from the rate
+ * card; the CPU names are CPU_MODELS in lib/rate-card.ts.
+ */
+export const CARD_FACTS: Record<string, { os: string; extra?: string }> = {
+  "rtx-5080": { os: "Windows 11 Pro" },
+  "cloud-a4000": { os: "Windows", extra: "a 30 GB scratch drive" },
+};

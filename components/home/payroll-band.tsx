@@ -40,35 +40,23 @@ export function PayrollBand({
           id={`payroll-${location}`}
           className={
             hero
-              ? "mx-auto max-w-[46rem] font-heading text-[34px] leading-[1.1] font-medium tracking-[-0.02em] text-ink text-balance sm:text-[48px] lg:text-[56px]"
+              ? "mx-auto max-w-[46rem] font-heading text-[30px] leading-[1.1] font-medium tracking-[-0.02em] text-ink text-balance sm:text-[40px] lg:text-[46px]"
               : "cf-section-title mx-auto max-w-[40rem]"
           }
         >
           At a studio, waiting isn&rsquo;t an annoyance. It&rsquo;s <span className="cf-hl-marker">payroll</span>.
         </Heading>
-        <p className={`cf-lead mx-auto mt-4 max-w-[36rem] ${hero ? "sm:mt-5" : ""}`}>
+        <p className={hero ? "mx-auto mt-3 max-w-[36rem] text-[16px] leading-[1.5] text-ink-2 sm:text-[18px]" : "cf-lead mx-auto mt-4 max-w-[36rem]"}>
           Three people watching a progress bar is three salaries standing still.
         </p>
         {hero ? (
-          <>
-            <div className="mt-7 flex justify-center sm:mt-8">
-              {builder ? (
-                <BuilderSheetButton data={builder} label={`${label} →`} className="cfh-pill-dark min-h-12 px-7 text-[15px]" where={location} />
-              ) : (
-                <TrackedLink
-                  href={GPU_ENTRY}
-                  event="offering_cta_click"
-                  params={{ offering: "gpu", label, location }}
-                  className="cfh-pill-dark min-h-12 px-7 text-[15px]"
-                >
-                  {label}&nbsp;&rarr;
-                </TrackedLink>
-              )}
+          // The home page's hero has no button since the second pass of 1 Dec
+          // 2026: "Build your workstation" is the very next thing on the page.
+          builder ? (
+            <div className="mt-6 flex justify-center">
+              <BuilderSheetButton data={builder} label={`${label} →`} className="cfh-pill-dark min-h-12 px-7 text-[15px]" where={location} />
             </div>
-            {/* The trust line that sat here (Tier III, India, per minute,
-                encrypted) is now the four facts right under this band
-                (components/home/compact/story.tsx <Glance/>), said once. */}
-          </>
+          ) : null
         ) : (
           <p className="mt-6">
             <TrackedLink

@@ -242,7 +242,7 @@ export default async function ArchitectsView({ currency }: { currency: Currency 
                   {"  "}<K>cpu</K>{"            "}<V>{ladder.cpu}</V>{"\n"}
                 </>
               ) : null}
-              {"  "}<K>working disk</K>{"   "}<V>{NODE.disk}</V>{"\n"}
+              {"  "}<K>system disk</K>{"    "}<V>{NODE.disk}</V>{"\n"}
               {"  "}<K>os</K>{"             "}<V>{NODE.os}</V>, a full desktop you work on{"\n"}
               {"  "}<K>access</K>{"         "}Coreframe Connect app, streamed at <V>{NODE.stream}</V>{"\n"}
               {"  "}<K>location</K>{"       "}<V>{NODE.locationShort}</V>{"\n"}

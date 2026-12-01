@@ -164,7 +164,20 @@ export default function TopUpDialog({
   walletCurrency,
   studioStarter,
   forGpu,
+  checkout = null,
 }: {
+  /**
+   * The minimal checkout step (owner, 1 Dec 2026: "clicking Pay must not open
+   * the Add funds pop-up with presets again"). Only the screen changes; the
+   * config, order, Razorpay and verify calls and every validation below are
+   * the same ones the full dialog runs.
+   *   "fixed": the amount was already chosen (the builder): it is shown, not
+   *            asked for again. No preset cards.
+   *   "any":   one amount field, no preset cards ("Or add any amount").
+   *   null:    the full Add funds dialog, as before.
+   * A fixed amount outside this account's limits falls back to the field.
+   */
+  checkout?: "fixed" | "any" | null;
   open: boolean;
   onClose: () => void;
   onCredited: (newBalanceRupees: number) => void;
@@ -628,6 +641,10 @@ export default function TopUpDialog({
   // typed text shows; an exact name selects that country; leaving the field
   // puts back the selected country's name.
   const [countryText, setCountryText] = useState<string | null>(null);
+  // The minimal step shows the amount as fixed only while it IS the amount
+  // that was asked for (loadConfig replaces an out-of-range one with the floor).
+  const compact = checkout != null && !starterMode;
+  const fixedAmount = compact && checkout === "fixed" && presetAmount != null && Number(amount) === presetAmount;
 
   if (!open) return null;
 
@@ -763,6 +780,79 @@ export default function TopUpDialog({
     }
   }
 
+  // The free-amount field: under the "Other" card in the full dialog, and the
+  // only amount control in the minimal step.
+  const amountInput = (focus: boolean) => (
+    <>
+      <label htmlFor="cf-topup-amount" className="sr-only">
+                          Amount in {isUsd ? "US dollars" : "rupees"}
+                        </label>
+                        <div className="relative">
+                          <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-base text-ink-2 md:text-sm">
+                            {isUsd ? "$" : "₹"}
+                          </span>
+                          <input
+                            id="cf-topup-amount"
+                            type="number"
+                            autoFocus={focus}
+                            inputMode={isUsd ? "decimal" : "numeric"}
+                            step={isUsd ? "0.01" : undefined}
+                            value={amount}
+                            onChange={(e) => { setAmount(e.target.value); setError(""); }}
+                            onFocus={() => setAmountFocused(true)}
+                            onBlur={() => setAmountFocused(false)}
+                            min={config?.min_topup_rupees ?? 500}
+                            max={config?.max_topup_rupees ?? 50000}
+                            aria-invalid={amountTooLow || amountTooHigh}
+                            className={`${(amountTooLow || amountTooHigh ? fieldCls.replace("border-rule", "border-destructive").replace("focus:border-blue", "focus:border-destructive") : fieldCls)} pl-7 tabular-nums`}
+                          />
+                        </div>
+                        {config && (amountTooLow || amountTooHigh) ? (
+                          <p className="mt-1 text-[13px] leading-5 text-destructive">
+                            {amountTooLow
+                              ? `The smallest top-up is ${money(config.min_topup_rupees)}.`
+                              : `The largest top-up is ${money(config.max_topup_rupees)}.`}
+                          </p>
+                        ) : config && amountFocused ? (
+                          <p className={helperCls}>
+                            {money(config.min_topup_rupees)} to {money(config.max_topup_rupees)}
+                          </p>
+                        ) : null}
+    </>
+  );
+
+  // The minimal step's headline: what is paid and what the wallet gets, with
+  // the extra credit as the one yellow line (the builder's receipt, again).
+  const bonusNow = payingOk ? (intro ? introBonusFor(paying) : laterBonusFor(paying)) : 0;
+  const payGet = payingOk ? (
+    <div aria-live="polite">
+      <div className="grid grid-cols-2 gap-3">
+        <div className="min-w-0">
+          <p className="text-[13px] leading-5 text-ink-2">You pay</p>
+          <p className="font-heading text-[30px] leading-none font-semibold tracking-[-0.02em] tabular-nums text-ink">{money(paying)}</p>
+        </div>
+        <div className="min-w-0 text-right">
+          <p className="text-[13px] leading-5 text-ink-2">You get</p>
+          <p key={paying + bonusNow} className={`cf-total-bump font-heading text-[30px] leading-none font-semibold tracking-[-0.02em] tabular-nums ${bonusNow > 0 ? "text-blue-ink" : "text-ink"}`}>
+            {bonusMoney(paying + bonusNow, currency)}
+          </p>
+        </div>
+      </div>
+      {bonusNow > 0 ? (
+        <p key={bonusNow} className="cf-total-bump mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[13px] leading-5 text-ink-2">
+          <span className="rounded-[6px] bg-hl px-2 py-0.5 text-[15px] font-bold tabular-nums text-hl-ink">+{bonusMoney(bonusNow, currency)} extra credit</span>
+          <span>
+            {intro
+              ? `First top-up bonus${introPct ? ` (${introPct}% extra)` : ""}, for GPU hours${intro.validityDays ? `, use within ${intro.validityDays} days` : ""}`
+              : "Top-up bonus"}
+          </span>
+        </p>
+      ) : (
+        <p className="mt-2 text-[13px] leading-5 text-ink-2">All of it goes into your wallet.</p>
+      )}
+    </div>
+  ) : null;
+
   const trustLine = isUsd
     ? "Secure payment by Razorpay · international cards · no GST (export of services)"
     : isIndia
@@ -825,7 +915,7 @@ export default function TopUpDialog({
             {isFirstTopup && !starterMode ? <SignupSteps current={3} gpuFlowOnly className="mb-5" /> : null}
             <div className="flex items-center justify-between">
               <h2 id="cf-topup-title" className="font-heading text-[26px] leading-8 font-medium tracking-[-0.01em] text-ink">
-                Add funds
+                {compact ? "Checkout" : "Add funds"}
               </h2>
               <button
                 onClick={onClose}
@@ -837,7 +927,7 @@ export default function TopUpDialog({
             </div>
             {forGpu ? (
               <p className="mt-1 text-[14px] leading-5 text-ink-2">
-                For your {forGpu.name} workstation. You pay first, then download Connect and start it.
+                {compact ? `For your ${forGpu.name} workstation.` : `For your ${forGpu.name} workstation. You pay first, then download Connect and start it.`}
               </p>
             ) : null}
 
@@ -924,7 +1014,19 @@ export default function TopUpDialog({
                   </div>
                 )}
 
-                {!starterMode && (
+                {compact ? (
+                  // The minimal step: no preset cards. A fixed amount is shown,
+                  // not asked for; "any amount" is one field.
+                  <div className="mt-5 min-w-0">
+                    {fixedAmount ? null : (
+                      <div className="mb-4">
+                        <label htmlFor="cf-topup-amount" className={labelCls}>Amount</label>
+                        <div className="mt-2">{amountInput(true)}</div>
+                      </div>
+                    )}
+                    {payGet}
+                  </div>
+                ) : !starterMode && (
                   <fieldset className="mt-6 min-w-0">
                     <legend className={labelCls}>Amount</legend>
                     <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-5">
@@ -970,44 +1072,7 @@ export default function TopUpDialog({
                       </button>
                     </div>
 
-                    {isOther && (
-                      <div className="mt-2">
-                        <label htmlFor="cf-topup-amount" className="sr-only">
-                          Amount in {isUsd ? "US dollars" : "rupees"}
-                        </label>
-                        <div className="relative">
-                          <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-base text-ink-2 md:text-sm">
-                            {isUsd ? "$" : "₹"}
-                          </span>
-                          <input
-                            id="cf-topup-amount"
-                            type="number"
-                            autoFocus={otherMode}
-                            inputMode={isUsd ? "decimal" : "numeric"}
-                            step={isUsd ? "0.01" : undefined}
-                            value={amount}
-                            onChange={(e) => { setAmount(e.target.value); setError(""); }}
-                            onFocus={() => setAmountFocused(true)}
-                            onBlur={() => setAmountFocused(false)}
-                            min={config?.min_topup_rupees ?? 500}
-                            max={config?.max_topup_rupees ?? 50000}
-                            aria-invalid={amountTooLow || amountTooHigh}
-                            className={`${(amountTooLow || amountTooHigh ? fieldCls.replace("border-rule", "border-destructive").replace("focus:border-blue", "focus:border-destructive") : fieldCls)} pl-7 tabular-nums`}
-                          />
-                        </div>
-                        {config && (amountTooLow || amountTooHigh) ? (
-                          <p className="mt-1 text-[13px] leading-5 text-destructive">
-                            {amountTooLow
-                              ? `The smallest top-up is ${money(config.min_topup_rupees)}.`
-                              : `The largest top-up is ${money(config.max_topup_rupees)}.`}
-                          </p>
-                        ) : config && amountFocused ? (
-                          <p className={helperCls}>
-                            {money(config.min_topup_rupees)} to {money(config.max_topup_rupees)}
-                          </p>
-                        ) : null}
-                      </div>
-                    )}
+                    {isOther && <div className="mt-2">{amountInput(otherMode)}</div>}
 
                     <p className={`text-sm leading-5 text-ink-2 tabular-nums ${summary ? "mt-3" : ""}`} aria-live="polite">
                       {summary}
@@ -1073,9 +1138,15 @@ export default function TopUpDialog({
                 <button
                   onClick={pay}
                   disabled={busy || !config || amountTooLow || amountTooHigh || (gst.wanted && !gst.ready && isIndia && !isUsd && !starterMode)}
-                  className="cf-btn-primary mt-6 w-full tabular-nums disabled:opacity-50"
+                  data-cf-cta={compact ? "checkout_pay" : undefined}
+                  className={
+                    compact
+                      ? "mt-6 flex min-h-[52px] w-full items-center justify-center gap-3 rounded-full bg-hl px-6 text-[17px] font-bold tabular-nums text-hl-ink shadow-[inset_0_0_0_1px_oklch(17.74%_0.0044_264.46/0.12)] transition hover:brightness-[0.97] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-blue disabled:opacity-50"
+                      : "cf-btn-primary mt-6 w-full tabular-nums disabled:opacity-50"
+                  }
                 >
                   {busy ? "Opening payment…" : `Pay ${money(Number(amount || 0) || 0)}`}
+                  {compact && !busy ? <span aria-hidden="true">→</span> : null}
                 </button>
                 <p className="mt-3 text-center text-[13px] leading-5 text-ink-2">{trustLine}</p>
               </>

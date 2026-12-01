@@ -44,8 +44,8 @@ export function MachineSection({
               {"  "}<K>cpu</K>{"             "}<V>{ladder.cpu}</V>{"\n"}
             </>
           ) : null}
-          {"  "}<K>working disk</K>{"    "}<V>{NODE.disk}</V> on the workstation for scratch,{"\n"}
-          {"                  "}cache and the project files you&rsquo;re working on{"\n"}
+          {"  "}<K>system disk</K>{"     "}<V>{NODE.disk}</V>, with Windows and the{"\n"}
+          {"                  "}preinstalled applications on it{"\n"}
           {"  "}<K>transfer</K>{"        "}<V>{storage.paidGb} GB</V> kept between sessions, for moving{"\n"}
           {"                  "}files in and out{"\n"}
           {"  "}<K>stream</K>{"          "}<V>4K at 60 fps</V>, low latency, so it feels local{"\n"}

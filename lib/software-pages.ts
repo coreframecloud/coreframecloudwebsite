@@ -516,7 +516,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
         : "The machines are in India, so latency is low for Indian users, and you pay in rupees with GST invoices.",
       "Per-minute billing starts when the stream does. Provisioning is free.",
       "Persistent NAS storage for project files between sessions.",
-      "A full Windows desktop where every application you need is installed for you.",
+      "A full Windows desktop with Unreal Engine, D5 Render, Blender and Twinmotion already installed.",
       "No setup fee and no monthly minimum on pay-as-you-go.",
     ],
     licence:

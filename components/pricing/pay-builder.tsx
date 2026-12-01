@@ -122,6 +122,7 @@ export function PayBuilder({ data, where, layout = {} }: { data: VisitorBuilderD
           introOffer={wallet?.intro_offer_available ? introOffer : null}
           isFirstTopup={wallet?.intro_offer_available === true}
           presetAmount={order.amount > 0 ? order.amount : null}
+          checkout={order.amount > 0 ? "fixed" : "any"}
           defaultCountry={wallet?.country_code ?? null}
           bulkTiers={wallet?.bulk_topup_tiers ?? null}
           walletCurrency={wallet?.wallet_currency ?? null}

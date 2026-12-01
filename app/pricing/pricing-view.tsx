@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ViewContent } from "@/components/analytics/view-content";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ORG_ID, SITE, breadcrumbList, gpuLadderOffers } from "@/lib/seo";
-import { GpuLadder } from "@/components/pricing/gpu-ladder";
+import { LicenceNotice } from "@/components/licence/licence-notice";
 import { BlockPasses } from "@/components/pricing/block-passes";
 import { OfferLadder } from "@/components/pricing/offer-ladder";
 import { PayBuilder } from "@/components/pricing/pay-builder";
@@ -27,7 +27,6 @@ import {
   lowestPublishedHourly,
   planStorageIsFree,
   otherCurrencyLine,
-  taxWords,
   publicGpus,
 } from "@/lib/rate-card";
 import { storageTerms } from "@/lib/storage-terms";
@@ -151,30 +150,17 @@ export default async function PricingView({ currency }: { currency: Currency }) 
 
       <div id="gpu-workstations" className="scroll-mt-20" />
 
-      {/* The GPU list: each row's Choose selects that card in the builder
-          above and scrolls back to it (one way to pay, owner 1 Dec 2026). */}
-      <section className="cf-band px-5 pt-[clamp(40px,5vw,64px)]" data-cf-section="ladder">
-        <div className="cf-page grid items-start gap-x-8 gap-y-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
-          <div className="min-w-0">
-            <p className="text-[12.5px] font-semibold tracking-[0.12em] text-ink-2 uppercase">Pick your GPU</p>
-            <h2 className="cf-section-title mt-2">
-              {ladderCount > 1 ? "One workstation, your choice of GPU." : "The workstation."}
-            </h2>
-            <p className="cf-section-copy mt-2">
-              {ladderCount > 1
-                ? `Every workstation is a full Windows desktop streamed to your laptop, with the applications installed, that you drive yourself through the Connect app; it is not a Linux server you SSH into. Pick the GPU for the job. Per GPU-hour, ${taxWords(currency)}, billed per minute.`
-                : `A full Windows desktop streamed to your laptop, with the applications installed, that you drive yourself; not a Linux server you SSH into. Per GPU-hour, ${taxWords(currency)}, billed per minute.`}
-            </p>
-            <div className="mt-5">
-              <GpuLadder card={rateCard} currency={currency} choose licence="full" />
-            </div>
-            <p className="mt-3 text-[14px] leading-6 text-ink-2">{otherCurrencyLine(currency)}</p>
-          </div>
-          {/* The offer ladder (owner, 1 Dec 2026), beside the GPU list from lg
-              and under it on a phone: always below the builder, never above. */}
-          <OfferLadder card={rateCard} currency={currency} className="min-w-0" inner="" stack />
+      {/* The GPU list that sat here went on 1 Dec 2026 (owner: "the GPU cards
+          after the builder are redundant"): each card's VRAM, RAM, CPU and
+          system disk are on the builder's own GPU choice. What is left is the
+          offers as one line, the licence line and the other-currency line. */}
+      <div className="px-5 pt-2">
+        <div className="cf-page">
+          <OfferLadder card={rateCard} currency={currency} />
+          <LicenceNotice variant="short" className="mt-1" />
+          <p className="mt-1 text-[13.5px] leading-6 text-ink-2">{otherCurrencyLine(currency)}</p>
         </div>
-      </section>
+      </div>
 
       {/* "Pay for the minutes you use" (a session meter and two rate bars) sat
           here until 1 Dec 2026. Per-minute billing is already said in the page

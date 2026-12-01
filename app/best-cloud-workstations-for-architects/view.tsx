@@ -168,7 +168,7 @@ export default async function CloudWorkstationsRoundupView({ currency }: { curre
     },
     {
       q: "What equipment does an artist need for cloud computing?",
-      a: "Less than for a local workstation: the GPU, CPU and memory sit in the data centre. You need a laptop or PC that can play smooth video, a steady internet connection, a mouse (a pen tablet if you sculpt or paint), and the provider's client app. Coreframe's Connect app runs on Windows 10 and 11.",
+      a: "Less than for a local workstation: the GPU, CPU and memory sit in the data centre. You need a laptop or PC that can play smooth video, a steady internet connection, a mouse (a pen tablet if you sculpt or paint), and the provider's client app. Coreframe's Connect app runs on Windows 10 and 11 and on macOS.",
     },
     {
       q: "What is the best cloud PC for an architecture firm?",

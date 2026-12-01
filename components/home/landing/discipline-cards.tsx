@@ -66,7 +66,7 @@ const CARDS = [
     body: (
       <>
         A full services model in Revit or Navisworks will bring a work laptop to its knees, and
-        it&rsquo;s usually memory that runs out, not the GPU. With 64 GB of RAM behind a 5080 it
+        it&rsquo;s usually memory that runs out, not the GPU. With 48 GB of RAM behind a 5080 it
         opens from that same laptop the same afternoon, and you can hand the client a rendered
         walkthrough instead of a plan set.
       </>

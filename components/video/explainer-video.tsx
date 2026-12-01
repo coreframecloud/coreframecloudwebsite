@@ -71,6 +71,7 @@ export function ExplainerVideo({
   autoPlay = true,
   preload = "none",
   caption,
+  widthClass = "max-w-[300px]",
 }: {
   video: ExplainerId;
   currency?: Currency;
@@ -82,6 +83,9 @@ export function ExplainerVideo({
   preload?: "none" | "metadata";
   /** Replaces the default "label · length" caption. */
   caption?: string;
+  /** The frame's width cap. The home page shows it larger so the reel's own
+   *  on-screen text is readable (owner, 1 Dec 2026). */
+  widthClass?: string;
 }) {
   const v = VIDEOS[video];
   const ref = useRef<HTMLVideoElement>(null);
@@ -136,7 +140,7 @@ export function ExplainerVideo({
   };
 
   return (
-    <figure className={`relative mx-auto w-full max-w-[300px] ${className}`}>
+    <figure className={`relative mx-auto w-full ${widthClass} ${className}`}>
       <div className="relative overflow-hidden rounded-[22px] bg-night shadow-[0_24px_60px_-28px_rgba(16,17,19,0.6)] ring-1 ring-black/10">
         <video
           ref={ref}

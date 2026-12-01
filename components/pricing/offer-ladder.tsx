@@ -55,7 +55,7 @@ export function offerLadderLines(card: RateCard | null, cur: Currency): { key: s
         d0.firstMonth != null ? (
           <>
             Your first month of My disk: <s className="text-ink-3">{m(d0.price)}</s> <b className="font-semibold">{m(d0.firstMonth)}</b>
-            {pct ? <span className="ml-2 inline-block rounded-full bg-hl px-2 py-0.5 align-[2px] text-[12px] font-bold text-hl-ink">{pct}% off</span> : null}
+            {pct ? <b className="ml-1.5 font-semibold">{pct}% off</b> : null}
           </>
         ) : (
           <>
@@ -132,83 +132,77 @@ export function offerLadderLines(card: RateCard | null, cur: Currency): { key: s
   return lines;
 }
 
+/** The three offers a new customer meets first, a few words each, in the page's currency. */
+function offerHeadlines(card: RateCard | null, cur: Currency): ReactNode[] {
+  const out: ReactNode[] = [];
+  const intro = introBonus(card, cur);
+  if (intro) out.push(<>First top-up <b className="font-semibold text-ink">{intro.percent}% extra</b></>);
+  const disk = ladderDisk(card, cur);
+  const d0 = disk?.options[0];
+  const diskPct = disk?.firstMonthPercent ?? (d0?.firstMonth != null ? Math.round((1 - d0.firstMonth / d0.price) * 100) : null);
+  if (diskPct) out.push(<>first My disk month <b className="font-semibold text-ink">{diskPct}% off</b></>);
+  const passPcts = ladderPasses(card, cur).flatMap((p) => p.packs.map((x) => x.pct)).filter((x) => x > 0);
+  if (passPcts.length) out.push(<>passes from <b className="font-semibold text-ink">{Math.min(...passPcts)}% off</b></>);
+  return out;
+}
+
+/**
+ * The offers as ONE line of subtext under the builder (owner, 1 Dec 2026: "no
+ * long explanations"; it was a boxed section of six two-line items on every
+ * page). The line is the summary of a native <details>: the full list, with
+ * each offer's conditions, opens under it and is in the HTML either way.
+ * `id` (default "offers") keeps /pricing#offers working.
+ */
 export function OfferLadder({
   card,
   currency,
-  className = "cf-section px-5 pb-0",
-  inner = "cf-wide",
+  className = "",
+  inner = "",
   id = "offers",
-  compact = false,
-  moreHref,
-  stack = false,
 }: {
   card: RateCard | null;
   currency: Currency;
   className?: string;
   inner?: string;
   id?: string;
-  /**
-   * One strip (1 Dec 2026, the three-screen pages): the headline of each
-   * offer in three columns, without its second line. The conditions stay one
-   * tap away (`moreHref`, the full list on /pricing) and the no-stacking note
-   * stays under it.
-   */
-  compact?: boolean;
-  moreHref?: string;
-  /** The full list in one column, for a half-width slot beside another block. */
-  stack?: boolean;
 }) {
   const lines = offerLadderLines(card, currency);
   if (!lines.length) return null;
+  const heads = offerHeadlines(card, currency);
   return (
-    <section id={id} className={`${className} scroll-mt-20`} aria-labelledby={`${id}-title`} data-cf-section="offer-ladder">
-      <div className={inner}>
-        {compact ? (
-          <div className="rounded-[24px] border border-rule bg-paper-2 px-5 py-5 sm:px-7">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-              <h2 id={`${id}-title`} className="font-heading text-[20px] leading-7 font-medium text-ink sm:text-[22px]">
-                <span className="mr-3 align-[2px] text-[12.5px] font-semibold tracking-[0.12em] text-ink-2 uppercase">Offers</span>
-                More credit at every step.
-              </h2>
-              {moreHref ? (
-                <a href={moreHref} className="inline-flex min-h-11 items-center text-[14px] font-medium text-ink underline decoration-rule underline-offset-4 hover:decoration-ink lg:min-h-0">
-                  Every offer and its terms&nbsp;<span aria-hidden="true">→</span>
-                </a>
-              ) : null}
-            </div>
-            <ul className="mt-3 grid gap-x-8 gap-y-2.5 sm:grid-cols-2 lg:grid-cols-3">
-              {lines.map((l) => (
-                <li key={l.key} className="flex min-w-0 gap-2.5">
-                  <Check />
-                  <p className="min-w-0 text-[14.5px] leading-6 text-ink tabular-nums">{l.main}</p>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-3 text-[13px] leading-5 text-ink-2">
-              The first-top-up bonus and the bulk bonus never stack. Prices {taxWords(currency)}.
-            </p>
-          </div>
-        ) : (
-        <div className={`rounded-[24px] border border-rule bg-paper-2 p-5 ${stack ? "sm:p-6" : "sm:p-8"}`}>
-          <p className="text-[13px] font-semibold tracking-[0.12em] text-ink-2 uppercase">Offers</p>
-          <h2 id={`${id}-title`} className={stack ? "mt-2 font-heading text-[24px] leading-8 font-medium text-ink" : "cf-section-title mt-3"}>More credit at every step.</h2>
-          <ul className={`mt-5 grid gap-x-8 gap-y-4 ${stack ? "" : "md:grid-cols-2"}`}>
-            {lines.map((l) => (
-              <li key={l.key} className="flex min-w-0 gap-3">
-                <Check />
-                <div className="min-w-0">
-                  <p className="text-[16px] leading-6 text-ink tabular-nums">{l.main}</p>
-                  {l.sub ? <p className="mt-0.5 text-[14px] leading-5 text-ink-2 tabular-nums">{l.sub}</p> : null}
-                </div>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-6 text-[13px] leading-5 text-ink-2">
+    <div id={id} className={`${className} scroll-mt-24`} data-cf-section="offer-ladder">
+      <details className={`group ${inner}`}>
+        <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-x-2 gap-y-0.5 text-[13.5px] leading-5 text-ink-2 [&::-webkit-details-marker]:hidden">
+          <span className="tabular-nums">
+            {heads.length
+              ? heads.map((h, i) => (
+                  <span key={i}>
+                    {i > 0 ? " · " : ""}
+                    {h}
+                  </span>
+                ))
+              : "Offers on top-ups, My disk and passes"}
+          </span>
+          <span className="font-medium text-ink underline decoration-rule-strong underline-offset-4">
+            <span className="group-open:hidden">Offer details</span>
+            <span className="hidden group-open:inline">Hide details</span>
+          </span>
+        </summary>
+        <ul className="mt-2 grid gap-x-8 gap-y-3 rounded-[16px] border border-rule bg-paper-2 p-4 sm:grid-cols-2 sm:p-5">
+          {lines.map((l) => (
+            <li key={l.key} className="flex min-w-0 gap-2.5">
+              <Check />
+              <div className="min-w-0">
+                <p className="text-[14.5px] leading-6 text-ink tabular-nums">{l.main}</p>
+                {l.sub ? <p className="text-[13px] leading-5 text-ink-2 tabular-nums">{l.sub}</p> : null}
+              </div>
+            </li>
+          ))}
+          <li className="text-[13px] leading-5 text-ink-2 sm:col-span-2">
             The first-top-up bonus and the bulk bonus never stack. Prices {taxWords(currency)}.
-          </p>
-        </div>
-        )}
-      </div>
-    </section>
+          </li>
+        </ul>
+      </details>
+    </div>
   );
 }

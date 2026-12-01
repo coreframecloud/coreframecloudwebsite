@@ -51,7 +51,7 @@ export function RateCardSection({
           {machine ? (
             <>
               {"  "}<K>the machine</K>{"      "}{machine} ·{"\n"}
-              {"                   "}1 TB NVMe · 4K 60 fps stream{"\n"}
+              {"                   "}250 GB NVMe · 4K 60 fps stream{"\n"}
             </>
           ) : null}
           {"  "}<K>benchmarks</K>{"       "}Blender Open Data, 4.5.0, Cycles, read 20 Sep 2026{"\n"}

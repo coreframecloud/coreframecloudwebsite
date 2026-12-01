@@ -678,7 +678,7 @@ export function buildLlmsTxt(card: RateCard | null): string[] {
   out.push(`- [Cloud rendering for architects](${SITE}/cloud-rendering-for-architects)`);
   out.push(`- [Architectural visualization](${SITE}/architectural-visualization): the hub for archviz on one Windows GPU workstation, grouped by job: real-time walkthroughs (D5 Render, Lumion, Enscape, Twinmotion, Unreal Engine), path-traced stills (V-Ray, 3ds Max, Blender), and modelling and BIM (Revit, SketchUp, Rhino). D5 Render, Twinmotion, Unreal Engine and Blender are preinstalled; the rest run on your own licence.`);
   out.push(`- [Video and animation rendering](${SITE}/video-animation-rendering): After Effects, Premiere Pro and Media Encoder on your own Adobe account, Blender animation (preinstalled, Cycles with OptiX on one GPU, FFmpeg and HandBrake for image sequences), and walkthroughs from D5 Render, Lumion, Twinmotion and Unreal, on one Windows GPU workstation billed per minute; what to plan for (uploading footage, colour over the stream, fonts and caches) and where a render farm fits better.`);
-  out.push(`- [Download Coreframe Connect](${SITE}/download): Windows 10/11 client.`);
+  out.push(`- [Download Coreframe Connect](${SITE}/download): the client for Windows 10/11 and macOS.`);
   out.push(`- [Workstation specs](${SITE}/compute-nodes): the hardware in each machine.`);
   out.push(`- [GPU workstations and storage for studios](${SITE}/solutions): a workstation per person and shared project storage.`);
   out.push(`- [Renting vs buying a workstation](${SITE}/d5-render-vs-local-gpu): the break-even, both ways.`);

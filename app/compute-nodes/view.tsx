@@ -37,7 +37,7 @@ const whatsapp = (message: string) =>
  * and a fleet change edits one file.
  */
 const SPECS: { label: string; value: string }[] = [
-  { label: "Working disk", value: NODE.disk },
+  { label: "System disk", value: NODE.disk },
   { label: "Operating system", value: NODE.osShort },
   { label: "Stream", value: NODE.stream },
   { label: "Location", value: NODE.locationShort },
