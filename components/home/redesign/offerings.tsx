@@ -10,6 +10,8 @@ import { CFD_PREPROCESS_INR } from "@/lib/cfd-prices";
 import { FREE_PREVIEWS_PER_DAY, studioPrices } from "@/lib/studio-prices";
 import { ladderLead, ladderRanges, vramSteps, type LadderRanges, type RateCard } from "@/lib/rate-card";
 import { VramCounter } from "@/components/home/redesign/vram-counter";
+import { BuilderSheetButton } from "@/components/pricing/builder-sheet";
+import type { VisitorBuilderData } from "@/lib/offer-ladder";
 
 /**
  * The price lines on the hero cards and the bands, in ONE currency: the
@@ -97,7 +99,21 @@ function ctaEvent(href: string) {
  * One hero card. Phones: a compact row (thumbnail beside the text) so all
  * three fit on the first screen. sm and up: image on top, equal-height cards.
  */
-function HeroCard({ o, introLabel, prices, i }: { o: Offering; introLabel: IntroShort | null; prices: OfferingPrices; i: number }) {
+function HeroCard({
+  o,
+  introLabel,
+  prices,
+  i,
+  builder,
+}: {
+  o: Offering;
+  introLabel: IntroShort | null;
+  prices: OfferingPrices;
+  i: number;
+  builder?: VisitorBuilderData | null;
+}) {
+  const ctaCls =
+    "inline-flex min-h-11 items-center justify-center rounded-full bg-white px-4 py-2 text-[13.5px] font-semibold tracking-[0.02em] text-ink uppercase transition-colors hover:bg-[#e9ebef] sm:px-5 sm:text-[14px]";
   // The GPU card leads with the lineup and its lowest live price (owner,
   // 24 Oct 2026), in place of the static line; same element, same size.
   const line =
@@ -143,14 +159,21 @@ function HeroCard({ o, introLabel, prices, i }: { o: Offering; introLabel: Intro
           </h2>
           <p className="mt-2 hidden text-[13.5px] leading-[1.5] text-white/80 sm:block">{line}</p>
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 sm:mt-auto sm:pt-4">
-            <TrackedLink
-              href={o.cta.href}
-              event={ctaEvent(o.cta.href)}
-              params={{ offering: o.id, label: o.cta.label, location: "home_hero_card" }}
-              className="inline-flex min-h-11 items-center justify-center rounded-full bg-white px-4 py-2 text-[13.5px] font-semibold tracking-[0.02em] text-ink uppercase transition-colors hover:bg-[#e9ebef] sm:px-5 sm:text-[14px]"
-            >
-              {o.cta.label}
-            </TrackedLink>
+            {/* GPU: "Pick a GPU" opens the builder in a sheet, so a visitor can
+                pay on this page (owner, 1 Dec 2026). Without a rate card it
+                stays the link it was. */}
+            {o.id === "gpu" && builder ? (
+              <BuilderSheetButton data={builder} label={o.cta.label} className={ctaCls} where="home_hero_sheet" />
+            ) : (
+              <TrackedLink
+                href={o.cta.href}
+                event={ctaEvent(o.cta.href)}
+                params={{ offering: o.id, label: o.cta.label, location: "home_hero_card" }}
+                className={ctaCls}
+              >
+                {o.cta.label}
+              </TrackedLink>
+            )}
             <TrackedLink
               href={o.href}
               event="offering_cta_click"
@@ -197,11 +220,19 @@ function HeroCard({ o, introLabel, prices, i }: { o: Offering; introLabel: Intro
   );
 }
 
-export function HeroOfferingCards({ introLabel, prices }: { introLabel: IntroShort | null; prices: OfferingPrices }) {
+export function HeroOfferingCards({
+  introLabel,
+  prices,
+  builder,
+}: {
+  introLabel: IntroShort | null;
+  prices: OfferingPrices;
+  builder?: VisitorBuilderData | null;
+}) {
   return (
     <div className="grid gap-3 sm:grid-cols-3 sm:gap-4 lg:gap-5">
       {OFFERINGS.map((o, i) => (
-        <HeroCard key={o.id} o={o} introLabel={introLabel} prices={prices} i={i} />
+        <HeroCard key={o.id} o={o} introLabel={introLabel} prices={prices} i={i} builder={builder} />
       ))}
     </div>
   );

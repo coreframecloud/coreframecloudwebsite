@@ -5,17 +5,20 @@
  * GPU, the hours, and optionally My disk; a receipt totals it as you go and
  * one yellow button pays it.
  *
- * Used twice:
- *   - /pricing (visitors): Pay is the sign-up CTA, the same route as the
- *     GPU ladder's Launch (lib/gpu-start.ts startGpu): sign-up, then the
- *     payment step pre-filled with this amount.
- *   - My Activity (signed in): `onPay` opens the existing top-up dialog with
- *     this amount. The disk itself is set up from the My disk card after the
- *     payment; its first month comes out of this top-up.
+ * Compact since 1 Dec 2026 (owner: "they should be able to pay within the
+ * same page, not by scrolling"): one card of three rows on the left and the
+ * receipt on the right, so the whole order and the Pay button fit in the
+ * first 1440x900 viewport under a short header. On phones a bar pinned to the
+ * bottom carries the live total and Pay whenever the receipt's own Pay is off
+ * screen (`stickyBar`).
+ *
+ * Used on /pricing (visitors: Pay is the sign-up CTA, lib/gpu-start.ts
+ * startGpu, then the payment step pre-filled), in the home page's sheet, and
+ * in My Activity (`onPay` opens the existing top-up dialog).
  *
  * Every number comes in through props from the rate card, the wallet status
  * or /me/persistent-workstation; nothing here is a typed price. With no disk
- * offer the disk step is not drawn. The disk switch starts OFF (never a
+ * offer the disk row is not drawn. The disk switch starts OFF (never a
  * pre-ticked paid add-on).
  *
  * Bonus rules (API, topup_bonus): the first-top-up bonus and the bulk bonus
@@ -27,6 +30,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import type { Currency } from "@/lib/money";
 import { formatMoney } from "@/lib/money";
 import { startGpu } from "@/lib/gpu-start";
+import { pickBuilderGpu, useBuilderGpu } from "@/lib/builder-gpu";
 import {
   ordinal,
   roundMoney,
@@ -43,7 +47,7 @@ export type BuilderResult = { amount: number; gpuSlug: string; hours: number; di
 const PRESETS = [5, 10, 25, 50, 100];
 const MAX_HOURS = 150;
 
-function Check({ className = "h-4 w-4" }: { className?: string }) {
+function Check({ className = "h-3.5 w-3.5" }: { className?: string }) {
   return (
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
       <path d="M3 8.5l3.2 3L13 4.5" />
@@ -55,7 +59,7 @@ function Tick({ done }: { done: boolean }) {
   return (
     <span
       aria-hidden="true"
-      className={`grid h-7 w-7 flex-none place-items-center rounded-full border-2 transition-colors duration-200 motion-reduce:transition-none ${
+      className={`grid h-6 w-6 flex-none place-items-center rounded-full border-2 transition-colors duration-200 motion-reduce:transition-none ${
         done ? "border-blue bg-blue text-white" : "border-rule-strong text-transparent"
       }`}
     >
@@ -109,10 +113,11 @@ export function WorkstationBuilder({
   heading = "Build your workstation",
   lead = "Pick a GPU, choose your hours, and keep your own Windows if you like. The total updates as you go.",
   signedIn = false,
+  stickyBar = "none",
 }: {
   currency: Currency;
   gpus: BuilderGpu[];
-  /** My disk in this currency; null hides the disk step. Options carry a first-month price only where it applies. */
+  /** My disk in this currency; null hides the disk row. Options carry a first-month price only where it applies. */
   disk: DiskOffer | null;
   /** The first-top-up bonus, only when this top-up would be the account's first. */
   intro: IntroBonus | null;
@@ -127,23 +132,28 @@ export function WorkstationBuilder({
   onPay?: (r: BuilderResult) => void;
   payWord?: string;
   headingId?: string;
-  heading?: string;
-  lead?: string;
+  /** null: no heading (the page or sheet has its own). */
+  heading?: string | null;
+  lead?: string | null;
   signedIn?: boolean;
+  /** Phones: "fixed" pins total + Pay to the window, "sticky" to the bottom of a scrolling sheet. */
+  stickyBar?: "fixed" | "sticky" | "none";
 }) {
   const cur = currency;
   const m = (v: number) => formatMoney(v, cur);
   const diskGpu = disk ? gpus.find((g) => !disk.gpuSlug || g.slug === disk.gpuSlug) ?? null : null;
   const defaultGpu = diskGpu?.slug ?? gpus[0]?.slug ?? "";
-  // Until the customer picks one, the default follows the disk offer (which
-  // may arrive after the first render on My Activity).
-  const [gpuPicked, setGpuSlug] = useState<string | null>(null);
-  const gpuSlug = gpuPicked ?? defaultGpu;
+  // Until the customer picks one (here or with a GPU row's Choose), the
+  // default follows the disk offer, which may arrive after the first render.
+  const picked = useBuilderGpu();
+  const gpuSlug = picked && gpus.some((g) => g.slug === picked) ? picked : defaultGpu;
   const [hours, setHours] = useState(10);
   const [hoursTouched, setHoursTouched] = useState(false);
   const [diskOn, setDiskOn] = useState(false);
   const [diskGb, setDiskGb] = useState<number | null>(null);
   const today = useToday();
+  const payRef = useRef<HTMLButtonElement>(null);
+  const [payInView, setPayInView] = useState(true);
 
   const gpu = gpus.find((g) => g.slug === gpuSlug) ?? gpus[0];
   const diskHere = Boolean(disk && diskGpu && gpu && gpu.slug === diskGpu.slug);
@@ -185,17 +195,32 @@ export function WorkstationBuilder({
 
   const shown = useRolling(r.pay);
 
+  // The phone bar shows while the receipt's own Pay is off screen.
+  useEffect(() => {
+    if (stickyBar === "none") return;
+    const el = payRef.current;
+    if (!el || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([e]) => setPayInView(e.isIntersecting), { threshold: 0.6 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [stickyBar]);
+  const barOn = stickyBar !== "none" && !payInView;
+  useEffect(() => {
+    if (stickyBar !== "fixed") return;
+    if (barOn) document.body.dataset.cfSticky = "1";
+    else delete document.body.dataset.cfSticky;
+    return () => {
+      delete document.body.dataset.cfSticky;
+    };
+  }, [barOn, stickyBar]);
+
   if (!gpu) return null;
 
   const nextTier = tiers.find((t) => r.pay < t.min);
   const tierNote = intro
-    ? `Your first top-up gets ${intro.percent}% extra GPU credit${intro.cap ? `, up to ${m(intro.cap)}` : ""}.${
-        tiers.length ? " The bulk bonus starts from your next top-up." : ""
-      }`
+    ? `Your first top-up gets ${intro.percent}% extra GPU credit${intro.cap ? `, up to ${m(intro.cap)}` : ""}.`
     : second
-      ? `This top-up gets ${second.percent}% extra GPU credit${second.cap ? `, up to ${m(second.cap)}` : ""}, or the bulk bonus if that is larger.${
-          nextTier ? ` Top up ${m(roundMoney(nextTier.min - r.pay, cur))} more to reach +${nextTier.percent}%.` : ""
-        }`
+      ? `This top-up gets ${second.percent}% extra GPU credit${second.cap ? `, up to ${m(second.cap)}` : ""}, or the bulk bonus if larger.`
       : nextTier
         ? `Top up ${m(roundMoney(nextTier.min - r.pay, cur))} more to get +${nextTier.percent}% extra credit.`
         : tiers.length
@@ -226,28 +251,31 @@ export function WorkstationBuilder({
   };
   const shownMoney = m(r.pay === shown ? r.pay : cur === "USD" ? Math.round(shown * 100) / 100 : Math.round(shown));
   const firstDisk = disk?.options[0] ?? null;
+  const showDisk = Boolean(disk && diskGpu);
 
-  const card = "min-w-0 rounded-[20px] border border-rule bg-paper p-4 sm:p-6";
+  const row = "min-w-0 px-4 py-4 sm:px-5";
   const chip = (on: boolean) =>
-    `inline-flex min-h-11 items-center rounded-full border px-4 text-[14px] tabular-nums transition-colors ${
+    `inline-flex min-h-10 items-center rounded-full border px-3.5 text-[14px] tabular-nums transition-colors ${
       on ? "border-ink bg-ink text-white" : "border-rule-strong bg-paper text-ink hover:bg-paper-2"
     }`;
+  const payBtn =
+    "flex min-h-[52px] items-center justify-between gap-3 rounded-full bg-hl px-6 text-[17px] font-bold text-hl-ink shadow-[inset_0_0_0_1px_oklch(17.74%_0.0044_264.46/0.12)] transition hover:brightness-[0.97] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-blue disabled:opacity-50";
 
   return (
     <div className="min-w-0" data-cf-builder="">
-      <h2 id={headingId} className="cf-section-title">{heading}</h2>
-      {lead ? <p className="cf-section-copy mt-3 max-w-[40rem]">{lead}</p> : null}
+      {heading ? <h2 id={headingId} className="cf-section-title">{heading}</h2> : null}
+      {heading && lead ? <p className="cf-section-copy mt-3 max-w-[40rem]">{lead}</p> : null}
 
-      <div className="mt-7 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-7">
-        <div className="flex min-w-0 flex-col gap-4">
-          {/* 1. GPU */}
-          <section className={card} aria-labelledby={`${headingId}-gpu`}>
-            <div className="flex items-center gap-3">
+      <div className={`grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6 ${heading ? "mt-6" : ""}`}>
+        <div className="min-w-0 divide-y divide-rule overflow-hidden rounded-[20px] border border-rule bg-paper">
+          {/* 1. GPU: a 2-up segmented choice */}
+          <section className={row} aria-labelledby={`${headingId}-gpu`}>
+            <div className="flex items-center gap-2.5">
               <Tick done={steps[0]} />
-              <h3 id={`${headingId}-gpu`} className="font-heading text-[17px] font-medium text-ink sm:text-[19px]">Choose your GPU</h3>
-              <span className="ml-auto hidden text-[13px] text-ink-3 sm:inline">Billed per minute</span>
+              <h3 id={`${headingId}-gpu`} className="text-[15px] font-semibold text-ink">Choose your GPU</h3>
+              <span className="ml-auto text-[13px] text-ink-3">Billed per minute</span>
             </div>
-            <div role="radiogroup" aria-labelledby={`${headingId}-gpu`} className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div role="radiogroup" aria-labelledby={`${headingId}-gpu`} className="mt-3 grid grid-cols-2 gap-2">
               {gpus.map((g) => {
                 const on = g.slug === gpu.slug;
                 return (
@@ -257,22 +285,27 @@ export function WorkstationBuilder({
                     role="radio"
                     aria-checked={on}
                     onClick={() => {
-                      setGpuSlug(g.slug);
+                      pickBuilderGpu(g.slug);
                       if (diskGpu && g.slug !== diskGpu.slug) setDiskOn(false);
                     }}
-                    className={`flex min-w-0 flex-col gap-1.5 rounded-[16px] border-2 p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue ${
+                    className={`flex min-w-0 flex-col gap-1 rounded-[14px] border-2 px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue sm:px-3.5 ${
                       on ? "border-blue bg-blue-soft" : "border-rule bg-paper-2 hover:border-blue/40"
                     }`}
                   >
-                    <span className="flex items-start justify-between gap-2">
-                      <span className="font-heading text-[17px] font-medium text-ink">{g.name}</span>
-                      {g.badge ? (
-                        <span className="shrink-0 rounded-full bg-tint-blue px-2.5 py-0.5 text-[12px] font-semibold text-blue-ink">{g.badge}</span>
-                      ) : null}
+                    <span className="flex flex-wrap items-baseline justify-between gap-x-2">
+                      <span className="font-heading text-[16px] font-medium text-ink">{g.name}</span>
+                      <span className="text-[16px] font-semibold tabular-nums text-ink">
+                        {m(g.rate)}
+                        <span className="text-[12px] font-normal text-ink-3">/hr</span>
+                      </span>
                     </span>
-                    <span className="text-[13px] leading-5 text-ink-2">{g.spec}</span>
-                    <span className="text-[22px] leading-none font-semibold tabular-nums text-ink">
-                      {m(g.rate)} <span className="text-[13px] font-normal text-ink-3">per hour</span>
+                    <span className="text-[12px] leading-4 text-ink-2">
+                      {g.badge ? (
+                        <span className="block font-semibold text-blue-ink">{g.badge}</span>
+                      ) : null}
+                      {/* VRAM and RAM; the vCPU count is in the GPU list below. */}
+                      <span className="sm:hidden">{g.spec.split(" · ")[0]}</span>
+                      <span className="hidden sm:inline">{g.spec.split(" · ").slice(0, 2).join(" · ")}</span>
                     </span>
                   </button>
                 );
@@ -280,104 +313,100 @@ export function WorkstationBuilder({
             </div>
           </section>
 
-          {/* 2. Hours */}
-          <section className={card} aria-labelledby={`${headingId}-hours`}>
-            <div className="flex items-center gap-3">
+          {/* 2. Hours: slider and presets on one row */}
+          <section className={row} aria-labelledby={`${headingId}-hours`}>
+            <div className="flex items-center gap-2.5">
               <Tick done={steps[1]} />
-              <h3 id={`${headingId}-hours`} className="font-heading text-[17px] font-medium text-ink sm:text-[19px]">How many hours?</h3>
-              <span className="ml-auto text-[13px] tabular-nums text-ink-3">{m(gpu.rate)} / hour</span>
-            </div>
-            <p className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className="font-heading text-[40px] leading-none font-semibold tabular-nums text-ink">{hours} h</span>
-              <span className="text-[14px] text-ink-2 tabular-nums">
-                on the {gpu.name} · {m(r.hoursCost)}
+              <h3 id={`${headingId}-hours`} className="text-[15px] font-semibold text-ink">How many hours?</h3>
+              <span className="ml-auto flex items-baseline gap-2 tabular-nums">
+                <span className="font-heading text-[26px] leading-none font-semibold text-ink">{hours} h</span>
+                <span className="text-[13px] text-ink-2">{m(r.hoursCost)}</span>
               </span>
-            </p>
-            <label htmlFor={`${headingId}-range`} className="mt-4 block text-[13px] text-ink-2">
-              Drag to set hours
-            </label>
-            <input
-              id={`${headingId}-range`}
-              type="range"
-              min={1}
-              max={MAX_HOURS}
-              step={1}
-              value={hours}
-              onChange={(e) => pick(Number(e.target.value))}
-              className="mt-2 w-full accent-blue"
-              aria-valuetext={`${hours} hours`}
-            />
-            <div className="mt-3 flex flex-wrap gap-2">
-              {PRESETS.map((h) => (
-                <button key={h} type="button" aria-pressed={hours === h} onClick={() => pick(h)} className={chip(hours === h)}>
-                  {h} h
-                </button>
-              ))}
+            </div>
+            <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <label htmlFor={`${headingId}-range`} className="sr-only">
+                Hours
+              </label>
+              <input
+                id={`${headingId}-range`}
+                type="range"
+                min={1}
+                max={MAX_HOURS}
+                step={1}
+                value={hours}
+                onChange={(e) => pick(Number(e.target.value))}
+                className="h-6 w-full min-w-0 flex-1 accent-blue"
+                aria-valuetext={`${hours} hours`}
+              />
+              <div className="grid grid-cols-5 gap-1.5 sm:flex">
+                {PRESETS.map((h) => (
+                  <button key={h} type="button" aria-pressed={hours === h} onClick={() => pick(h)} className={`${chip(hours === h)} min-h-9 justify-center px-1 text-[13.5px] whitespace-nowrap sm:px-3 sm:text-[14px]`}>
+                    {h} h
+                  </button>
+                ))}
+              </div>
             </div>
             {!intro && tiers.length ? (
-              <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3" aria-label="Top-up bonus">
+              <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Top-up bonus">
                 {tiers.map((t) => {
                   const on = r.pay >= t.min;
                   return (
                     <li
                       key={t.min}
-                      className={`flex items-center gap-2 rounded-cf border px-3 py-2.5 text-[13px] transition-colors ${
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12.5px] tabular-nums transition-colors ${
                         on ? "border-blue/40 bg-blue-soft text-ink" : "border-rule text-ink-2"
                       }`}
                     >
                       <span
                         aria-hidden="true"
-                        className={`grid h-[18px] w-[18px] flex-none place-items-center rounded-full border-2 ${
+                        className={`grid h-4 w-4 flex-none place-items-center rounded-full border-2 ${
                           on ? "border-blue bg-blue text-white" : "border-rule-strong text-transparent"
                         }`}
                       >
-                        <Check className="h-[11px] w-[11px]" />
+                        <Check className="h-2.5 w-2.5" />
                       </span>
-                      <span>
-                        <b className="font-semibold text-ink">+{t.percent}%</b> from {m(t.min)}
-                        <span className="sr-only">{on ? " (reached)" : ""}</span>
-                      </span>
+                      <b className="font-semibold text-ink">+{t.percent}%</b> from {m(t.min)}
+                      <span className="sr-only">{on ? " (reached)" : ""}</span>
                     </li>
                   );
                 })}
               </ul>
             ) : null}
             {tierNote ? (
-              <p className="mt-3 text-[13px] leading-5 text-ink-2" aria-live="polite">
+              <p className="mt-2 text-[12.5px] leading-[18px] text-ink-2" aria-live="polite">
                 {tierNote}
               </p>
             ) : null}
           </section>
 
-          {/* 3. My disk */}
-          {disk && diskGpu ? (
-            <section className={`${card} border-2 border-hl`} aria-labelledby={`${headingId}-disk`}>
-              <div className="flex items-center gap-3">
+          {/* 3. My disk: one row with the switch */}
+          {showDisk && disk && diskGpu ? (
+            <section className={row} aria-labelledby={`${headingId}-disk`}>
+              <div className="flex items-start gap-2.5">
                 <Tick done={steps[2]} />
-                <h3 id={`${headingId}-disk`} className="font-heading text-[17px] font-medium text-ink sm:text-[19px]">Keep my Windows (My disk)</h3>
-                <span className="ml-auto shrink-0 rounded-full bg-hl px-2.5 py-0.5 text-[12px] font-bold text-hl-ink">Recommended</span>
-              </div>
-              <ul className="mt-4 space-y-2 text-[15px] leading-6 text-ink">
-                {[
-                  "Pick up exactly where you stopped: apps, plugins, settings and files stay installed.",
-                  "No setting up Windows again at the start of every session.",
-                  "Your own C: drive with admin rights. Install anything your project needs.",
-                ].map((t) => (
-                  <li key={t} className="flex gap-2.5">
-                    <span className="mt-[3px] grid h-[18px] w-[18px] flex-none place-items-center rounded-full bg-tint-blue text-blue-ink" aria-hidden="true">
-                      <Check className="h-[11px] w-[11px]" />
-                    </span>
-                    <span>{t}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-5 flex items-start gap-4">
                 <div className="min-w-0 flex-1">
-                  <p className="text-[15px] font-semibold text-ink">Your own Windows disk, kept between sessions</p>
-                  <p className="mt-0.5 text-[13px] leading-5 text-ink-2">
-                    {diskHere
-                      ? "A monthly subscription, separate from your hours."
-                      : `Available on the ${diskGpu.name}. Switch GPU to add your own disk.`}
+                  <h3 id={`${headingId}-disk`} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] font-semibold text-ink">
+                    Keep my Windows (My disk)
+                    <span className="rounded-full bg-hl px-2 py-px text-[11.5px] font-bold text-hl-ink">Recommended</span>
+                  </h3>
+                  <p className="mt-0.5 text-[13px] leading-[18px] text-ink-2">
+                    {diskHere ? (
+                      <>
+                        Apps, plugins and files stay installed between sessions.
+                        {firstDisk && !diskActive ? (
+                          firstDisk.firstMonth != null ? (
+                            <>
+                              {" "}From <s className="text-ink-3">{m(firstDisk.price)}</s>{" "}
+                              <b className="font-semibold text-ink">{m(firstDisk.firstMonth)}</b> first month.
+                            </>
+                          ) : (
+                            <> From {m(firstDisk.price)} a month.</>
+                          )
+                        ) : null}
+                      </>
+                    ) : (
+                      `Available on the ${diskGpu.name}. Choose it above to keep your own Windows.`
+                    )}
                   </p>
                 </div>
                 <button
@@ -387,7 +416,7 @@ export function WorkstationBuilder({
                   aria-labelledby={`${headingId}-disk`}
                   disabled={!diskHere}
                   onClick={() => setDiskOn((v) => !v)}
-                  className={`relative h-[30px] w-[52px] flex-none rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue disabled:cursor-not-allowed disabled:opacity-45 motion-reduce:transition-none ${
+                  className={`relative mt-0.5 h-[30px] w-[52px] flex-none rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue disabled:cursor-not-allowed disabled:opacity-45 motion-reduce:transition-none ${
                     diskActive ? "bg-blue" : "bg-rule-strong"
                   }`}
                 >
@@ -400,80 +429,65 @@ export function WorkstationBuilder({
                 </button>
               </div>
               {diskActive ? (
-                <>
-                  <div className="mt-4 flex flex-wrap gap-2" role="radiogroup" aria-label="Disk size">
-                    {disk.options.map((o) => {
-                      const on = diskOpt?.sizeGb === o.sizeGb;
-                      return (
-                        <button key={o.sizeGb} type="button" role="radio" aria-checked={on} onClick={() => setDiskGb(o.sizeGb)} className={chip(on)}>
-                          {o.sizeGb} GB ·{" "}
-                          {o.firstMonth != null ? (
-                            <>
-                              <s className={`mx-1 ${on ? "text-white/60" : "text-ink-3"}`}>{m(o.price)}</s>
-                              <b className="font-semibold">{m(o.firstMonth)}</b>&nbsp;first month
-                            </>
-                          ) : (
-                            <>&nbsp;{m(o.price)} / month</>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <div className="mt-4 rounded-[14px] border border-rule bg-paper-2 px-4 py-3.5">
-                    <p className="text-[12px] font-semibold tracking-[0.06em] text-ink-2 uppercase">Monthly subscription</p>
-                    <ul className="mt-2 space-y-1.5 text-[14px] leading-[1.45] text-ink">
-                      {diskOpt?.firstMonth != null ? (
-                        <li className="flex gap-2">
-                          <span className="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-blue" aria-hidden="true" />
-                          <span>
-                            Your first month is <b>{pctOff(diskOpt)}% off</b> (your first disk only). After that it renews at {m(diskOpt.price)} a month.
-                          </span>
-                        </li>
-                      ) : null}
-                      <li className="flex gap-2">
-                        <span className="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-blue" aria-hidden="true" />
-                        <span>
-                          Renews {renew ? <>on the <b>{renew.day}</b> of every month</> : "on the same date every month"} from your wallet
-                          {renew ? <>. Next renewal: <b>{renew.next}</b></> : null}.
-                        </span>
-                      </li>
-                      {disk.graceDays ? (
-                        <li className="flex gap-2">
-                          <span className="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-blue" aria-hidden="true" />
-                          <span>
-                            If your wallet is short on that day, the disk keeps working for <b>{disk.graceDays} days</b> so you can add funds.
-                          </span>
-                        </li>
-                      ) : null}
-                      <li className="flex gap-2">
-                        <span className="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-blue" aria-hidden="true" />
-                        <span>
-                          {disk.graceDays ? `After those ${disk.graceDays} days the disk is deleted.` : "If it is not paid, the disk is deleted."} We email you before that happens.
-                        </span>
-                      </li>
-                      <li className="flex gap-2">
-                        <span className="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-blue" aria-hidden="true" />
-                        <span>Remove it any time from My Activity; the month already paid is not refunded.</span>
-                      </li>
-                    </ul>
-                  </div>
-                </>
+                <div className="mt-3 flex flex-wrap gap-1.5 pl-[34px]" role="radiogroup" aria-label="Disk size">
+                  {disk.options.map((o) => {
+                    const on = diskOpt?.sizeGb === o.sizeGb;
+                    return (
+                      <button key={o.sizeGb} type="button" role="radio" aria-checked={on} onClick={() => setDiskGb(o.sizeGb)} className={`${chip(on)} min-h-9 px-3 text-[13.5px]`}>
+                        {o.sizeGb} GB ·{" "}
+                        {o.firstMonth != null ? (
+                          <>
+                            <s className={`mx-1 ${on ? "text-white/60" : "text-ink-3"}`}>{m(o.price)}</s>
+                            <b className="font-semibold">{m(o.firstMonth)}</b>
+                          </>
+                        ) : (
+                          <>&nbsp;{m(o.price)}/mo</>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               ) : null}
+              <details className="group mt-2 pl-[34px]">
+                <summary className="inline-flex min-h-8 cursor-pointer list-none items-center gap-1.5 text-[13px] font-medium text-ink-2 underline decoration-rule-strong underline-offset-4 hover:text-ink [&::-webkit-details-marker]:hidden">
+                  How My disk billing works
+                  <span aria-hidden="true" className="transition-transform group-open:rotate-90 motion-reduce:transition-none">›</span>
+                </summary>
+                <ul className="mt-2 space-y-1.5 rounded-[12px] border border-rule bg-paper-2 px-3.5 py-3 text-[13px] leading-[1.45] text-ink">
+                  {[
+                    diskOpt?.firstMonth != null
+                      ? `A monthly subscription. Your first month is ${pctOff(diskOpt)}% off (your first disk only); after that it renews at ${m(diskOpt.price)} a month.`
+                      : "A monthly subscription, separate from your hours.",
+                    renew
+                      ? `Renews on the ${renew.day} of every month from your wallet. Next renewal: ${renew.next}.`
+                      : "Renews on the same date every month from your wallet.",
+                    disk.graceDays ? `If your wallet is short on that day, the disk keeps working for ${disk.graceDays} days so you can add funds.` : null,
+                    `${disk.graceDays ? `After those ${disk.graceDays} days the disk is deleted.` : "If it is not paid, the disk is deleted."} We email you before that happens.`,
+                    "Remove it any time from My Activity; the month already paid is not refunded.",
+                  ]
+                    .filter((t): t is string => Boolean(t))
+                    .map((t) => (
+                      <li key={t} className="flex gap-2">
+                        <span className="mt-[7px] h-1.5 w-1.5 flex-none rounded-full bg-blue" aria-hidden="true" />
+                        <span>{t}</span>
+                      </li>
+                    ))}
+                </ul>
+              </details>
             </section>
           ) : null}
         </div>
 
         {/* The receipt */}
         <aside
-          className="flex min-w-0 flex-col gap-3.5 rounded-[22px] border border-rule bg-paper p-5 shadow-[0_18px_48px_-12px_rgb(20_30_70/0.14)] sm:p-6 lg:sticky lg:top-24"
-          aria-labelledby={`${headingId}-receipt`}
+          className="flex min-w-0 flex-col gap-3 rounded-[20px] border border-rule bg-paper p-4 shadow-[0_18px_48px_-16px_rgb(20_30_70/0.16)] sm:p-5 lg:sticky lg:top-24"
+          aria-label="Your order"
         >
           <p className="flex justify-between text-[12px] font-semibold tracking-[0.08em] text-ink-2 uppercase">
             <span>Your order</span>
             <span className="tabular-nums">{renew?.short ?? ""}</span>
           </p>
-          <h3 id={`${headingId}-receipt`} className="font-heading text-[20px] font-medium text-ink">Your workstation</h3>
-          <ul className="flex flex-col gap-2 text-[14px]">
+          <ul className="flex flex-col gap-1.5 text-[14px]">
             <li className="flex justify-between gap-3 tabular-nums">
               <span className="min-w-0 text-ink-2">
                 {gpu.name} · {hours} h × {m(gpu.rate)}
@@ -483,7 +497,7 @@ export function WorkstationBuilder({
             {diskActive && diskOpt ? (
               <li key={`disk-${diskOpt.sizeGb}`} className="cf-line-in flex justify-between gap-3 tabular-nums">
                 <span className="min-w-0 text-ink-2">
-                  My disk {diskOpt.sizeGb} GB · first month
+                  My disk {diskOpt.sizeGb} GB, first month
                   {diskOpt.firstMonth != null ? (
                     <span className="ml-1.5 inline-block rounded-full bg-hl px-1.5 text-[11px] font-bold text-hl-ink">{pctOff(diskOpt)}% off</span>
                   ) : null}
@@ -511,29 +525,29 @@ export function WorkstationBuilder({
           <hr className="border-0 border-t border-dashed border-rule-strong" />
           <div className="flex items-end justify-between gap-3">
             <span className="text-[14px] text-ink-2">Total today</span>
-            <span key={r.pay} className="cf-total-bump font-heading text-[44px] leading-none font-semibold tracking-[-0.02em] tabular-nums text-ink" aria-hidden="true">
+            <span key={r.pay} className="cf-total-bump font-heading text-[38px] leading-none font-semibold tracking-[-0.02em] tabular-nums text-ink" aria-hidden="true">
               {shownMoney}
             </span>
             <span className="sr-only" aria-live="polite">Total today {m(r.pay)}</span>
           </div>
           <div className="flex gap-1.5" aria-hidden="true">
-            {steps.slice(0, disk && diskGpu ? 3 : 2).map((on, i) => (
+            {steps.slice(0, showDisk ? 3 : 2).map((on, i) => (
               <i key={i} className={`h-1.5 flex-1 rounded-full transition-colors duration-300 motion-reduce:transition-none ${on ? "bg-hl" : "bg-rule"}`} />
             ))}
           </div>
-          {disk && diskGpu && !diskActive && firstDisk ? (
+          {showDisk && diskGpu && !diskActive && firstDisk ? (
             <button
               type="button"
               onClick={() => {
-                setGpuSlug(diskGpu.slug);
+                pickBuilderGpu(diskGpu.slug);
                 setDiskGb(firstDisk.sizeGb);
                 setDiskOn(true);
               }}
-              className="flex items-center justify-between gap-3 rounded-cf border border-dashed border-ink/30 px-3.5 py-2.5 text-left text-[14px] text-ink transition-colors hover:bg-paper-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+              className="flex items-center justify-between gap-3 rounded-cf border border-dashed border-ink/30 px-3 py-2 text-left text-[13.5px] text-ink transition-colors hover:bg-paper-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
             >
               <span>
                 <b className="font-semibold">Add My disk</b> · recommended
-                <span className="block text-[13px] text-ink-2">Keep your Windows between sessions</span>
+                <span className="block text-[12px] text-ink-2">Keep your Windows between sessions</span>
               </span>
               <span className="shrink-0 text-right tabular-nums">
                 {firstDisk.firstMonth != null ? (
@@ -547,7 +561,7 @@ export function WorkstationBuilder({
               </span>
             </button>
           ) : null}
-          <div className="flex justify-between gap-3 rounded-cf bg-tint-blue px-3.5 py-2.5 text-[14px] tabular-nums text-ink">
+          <div className="flex justify-between gap-3 rounded-cf bg-tint-blue px-3 py-2 text-[14px] tabular-nums text-ink">
             <span>
               Goes into your wallet
               {r.bonus > 0 ? (
@@ -558,19 +572,13 @@ export function WorkstationBuilder({
             </span>
             <b className="font-semibold">{m(roundMoney(r.pay + r.bonus, cur))}</b>
           </div>
-          <button
-            type="button"
-            onClick={pay}
-            disabled={r.tooBig}
-            data-cf-cta={where ?? "builder"}
-            className="flex min-h-14 w-full items-center justify-between gap-3 rounded-full bg-hl px-6 text-[17px] font-bold text-hl-ink shadow-[inset_0_0_0_1px_oklch(17.74%_0.0044_264.46/0.12)] transition hover:brightness-[0.97] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-blue disabled:opacity-50"
-          >
+          <button ref={payRef} type="button" onClick={pay} disabled={r.tooBig} data-cf-cta={where ?? "builder"} className={`${payBtn} w-full`}>
             <span className="tabular-nums">
               {payWord} {m(r.pay)}
             </span>
             <span aria-hidden="true">→</span>
           </button>
-          <p className="text-[12px] leading-[1.5] text-ink-2">
+          <p className="text-[12px] leading-[1.45] text-ink-2">
             {cur === "USD" ? "No GST (export of services)." : "GST included."} Hours are taken from your wallet by the minute
             {diskActive ? "; the disk renews monthly from the same wallet" : ""}.
             {r.topUp > 0 && minTopup ? ` The smallest top-up is ${m(minTopup)}.` : ""}
@@ -584,6 +592,30 @@ export function WorkstationBuilder({
           </p>
         </aside>
       </div>
+
+      {/* Phones: the live total and Pay, one tap away while the receipt's Pay is off screen. */}
+      {stickyBar !== "none" ? (
+        <div
+          aria-hidden={!barOn}
+          className={`${
+            stickyBar === "fixed" ? "cf-consent-lift fixed inset-x-0 bottom-0 z-40" : "sticky bottom-0 z-10 -mx-4 mt-4 sm:-mx-6"
+          } border-t border-rule bg-paper/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur transition-transform duration-300 motion-reduce:transition-none lg:hidden ${
+            barOn ? "translate-y-0" : stickyBar === "fixed" ? "pointer-events-none translate-y-full" : "hidden"
+          }`}
+        >
+          <div className="mx-auto flex max-w-[560px] items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-[12px] leading-4 text-ink-2">
+                {gpu.name} · {hours} h{diskActive && diskOpt ? ` · My disk ${diskOpt.sizeGb} GB` : ""}
+              </p>
+              <p className="font-heading text-[22px] leading-7 font-semibold tabular-nums text-ink">{m(r.pay)}</p>
+            </div>
+            <button type="button" onClick={pay} disabled={r.tooBig} tabIndex={barOn ? 0 : -1} data-cf-cta={`${where ?? "builder"}_bar`} className={`${payBtn} shrink-0 px-5 text-[16px]`}>
+              {payWord === "Pay" ? "Pay" : payWord} <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

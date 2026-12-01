@@ -219,3 +219,28 @@ export function ordinal(n: number): string {
   const v = n % 100;
   return n + (s[(v - 20) % 10] || s[v] || s[0]);
 }
+
+/** What a visitor's builder needs, from the public rate card, in `cur`: serialisable for a client sheet. */
+export type VisitorBuilderData = {
+  currency: Currency;
+  gpus: BuilderGpu[];
+  disk: DiskOffer | null;
+  intro: IntroBonus | null;
+  tiers: Tier[];
+  minTopup: number | null;
+  maxTopup: number | null;
+};
+
+export function visitorBuilderData(card: RateCard | null | undefined, cur: Currency): VisitorBuilderData | null {
+  const gpus = builderGpus(card, cur);
+  if (!gpus.length) return null;
+  return {
+    currency: cur,
+    gpus,
+    disk: ladderDisk(card, cur),
+    intro: introBonus(card, cur),
+    tiers: ladderBulkTiers(card, cur),
+    minTopup: firstTopupMin(card, cur),
+    maxTopup: topupMax(card, cur),
+  };
+}

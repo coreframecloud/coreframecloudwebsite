@@ -9,6 +9,7 @@ import { Testimonials } from "@/components/home/redesign/testimonials";
 import { OfferingBands, offeringPrices } from "@/components/home/redesign/offerings";
 import type { Currency } from "@/lib/money";
 import { OfferLadder } from "@/components/pricing/offer-ladder";
+import { visitorBuilderData } from "@/lib/offer-ladder";
 import {
   adhocRateValue,
   getRateCard,
@@ -73,7 +74,7 @@ export default async function HomeView({ currency }: { currency: Currency }) {
 
   return (
     <main className="text-ink">
-      <RedesignHero introLabel={introLabel} prices={prices} currency={currency} />
+      <RedesignHero introLabel={introLabel} prices={prices} currency={currency} builder={visitorBuilderData(rateCard, currency)} />
       <div className="cfh-sheet">
         {/* The payroll tagline, first thing on the sheet (owner, 11 Nov 2026). */}
         <PayrollBand location="home_payroll_band" className="pt-16 sm:pt-20" />

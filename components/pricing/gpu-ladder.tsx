@@ -26,6 +26,7 @@ import {
 } from "@/lib/rate-card";
 import type { Currency } from "@/lib/money";
 import { GpuLaunchButton } from "@/components/go/gpu-start";
+import { ChooseGpuButton } from "@/components/pricing/choose-gpu-button";
 import { LicenceNotice } from "@/components/licence/licence-notice";
 
 export function GpuLadder({
@@ -34,6 +35,7 @@ export function GpuLadder({
   title,
   compact = false,
   launch,
+  choose = false,
   licence,
 }: {
   card: RateCard | null;
@@ -51,6 +53,12 @@ export function GpuLadder({
    * goes straight to the payment step. `location` tells the clicks apart.
    */
   launch?: { location: string };
+  /**
+   * "Choose" on every live, priced card instead of Launch (owner, 1 Dec 2026,
+   * /pricing): selects that card in the page's builder (#build) and scrolls
+   * up to it, where Pay is. Wins over `launch`.
+   */
+  choose?: boolean;
   /**
    * The licence statement under the list (gpu-product-1110, item 3): "full"
    * (S1) or "short" (S2). Renders only with NEXT_PUBLIC_LICENCE_NOTICE=1.
@@ -71,6 +79,7 @@ export function GpuLadder({
   }
   const tax = taxWords(currency);
   const firstTopup = introOfferFor(card, currency)?.price ?? null;
+  const action = choose || Boolean(launch);
   return (
     <div data-gpu-ladder="" className="min-w-0">
       {title ? <p className="cf-eyebrow mb-4">{title}</p> : null}
@@ -117,25 +126,27 @@ export function GpuLadder({
               </div>
               {/* With Launch: price and button share one row on phones, the
                   button filling the rest of the row (52 px tall). */}
-              <div className={launch ? "flex items-center gap-4 sm:flex-col sm:items-end sm:gap-3" : "sm:text-right"}>
-                <div className={launch ? "shrink-0 sm:text-right" : undefined}>
+              <div className={action ? "flex items-center gap-4 sm:flex-col sm:items-end sm:gap-3" : "sm:text-right"}>
+                <div className={action ? "shrink-0 sm:text-right" : undefined}>
                   <p className={`font-semibold text-ink ${compact ? "text-[19px]" : "text-[24px]"} leading-none`}>
                     {onRequest ? "On request" : price.replace("/hr", "")}
                   </p>
                   {!onRequest ? <p className="mt-1 text-[13px] text-ink-3">per GPU-hour, {tax}</p> : null}
                 </div>
-                {launch ? (
+                {action ? (
                   onRequest ? (
                     // Not live: a neutral label, never a button.
                     <span className="inline-flex min-h-12 flex-1 items-center justify-center rounded-full border border-rule px-6 sm:flex-none text-[14px] font-semibold tracking-[0.04em] text-ink-3 uppercase sm:w-auto" aria-disabled="true">
                       On request
                     </span>
+                  ) : choose ? (
+                    <ChooseGpuButton slug={g.slug} name={shortGpuName(g.name)} className="flex-1 sm:flex-none" />
                   ) : (
                     <GpuLaunchButton
                       slug={g.slug}
                       name={shortGpuName(g.name)}
                       amount={firstTopup}
-                      where={launch.location}
+                      where={launch!.location}
                       className="cf-launch flex-1 sm:flex-none"
                     />
                   )
@@ -162,7 +173,7 @@ export function GpuLadder({
                 ))}
               </ul>
             </div>
-            <div className={launch ? "flex sm:justify-end" : "sm:text-right"}>
+            <div className={action ? "flex sm:justify-end" : "sm:text-right"}>
               <span className="inline-flex min-h-10 items-center rounded-full border border-dashed border-rule px-4 text-[13px] font-semibold tracking-[0.04em] text-ink-2 uppercase">
                 Coming soon
               </span>

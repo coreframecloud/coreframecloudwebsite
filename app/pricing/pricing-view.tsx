@@ -38,8 +38,6 @@ import {
   otherCurrencyLine,
   taxWords,
   publicGpus,
-  introOfferShort,
-  introBonusPhrase,
 } from "@/lib/rate-card";
 import { storageTerms } from "@/lib/storage-terms";
 import Link from "next/link";
@@ -170,106 +168,32 @@ export default async function PricingView({ currency }: { currency: Currency }) 
       <JsonLd data={catalogLd} />
       <ViewContent name="Pricing" category="pricing" />
       <JsonLd data={breadcrumbList([{ name: "Pricing", path: "/pricing" }])} />
-      <section className="cf-section px-5 pb-0 cf-pagehero" data-cf-dots="" data-cf-section="hero">
-        {/* The site's one animated background (app/motion.css, section 7). */}
-        <span className="cf-dotgrid" aria-hidden="true" />
-        <div className="cf-col">
-          <p className="cf-eyebrow mb-5">Pricing</p>
-          <h1 className="cf-display">Pay for what you use.</h1>
-          {/* cf-col caps this at 680px. The old version ran the full width of
-              a max-w-7xl container, which is why it broke "16 GB" from "GDDR7"
-              mid-line — a measure that long has no good break points. */}
-          <p className="cf-lead mt-[22px]">
-            {usdView
-              ? "Workstations by the minute, in US dollars with no GST. CFD by quote. Studio previews free."
-              : "Workstations by the minute or a monthly plan, GST included. CFD by quote. Studio previews free."}
-          </p>
-          <PageByline path="/pricing" className="mt-4 opacity-75" />
-        </div>
-      </section>
-
-      {/* The three services at a glance, each jumping to its section below. */}
-      <section className="cf-section px-5 pb-0">
-        <div className="cf-wide grid gap-4 md:grid-cols-3">
-          {[
-            {
-              o: offering("gpu"),
-              price: adhocLabel ? `${adhocLabel} an hour` : "By the minute",
-              note: intro
-                ? `First top-up ${introOfferShort(intro).main}${introOfferShort(intro).alt ? `, ${introOfferShort(intro).alt}` : ""}${usdView ? ", no GST" : ""}${introBonusPhrase(intro) ? ` · ${introBonusPhrase(intro)!.replace(" on your first top-up", "")}` : ""}`
-                : usdView
-                  ? "No GST (export of services), billed per minute"
-                  : "GST included, billed per minute",
-              href: "#gpu-workstations",
-              tint: "cf-cine",
-            },
-            {
-              o: offering("cfd"),
-              price: `${meshSmall} pre-processing`,
-              note: `Most models; ${meshLarge} over ${cellsOver} cells. Pay for the run only if you accept`,
-              href: "#cfd",
-              tint: "cfx-panel",
-            },
-            {
-              o: offering("studio"),
-              price: `Free previews; 2K download ${st.k2}`,
-              note: `Edit ${st.edit}, 4K ${st.k4}, ${taxWords(currency)}`,
-              href: "#studio",
-              tint: "cf-warm",
-            },
-          ].map(({ o, price, note, href, tint }) => (
-            <a key={o.id} href={href} className={`flex min-w-0 flex-col rounded-[24px] p-6 transition hover:shadow-[0_12px_40px_-18px_rgba(16,17,19,0.35)] ${tint}`}>
-              <span className="flex flex-wrap items-center gap-2">
-                <span className="text-[11.5px] font-semibold tracking-[0.12em] text-ink-2 uppercase">{o.name}</span>
-                <StatusBadge status={o.status} />
-              </span>
-              <span className="mt-3 font-heading text-[22px] leading-[1.2] font-medium text-ink">{price}</span>
-              <span className="mt-1.5 text-[14px] leading-[1.5] text-ink-2">{note}</span>
-            </a>
-          ))}
-        </div>
-      </section>
-
-      {/* The one line about the other currency (owner, 18 Oct 2026): the
-          policy, never the other currency's prices. */}
-      <section className="cf-section px-5 pb-0">
-        <p className="cf-wide text-[14px] leading-6 text-ink-2">{otherCurrencyLine(currency)}</p>
-      </section>
-
-      {/* The offer ladder (owner, 1 Dec 2026): every line from the rate card. */}
-      <OfferLadder card={rateCard} currency={currency} />
-
-      <div id="gpu-workstations" className="scroll-mt-20" />
-
-      {/* First on the page since 27 Nov 2026 (it sat under the billing meter):
-          the price of each GPU and its Launch button are what a visitor came
-          for, so they come before the explanation of how billing works.
-          The GPU ladder: every public GPU from the rate card, cheapest first,
-          in this page's currency only (owner, 21 Oct 2026). One row today,
-          more as profiles go public; never a typed list. */}
-      <section className="cf-section px-5 pb-0" data-cf-section="ladder">
+      {/* Pay on the page (owner, 1 Dec 2026: "they should be able to pay
+          within the same page, not by scrolling"): a short header, then the
+          builder with its receipt and the yellow Pay as the first section, so
+          the whole order fits the first 1440x900 viewport. The old dark hero,
+          the three-service summary row and the offers block above it pushed
+          Pay below the fold. Pay is the sign-up CTA (sign-up, then the payment
+          step with this amount, lib/gpu-start.ts). */}
+      <section className="px-5 pt-6 sm:pt-8" data-cf-section="hero">
         <div className="cf-wide">
-          <p className="text-[11.5px] font-semibold tracking-[0.12em] text-ink-2 uppercase">Pick your GPU</p>
-          <h2 className="cf-section-title mt-3">
-            {ladderCount > 1 ? "One workstation, your choice of GPU." : "The workstation."}
-          </h2>
-          <p className="cf-section-copy mt-3 max-w-[40rem]">
-            {ladderCount > 1
-              ? `Every workstation is a full Windows desktop streamed to your laptop, with the applications installed, that you drive yourself through the Connect app; it is not a Linux server you SSH into. Pick the GPU for the job. Per GPU-hour, ${taxWords(currency)}, billed per minute.`
-              : `A full Windows desktop streamed to your laptop, with the applications installed, that you drive yourself; not a Linux server you SSH into. Per GPU-hour, ${taxWords(currency)}, billed per minute.`}
+          <h1 className="font-heading text-[26px] leading-[1.15] font-medium tracking-[-0.015em] text-ink sm:text-[34px]">
+            Build your workstation
+          </h1>
+          <p className="mt-1.5 text-[15px] leading-6 text-ink-2 sm:text-[16px]">
+            {adhocLabel ? `GPU workstations ${adhocLabel} an hour, ` : "GPU workstations "}
+            {usdView ? "no GST" : "GST included"}, billed per minute.
+            <span className="hidden sm:inline"> Pay here, then start in the Connect app.</span>{" "}
+            <a href="#cfd" className="whitespace-nowrap text-ink underline decoration-rule-strong underline-offset-4 hover:decoration-ink">CFD</a>
+            {" and "}
+            <a href="#studio" className="whitespace-nowrap text-ink underline decoration-rule-strong underline-offset-4 hover:decoration-ink">Studio</a>
+            {" prices are below."}
           </p>
-          <div className="mt-7">
-            {/* Launch on a card: that card, through sign-up, to the payment step (10 Nov 2026). */}
-            <GpuLadder card={rateCard} currency={currency} launch={{ location: "pricing_ladder" }} licence="full" />
-          </div>
         </div>
       </section>
 
-      {/* Build your workstation (offer ladder, owner 1 Dec 2026): GPU, hours,
-          My disk, and one yellow Pay that is the sign-up CTA, the same route
-          as Launch above (sign-up, then the payment step with this amount). */}
       {builderGpus(rateCard, currency).length ? (
-        <section id="build" className="cf-section scroll-mt-20 px-5 pb-0" data-cf-section="builder">
+        <section id="build" className="scroll-mt-24 px-5 pt-4 sm:pt-5" data-cf-section="builder" aria-label="Build your workstation">
           <div className="cf-wide">
             <WorkstationBuilder
               currency={currency}
@@ -282,10 +206,34 @@ export default async function PricingView({ currency }: { currency: Currency }) 
               maxTopup={topupMax(rateCard, currency)}
               where="pricing_builder"
               payWord="Sign up and pay"
+              heading={null}
+              stickyBar="fixed"
             />
           </div>
         </section>
       ) : null}
+
+      <div id="gpu-workstations" className="scroll-mt-20" />
+
+      {/* The GPU list: each row's Choose selects that card in the builder
+          above and scrolls back to it (one way to pay, owner 1 Dec 2026). */}
+      <section className="cf-section px-5 pb-0" data-cf-section="ladder">
+        <div className="cf-wide">
+          <p className="text-[11.5px] font-semibold tracking-[0.12em] text-ink-2 uppercase">Pick your GPU</p>
+          <h2 className="cf-section-title mt-3">
+            {ladderCount > 1 ? "One workstation, your choice of GPU." : "The workstation."}
+          </h2>
+          <p className="cf-section-copy mt-3 max-w-[40rem]">
+            {ladderCount > 1
+              ? `Every workstation is a full Windows desktop streamed to your laptop, with the applications installed, that you drive yourself through the Connect app; it is not a Linux server you SSH into. Pick the GPU for the job. Per GPU-hour, ${taxWords(currency)}, billed per minute.`
+              : `A full Windows desktop streamed to your laptop, with the applications installed, that you drive yourself; not a Linux server you SSH into. Per GPU-hour, ${taxWords(currency)}, billed per minute.`}
+          </p>
+          <div className="mt-7">
+            <GpuLadder card={rateCard} currency={currency} choose licence="full" />
+          </div>
+          <p className="mt-4 text-[14px] leading-6 text-ink-2">{otherCurrencyLine(currency)}</p>
+        </div>
+      </section>
 
       {/* The billing idea as motion, not a paragraph: a session meter at the
           live rate, the two rates side by side, and a generated scene. */}
@@ -304,6 +252,10 @@ export default async function PricingView({ currency }: { currency: Currency }) 
       {/* Day, week and month passes (gpu-product-1110, item 5): only while the
           rate card carries block_bookings, in this page's currency only. */}
       <BlockPasses card={rateCard} currency={currency} />
+
+      {/* The offer ladder (owner, 1 Dec 2026), below the builder and the GPU
+          list: it must never sit above the builder. */}
+      <OfferLadder card={rateCard} currency={currency} className="cf-section px-5 pt-0 pb-0" />
 
       {usdView ? (
         <PricingSection
@@ -467,6 +419,10 @@ export default async function PricingView({ currency }: { currency: Currency }) 
           />
         </div>
       </section>
+
+      <div className="cf-wide px-5 pt-6">
+        <PageByline path="/pricing" className="text-ink-3" />
+      </div>
 
       <ExplainerFaq storage={storage} intro={intro} adhocRate={adhocLabel} currency={currency} worldwide={worldwidePriceFaq(rateCard, currency)} />
     </main>

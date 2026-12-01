@@ -2,6 +2,7 @@ import { HeroBackdrop } from "@/components/home/redesign/depth";
 import type { Currency } from "@/lib/money";
 import { ExplainerVideoButton } from "@/components/video/explainer-video";
 import { HeroOfferingCards, type IntroShort, type OfferingPrices } from "@/components/home/redesign/offerings";
+import type { VisitorBuilderData } from "@/lib/offer-ladder";
 
 /**
  * Full-bleed hero on two Studio Pro renders made with RenderGrid on our own
@@ -22,7 +23,18 @@ import { HeroOfferingCards, type IntroShort, type OfferingPrices } from "@/compo
  * The intro offer line is passed in from the live rate card and disappears
  * when the offer is switched off. No workstation price is typed here.
  */
-export function RedesignHero({ introLabel, prices, currency = "INR" }: { introLabel: IntroShort | null; prices: OfferingPrices; currency?: Currency }) {
+export function RedesignHero({
+  introLabel,
+  prices,
+  currency = "INR",
+  builder,
+}: {
+  introLabel: IntroShort | null;
+  prices: OfferingPrices;
+  currency?: Currency;
+  /** The visitor builder for the GPU card's sheet (1 Dec 2026); null keeps the link. */
+  builder?: VisitorBuilderData | null;
+}) {
   return (
     <section className="relative isolate overflow-hidden bg-night text-white" data-cf-section="hero">
       <HeroBackdrop
@@ -59,7 +71,7 @@ export function RedesignHero({ introLabel, prices, currency = "INR" }: { introLa
         </div>
 
         <div className="mt-6 sm:mt-8">
-          <HeroOfferingCards introLabel={introLabel} prices={prices} />
+          <HeroOfferingCards introLabel={introLabel} prices={prices} builder={builder} />
         </div>
         {/* The trust line (AEO plan 1 Nov 2026, A1): the approved hosting claim,
             facts only. Never Tier IV, never a provider, never a city. */}
