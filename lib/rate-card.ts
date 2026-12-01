@@ -1127,6 +1127,25 @@ export function billingSentence(card: RateCard | null, cur: Currency = "INR"): s
   );
 }
 
+/**
+ * The billing rules as short pointers (owner, 1 Dec 2026: crisp bullets, not
+ * paragraphs). Same facts as billingSentence.
+ */
+export function billingPoints(card: RateCard | null, cur: Currency = "INR"): string[] {
+  if (card?.billing_granularity !== "per_minute") {
+    return ["Billed for the time your session runs", cur === "USD" ? "No GST" : "GST included"];
+  }
+  const nc = noConnectMinutes(card);
+  const min = card.minimum_billable_minutes;
+  return [
+    "No contract, billed per minute",
+    "Setup and uploads are free",
+    ...(nc ? [`Not connected in ${nc} min? It shuts down; those ${nc} min are charged`] : []),
+    "Failed connection on our side: free",
+    ...(min && min > 1 ? [`${min}-minute minimum`] : []),
+  ];
+}
+
 /** The no-connect window from the rate card, or null when the API omits it or it is off. */
 export function noConnectMinutes(card: RateCard | null): number | null {
   const n = Number(card?.no_connect_timeout_minutes);

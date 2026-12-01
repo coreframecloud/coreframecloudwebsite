@@ -40,9 +40,35 @@ export function FaqList({
               +
             </span>
           </summary>
-          <p className="max-w-[68ch] pb-5 text-[15px] leading-7 break-words text-ink-2">{f.a}</p>
+          <Answer a={f.a} />
         </details>
       ))}
+    </div>
+  );
+}
+
+/**
+ * A string answer may be pointers (owner, 1 Dec 2026: crisp, pointer-based
+ * answers): lines starting "- " become a list, any other line a short lead.
+ */
+function Answer({ a }: { a: ReactNode }) {
+  const base = "max-w-[68ch] pb-5 text-[15px] leading-7 break-words text-ink-2";
+  if (typeof a !== "string" || !a.includes("\n")) return <p className={base}>{a}</p>;
+  const lines = a.split("\n").map((l) => l.trim()).filter(Boolean);
+  const lead = lines.filter((l) => !l.startsWith("- "));
+  const points = lines.filter((l) => l.startsWith("- ")).map((l) => l.slice(2));
+  return (
+    <div className={base}>
+      {lead.map((l) => (
+        <p key={l} className="text-ink">{l}</p>
+      ))}
+      {points.length ? (
+        <ul className="mt-1 list-disc space-y-0.5 pl-5">
+          {points.map((l) => (
+            <li key={l}>{l}</li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   );
 }

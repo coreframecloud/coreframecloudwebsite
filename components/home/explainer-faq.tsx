@@ -17,7 +17,7 @@
  */
 
 import type { StorageTerms } from "@/lib/storage-terms";
-import { hoursLabel, type IntroOffer, introBonusPhrase, introMoreGpusNote, introPrice, withArticle } from "@/lib/rate-card";
+import { hoursLabel, type IntroOffer, introBonusPhrase, introPrice, withArticle } from "@/lib/rate-card";
 import { BANDWIDTH_SENTENCE } from "@/lib/streaming-terms";
 import type { Currency } from "@/lib/money";
 import { FaqList } from "@/components/ui/faq-list";
@@ -35,70 +35,60 @@ export function buildFaq(
   intro: IntroOffer | null,
   adhocRate?: string,
   currency: Currency = "INR",
-  /** "Are prices the same worldwide?" (lib/rate-card.ts worldwidePriceFaq), after the outside-India answer. */
-  worldwide?: QA | null,
+  /** Unused since 1 Dec 2026 (owner: the worldwide-price question is not required); kept for callers. */
+  _worldwide?: QA | null,
 ): QA[] {
   const usdView = currency === "USD";
   const items: QA[] = [
     {
       q: "Is this a render farm?",
-      a: "No. A render farm takes your finished file and sends back images. Coreframe gives you the whole machine: you open D5 or Lumion, move around the viewport, change the lighting and see it live. If all you need is unattended batch rendering, a render farm really is cheaper, and we'll tell you so.",
+      a: "No. You get the whole machine, live.\n- Open D5, Lumion or Blender and work in the viewport\n- Change lighting and see it instantly\n- Only need unattended batch renders? A render farm is cheaper",
     },
     {
-      q: "Is it a Linux GPU server I connect to over SSH?",
-      a: "No. Each workstation is a Windows desktop with the applications installed (D5 Render, Blender, Twinmotion, Unreal Engine; Lumion and Enscape on your own licence), streamed to your own laptop through the Coreframe Connect app, with no browser and no terminal. If you need a Linux box, root access or SSH for training or batch jobs, Coreframe isn't the right tool and a GPU cloud built for AI will serve you better.",
+      q: "Is it a Linux GPU server over SSH?",
+      a: "No. A Windows desktop, streamed to your laptop.\n- D5 Render, Blender, Twinmotion, Unreal Engine installed\n- Lumion and Enscape on your own licence\n- Need Linux, root or SSH? An AI GPU cloud suits you better",
     },
     {
       q: "What internet speed do I need?",
-      a: `${BANDWIDTH_SENTENCE} Stable latency matters as much as speed. On a weaker connection it gets frustrating, and we'd rather tell you now than take your money. The real test is trying it on the connection you'd actually use.`,
+      a: `${BANDWIDTH_SENTENCE}\n- Stable latency matters as much as speed\n- Best test: try it on the connection you'll really use`,
     },
     {
       q: "Where do my files live, and who can see them?",
-      a: `On Coreframe storage in India, tied to your account, with ${storage.paidGb} GB included. All customer data stays in India: the workstations are hosted in a Tier III data centre in India and project files are stored in India; nothing is stored or processed outside the country. After every session the workstation is wiped and restored to a clean image, so nothing you worked on is left for the next person. That's also why software you install yourself only lasts for that session.`,
+      a: `On your own drive, in India.\n- ${storage.paidGb} GB included\n- Kept until 30 days after your last top-up\n- The workstation itself is wiped after every session`,
     },
     {
-      q: "Where is my data, and how is it hosted?",
-      a: "In India. Coreframe's GPU workstations are hosted in a Tier III data centre in India, and all infrastructure and customer data stay in India. Each GPU belongs to one customer at a time, the desktop is streamed over an encrypted private network, and the workstation is wiped after every session. The security and data page has the details.",
+      q: "Where is my data hosted?",
+      a: "In India.\n- Tier III data centre in India\n- One customer per GPU at a time\n- Encrypted private stream",
     },
     {
       q: "Do I need to install anything?",
-      a: "One small app for Windows or Mac, Coreframe Connect. You download it after signing up, sign in with the same email, and launch a workstation from inside it.",
+      a: "One small app: Coreframe Connect, for Windows or Mac.\n- Download it after sign-up\n- Sign in, pick a GPU, launch",
     },
     {
       q: "How am I charged?",
-      a: usdView
-        ? `${adhocRate ? `${adhocRate} per hour, billed per minute, with no GST: work billed outside India is an export of services.` : "You're billed per minute of actual use, and accounts billed outside India pay no GST (export of services)."} You pay for the minutes the machine is actually running instead of rounding up to whole hours. Nothing is charged automatically: you add money to your wallet and sessions draw from it, with no subscription running in the background.`
-        : adhocRate
-        ? `${adhocRate} per hour with GST included, billed per minute. You pay for the minutes the machine is actually running instead of rounding up to whole hours. Nothing is charged automatically: you add money to your wallet and sessions draw from it, with no subscription running in the background.`
-        : "You're billed per minute of actual use, and GST is included in the published rate. Nothing is charged automatically: you add money to your wallet and sessions draw from it, with no subscription running in the background.",
+      a: `${adhocRate ? `From ${adhocRate}/hr, billed per minute.` : "Billed per minute of use."}\n- ${usdView ? "No GST (export of services)" : "GST included"}\n- Paid from your prepaid wallet\n- No subscription, nothing charged automatically`,
     },
     {
-      q: "Do I need Aadhaar, a passport or any ID documents?",
-      a: "No. You sign up with your email, a one-time code sent to your mobile on WhatsApp, and a payment. Indian regulations (CERT-In) require us to keep a verified contact number for anyone renting compute, which is what the mobile code is for. Any country code works.",
-    },
-    {
-      q: "Can I pay from outside India?",
-      a: usdView
-        ? "Yes. Your account's currency is set from your billing country when you sign up: accounts billed outside India pay in US dollars by international card through Razorpay, with no GST (export of services). Every top-up comes with an invoice in US dollars."
-        : "Yes. The same workstations serve customers worldwide. An account's currency is set from its billing country at sign-up: accounts billed in India pay in rupees with GST included (UPI, netbanking or cards), and accounts billed outside India pay in US dollars with no GST, by international card. Visitors outside India see this site's prices in US dollars. Every top-up comes with an invoice.",
+      q: "Do I need Aadhaar or ID documents?",
+      a: "No.\n- Email, a WhatsApp code to your mobile, and a payment\n- Any country code works",
     },
     {
       q: "Can my whole team use one account?",
-      a: usdView
-        ? "Yes. You create an organisation and invite people to it with a join code. Everyone gets their own login and their own sessions, billed to the organisation in US dollars, with one invoice and no GST."
-        : "You create an organisation and invite people to it with a join code. Everyone gets their own login and their own sessions, billed to the organisation, with one GST invoice.",
+      a: `Yes, as an organisation.\n- Invite people with a join code\n- Everyone gets their own login\n- One ${usdView ? "invoice in US dollars" : "GST invoice"} for the team`,
     },
   ];
 
-  if (worldwide) {
-    const at = items.findIndex((i) => i.q === "Can I pay from outside India?");
-    items.splice(at + 1, 0, worldwide);
-  }
-
   if (intro) {
+    const bonus = introBonusPhrase(intro);
+    const points = [
+      `${introPrice(intro)} buys ${hoursLabel(intro.hours)}${intro.gpuName ? ` on ${withArticle(intro.gpuName)}` : ""}`,
+      bonus ? `Works as ${bonus}` : null,
+      intro.validityDays ? `Use within ${intro.validityDays} days` : null,
+      "One per customer",
+    ].filter(Boolean);
     items.splice(1, 0, {
       q: "Is there an offer for new customers?",
-      a: `Yes. Your first top-up of ${introPrice(intro)}${intro.currency === "USD" ? " (no GST)" : ""} buys ${hoursLabel(intro.hours)}${intro.gpuName ? ` on ${withArticle(intro.gpuName)}` : ""}${introMoreGpusNote(intro)}${intro.validityDays ? `, to use within ${intro.validityDays} days` : ""}. ${introBonusPhrase(intro) ? `It works as ${introBonusPhrase(intro)}, so a larger first top-up gets more. ` : ""}It's one per customer. You get the same workstation every paying customer uses, billed per minute, so you can open your own project and judge it for yourself. How much rendering that covers depends entirely on your scene, so we won't guess at a number.`,
+      a: `Yes, on your first top-up.\n${points.map((p) => `- ${p}`).join("\n")}`,
     });
   }
 
@@ -151,7 +141,7 @@ export function ExplainerFaq({
             mainEntity: faq.map((f) => ({
               "@type": "Question",
               name: f.q,
-              acceptedAnswer: { "@type": "Answer", text: f.a },
+              acceptedAnswer: { "@type": "Answer", text: f.a.split("\n").map((l) => l.replace(/^- /, "")).join(" ") },
             })),
           }),
         }}

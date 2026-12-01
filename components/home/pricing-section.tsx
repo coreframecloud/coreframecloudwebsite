@@ -79,7 +79,7 @@ export function PricingSection({
   intro?: IntroOffer | null;
   adhocRate?: string;
   storage?: StorageTerms;
-  billingNote: string;
+  billingNote: string | string[];
   bestOverage?: string | null;
   entryPlanFee?: string | null;
   storageRate?: string | null;
@@ -126,7 +126,15 @@ export function PricingSection({
                 {example ? `, so a ${example.minutes}-minute session costs ${example.cost}` : ""}
               </p>
             ) : null}
-            <p className="mt-3 text-sm leading-6 text-ink-2">No contract. {billingNote}</p>
+            {Array.isArray(billingNote) ? (
+              <ul className="mt-3 list-disc space-y-0.5 pl-5 text-sm leading-6 text-ink-2">
+                {billingNote.map((l) => (
+                  <li key={l}>{l}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-3 text-sm leading-6 text-ink-2">No contract. {billingNote}</p>
+            )}
 
             <ul className="mt-4 space-y-2 text-sm text-ink-2">
               {usdView && usdTopup && (
