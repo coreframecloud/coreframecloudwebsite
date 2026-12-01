@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { track } from "@/lib/web-events";
 import type { Currency } from "@/lib/money";
 
@@ -91,6 +92,7 @@ export function ExplainerVideo({
   const ref = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
   const [started, setStarted] = useState(false);
+  const [full, setFull] = useState(false);
   const sent = useRef(false);
 
   useEffect(() => {
@@ -168,6 +170,21 @@ export function ExplainerVideo({
             </span>
           </button>
         ) : null}
+        {/* Expand: one tap to a full-screen player above everything
+            (owner, 1 Dec 2026: no separate "full screen" button). */}
+        <button
+          type="button"
+          onClick={() => {
+            ref.current?.pause();
+            setFull(true);
+          }}
+          className="absolute top-3 right-3 flex h-11 w-11 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition hover:bg-black/70"
+          aria-label={`Watch full screen: ${v.label}`}
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+          </svg>
+        </button>
         {autoPlay ? (
           <button
             type="button"
@@ -183,6 +200,17 @@ export function ExplainerVideo({
       <figcaption className="mt-2 text-center text-[13px] text-ink-3">
         {caption ?? `${v.label} · ${v.length}`}
       </figcaption>
+      {full ? (
+        <VideoModal
+          video={video}
+          currency={currency}
+          where={`${where}_fullscreen`}
+          onClose={() => {
+            setFull(false);
+            if (autoPlay) ref.current?.play().catch(() => {});
+          }}
+        />
+      ) : null}
     </figure>
   );
 }
@@ -206,21 +234,7 @@ export function ExplainerVideoButton({
 }) {
   const v = VIDEOS[video];
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLVideoElement>(null);
-  const sent = useRef(false);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    ref.current?.play().catch(() => {});
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-    };
-  }, [open]);
 
   const dark = tone === "dark";
   return (
@@ -246,43 +260,79 @@ export function ExplainerVideoButton({
         </span>
       </button>
 
-      {open ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={v.label}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4"
-          onClick={(e) => e.target === e.currentTarget && setOpen(false)}
-        >
-          <div className="relative h-full max-h-[min(100dvh-32px,860px)] aspect-[9/16] max-w-full">
-            <video
-              ref={ref}
-              className="h-full w-full rounded-[18px] bg-night object-contain"
-              src={v.src(currency)}
-              poster={v.poster}
-              playsInline
-              controls
-              autoPlay
-              onPlay={() => {
-                if (!sent.current) {
-                  sent.current = true;
-                  track("video_play", { video, where });
-                }
-              }}
-              onEnded={() => track("video_done", { video, where })}
-              aria-label={v.aria}
-            />
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="absolute top-2 right-2 flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-[22px] leading-none text-white"
-              aria-label="Close video"
-            >
-              ×
-            </button>
-          </div>
-        </div>
-      ) : null}
+      {open ? <VideoModal video={video} currency={currency} where={where} onClose={() => setOpen(false)} /> : null}
     </>
+  );
+}
+
+/**
+ * The full-screen player, portalled to <body> so no sticky or transformed
+ * ancestor (the builder's reel column, the receipt) can sit on top of it or
+ * stay clickable behind it (owner, 1 Dec 2026).
+ */
+function VideoModal({
+  video,
+  currency,
+  where,
+  onClose,
+}: {
+  video: ExplainerId;
+  currency: Currency;
+  where: string;
+  onClose: () => void;
+}) {
+  const v = VIDEOS[video];
+  const ref = useRef<HTMLVideoElement>(null);
+  const sent = useRef(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    ref.current?.play().catch(() => {});
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [onClose]);
+
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={v.label}
+      className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/90 p-4"
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div className="relative aspect-[9/16] h-full max-h-[min(100dvh-32px,900px)] max-w-full">
+        <video
+          ref={ref}
+          className="h-full w-full rounded-[18px] bg-night object-contain"
+          src={v.src(currency)}
+          poster={v.poster}
+          playsInline
+          controls
+          autoPlay
+          onPlay={() => {
+            if (!sent.current) {
+              sent.current = true;
+              track("video_play", { video, where });
+            }
+          }}
+          onEnded={() => track("video_done", { video, where })}
+          aria-label={v.aria}
+        />
+        <button
+          type="button"
+          onClick={onClose}
+          className="absolute top-2 right-2 flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-[22px] leading-none text-white"
+          aria-label="Close video"
+        >
+          ×
+        </button>
+      </div>
+    </div>,
+    document.body,
   );
 }

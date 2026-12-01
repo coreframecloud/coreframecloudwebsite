@@ -376,15 +376,6 @@ export function WorkstationBuilder({
               caption="How Coreframe works, start to finish (1 min)"
               widthClass="max-w-none"
             />
-            {/* Owner, 1 Dec 2026: the reel beside the builder was too small to
-                read. Bigger column, plus a one-tap full-screen player. */}
-            <ExplainerVideoButton
-              video="faq"
-              currency={cur}
-              where={`${reel.where}_fullscreen`}
-              label="Watch full screen"
-              className="mt-3"
-            />
           </div>
         ) : null}
         <div className="min-w-0">
