@@ -34,6 +34,9 @@ interface Option {
   // false = shown greyed out (e.g. "Coming soon") and not offered for purchase.
   available?: boolean;
   unavailable_text?: string | null;
+  // 1 Dec 2026: an account's first disk ever, first month at this price (disk only; renewals full price).
+  first_month_price?: number | null;
+  first_month_percent?: number | null;
 }
 
 const isOpen = (o: Option) => o.available !== false;
@@ -166,6 +169,8 @@ export default function PersistentWorkstationCard({
   const withBackup = canBackup && backup;
   const hasBackupPrices = ws ? ws.backup_available !== false && status.options.some((o) => o.backup_price != null) : canBackup;
   const setupTotal = chosen ? chosen.price + (withBackup ? backupPrice(chosen) : 0) : 0;
+  const firstOff = chosen?.first_month_price != null;
+  const firstTotal = chosen ? (firstOff ? Number(chosen.first_month_price) : chosen.price) + (withBackup ? backupPrice(chosen) : 0) : 0;
   const fromPrice = (c: Choice) => Math.min(...(c.options.some(isOpen) ? c.options.filter(isOpen) : c.options).map((o) => o.price));
 
   const toggleBackup = async (on: boolean) => {
@@ -405,8 +410,19 @@ export default function PersistentWorkstationCard({
               >
                 <div className="font-display text-lg font-bold tabular-nums text-ink">{o.size_gb} GB</div>
                 <div className="font-mono text-xs tabular-nums text-ink-2">
-                  {isOpen(o) ? `${formatMoney(o.price, cur)}/month` : (o.unavailable_text || "Not available yet")}
+                  {!isOpen(o) ? (o.unavailable_text || "Not available yet")
+                    : o.first_month_price != null ? (
+                      <>
+                        <s className="text-ink-3">{formatMoney(o.price, cur)}</s>{" "}
+                        <b className="text-ink">{formatMoney(o.first_month_price, cur)}</b> first month
+                      </>
+                    ) : `${formatMoney(o.price, cur)}/month`}
                 </div>
+                {isOpen(o) && o.first_month_price != null && (
+                  <div className="mt-1 inline-block rounded-full bg-hl px-2 py-0.5 text-[11px] font-bold text-hl-ink">
+                    {o.first_month_percent ?? 50}% off · then {formatMoney(o.price, cur)}/month
+                  </div>
+                )}
               </button>
             ))}
           </div>
@@ -431,15 +447,15 @@ export default function PersistentWorkstationCard({
           {confirmSetup && chosen ? (
             <div className="cf-glass-inset border-l-2! border-l-blue! px-4 py-3">
               <p className="text-sm font-semibold text-ink">
-                Set up a {chosen.size_gb} GB persistent workstation{groups.length > 1 && group ? ` for the ${group.title}` : ""}{withBackup ? " with backup" : ""} for {formatMoney(setupTotal, cur)} a month?
+                Set up a {chosen.size_gb} GB persistent workstation{groups.length > 1 && group ? ` for the ${group.title}` : ""}{withBackup ? " with backup" : ""} for {firstOff ? `${formatMoney(firstTotal, cur)} for the first month, then ${formatMoney(setupTotal, cur)} a month` : `${formatMoney(setupTotal, cur)} a month`}?
               </p>
               <p className="mt-1 text-xs leading-5 text-ink-2">
-                {formatMoney(setupTotal, cur)} is taken from {status.wallet_pooled ? "your team's wallet" : "your wallet"} now
+                {formatMoney(firstTotal, cur)} is taken from {status.wallet_pooled ? "your team's wallet" : "your wallet"} now
                 for the first month. It is ready in {group?.backup_available === false ? "a few minutes" : "about 10 minutes"}.
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button type="button" className={solidBtn} disabled={busy} onClick={() => void setup()}>
-                  {busy ? "Setting up…" : `Confirm · ${formatMoney(setupTotal, cur)}`}
+                  {busy ? "Setting up…" : `Confirm · ${formatMoney(firstTotal, cur)}`}
                 </button>
                 <button type="button" className={quietBtn} disabled={busy} onClick={() => setConfirmSetup(false)}>
                   Not now
