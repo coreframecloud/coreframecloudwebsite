@@ -55,7 +55,9 @@ export function BlockPasses({ card, currency }: { card: RateCard | null; currenc
                     <p className="flex items-center justify-between gap-2">
                       <span className="text-[13px] font-semibold tracking-[0.04em] text-ink-2 uppercase">{p.label}</span>
                       {p.discount_pct > 0 ? (
-                        <span className="shrink-0 rounded-full border border-ink/15 px-2 py-0.5 text-[12px] font-bold text-ink">{p.discount_pct}% off</span>
+                        <span className="shrink-0 rounded-full border border-ink/15 px-2 py-0.5 text-[12px] font-bold text-ink">
+                          {p.discount_pct}% off{p.discount_pct === Math.max(...o.packs.map((x) => x.discount_pct)) ? " · biggest saving" : ""}
+                        </span>
                       ) : null}
                     </p>
                     <p className="mt-2 flex flex-wrap items-baseline gap-x-2 tabular-nums">
@@ -64,7 +66,7 @@ export function BlockPasses({ card, currency }: { card: RateCard | null; currenc
                       ) : null}
                       <span className="text-[24px] leading-none font-semibold text-ink">{formatMoney(p.price, currency)}</span>
                     </p>
-                    <ul className="mt-3 space-y-1.5 text-[14px] leading-5 text-ink-2">
+                    <ul className="mt-3 mb-4 space-y-1.5 text-[14px] leading-5 text-ink-2">
                       <li className="flex gap-2">
                         {check}
                         <span>{passHours(p.hours)} within {windowLabel(p.window_hours)}</span>
@@ -78,7 +80,11 @@ export function BlockPasses({ card, currency }: { card: RateCard | null; currenc
                       href={`/my-activity?pass=${encodeURIComponent(`${o.profile_slug}.${p.key}`)}#passes`}
                       data-cf-cta="pricing_pass_buy"
                       aria-label={`Buy ${p.label} for ${o.profile_name}`}
-                      className="cf-btn-secondary mt-4 flex min-h-[44px] w-full items-center justify-center"
+                      className={`mt-auto flex min-h-[46px] w-full items-center justify-center rounded-full text-[15px] font-semibold transition hover:brightness-95 ${
+                        p.discount_pct === Math.max(...o.packs.map((x) => x.discount_pct))
+                          ? "bg-hl text-hl-ink"
+                          : "bg-ink text-paper"
+                      }`}
                     >
                       Buy {p.label.toLowerCase()}
                     </Link>

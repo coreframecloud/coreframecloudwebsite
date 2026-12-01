@@ -1801,3 +1801,6 @@ html.cf-consent-open { overflow: hidden; }
    shot, a chart on white): multiply makes that white take the colour of the
    card under it, so no white box shows. Never on photos or renders. */
 .cf-on-white { mix-blend-mode: multiply; }
+
+/* A busy photo softened behind the hero text (enterprise, 1 Dec 2026). */
+.cf-pagehero-bg.cf-pagehero-bg--blur img { filter: blur(3px) saturate(1.05); transform: scale(1.04); }

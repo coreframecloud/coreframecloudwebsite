@@ -127,7 +127,7 @@ export function PricingSection({
             ) : null}
             {Array.isArray(billingNote) ? (
               <ul className="mt-3 list-disc space-y-0.5 pl-5 text-sm leading-6 text-ink-2">
-                {billingNote.map((l) => (
+                {billingNote.slice(0, 2).map((l) => (
                   <li key={l}>{l}</li>
                 ))}
               </ul>
@@ -142,18 +142,19 @@ export function PricingSection({
               {/* The first-top-up line, "email and mobile sign-up" and "a full
                   Windows workstation" sat here too; all three are said above
                   on this page (offers, builder, GPU list). 1 Dec 2026. */}
-              <li className="flex gap-2"><span className="text-blue">✓</span> {storage.paidGb} GB of your own storage, kept between sessions</li>
+              <li className="flex gap-2"><span className="text-blue">✓</span> {storage.paidGb} GB of your own storage</li>
             </ul>
 
-            <p className="mt-auto pt-5">
-              <a href="#build" className="inline-flex min-h-11 items-center text-[14px] font-medium text-ink underline decoration-rule underline-offset-4 hover:decoration-ink">
+            <div className="mt-auto pt-5">
+              <a href="#build" className="cf-btn-secondary w-full" data-cf-cta="pricing_adhoc_build">
                 Build your workstation&nbsp;<span aria-hidden>↑</span>
               </a>
-            </p>
+            </div>
           </div>
 
-          {/* Committed */}
-          <div className="flex min-w-0 flex-col rounded-[24px] border border-rule bg-paper-2 p-5 sm:p-6">
+          {/* Committed: the highlighted card (owner, 1 Dec 2026: purchases
+              must be clear action items, not plain white). */}
+          <div className="cf-on-dark flex min-w-0 flex-col rounded-[24px] bg-night p-5 text-white sm:p-6 [&_.cf-eyebrow]:bg-white/12 [&_.cf-eyebrow]:text-white [&_.text-ink]:text-white [&_.text-ink-2]:text-white/75 [&_.text-blue]:text-[#a9c4ff]">
             <div className="cf-eyebrow self-start">
               Committed monthly plans
             </div>
@@ -180,27 +181,16 @@ export function PricingSection({
                 {adhocRate && commitmentCheaper ? ` · pay as you go is ${adhocRate}/hr` : ""}
               </p>
             ) : null}
-            <p className="mt-4 text-sm leading-6 text-ink-2">
-              {/* The claim is conditional on it being TRUE, not on both numbers
-                  existing. Cut the ad-hoc rate far enough and every tier inverts
-                  — the API refuses to publish those, and this refuses to assert
-                  it. When it does not hold, the plans still have a real pitch;
-                  it just is not "cheaper per hour". */}
-              {!usdView && commitmentCheaper && adhocRate ? `Cheaper per hour than ${adhocRate} pay-as-you-go. ` : ""}
-              For studios: shared hours, shared cloud storage and a login for each person.
-            </p>
-
             <ul className="mt-4 space-y-2 text-sm text-ink-2">
-              <li className="flex gap-2"><span className="text-blue">✓</span> 2 to 10 TB of shared cloud storage</li>
-              <li className="flex gap-2"><span className="text-blue">✓</span> 5 to 25 team logins</li>
-              <li className="flex gap-2"><span className="text-blue">✓</span> Hours included every month</li>
-              {entryPlanFee ? <li className="flex gap-2"><span className="text-blue">✓</span> Plans from {entryPlanFee}/month</li> : null}
+              <li className="flex gap-2"><span className="text-blue">✓</span> Hours included every month, shared by the team</li>
+              <li className="flex gap-2"><span className="text-blue">✓</span> 2 to 10 TB shared storage · 5 to 25 logins</li>
+              {entryPlanFee ? <li className="flex gap-2"><span className="text-blue">✓</span> From {entryPlanFee}/month</li> : null}
             </ul>
 
             <div className="mt-auto pt-5">
               <Link
-                href="/enterprise"
-                className="cf-btn-primary w-full"
+                href="/enterprise#plans"
+                className="cf-btn-primary w-full !bg-hl !text-hl-ink hover:brightness-95"
                 onClick={() => trackEvent("enterprise_click", { location: "pricing_committed" })}
               >
                 See team plans →
@@ -212,20 +202,8 @@ export function PricingSection({
           <div className="flex min-w-0 flex-col rounded-[24px] border border-rule bg-paper-2 p-5 sm:p-6">
             <div className="cf-eyebrow self-start">Add-on · More storage</div>
             {storageRate ? <Price value={storageRate} unit={`/ TB / month${usdView ? ", no GST" : ""}`} /> : null}
-            <p className="mt-3 text-sm leading-6 text-ink-2">
-              Add storage to any account. Your files stay while the subscription is active.
-            </p>
+            <p className="mt-3 text-sm leading-6 text-ink-2">For any account, monthly.</p>
           </div>
-        </div>
-
-        {/* Licences and GST, as chips */}
-        <div className="mt-4 flex flex-wrap gap-2 text-[13.5px]">
-          {(usdView
-            ? ["Prices in US dollars", "No GST: export of services", "Invoice in US dollars", "D5, Blender, Twinmotion installed", "Your own licence for paid apps like Lumion"]
-            : ["GST included in every price", "Tax invoice with the GST split", "D5, Blender, Twinmotion installed", "Your own licence for paid apps like Lumion"]
-          ).map((c) => (
-            <span key={c} className="rounded-full bg-tint-blue px-3.5 py-2 text-ink-2">{c}</span>
-          ))}
         </div>
 
         {/* The "Sign up" / "Compare plans" pair that closed this block went

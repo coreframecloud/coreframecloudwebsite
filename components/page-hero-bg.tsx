@@ -31,6 +31,8 @@ export type HeroImage = {
   strongScrim?: boolean;
   /** Short truthful credit, bottom right. Omit for none. */
   credit?: string;
+  /** Soften a busy photo behind the text (owner, 1 Dec 2026: enterprise). */
+  blur?: boolean;
 };
 
 export function PageHeroBg({ image, sizes = "100vw" }: { image: HeroImage; sizes?: string }) {
@@ -48,7 +50,10 @@ export function PageHeroBg({ image, sizes = "100vw" }: { image: HeroImage; sizes
   } as CSSProperties;
   return (
     <>
-      <picture className={`cf-pagehero-bg${image.strongScrim ? " cf-pagehero-bg--strong" : ""}`} style={style}>
+      <picture
+        className={`cf-pagehero-bg${image.strongScrim ? " cf-pagehero-bg--strong" : ""}${image.blur ? " cf-pagehero-bg--blur" : ""}`}
+        style={style}
+      >
         {mobile ? <source media="(max-width: 899px)" srcSet={mobile} sizes="100vw" /> : null}
         <source media="(min-width: 900px)" srcSet={desktop} sizes={sizes} />
         <img {...rest} srcSet={desktop} alt={image.alt} loading="eager" fetchPriority="high" decoding="async" />

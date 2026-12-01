@@ -1,10 +1,22 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ORG_ID, SITE, breadcrumbList, faqPage, regionalOffers } from "@/lib/seo";
 import { formatMoney, type Currency } from "@/lib/money";
-import { PageByline } from "@/components/seo/page-byline";
 import Link from "next/link";
+import { PageHeroBg, type HeroImage } from "@/components/page-hero-bg";
+import { PageByline } from "@/components/seo/page-byline";
+
+/** Gemini-generated studio scene (owner's pick, 1 Dec 2026); never called a customer. */
+const ENTERPRISE_HERO: HeroImage = {
+  src: "/visuals/gen-enterprise-studio-2880.webp",
+  w: 2880,
+  h: 1607,
+  alt: "A busy design studio: a team at a long shared desk with monitors showing colourful 3D artwork, prints pinned on the walls",
+  pos: "60% 55%",
+  posMobile: "70% 50%",
+  strongScrim: true,
+  blur: true,
+};
 import { NODE } from "@/lib/node-spec";
 import {
   getRateCard,
@@ -17,7 +29,6 @@ import {
   type RateCardPlan,
 } from "@/lib/rate-card";
 import { Clock, Cloud, UserRound, ReceiptText } from "lucide-react";
-import { GenImage } from "@/components/visuals/media";
 import { TeamStorageDiagram } from "@/components/visuals/diagrams";
 import { FaqList } from "@/components/ui/faq-list";
 
@@ -144,8 +155,6 @@ export default async function EnterpriseView({ currency }: { currency: Currency 
   const storageRate = storageRatePerTb(card, currency);
 
   // The answer-first passage and the per-plan Offers (SEO review 18 Oct 2026, 3.7).
-  const entry = priced[0];
-  const adhocText = adhocNumber != null ? inr(adhocNumber) : null;
   const teamLd = {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -193,59 +202,26 @@ export default async function EnterpriseView({ currency }: { currency: Currency 
       {teamLd.offers.length ? <JsonLd data={teamLd} /> : null}
 
       <main className="relative">
-        {/* The hero (owner, 1 Dec 2026): the words on paper, then the studio
-            picture full width under them. No text sits on the picture: it is
-            bright and busy edge to edge, and a scrim strong enough for AA
-            contrast would hide the half of it the text covered. */}
-        <section className="px-5 pt-[clamp(36px,5vw,72px)]">
+        {/* The hero (owner, 1 Dec 2026, evening): the same photo hero as every
+            other page — the studio picture behind, softened, text over it. */}
+        <section className="cf-pagehero px-5">
+          <PageHeroBg image={ENTERPRISE_HERO} />
           <div className="cf-page">
-            <div className="max-w-[46rem]">
+            <div className="max-w-[40rem]">
               <div className="cf-eyebrow">Team plans</div>
               <h1 className="cf-display mt-3">One account for the whole studio.</h1>
-              <p className="cf-lead mt-4">Shared hours. Shared storage. A login for everyone. One bill.</p>
-              {/* Answer-first, every figure from the rate card (SEO review 18 Oct
-                  2026, 3.7), as pointers (owner, 1 Dec 2026: no paragraphs
-                  where bullets work). */}
-              {fromFee ? (
-                <ul className="mt-4 list-disc space-y-1 pl-5 text-[15.5px] leading-7 text-ink-2">
-                  <li>
-                    Plans from {fromFee} a month, {usdView ? "no GST" : "incl. GST"}
-                  </li>
-                  {!usdView && entry?.effective_included_hourly_rupees != null && adhocText ? (
-                    <li>
-                      About {inr(entry.effective_included_hourly_rupees)} per included hour; pay-as-you-go is {adhocText}
-                    </li>
-                  ) : null}
-                  {usdView
-                    ? entry?.usd_overage_hourly_rate
-                      ? <li>Extra hours at {formatMoney(entry.usd_overage_hourly_rate, "USD")}</li>
-                      : null
-                    : entry?.overage_hourly_rate_rupees != null
-                      ? <li>Extra hours at {inr(entry.overage_hourly_rate_rupees)}</li>
-                      : null}
-                </ul>
-              ) : null}
+              <p className="cf-lead mt-4">
+                Shared hours, shared storage, a login for everyone, one bill.
+                {fromFee ? ` Plans from ${fromFee} a month${usdView ? "" : ", GST included"}.` : ""}
+              </p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link href="/signup" className="cf-btn-primary">Sign up your studio</Link>
                 <a href="#plans" className="cf-btn-secondary">See plans</a>
               </div>
-              <PageByline path="/enterprise" className="mt-4 text-ink-3" />
+              <PageByline path="/enterprise" className="mt-4" />
             </div>
           </div>
         </section>
-        {/* Gemini-generated scene (owner's pick, 1 Dec 2026). No badge on
-            marketing scenes (owner, 11 Oct 2026); never called a customer. */}
-        <figure className="mx-auto mt-8 w-full max-w-[1440px] overflow-hidden sm:mt-10 min-[1440px]:rounded-[32px]">
-          <Image
-            src="/visuals/gen-enterprise-studio-2880.webp"
-            alt="A busy design studio: a team at a long shared desk with monitors showing colourful 3D artwork, others reviewing work on a wall screen, prints pinned on both walls"
-            width={2880}
-            height={1607}
-            sizes="(min-width: 1440px) 1440px, 100vw"
-            preload
-            className="h-[clamp(240px,42vw,600px)] w-full object-cover object-[50%_58%]"
-          />
-        </figure>
 
         {/* The four ideas */}
         <section className="cf-section px-5">
