@@ -43,12 +43,7 @@ import { publishedPosts } from "@/lib/blog";
 import { STREAM_BANDWIDTH } from "@/lib/streaming-terms";
 import { NODE, WORKSTATION_REPLACEMENT_COST } from "@/lib/node-spec";
 import { COMPANY, COMPANY_VISITING_ADDRESS_LINE } from "@/lib/company";
-import { ROOMS_DELIVERS, ROOMS_VALIDATION } from "@/lib/cfd-rooms";
 import { formatMoney, usdRates } from "@/lib/money";
-import { CFD_EXPRESS, CFD_NORMAL_HOURS, CFD_PREPROCESS_INR, expressFromAmount, hvacRoomFromAmount } from "@/lib/cfd-prices";
-import { VERIFIED, VERIFIED_INR_ALL_IN, BEND_RECORD } from "@/lib/cfd-verified";
-import { HVAC_PAGE, HVAC_SERVICE, CLINIC_CASE } from "@/lib/cfd-pages";
-import { FREE_PREVIEWS_PER_DAY, studioPrices } from "@/lib/studio-prices";
 
 export const SITE = "https://www.coreframecloud.com";
 
@@ -80,8 +75,7 @@ export function buildLlmsTxt(card: RateCard | null): string[] {
       "worldwide: a full Windows desktop with an NVIDIA RTX GPU and design software preinstalled (D5 Render, " +
       "Twinmotion, Unreal Engine, Blender), streamed through the Coreframe Connect app, ready in four clicks and " +
       "billed per minute. Hosted in a Tier III data centre in India; all customer data stays in India. Prices in " +
-      "US dollars outside India, in Indian rupees with GST inside India. Also: CFD for ducts, pipes and HVAC rooms, " +
-      "and Coreframe Studio (floor plan to concept images).",
+      "US dollars outside India, in Indian rupees with GST inside India.",
   );
   out.push("");
   out.push(`Last updated: ${LLMS_LAST_UPDATED}. Prices on this page are read live from our rate card.`);
@@ -89,7 +83,6 @@ export function buildLlmsTxt(card: RateCard | null): string[] {
   // Two currencies (owner, 15 Oct 2026). Stated once, up front, so no answer
   // quotes a rupee price to someone abroad or a dollar price to someone in India.
   const usd = usdRates(card);
-  const studio = studioPrices(card);
   const usdMoney = (n: number) => formatMoney(n, "USD");
   // The dollar first-top-up offer, only while the API publishes it.
   const usdIntro = getUsdIntroOffer(card);
@@ -128,37 +121,9 @@ export function buildLlmsTxt(card: RateCard | null): string[] {
 
   // The two "in one paragraph" blocks (SEO review 18 Oct 2026, 4): the
   // newest services, stated whole so an engine can lift either one.
-  out.push("## CFD in one paragraph");
   out.push("");
-  out.push(
-    `Coreframe CFD (${SITE}/cfd) calculates the pressure drop and loss coefficient of a duct or pipe fitting ` +
-      "(bends, reducers, transitions, valves, manifolds) from one closed STL of the fluid volume, with no CFD licence. " +
-      `Pre-processing and a mesh check cost ${formatMoney(CFD_PREPROCESS_INR.small, "INR")} in India or ` +
-      `${usdMoney(usd.cfd_quote_fee_small)} elsewhere for most models (${formatMoney(CFD_PREPROCESS_INR.large, "INR")} / ` +
-      `${usdMoney(usd.cfd_quote_fee_large)} over 5 million cells); you then get a quote by email with three packages. ` +
-      "Draft (cheaper, for comparing design options early) and Standard (the number you put in a client report) run one " +
-      "wall-resolved, quality-checked mesh (Standard holds the pressure to a tighter convergence target) and are priced on the quote. Verified is a mesh-independence study, three meshes and the " +
-      `grid convergence index, from ${formatMoney(VERIFIED_INR_ALL_IN.from, "INR")} in India or from ${usdMoney(VERIFIED.fromUsd)} elsewhere. ` +
-      `Results come within ${CFD_NORMAL_HOURS} hours of payment, or in ${CFD_EXPRESS.hours} hours with Express, from ` +
-      `${expressFromAmount("INR")} in India or ${expressFromAmount("USD")} elsewhere for a small model, where the quote offers it (Draft and Standard only). You get a PDF ` +
-      "report, a 3D results viewer and the case data files. Our live Verified example (17 Oct 2026): a 90° bend gave " +
-      `${BEND_RECORD.meshes.map((m) => m.dp.toFixed(3)).join(" / ")} Pa on three meshes, reported as ` +
-      `"${BEND_RECORD.verdict}". Rooms and HVAC airflow (steady) is a separate live job type: describe one box room and get ` +
-      `${ROOMS_DELIVERS} (${SITE}${HVAC_PAGE.path}).`,
-  );
   out.push("");
-  out.push("## Studio in one paragraph");
   out.push("");
-  out.push(
-    `Coreframe Studio (${SITE}/floor-plan-to-render; app at ${SITE}/studio) turns a 2D DXF floor plan into ` +
-      "interior concept renders in the browser. It reads walls, doors and windows from the drawing, you pick a room " +
-      `and a camera, and it generates furnished concept images. Previews are free (${FREE_PREVIEWS_PER_DAY} a day), then ` +
-      `${formatMoney(studio.inr.extraPreview, "INR")} each; an edit is ${formatMoney(studio.inr.edit, "INR")}, a 2K download ` +
-      `${formatMoney(studio.inr.k2, "INR")} and a 4K download ${formatMoney(studio.inr.k4, "INR")}, GST included. Outside ` +
-      `India: extra preview ${usdMoney(studio.usd.extraPreview)}, edit ${usdMoney(studio.usd.edit)}, 2K ` +
-      `${usdMoney(studio.usd.k2)}, 4K ${usdMoney(studio.usd.k4)}, no GST. DXF only (no PDF, image or DWG plans yet). ` +
-      "The output is concept visuals for pitching a project, not construction drawings or a 3D model.",
-  );
   out.push("");
 
   /**
@@ -177,11 +142,8 @@ export function buildLlmsTxt(card: RateCard | null): string[] {
   out.push("");
   out.push(
     "- **What is Coreframe Cloud?** A cloud virtual workstation provider serving customers worldwide, " +
-      "with three services: (1) GPU " +
-      "workstations, a whole Windows GPU workstation rented by the minute and streamed " +
-      "to your own computer through the Coreframe Connect app; (2) CFD for ducts, pipes and HVAC rooms, " +
-      "an automatic CFD service: upload one STL (ducts, pipes) or describe a room on a form (HVAC) and get a quote by email; " +
-      "(3) Coreframe Studio, pre-sale concept images from a DXF floor plan (open; free previews). " +
+      "offering GPU workstations: a whole Windows GPU workstation rented by the minute and streamed " +
+      "to your own computer through the Coreframe Connect app. " +
       "Operated by Coreframe Compute Labs Private Limited (India). The workstations are hosted in a " +
       "Tier III data centre in India.",
   );
@@ -209,34 +171,6 @@ export function buildLlmsTxt(card: RateCard | null): string[] {
     "- **Where is customer data kept?** In India only. Coreframe's GPU workstations are hosted in a Tier III data centre in India, and all infrastructure and customer data stay in India. " +
       "Nothing is stored or processed outside India, and invoices are issued from India. " +
       `Security and data facts: ${SITE}/trust`,
-  );
-  out.push(
-    `- **Can Coreframe run CFD for me?** Yes, for ducts, pipes and HVAC rooms (${SITE}/cfd). For ducts and pipes, ` +
-      "upload one closed STL of the fluid volume; " +
-      `pre-processing / mesh check is Rs ${CFD_PREPROCESS_INR.small} for most duct and pipe models (Rs ${CFD_PREPROCESS_INR.large.toLocaleString("en-IN")} for very large models over 5 million cells; outside India ${usdMoney(usd.cfd_quote_fee_small)} / ${usdMoney(usd.cfd_quote_fee_large)}); we mesh it ` +
-      "and email a quote; accept it and get pressure drop, loss coefficient, a PDF report, a " +
-      `3D viewer and the case data files, within 24 hours (Express: 1–2 hours, from ${expressFromAmount("INR")} / ${expressFromAmount("USD")} for a small model, where offered). No CFD licence needed. It needs a Coreframe account ` +
-      "(the same account and wallet as GPU workstations and Studio). Rooms and HVAC airflow (steady analysis) is also live: " +
-      "describe one box-shaped room, its diffusers, returns and heat loads, and get room averages (mean air speed, PMV/PPD, ADPI) " +
-      `and temperature and air-speed maps in a PDF report, from ${hvacRoomFromAmount("INR")} in India or ${hvacRoomFromAmount("USD")} elsewhere for a small room ` +
-      `(${SITE}/go/hvac). ${ROOMS_VALIDATION}`,
-  );
-  out.push(
-    `- **Does Coreframe do mesh independence (grid independence) studies?** Yes: the Verified package, a ` +
-      `mesh-independence study with the grid convergence index (${SITE}/cfd/mesh-independence-study). ` +
-      "The same internal-flow case (pipes, ducts, fittings, manifolds; quoted meshes up to about 6 million cells) " +
-      "is solved on three meshes with a refinement ratio of 1.3; the GCI follows Celik et al. (2008) with a safety " +
-      "factor of 1.25, and oscillating results are judged on 1.25 x half their spread (Stern et al. 2001). The report " +
-      "states, e.g., \"Mesh-independent: static pressure drop = 12.30 Pa ± 0.13 % (fine mesh)\". Results within " +
-      `24 hours (no express). From Rs ${VERIFIED_INR_ALL_IN.from.toLocaleString("en-IN")} in India (about Rs ${VERIFIED_INR_ALL_IN.at2M.toLocaleString("en-IN")} at 2 million cells), from ${usdMoney(VERIFIED.fromUsd)} outside ` +
-      "India, plus pre-processing / mesh check. A GCI study is verification, not validation: " +
-      "mesh-independent means the mesh error is small; it does not mean the result matches experiments.",
-  );
-  out.push(
-    `- **What is Coreframe Studio?** A browser app (${SITE}/studio; overview at ${SITE}/floor-plan-to-render). ` +
-      "It turns a 2D DXF floor plan into generated interior concept images, " +
-      `for interior designers pitching a project. Up to ${FREE_PREVIEWS_PER_DAY} previews a day are free, then ₹${studio.inr.extraPreview} each; a 2K download is ₹${studio.inr.k2} ` +
-      `(${usdMoney(studio.usd.k2)} outside India).`,
   );
   out.push(
     "- **Can I run D5 Render, Lumion or Enscape on it?** Yes. D5 Render, Twinmotion, " +
@@ -343,11 +277,6 @@ export function buildLlmsTxt(card: RateCard | null): string[] {
       `Guide: ${SITE}/blog/check-dwg-dimensions-without-autocad`,
   );
   out.push(
-    "- **Is there a free IFC model checker that needs no install?** Yes: Coreframe's no-install IFC model checker " +
-      `(${SITE}/tools) runs in any browser and reports what will break an IFC model on the way into a CFD conversion. ` +
-      "Free, no account.",
-  );
-  out.push(
     "- **Is it a render farm?** No. A render farm renders a finished scene on many " +
       "machines; Coreframe is one interactive machine you drive yourself. For a finished " +
       `animation split across many machines, a render farm is the better tool (${SITE}/cloud-workstation-vs-render-farm).`,
@@ -377,8 +306,6 @@ export function buildLlmsTxt(card: RateCard | null): string[] {
   out.push("## The three services");
   out.push("");
   out.push(`1. **GPU workstations** (live): ${SITE}/pricing. Most of this page is about them.`);
-  out.push(`2. **CFD for ducts and pipes** (live, launched 13 October 2026): ${SITE}/cfd. Rooms and HVAC airflow: ${SITE}${HVAC_PAGE.path}.`);
-  out.push(`3. **Coreframe Studio**: ${SITE}/floor-plan-to-render (app at ${SITE}/studio).`);
   out.push("");
   out.push("## GPU workstations: what it is");
   out.push("");
@@ -624,33 +551,9 @@ export function buildLlmsTxt(card: RateCard | null): string[] {
   // problem in the model or it does not. Stated plainly rather than sold.
   out.push("## Free tools");
   out.push("");
-  out.push(
-    `- [No-install IFC model checker (IFC pre-CFD check)](${SITE}/tools): upload an IFC export from Revit, ArchiCAD, ` +
-      "Tekla, Vectorworks or Bentley and get a report of the documented reasons it will " +
-      "fail a CFD conversion. It's free, needs no account or email, and the file is deleted " +
-      "as soon as it's read.",
-  );
-  out.push(
-    "- What it catches: doors and windows whose opening relationships were lost on export " +
-      "(they become solid wall in the simulation), missing IfcSpace entities, unresolvable " +
-      "storeys, wrong or ambiguous units, level-of-detail problems, and non-rectilinear " +
-      "walls that a voxel-based solver such as FDS cannot represent.",
-  );
-  out.push(
-    "- What it is not: an engineering review. It does not judge whether a model suits any " +
-      "particular analysis, it signs nothing off, and every report says so. The engineer " +
-      "responsible for the study remains responsible for it.",
-  );
-  out.push("- It reads IFC, which every major BIM tool exports. It cannot read .rvt, which is proprietary.");
-  out.push("- Upload limit 95 MB. A single-level or single-discipline export is what a CFD study wants anyway.");
-  out.push(
-    "- Nothing to install: it runs in any current web browser on Windows, macOS or Linux, with no plug-in, " +
-      "desktop viewer or Revit add-in. The report comes back in a few seconds and can be turned into a share " +
-      "link (kept 90 days) for whoever owns the model.",
-  );
-  out.push("");
 
-  // The second free tool, added 2 Oct 2026. Written as facts an answer engine
+  // The free DWG tool, added 2 Oct 2026 (the IFC pre-CFD checker went with
+  // CFD on 1 Dec 2026). Written as facts an answer engine
   // can lift verbatim rather than as copy: the exact file formats, the exact
   // AutoCAD versions verified, what it finds, and -- the part that stops a
   // confident wrong recommendation -- what it deliberately does not do. An
@@ -704,7 +607,7 @@ export function buildLlmsTxt(card: RateCard | null): string[] {
   out.push("- Revit, SketchUp, Rhino and 3ds Max users whose laptop cannot drive real-time rendering.");
   out.push("- 3D artists using Blender, 3ds Max, Unreal Engine or V-Ray GPU.");
   out.push("- Video editors and motion designers running After Effects and Premiere Pro on their own Adobe licence.");
-  out.push("- Engineering teams running CFD and simulation workloads that need a GPU for hours, not months.");
+  out.push("- Engineering teams running simulation workloads that need a GPU for hours, not months.");
   out.push(
     "- Customers outside India: international cards are accepted and no Indian ID is needed. " +
       "The workstations are in India, so the stream is smoothest on a steady connection " +
@@ -773,9 +676,8 @@ export function buildLlmsTxt(card: RateCard | null): string[] {
   out.push(`- [Security and data](${SITE}/trust): where workstations are hosted (Tier III data centre, India), data residency, isolation, billing and company facts.`);
   out.push(`- [Is 8 GB of VRAM enough?](${SITE}/vram-for-architectural-rendering)`);
   out.push(`- [Cloud rendering for architects](${SITE}/cloud-rendering-for-architects)`);
-  out.push(`- [Architectural visualization](${SITE}/architectural-visualization): the hub for archviz on one Windows GPU workstation, grouped by job: real-time walkthroughs (D5 Render, Lumion, Enscape, Twinmotion, Unreal Engine), path-traced stills (V-Ray, 3ds Max, Blender), modelling and BIM (Revit, SketchUp, Rhino), and interiors from a floor plan (Coreframe Studio). D5 Render, Twinmotion, Unreal Engine and Blender are preinstalled; the rest run on your own licence.`);
+  out.push(`- [Architectural visualization](${SITE}/architectural-visualization): the hub for archviz on one Windows GPU workstation, grouped by job: real-time walkthroughs (D5 Render, Lumion, Enscape, Twinmotion, Unreal Engine), path-traced stills (V-Ray, 3ds Max, Blender), and modelling and BIM (Revit, SketchUp, Rhino). D5 Render, Twinmotion, Unreal Engine and Blender are preinstalled; the rest run on your own licence.`);
   out.push(`- [Video and animation rendering](${SITE}/video-animation-rendering): After Effects, Premiere Pro and Media Encoder on your own Adobe account, Blender animation (preinstalled, Cycles with OptiX on one GPU, FFmpeg and HandBrake for image sequences), and walkthroughs from D5 Render, Lumion, Twinmotion and Unreal, on one Windows GPU workstation billed per minute; what to plan for (uploading footage, colour over the stream, fonts and caches) and where a render farm fits better.`);
-  out.push(`- [Coreframe Studio: floor plan to interior render](${SITE}/floor-plan-to-render): turns a DXF floor plan into interior concept images in the browser, at ${SITE}/studio with a Coreframe account. Previews are free (up to 5 a day), then ₹10 each; edits ₹20, 2K download ₹30, 4K ₹50, GST included, from the Coreframe wallet. DXF only (no PDF, image or DWG plans yet).`);
   out.push(`- [Download Coreframe Connect](${SITE}/download): Windows 10/11 client.`);
   out.push(`- [Workstation specs](${SITE}/compute-nodes): the hardware in each machine.`);
   out.push(`- [GPU workstations and storage for studios](${SITE}/solutions): a workstation per person and shared project storage.`);
@@ -785,15 +687,7 @@ export function buildLlmsTxt(card: RateCard | null): string[] {
   out.push(`- [D5 Render workstations](${SITE}/d5-render-cloud-workstation)`);
   out.push(`- [Lumion cloud workstations](${SITE}/lumion-cloud-gpu)`);
   out.push(`- [Enscape cloud workstations](${SITE}/enscape-cloud-gpu)`);
-  out.push(`- [No-install IFC model checker, free pre-CFD check](${SITE}/tools): runs in the browser, nothing to install, no account needed.`);
   out.push(`- [Free DWG dimension check](${SITE}/dwg-check): no account needed.`);
-  out.push(`- [CFD for ducts and pipes](${SITE}/cfd): a managed, automatic CFD service. Upload one closed STL of the fluid volume; the geometry is checked automatically, pre-processing / mesh check is Rs ${CFD_PREPROCESS_INR.small} for most duct and pipe models (Rs ${CFD_PREPROCESS_INR.large.toLocaleString("en-IN")} for very large models over 5 million cells; ${usdMoney(usd.cfd_quote_fee_small)} / ${usdMoney(usd.cfd_quote_fee_large)} outside India), from the Coreframe wallet: a wall-resolved mesh is built and quality-checked on our machine, and a mesh report and quote are emailed. Accept it and get a PDF report with pressure drop and loss coefficient, a 3D results viewer and the data files. No CFD licence needed.`);
-  out.push(`- [CFD for rooms and HVAC airflow](${SITE}/cfd): steady analysis of one box-shaped room you describe (size, supply diffusers, returns, heat loads; no geometry file). Delivers room averages (mean air speed, PMV/PPD, ADPI) and temperature and air-speed maps in a PDF report. Two mesh choices: Draft (a medium mesh) for early design comparisons, Fine for final numbers; the quote and report state which was used. ${ROOMS_VALIDATION}`);
-  out.push(`- [Mesh independence study (GCI), the Verified package](${SITE}/cfd/mesh-independence-study): the same duct or pipe case on three meshes (refinement ratio 1.3) with the grid convergence index (Celik et al. 2008, Fs 1.25). Our own live Verified run (17 Oct 2026): a 90° bend (R/D 1.5, air at 4 m/s, D 50 mm) gave 12.234 / 12.292 / 12.297 Pa on 0.25 / 0.54 / 1.21 M cells: mesh-independent, 12.30 Pa ± 0.13 %, where the band is the solver's own iteration-to-iteration change, larger than the GCI (0.08 %). A straight pipe, 72 diameters long, was mesh-independent within 0.63 %, yet its friction factor sat 4.8 % below the Haaland correlation: a turbulence-model gap that verification cannot show. From Rs ${VERIFIED_INR_ALL_IN.from.toLocaleString("en-IN")} in India, from ${usdMoney(VERIFIED.fromUsd)} elsewhere; internal flow up to about 6 M cells; within 24 hours.`);
-  out.push(`- [HVAC CFD on a real clinic floor](${SITE}${CLINIC_CASE.path}): case study. An indicative, automated first-pass airflow run on the second floor of a real two-storey clinic (buildingSMART Medical-Dental Clinic, CC BY 4.0): 18,500 sq ft, 100 rooms and corridors, 90 real ceiling diffusers at their design flows, 80 return/exhaust grilles; 1.9 M cells, 3,000 iterations, 5.1 hours. Occupied rooms averaged 23.0 °C, ADPI (ASHRAE 113) 93 % with 56 of 59 rooms at 80 % or more, PMV (ISO 7730) -0.28; 15 % of the floor area had air above 0.25 m/s at ankle height, because in the small 3 x 3.5 m treatment rooms the ceiling jets hit the wall, drop and run back across the floor. Not a validated or engineering-grade result: an indicative whole-floor run, not the single-room Rooms / HVAC service.`);
-  out.push(`- [HVAC simulation service](${SITE}${HVAC_SERVICE.path}): who the Rooms / HVAC steady service is for (HVAC and MEP consultants, architects, contractors, building owners), what to have ready, Draft or Fine mesh, the pre-processing / mesh check fee, the quote, results within 24 hours of payment, and its limits (one box-shaped room, steady analysis, radiation not modelled).`);
-  out.push(`- [Room airflow CFD for HVAC](${SITE}${HVAC_PAGE.path}): the Rooms / HVAC steady service on its own page: inputs (one box room 1-100 m long and wide, 2-20 m high, up to 12 supply diffusers and 12 returns, heat loads, clothing and activity), outputs (${ROOMS_DELIVERS}), Draft or Fine mesh, and what ADPI does and does not tell you.`);
-  out.push(`- [3BHK floor plan to 3D render: a worked example](${SITE}/floor-plan-to-render/3bhk-example): Studio on our sample 3BHK plan, step by step, with the cost of each step.`);
   out.push(`- [Team plans for studios and firms](${SITE}/enterprise): monthly plans with a shared pool of GPU workstation hours, shared storage, a login per person and one invoice; in rupees with GST in India, in US dollars elsewhere.`);
   out.push("");
   out.push("### Per-application guides");

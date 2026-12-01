@@ -315,8 +315,7 @@ export function WhatIsCoreframe({
           It is ready in four clicks and billed per minute{price}, and the files you upload stay
           between sessions. The workstations are hosted in a Tier III data centre in India, and all
           infrastructure and customer data stay in India. Customers anywhere in the world use the same
-          workstations. Coreframe also offers CFD for ducts, pipes and HVAC rooms, and Studio concept
-          images from a floor plan.
+          workstations.
         </p>
         <p className="mt-5 text-[14px] leading-[1.6] text-ink-2">
           <Link

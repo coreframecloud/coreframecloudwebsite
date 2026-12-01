@@ -26,11 +26,13 @@
  * the bulk bonus applies. The first and second top-up bonuses are GPU-only.
  */
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import type { Currency } from "@/lib/money";
 import { formatMoney } from "@/lib/money";
 import { startGpu } from "@/lib/gpu-start";
 import { pickBuilderGpu, useBuilderGpu } from "@/lib/builder-gpu";
+import { ExplainerVideo, ExplainerVideoButton } from "@/components/video/explainer-video";
 import {
   ordinal,
   roundMoney,
@@ -66,6 +68,12 @@ function Tick({ done }: { done: boolean }) {
       <Check />
     </span>
   );
+}
+
+const noSubscribeEarly = () => () => {};
+/** True in the browser, false while server-rendering. */
+function useIsClient(): boolean {
+  return useSyncExternalStore(noSubscribeEarly, () => true, () => false);
 }
 
 /** Today in the browser (renewal dates); null while server-rendering. */
@@ -114,6 +122,9 @@ export function WorkstationBuilder({
   lead = "Pick a GPU, choose your hours, and keep your own Windows if you like. The total updates as you go.",
   signedIn = false,
   stickyBar = "none",
+  reel = null,
+  preferGpu = null,
+  initialGpu = null,
 }: {
   currency: Currency;
   gpus: BuilderGpu[];
@@ -138,11 +149,23 @@ export function WorkstationBuilder({
   signedIn?: boolean;
   /** Phones: "fixed" pins total + Pay to the window, "sticky" to the bottom of a scrolling sheet. */
   stickyBar?: "fixed" | "sticky" | "none";
+  /**
+   * Bala's 64-second workflow reel (owner, 1 Dec 2026) beside the builder
+   * wherever someone pays: a 9:16 pane on the left from 1280 px (muted
+   * autoplay in view, a sound button, preload metadata, poster frame), and a
+   * compact "Watch how it works" tile that opens it on smaller screens, so a
+   * phone never autoplays a minute of video above the builder.
+   */
+  reel?: { where: string } | null;
+  /** The default GPU while the disk offer is still loading (My Activity). */
+  preferGpu?: string | null;
+  /** The card selected first, before the disk GPU (a software page's recommended card). */
+  initialGpu?: string | null;
 }) {
   const cur = currency;
   const m = (v: number) => formatMoney(v, cur);
   const diskGpu = disk ? gpus.find((g) => !disk.gpuSlug || g.slug === disk.gpuSlug) ?? null : null;
-  const defaultGpu = diskGpu?.slug ?? gpus[0]?.slug ?? "";
+  const defaultGpu = (initialGpu && gpus.some((g) => g.slug === initialGpu) ? initialGpu : null) ?? diskGpu?.slug ?? (preferGpu && gpus.some((g) => g.slug === preferGpu) ? preferGpu : null) ?? gpus[0]?.slug ?? "";
   // Until the customer picks one (here or with a GPU row's Choose), the
   // default follows the disk offer, which may arrive after the first render.
   const picked = useBuilderGpu();
@@ -152,6 +175,7 @@ export function WorkstationBuilder({
   const [diskOn, setDiskOn] = useState(false);
   const [diskGb, setDiskGb] = useState<number | null>(null);
   const today = useToday();
+  const isClient = useIsClient();
   const payRef = useRef<HTMLButtonElement>(null);
   const [payInView, setPayInView] = useState(true);
 
@@ -254,6 +278,31 @@ export function WorkstationBuilder({
   const showDisk = Boolean(disk && diskGpu);
 
   const row = "min-w-0 px-4 py-4 sm:px-5";
+  const payBtnBar =
+    "flex min-h-[52px] items-center justify-between gap-3 rounded-full bg-hl px-6 text-[17px] font-bold text-hl-ink shadow-[inset_0_0_0_1px_oklch(17.74%_0.0044_264.46/0.12)] transition hover:brightness-[0.97] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-blue disabled:opacity-50";
+  const bar: ReactNode = (
+
+        <div
+          aria-hidden={!barOn}
+          className={`${
+            stickyBar === "fixed" ? "cf-consent-lift fixed inset-x-0 bottom-0 z-40" : "sticky bottom-0 z-10 -mx-4 mt-4 sm:-mx-6"
+          } border-t border-rule bg-paper/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur transition-transform duration-300 motion-reduce:transition-none lg:hidden ${
+            barOn ? "translate-y-0" : stickyBar === "fixed" ? "pointer-events-none translate-y-full" : "hidden"
+          }`}
+        >
+          <div className="mx-auto flex max-w-[560px] items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-[12px] leading-4 text-ink-2">
+                {gpu.name} · {hours} h{diskActive && diskOpt ? ` · My disk ${diskOpt.sizeGb} GB` : ""}
+              </p>
+              <p className="font-heading text-[22px] leading-7 font-semibold tabular-nums text-ink">{m(r.pay)}</p>
+            </div>
+            <button type="button" onClick={pay} disabled={r.tooBig} tabIndex={barOn ? 0 : -1} data-cf-cta={`${where ?? "builder"}_bar`} className={`${payBtnBar} shrink-0 px-5 text-[16px]`}>
+              {payWord === "Pay" ? "Pay" : payWord} <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+  );
   const chip = (on: boolean) =>
     `inline-flex min-h-10 items-center rounded-full border px-3.5 text-[14px] tabular-nums transition-colors ${
       on ? "border-ink bg-ink text-white" : "border-rule-strong bg-paper text-ink hover:bg-paper-2"
@@ -266,7 +315,23 @@ export function WorkstationBuilder({
       {heading ? <h2 id={headingId} className="cf-section-title">{heading}</h2> : null}
       {heading && lead ? <p className="cf-section-copy mt-3 max-w-[40rem]">{lead}</p> : null}
 
-      <div className={`grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6 ${heading ? "mt-6" : ""}`}>
+      <div
+        className={`grid items-start gap-4 lg:gap-6 ${
+          reel ? "lg:grid-cols-[minmax(0,1fr)_330px] xl:grid-cols-[200px_minmax(0,1fr)_330px] xl:gap-5" : "lg:grid-cols-[minmax(0,1fr)_360px]"
+        } ${heading ? "mt-6" : ""}`}
+      >
+        {reel ? (
+          <div className="hidden min-w-0 xl:sticky xl:top-24 xl:block">
+            <ExplainerVideo
+              video="faq"
+              currency={cur}
+              where={reel.where}
+              preload="metadata"
+              caption="How Coreframe works, start to finish (1 min)"
+            />
+          </div>
+        ) : null}
+        <div className="min-w-0">
         <div className="min-w-0 divide-y divide-rule overflow-hidden rounded-[20px] border border-rule bg-paper">
           {/* 1. GPU: a 2-up segmented choice */}
           <section className={row} aria-labelledby={`${headingId}-gpu`}>
@@ -323,7 +388,7 @@ export function WorkstationBuilder({
                 <span className="text-[13px] text-ink-2">{m(r.hoursCost)}</span>
               </span>
             </div>
-            <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className={`mt-3 flex flex-col gap-3 ${reel ? "2xl:flex-row 2xl:items-center" : "sm:flex-row sm:items-center"}`}>
               <label htmlFor={`${headingId}-range`} className="sr-only">
                 Hours
               </label>
@@ -338,7 +403,7 @@ export function WorkstationBuilder({
                 className="h-6 w-full min-w-0 flex-1 accent-blue"
                 aria-valuetext={`${hours} hours`}
               />
-              <div className="grid grid-cols-5 gap-1.5 sm:flex">
+              <div className={`grid grid-cols-5 gap-1.5 ${reel ? "" : "sm:flex"}`}>
                 {PRESETS.map((h) => (
                   <button key={h} type="button" aria-pressed={hours === h} onClick={() => pick(h)} className={`${chip(hours === h)} min-h-9 justify-center px-1 text-[13.5px] whitespace-nowrap sm:px-3 sm:text-[14px]`}>
                     {h} h
@@ -477,6 +542,16 @@ export function WorkstationBuilder({
             </section>
           ) : null}
         </div>
+        {reel ? (
+          <ExplainerVideoButton
+            video="faq"
+            currency={cur}
+            where={`${reel.where}_tile`}
+            label="Watch how it works (1 min)"
+            className="mt-3 xl:hidden"
+          />
+        ) : null}
+        </div>
 
         {/* The receipt */}
         <aside
@@ -593,29 +668,10 @@ export function WorkstationBuilder({
         </aside>
       </div>
 
-      {/* Phones: the live total and Pay, one tap away while the receipt's Pay is off screen. */}
-      {stickyBar !== "none" ? (
-        <div
-          aria-hidden={!barOn}
-          className={`${
-            stickyBar === "fixed" ? "cf-consent-lift fixed inset-x-0 bottom-0 z-40" : "sticky bottom-0 z-10 -mx-4 mt-4 sm:-mx-6"
-          } border-t border-rule bg-paper/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur transition-transform duration-300 motion-reduce:transition-none lg:hidden ${
-            barOn ? "translate-y-0" : stickyBar === "fixed" ? "pointer-events-none translate-y-full" : "hidden"
-          }`}
-        >
-          <div className="mx-auto flex max-w-[560px] items-center gap-3">
-            <div className="min-w-0 flex-1">
-              <p className="text-[12px] leading-4 text-ink-2">
-                {gpu.name} · {hours} h{diskActive && diskOpt ? ` · My disk ${diskOpt.sizeGb} GB` : ""}
-              </p>
-              <p className="font-heading text-[22px] leading-7 font-semibold tabular-nums text-ink">{m(r.pay)}</p>
-            </div>
-            <button type="button" onClick={pay} disabled={r.tooBig} tabIndex={barOn ? 0 : -1} data-cf-cta={`${where ?? "builder"}_bar`} className={`${payBtn} shrink-0 px-5 text-[16px]`}>
-              {payWord === "Pay" ? "Pay" : payWord} <span aria-hidden="true">→</span>
-            </button>
-          </div>
-        </div>
-      ) : null}
+      {/* Phones: the live total and Pay, one tap away while the receipt's Pay
+          is off screen. The fixed bar is portalled to <body>: a scroll-reveal
+          transform on a section would otherwise pin it to that section. */}
+      {stickyBar === "fixed" ? (isClient ? createPortal(bar, document.body) : null) : stickyBar === "sticky" ? bar : null}
     </div>
   );
 }

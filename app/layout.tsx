@@ -48,11 +48,8 @@ import { ScrollReveal } from "@/components/scroll-reveal";
 import { UiSounds } from "@/components/ui-sounds";
 import { IntroStrip } from "@/components/home/intro-strip";
 import { getIntroOffer, getUsdIntroOffer, hoursLabel, getRateCard, ladderRanges, planTiers } from "@/lib/rate-card";
-import { usdRates } from "@/lib/money";
 import { requestCurrency } from "@/lib/display-currency";
-import { FREE_PREVIEWS_PER_DAY, inr, studioPrices, usd } from "@/lib/studio-prices";
-import { gpuLadderOffers, regionalOffers } from "@/lib/seo";
-import { CFD_PREPROCESS_INR } from "@/lib/cfd-prices";
+import { gpuLadderOffers } from "@/lib/seo";
 
 /**
  * Ad-platform tags, both optional and both off unless their env var is set at
@@ -113,7 +110,6 @@ export const metadata: Metadata = {
     "ready-to-use Windows cloud workstation",
     "remote GPU workstation",
     "faster D5 Render cloud India",
-    "CFD simulation faster India",
     "cloud GPU workstation India",
     "cloud virtual workstation India",
     "virtual workstation with GPU",
@@ -122,11 +118,6 @@ export const metadata: Metadata = {
     "Enscape cloud rendering India",
     "GPU workstation rent India",
     "cloud render farm India",
-    "fast CFD analysis India",
-    "GPU accelerated CFD India",
-    "CFD pressure drop duct",
-    "pipe pressure drop CFD India",
-    "floor plan to interior render",
   ],
   // Meta Business domain verification (business 1473783351254331, domain id 883377961527807,
   // 12 Oct 2026). Must stay in the server-rendered <head>; removing it un-verifies the domain.
@@ -206,12 +197,10 @@ export default async function RootLayout({
   const currency = await requestCurrency();
   const usdView = currency === "USD";
   const rateCard = await getRateCard();
-  const usdCard = usdRates(rateCard);
   const tiers = planTiers(rateCard);
   const storagePerTb = rateCard?.storage_rate_rupees_per_tb_month ?? null;
   const intro = getIntroOffer(rateCard);
   const introUsd = getUsdIntroOffer(rateCard);
-  const studio = studioPrices(rateCard);
 
   const offers = [
     // One Offer pair (INR in India, USD elsewhere) per public GPU on the
@@ -430,7 +419,7 @@ export default async function RootLayout({
                   legalName: "Coreframe Compute Labs Private Limited",
                   alternateName: ["Coreframe", "Coreframe Compute Labs"],
                   disambiguatingDescription:
-                    "Coreframe Cloud is the cloud virtual workstation, CFD and floor-plan rendering service operated by Coreframe Compute Labs Private Limited, India (CIN U63119KA2026PTC220789). It is unrelated to CloudFrame, Coreframe Technologies, Coreframe Solutions, CoreFrame Studio, or the coreframe package on PyPI.",
+                    "Coreframe Cloud is the cloud virtual workstation service operated by Coreframe Compute Labs Private Limited, India (CIN U63119KA2026PTC220789). It is unrelated to CloudFrame, Coreframe Technologies, Coreframe Solutions, CoreFrame Studio, or the coreframe package on PyPI.",
                   url: "https://www.coreframecloud.com",
                   logo: "https://www.coreframecloud.com/icon.png",
                   /**
@@ -448,7 +437,7 @@ export default async function RootLayout({
                    */
                   hasMap: COMPANY_MAPS_URL,
                   description:
-                    "Coreframe Cloud provides ready-to-work cloud virtual workstations worldwide: a Windows desktop with an NVIDIA RTX GPU and design software preinstalled, streamed through the Coreframe Connect app and billed per minute. Workstations are hosted in a Tier III data centre in India, and all customer data stays in India. Also CFD for ducts, pipes and HVAC rooms, and Coreframe Studio.",
+                    "Coreframe Cloud provides ready-to-work cloud virtual workstations worldwide: a Windows desktop with an NVIDIA RTX GPU and design software preinstalled, streamed through the Coreframe Connect app and billed per minute. Workstations are hosted in a Tier III data centre in India, and all customer data stays in India.",
                   slogan: "Ready-to-work cloud virtual workstations",
                   currenciesAccepted: "INR, USD",
                   telephone: "+916366889488",
@@ -484,25 +473,18 @@ export default async function RootLayout({
                     "remote GPU workstation",
                     "architectural visualisation",
                     "real-time rendering",
-                    "GPU-accelerated CFD",
-                    "computational fluid dynamics",
-                    "duct and pipe pressure drop",
-                    "interior concept rendering from floor plans",
                     "checking DWG drawings for missing dimensions",
-                    "IFC model checking before CFD",
                     "NVIDIA RTX workstation GPUs",
                   ],
                   /**
-                   * The three services, in the site-wide order. Studio is
-                   * listed as a service but carries no Offer until it opens.
+                   * The service (GPU workstations only since 1 Dec 2026: CFD
+                   * and Studio are retired from the website).
                    */
                   hasOfferCatalog: {
                     "@type": "OfferCatalog",
                     name: "Coreframe Cloud services",
                     itemListElement: [
                       { "@id": "https://www.coreframecloud.com/#gpu-workstation-service" },
-                      { "@id": "https://www.coreframecloud.com/#cfd-service" },
-                      { "@id": "https://www.coreframecloud.com/#studio-service" },
                     ],
                   },
                   /**
@@ -573,48 +555,6 @@ export default async function RootLayout({
                   description: serviceDescription,
                   areaServed: [{ "@type": "Place", name: "Worldwide" }],
                   ...(offers.length ? { offers } : {}),
-                },
-                {
-                  "@type": "Service",
-                  "@id": "https://www.coreframecloud.com/#cfd-service",
-                  name: "CFD for ducts and pipes",
-                  serviceType: "Computational fluid dynamics, internal flow pressure drop",
-                  category: "Engineering simulation",
-                  brand: { "@type": "Brand", name: "Coreframe Cloud" },
-                  url: "https://www.coreframecloud.com/cfd",
-                  provider: { "@id": "https://www.coreframecloud.com/#organization" },
-                  description:
-                    "Automatic CFD internal-flow runs for ducts, pipes, bends, reducers, valves and fittings from one closed STL: a quote by email, then pressure drop, loss coefficient, a PDF report, a 3D results viewer and the data files. No CFD licence needed.",
-                  areaServed: [
-                    { "@type": "Country", name: "India" },
-                    { "@type": "Place", name: "Worldwide" },
-                  ],
-                  // Both currencies (SEO review 18 Oct 2026, T2): INR for India,
-                  // USD (the rate card's) everywhere else.
-                  offers: regionalOffers({
-                    name: "CFD pre-processing / mesh check",
-                    inr: CFD_PREPROCESS_INR.small,
-                    usd: usdCard.cfd_quote_fee_small,
-                    url: "https://www.coreframecloud.com/cfd",
-                    description: usdView
-                      ? `For most duct and pipe models; very large models (over 5 million cells) ${usdCard.cfd_quote_fee_large} USD. The run is quoted by email and paid only if you accept.`
-                      : `For most duct and pipe models; very large models (over 5 million cells) ${CFD_PREPROCESS_INR.large} INR. The run is quoted by email and paid only if you accept.`,
-                  }),
-                },
-                {
-                  "@type": "Service",
-                  "@id": "https://www.coreframecloud.com/#studio-service",
-                  name: "Coreframe Studio: floor plan to concept images",
-                  serviceType: "Interior concept images from a 2D floor plan",
-                  category: "Architectural visualisation",
-                  brand: { "@type": "Brand", name: "Coreframe Cloud" },
-                  url: "https://www.coreframecloud.com/floor-plan-to-render",
-                  provider: { "@id": "https://www.coreframecloud.com/#organization" },
-                  description:
-                    "Pre-sale concept images for interior designers: upload a 2D DXF floor plan and get generated room images in the browser. " +
-                    (usdView
-                      ? `Free previews (${FREE_PREVIEWS_PER_DAY} a day, then ${usd(studio.usd.extraPreview)} each); 2K download ${usd(studio.usd.k2)}, 4K ${usd(studio.usd.k4)}.`
-                      : `Free previews (${FREE_PREVIEWS_PER_DAY} a day, then ${inr(studio.inr.extraPreview)} each); 2K download ${inr(studio.inr.k2)}, 4K ${inr(studio.inr.k4)}.`),
                 },
               ],
             }),

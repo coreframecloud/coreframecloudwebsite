@@ -29,6 +29,12 @@ import {
   type SecondTopup,
 } from "@/lib/offer-ladder";
 import { WorkstationBuilder, type BuilderResult } from "@/components/pricing/workstation-builder";
+import type { ComponentProps } from "react";
+
+/** Layout props passed through to the builder (heading, reel, sticky bar...). */
+type BuilderLayout = Partial<
+  Pick<ComponentProps<typeof WorkstationBuilder>, "heading" | "headingId" | "lead" | "stickyBar" | "reel" | "where" | "initialGpu">
+>;
 
 type PwOption = { size_gb: number; price: number; available?: boolean; first_month_price?: number | null; first_month_percent?: number | null };
 type PwStatus = {
@@ -53,12 +59,14 @@ export default function BuildWorkstationPanel({
   wallet,
   introOffer,
   onPay,
+  layout = {},
 }: {
   card: RateCard | null;
   currency: Currency;
   wallet: BuilderWallet | null;
   introOffer: IntroOffer | null;
   onPay: (r: BuilderResult) => void;
+  layout?: BuilderLayout;
 }) {
   const [disk, setDisk] = useState<DiskOffer | null>(null);
   const gpus = builderGpus(card, currency);
@@ -124,6 +132,8 @@ export default function BuildWorkstationPanel({
       headingId="ma-build"
       lead="Pick a GPU and your hours, and keep your own Windows if you like. Pay opens the usual top-up with this amount."
       signedIn
+      preferGpu={ladderSlug}
+      {...layout}
     />
   );
 }

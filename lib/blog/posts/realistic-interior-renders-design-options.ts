@@ -43,7 +43,7 @@ export const realisticInteriorRendersDesignOptions: BlogPost = {
     width: 1024,
     height: 576,
     caption:
-      "An AI concept image from Coreframe Studio Pro. Useful for mood, as this article explains; a decision still needs a render of your own model.",
+      "An AI-generated concept image. Useful for mood, as this article explains; a decision still needs a render of your own model.",
   },
   answer: () =>
     "To test several design directions quickly, build the model once, fix three or four camera views, and compare each option in a real-time renderer such as D5 Render, Enscape, Twinmotion, Lumion or Blender's Eevee, where a change shows in seconds instead of hours. Render at full quality only the option the client picks. Realism comes less from the software than from five habits: textures at real-world scale, one believable light source (an HDRI sky or the sun), slightly rounded edges, a camera at eye height with a 24–28 mm lens and straight verticals, and a little lived-in detail. AI style images are good for setting a mood, but they shouldn't drive design decisions, because they don't follow your model's dimensions, materials or daylight.",

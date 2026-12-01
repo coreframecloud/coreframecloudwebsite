@@ -229,15 +229,7 @@ export default function DwgCheckPage() {
             </p>
 
             <p className="mt-4 text-[15px] text-ink-2">
-              Also free: the{" "}
-              <Link href="/tools" className="text-blue underline underline-offset-2">
-                no-install IFC model checker
-              </Link>
-              , for what will break a BIM model on the way into a{" "}
-              <Link href="/cfd" className="text-blue underline underline-offset-2">
-                CFD
-              </Link>{" "}
-              conversion. Questions about adding dimensions:{" "}
+              Questions about adding dimensions:{" "}
               <a href="mailto:hello@coreframecloud.com?subject=DWG%20dimension%20check" className="text-blue underline underline-offset-2">
                 hello@coreframecloud.com
               </a>

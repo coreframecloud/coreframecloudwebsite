@@ -38,7 +38,9 @@ function useMounted(): boolean {
  * page scrolls (the SiteGround pattern, 11 Oct 2026). Everywhere else it
  * starts solid. Add a path here only if its first section is a dark hero.
  */
-const DARK_HERO = new Set(["/"]);
+// Empty since 1 Dec 2026: the home page's dark hero was removed (owner);
+// it now opens on a light section, so the header starts solid everywhere.
+const DARK_HERO = new Set<string>([]);
 
 type NavLink = { label: string; href: string; status?: OfferingStatus; blurb?: string };
 
@@ -170,28 +172,6 @@ function UserAvatar({ initials, accountNumber, onSignOut }: { initials: string; 
               </div>
             </div>
           ) : null}
-          <Link
-            href="/my-activity#cfd-jobs"
-            onClick={() => setDropdownOpen(false)}
-            className="flex w-full items-center px-4 py-2.5 text-sm text-ink-2 transition hover:bg-paper-2 hover:text-ink"
-          >
-            CFD jobs
-          </Link>
-          <Link
-            href="/my-activity#studio-projects"
-            onClick={() => setDropdownOpen(false)}
-            className="flex w-full items-center px-4 py-2.5 text-sm text-ink-2 transition hover:bg-paper-2 hover:text-ink"
-          >
-            Studio projects
-          </Link>
-          {/* /studio is the app, rewritten from the control plane: a plain <a>. */}
-          <a
-            href="/studio"
-            onClick={() => setDropdownOpen(false)}
-            className="flex w-full items-center px-4 py-2.5 text-sm text-ink-2 transition hover:bg-paper-2 hover:text-ink"
-          >
-            Open Studio
-          </a>
           <button
             type="button"
             onClick={onSignOut}
@@ -347,11 +327,11 @@ export function SiteHeader() {
   const balanceTitle =
     (gpuOnly > 0 || studioOnly > 0) && auth?.wallet?.spendable_everywhere_rupees != null
       ? [
-          `${money0(auth.wallet.spendable_everywhere_rupees)} for GPU, CFD and Studio`,
+          `${money0(auth.wallet.spendable_everywhere_rupees)} for GPU time`,
           gpuOnly > 0 ? `${money0(gpuOnly)} welcome bonus for GPU time` : "",
           studioOnly > 0 ? `Studio-only ${money0(studioOnly)}` : "",
         ].filter(Boolean).join(" + ") + ". Add funds"
-      : "Your Coreframe wallet: GPU workstations, CFD and Studio. Add funds";
+      : "Your Coreframe wallet for GPU workstations. Add funds";
 
   const overHero = DARK_HERO.has(pathname) && !scrolled && !open;
   const linkTone = overHero ? "text-white/80 hover:text-white" : "text-ink-2 hover:text-ink";
@@ -575,24 +555,6 @@ export function SiteHeader() {
                 >
                   {pending ? "Finish sign-up" : "My Activity"}
                 </Link>
-                {!pending && (
-                  <Link
-                    href="/my-activity#cfd-jobs"
-                    onClick={() => setOpen(false)}
-                    className="rounded-cf px-3 py-2.5 text-sm font-medium text-ink transition hover:bg-paper-2 hover:text-ink"
-                  >
-                    CFD jobs
-                  </Link>
-                )}
-                {!pending && (
-                  <Link
-                    href="/my-activity#studio-projects"
-                    onClick={() => setOpen(false)}
-                    className="rounded-cf px-3 py-2.5 text-sm font-medium text-ink transition hover:bg-paper-2 hover:text-ink"
-                  >
-                    Studio projects
-                  </Link>
-                )}
                 {auth.user?.role === "org_admin" && (
                   <Link
                     href="/org-admin"

@@ -16,6 +16,7 @@ import { softwareFit, type SoftwareFit } from "@/lib/software-fit";
  * button reads "Start on <that card>". Null when the rate card is unreachable:
  * the page then shows no price rather than a stale one.
  */
+import { visitorBuilderData, type VisitorBuilderData } from "@/lib/offer-ladder";
 export type SoftwareStartData = {
   fit: SoftwareFit | undefined;
   gpus: StartGpu[];
@@ -36,6 +37,8 @@ export type SoftwareStartData = {
   introGpu: string | null;
   tax: string;
   perMinute: boolean;
+  /** "Build your workstation" for this page (1 Dec 2026): pick, pay, on the page. */
+  builder: VisitorBuilderData | null;
 };
 
 export function softwareStart(slug: string, card: RateCard | null, currency: Currency): SoftwareStartData {
@@ -63,5 +66,6 @@ export function softwareStart(slug: string, card: RateCard | null, currency: Cur
     introGpu: offer?.gpuName ? shortGpuName(offer.gpuName) : null,
     tax: currency === "USD" ? "no GST" : "incl. GST",
     perMinute: card?.billing_granularity === "per_minute",
+    builder: visitorBuilderData(card, currency),
   };
 }

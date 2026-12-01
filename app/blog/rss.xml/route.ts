@@ -46,7 +46,7 @@ export async function GET(): Promise<Response> {
     <title>Coreframe Cloud blog</title>
     <link>${SITE}/blog</link>
     <atom:link href="${SITE}/blog/rss.xml" rel="self" type="application/rss+xml" />
-    <description>Guides from the Coreframe team: pressure drop and CFD verification, rendering hardware, cloud workstations and remote GPUs.</description>
+    <description>Guides from the Coreframe team: rendering hardware, cloud workstations and remote GPUs.</description>
     <language>en-IN</language>
 ${newest ? `    <lastBuildDate>${rfc822(newest.dateModified ?? newest.datePublished)}</lastBuildDate>\n` : ""}${items}
   </channel>

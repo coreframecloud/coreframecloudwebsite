@@ -15,7 +15,7 @@ import { join } from "node:path";
  * Slack for weeks; a rupee figure baked into a PNG is exactly the hardcoded
  * price the rate-card module exists to prevent.
  */
-export const alt = "Coreframe Cloud: GPU workstations, CFD for ducts and pipes, and Studio";
+export const alt = "Coreframe Cloud: ready-to-work GPU workstations, billed by the minute";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -42,11 +42,11 @@ export default async function Image() {
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <div style={{ fontSize: 64, fontWeight: 700, lineHeight: 1.1 }}>
-            GPU workstations. CFD. Studio.
+            Your laptop, with a GPU workstation behind it.
           </div>
           <div style={{ fontSize: 30, color: "#5b6068" }}>
-            Rent a GPU workstation by the minute, get CFD for your duct or pipe from one STL, and pre-sale
-            concept images from a floor plan. Hosted in India.
+            A Windows GPU workstation with your design software, streamed to the laptop you own and
+            billed by the minute. Hosted in India.
           </div>
         </div>
         <div style={{ display: "flex", fontSize: 26, color: "#2f6be0" }}>www.coreframecloud.com</div>

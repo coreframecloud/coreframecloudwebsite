@@ -1,4 +1,3 @@
-import { CFD_DEMO, CFD_HOME, CLINIC_CASE, HVAC_PAGE, HVAC_SERVICE, MESH_STUDY } from "@/lib/cfd-pages";
 
 /**
  * When each page's CONTENT last changed (SEO review 18 Oct 2026, T8). One
@@ -25,8 +24,6 @@ export const PAGE_UPDATED: Record<string, string> = {
   "/best-cloud-workstations-for-architects": "2026-11-09",
   "/trust": "2026-11-01",
   "/video-animation-rendering": "2026-10-19",
-  "/floor-plan-to-render": "2026-11-09",
-  "/floor-plan-to-render/3bhk-example": "2026-10-18",
   "/enterprise": "2026-10-18",
   "/education": "2026-11-17",
   "/pricing": "2026-11-23",
@@ -37,7 +34,6 @@ export const PAGE_UPDATED: Record<string, string> = {
   "/about": "2026-11-01",
   "/apps": "2026-10-11",
   "/download": "2026-10-17",
-  "/tools": "2026-11-06",
   "/tools/render-time": "2026-11-11",
   "/rtx-a4000-vs-rtx-a5000": "2026-11-11",
   "/dwg-check": "2026-11-09",
@@ -48,12 +44,6 @@ export const PAGE_UPDATED: Record<string, string> = {
   "/fair-use-policy": "2026-10-28",
   "/refund-policy": "2026-10-18",
   "/support": "2026-10-26",
-  [CFD_HOME.path]: CFD_HOME.updated,
-  [CFD_DEMO.path]: CFD_DEMO.updated,
-  [MESH_STUDY.path]: MESH_STUDY.updated,
-  [HVAC_PAGE.path]: HVAC_PAGE.updated,
-  [HVAC_SERVICE.path]: HVAC_SERVICE.updated,
-  [CLINIC_CASE.path]: CLINIC_CASE.updated,
 };
 
 /** The ISO content date of a page, or null if it has none listed. */

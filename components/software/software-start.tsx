@@ -3,6 +3,8 @@ import { GpuPickCards, GpuStartButton, GpuStartSticky } from "@/components/go/gp
 import type { Currency } from "@/lib/money";
 import { BYOL_RESET_NOTE } from "@/lib/software-fit";
 import type { SoftwareStartData } from "@/lib/software-start";
+import { PayBuilder } from "@/components/pricing/pay-builder";
+import { ChooseStartButton } from "@/components/software/choose-start-button";
 
 /**
  * Software landing pages: price first, ONE big action, account only at Start
@@ -12,6 +14,13 @@ import type { SoftwareStartData } from "@/lib/software-start";
  * same "Start on <card>" button, defaulting to the card recommended for this
  * software, and the picker changes it everywhere at once.
  *
+ * 1 Dec 2026 (owner: refresh the software pages in the pricing page's design
+ * language): the picker is now "Build your workstation" (the same builder,
+ * receipt and yellow Pay as /pricing, with the workflow reel on desktop), and
+ * every "Start on <card>" selects that card in it and scrolls there, so a
+ * visitor chooses and pays on the page. Without a builder (no rate card) the
+ * older picker and buttons stand.
+ *
  * Every figure comes from the live rate card in the page's currency only; with
  * no rate card the price lines drop out and the button falls back to the
  * picker's default (or disappears when there is nothing to start).
@@ -20,6 +29,11 @@ import type { SoftwareStartData } from "@/lib/software-start";
 function priceWords(d: SoftwareStartData): string | null {
   if (!d.from) return null;
   return `${d.many ? "From " : ""}${d.from}`;
+}
+
+/** The card the Start buttons name: the recommended one, else the default. */
+function startCard(d: SoftwareStartData) {
+  return d.gpus.find((g) => g.slug === d.defaultSlug && g.rate != null) ?? null;
 }
 
 /** The hero's price block and the one big button. Holds #cf-hero-cta for the sticky bar. */
@@ -67,10 +81,15 @@ export function SoftwareStartHero({
         </p>
       ) : null}
       <div id="cf-hero-cta" className="mt-4">
-        <GpuStartButton gpus={data.gpus} defaultSlug={data.defaultSlug} amount={data.amount} where={`${where}_hero`} />
+        {data.builder && startCard(data) ? (
+          <ChooseStartButton slug={startCard(data)!.slug} name={startCard(data)!.name} where={`${where}_hero`} />
+        ) : (
+          <GpuStartButton gpus={data.gpus} defaultSlug={data.defaultSlug} amount={data.amount} where={`${where}_hero`} />
+        )}
       </div>
       <p className="mt-2 text-[13.5px] leading-5 text-ink-3">
-        No account until you press Start. <a href="#pick-a-gpu" className="underline underline-offset-4">Other GPUs</a>
+        {data.builder ? "Choose your hours and pay on this page. " : "No account until you press Start. "}
+        <a href="#pick-a-gpu" className="underline underline-offset-4">Other GPUs</a>
       </p>
     </div>
   );
@@ -149,6 +168,28 @@ export function SoftwarePickSection({
   className?: string;
 }) {
   if (!data.defaultSlug) return null;
+  if (data.builder) {
+    return (
+      <section className={`mx-auto w-full max-w-[1180px] scroll-mt-20 ${className}`} aria-labelledby="pick-a-gpu">
+        <div className="cf-col !max-w-none lg:px-0">
+          <h2 id="pick-a-gpu" className="cf-section-title scroll-mt-24">
+            {title}
+          </h2>
+          <p className="mt-3 max-w-[44rem] text-[15px] leading-6 text-ink-2">
+            One price per GPU-hour{currency === "USD" ? ", in US dollars" : ", in rupees"}. The recommended card is picked; choose your hours and pay here.
+          </p>
+        </div>
+        <div id="build" className="mt-5 scroll-mt-24">
+          <PayBuilder
+            data={data.builder}
+            where={`${where}_builder`}
+            layout={{ heading: null, stickyBar: "fixed", reel: { where: `${where}_builder` }, initialGpu: data.defaultSlug }}
+          />
+        </div>
+        {footnote ? <div className="mx-auto mt-4 max-w-[680px] text-[14px] leading-6 text-ink-2 lg:mx-0">{footnote}</div> : null}
+      </section>
+    );
+  }
   return (
     <section className={`cf-col scroll-mt-20 ${className}`} aria-labelledby="pick-a-gpu">
       <h2 id="pick-a-gpu" className="cf-section-title scroll-mt-24">
@@ -185,6 +226,22 @@ export function SoftwareStartEnd({
 }) {
   if (!data.defaultSlug) return null;
   const offer = data.from ? `${data.many ? "From " : ""}${data.from}/hr` : undefined;
+  const card = startCard(data);
+  if (data.builder && card) {
+    // The builder's own bar keeps Pay one tap away on phones; no second sticky bar.
+    return (
+      <div className={`cf-col ${className}`}>
+        <ChooseStartButton slug={card.slug} name={card.name} where={`${where}_end`} />
+        <p className="mt-3 text-[14px] text-ink-3">
+          Choose your hours and pay on this page. New to it?{" "}
+          <Link href="/how-to-use" className="underline underline-offset-4">
+            How a session works
+          </Link>
+          .
+        </p>
+      </div>
+    );
+  }
   return (
     <>
       <div className={`cf-col ${className}`}>

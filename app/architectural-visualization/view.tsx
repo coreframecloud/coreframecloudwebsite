@@ -23,7 +23,6 @@ import {
   storageSpec,
   type RateCard,
 } from "@/lib/rate-card";
-import { FREE_PREVIEWS_PER_DAY, studioMoney, studioPrices } from "@/lib/studio-prices";
 import { FaqList } from "@/components/ui/faq-list";
 
 /**
@@ -197,7 +196,6 @@ function specRows(card: RateCard | null): [string, string][] {
 export default async function ArchvizView({ currency }: { currency: Currency }) {
   const card = await getRateCard();
   const answer = priceAnswer(card, currency);
-  const studio = studioMoney(studioPrices(card), currency);
   const priceFaq = pricingFaqAnswer(card, currency);
   const introFaq = introOfferFaq(card, currency);
   // One Offer pair per public GPU on the ladder (owner, 21 Oct 2026).
@@ -219,10 +217,6 @@ export default async function ArchvizView({ currency }: { currency: Currency }) 
     {
       q: "Will my renders be faster than on my own computer?",
       a: "It depends on the machine you have now, so we don't publish a speed multiple or render times. What is true is that the render happens on the rented workstation, so your own computer stays free, and several people can render at once on separate workstations.",
-    },
-    {
-      q: "I only need an interior image from a floor plan. Do I need a workstation?",
-      a: `No. Coreframe Studio turns a 2D DXF floor plan into interior concept images in the browser, with no software to install. Previews are free, up to ${FREE_PREVIEWS_PER_DAY} a day; a 2K download is ${studio.k2} and 4K ${studio.k4}, ${studio.tax}.`,
     },
     ...(priceFaq ? [{ q: "How much does a Coreframe workstation cost?", a: priceFaq }] : []),
     ...(introFaq ? [introFaq] : []),
@@ -308,32 +302,10 @@ export default async function ArchvizView({ currency }: { currency: Currency }) 
               </div>
             ))}
 
-            {/* Interiors from a plan: Studio, not a workstation. */}
+            {/* Interiors (1 Dec 2026: Studio is retired; the workstation path stays). */}
             <div id="interiors" className="mt-12 scroll-mt-20">
-              <h3 className="font-heading text-[22px] leading-[1.25] font-medium text-ink">Interiors from a floor plan</h3>
-              <p className="mt-2 max-w-[46rem] text-[15px] leading-6 text-ink-2">
-                For an interior concept image you may not need a workstation at all.
-              </p>
+              <h3 className="font-heading text-[22px] leading-[1.25] font-medium text-ink">Interiors</h3>
               <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <Link href="/floor-plan-to-render" className="cf-card group flex min-w-0 flex-col">
-                  <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                    <span className="text-base font-semibold tracking-[-0.01em] text-ink group-hover:underline group-hover:underline-offset-4">Coreframe Studio</span>
-                    <span className="font-mono text-[11.5px] tracking-[0.08em] text-ink-3 uppercase">In the browser</span>
-                  </span>
-                  <span className="mt-2.5 text-sm leading-[1.62] break-words text-ink-2">
-                    Upload a 2D DXF plan, pick a room and get interior concept images; walls, doors and windows come from your
-                    drawing. Previews free ({FREE_PREVIEWS_PER_DAY} a day), 2K {studio.k2}, 4K {studio.k4}, {studio.tax}.
-                  </span>
-                  <span className="mt-auto pt-4 text-[13.5px] text-blue">Floor plan to render &rarr;</span>
-                </Link>
-                <Link href="/floor-plan-to-render/3bhk-example" className="cf-card group flex min-w-0 flex-col">
-                  <span className="text-base font-semibold tracking-[-0.01em] text-ink group-hover:underline group-hover:underline-offset-4">A 3BHK plan, worked through</span>
-                  <span className="mt-2.5 text-sm leading-[1.62] break-words text-ink-2">
-                    One real 3BHK drawing through Studio: the rooms it read, the previews and the 4K living room, kitchen and
-                    bedroom.
-                  </span>
-                  <span className="mt-auto pt-4 text-[13.5px] text-blue">See the example &rarr;</span>
-                </Link>
                 <Link href="/blog/blender-interior-render-on-cloud-rtx-5080" className="cf-card group flex min-w-0 flex-col">
                   <span className="text-base font-semibold tracking-[-0.01em] text-ink group-hover:underline group-hover:underline-offset-4">An interior in Blender, start to finish</span>
                   <span className="mt-2.5 text-sm leading-[1.62] break-words text-ink-2">
@@ -364,36 +336,6 @@ export default async function ArchvizView({ currency }: { currency: Currency }) 
             <div className="min-w-0 rounded-[24px] bg-tint-blue p-6">
               <p className="mb-3 text-[13px] font-semibold tracking-[0.06em] text-ink-2 uppercase">Your laptop, our workstation</p>
               <StreamDiagram />
-            </div>
-          </div>
-        </section>
-
-        <div className="cf-rule" />
-
-        {/* ── Workstation or Studio ────────────────────────────────────── */}
-        <section className="cf-section px-5">
-          <div className="cf-wide">
-            <p className="cf-eyebrow mb-5">Which one</p>
-            <h2 className="cf-section-title">A workstation, or Studio?</h2>
-            <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="cf-card min-w-0">
-                <h3 className="text-base font-semibold text-ink">Rent the workstation when</h3>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-[1.62] text-ink-2">
-                  <li>you already work in D5, Lumion, Enscape, Twinmotion, Unreal, V-Ray or Blender;</li>
-                  <li>you need your own model, materials and camera, frame by frame;</li>
-                  <li>you are rendering a walkthrough or a set of stills for a client;</li>
-                  <li>you want a full Windows desktop, billed per minute from when you connect.</li>
-                </ul>
-              </div>
-              <div className="cf-card min-w-0">
-                <h3 className="text-base font-semibold text-ink">Use Studio when</h3>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-[1.62] text-ink-2">
-                  <li>you have a 2D DXF floor plan and want a feel for the rooms;</li>
-                  <li>an interior concept image is enough, with no 3D model to build;</li>
-                  <li>you want to try looks for free before paying for a download;</li>
-                  <li>there is no rendering software on your computer.</li>
-                </ul>
-              </div>
             </div>
           </div>
         </section>

@@ -148,8 +148,6 @@ export const checkDwgDimensionsWithoutAutocad: BlogPost = {
   ],
   related: [
     { href: "/dwg-check", label: "Free DWG dimension checker" },
-    { href: "/tools", label: "No-install IFC model checker" },
-    { href: "/floor-plan-to-render", label: "Floor plan to interior render (from DXF)" },
     { href: "/software/revit-cloud-workstation", label: "Revit on a cloud workstation" },
   ],
 };

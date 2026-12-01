@@ -1,17 +1,13 @@
-import Image from "next/image";
 import { PageByline } from "@/components/seo/page-byline";
-import { VERIFIED, VERIFIED_INR_ALL_IN, verifiedPriceLine } from "@/lib/cfd-verified";
 import type { Metadata } from "next";
 import { ViewContent } from "@/components/analytics/view-content";
 import { JsonLd } from "@/components/seo/json-ld";
-import { ORG_ID, SITE, breadcrumbList, gpuLadderOffers, regionalOffers } from "@/lib/seo";
+import { ORG_ID, SITE, breadcrumbList, gpuLadderOffers } from "@/lib/seo";
 import { GpuLadder } from "@/components/pricing/gpu-ladder";
 import { BlockPasses } from "@/components/pricing/block-passes";
 import { OfferLadder } from "@/components/pricing/offer-ladder";
-import { WorkstationBuilder } from "@/components/pricing/workstation-builder";
-import { builderGpus, firstTopupMin, introBonus, ladderBulkTiers, ladderDisk, topupMax } from "@/lib/offer-ladder";
-import { CFD_PREPROCESS_INR } from "@/lib/cfd-prices";
-import { studioPrices } from "@/lib/studio-prices";
+import { PayBuilder } from "@/components/pricing/pay-builder";
+import { visitorBuilderData } from "@/lib/offer-ladder";
 import { PricingSection } from "@/components/home/pricing-section";
 import { ExplainerFaq } from "@/components/home/explainer-faq";
 import { BillingMeter } from "@/components/visuals/billing-meter";
@@ -40,28 +36,20 @@ import {
   publicGpus,
 } from "@/lib/rate-card";
 import { storageTerms } from "@/lib/storage-terms";
-import Link from "next/link";
-import { StatusBadge } from "@/components/home/redesign/offerings";
-import { TrackedLink } from "@/components/analytics/tracked-link";
-import { offering } from "@/lib/offerings";
-import { cellsLabel, formatMoney, usdRates, type Currency } from "@/lib/money";
+import { formatMoney, usdRates, type Currency } from "@/lib/money";
 
 /**
  * One metadata per copy, each in its own currency (owner, 18 Oct 2026: one
  * currency per visitor). The title fits in 60 characters (SEO review T9).
  */
 export async function pricingMetadata(currency: Currency): Promise<Metadata> {
-  const card = await getRateCard();
-  const usd = usdRates(card);
-  const meshCheck =
-    currency === "USD" ? formatMoney(usd.cfd_quote_fee_small, "USD") : formatMoney(CFD_PREPROCESS_INR.small, "INR");
   return {
     // 1 Nov 2026 (AEO plan A10): say what is priced. 51 characters.
     title: { absolute: "Cloud Workstation Pricing, by the Minute | Coreframe" },
     description:
       currency === "USD"
-        ? `GPU workstations by the minute in US dollars with no GST, team plans, CFD from a ${meshCheck} mesh check, and Studio downloads.`
-        : `GPU workstations by the minute with GST included, team plans, CFD from a ${meshCheck} mesh check, and Studio downloads.`,
+        ? "Cloud GPU workstations by the minute in US dollars with no GST: build your workstation and pay on the page, plus team plans."
+        : "Cloud GPU workstations by the minute with GST included: build your workstation and pay on the page, plus team plans.",
     alternates: { canonical: "/pricing" },
   };
 }
@@ -79,14 +67,10 @@ export async function pricingMetadata(currency: Currency): Promise<Metadata> {
  * orphaned when it came off the landing page. Its questions are almost all
  * about money and commitment, so this is where they belonged anyway.
  *
- * Every workstation figure comes from the control-plane rate card. The one
- * typed price is the CFD pre-processing charge (quote_fee, ₹599 all-in; ₹1,499 over 5 million cells), which is the published fee on
- * /cfd; how a CFD run is quoted is never described here. The exception is the
- * Verified package's published starting price (lib/cfd-verified.ts, owner
- * 16 Oct 2026).
+ * Every workstation figure comes from the control-plane rate card.
  *
- * 13 Oct 2026: the page covers all three services, in the site-wide order
- * (GPU workstations, CFD, Studio), with a summary row at the top.
+ * 1 Dec 2026: CFD and Studio are retired from the website (owner); the page
+ * prices GPU workstations only.
  *
  * 15 Oct 2026: rendered twice, as /pricing (INR) and /usd/pricing (USD, for
  * visitors outside India; proxy.ts rewrites to it). The USD copy reads the
@@ -97,6 +81,7 @@ export async function pricingMetadata(currency: Currency): Promise<Metadata> {
 export default async function PricingView({ currency }: { currency: Currency }) {
   const usdView = currency === "USD";
   const rateCard = await getRateCard();
+  const builderData = visitorBuilderData(rateCard, currency);
   const usd = usdRates(rateCard);
   // The "from" price: the cheapest public GPU on the ladder, in the page's
   // currency (owner, 21 Oct 2026). Each GPU's own rate is in <GpuLadder/>.
@@ -134,18 +119,6 @@ export default async function PricingView({ currency }: { currency: Currency }) 
   // The structured data keeps an INR Offer (India) and a USD Offer
   // (elsewhere) for each price: invisible, and true of both copies. Every
   // VISIBLE price is in the visitor's currency only (owner, 18 Oct 2026).
-  const studio = studioPrices(rateCard);
-  const money = (inrValue: number, usdValue: number) =>
-    usdView ? formatMoney(usdValue, "USD") : formatMoney(inrValue, "INR");
-  const meshSmall = money(CFD_PREPROCESS_INR.small, usd.cfd_quote_fee_small);
-  const meshLarge = money(CFD_PREPROCESS_INR.large, usd.cfd_quote_fee_large);
-  const cellsOver = cellsLabel(usdView ? usd.cfd_quote_fee_small_max_cells : CFD_PREPROCESS_INR.smallMaxCells);
-  const st = {
-    extraPreview: money(studio.inr.extraPreview, studio.usd.extraPreview),
-    edit: money(studio.inr.edit, studio.usd.edit),
-    k2: money(studio.inr.k2, studio.usd.k2),
-    k4: money(studio.inr.k4, studio.usd.k4),
-  };
   const catalogLd = {
     "@context": "https://schema.org",
     "@type": "OfferCatalog",
@@ -156,10 +129,6 @@ export default async function PricingView({ currency }: { currency: Currency }) 
     itemListElement: [
       // One Offer pair per public GPU on the ladder (owner, 21 Oct 2026).
       ...gpuLadderOffers(rateCard, `${SITE}/pricing`),
-      ...regionalOffers({ name: "CFD pre-processing / mesh check", inr: CFD_PREPROCESS_INR.small, usd: usd.cfd_quote_fee_small, url: `${SITE}/cfd` }),
-      ...regionalOffers({ name: "CFD Verified: mesh-independence study (GCI)", inr: VERIFIED_INR_ALL_IN.from, usd: VERIFIED.fromUsd, url: `${SITE}${VERIFIED.path}`, from: true }),
-      ...regionalOffers({ name: "Studio 2K download", inr: studio.inr.k2, usd: studio.usd.k2, url: `${SITE}/floor-plan-to-render` }),
-      ...regionalOffers({ name: "Studio 4K download", inr: studio.inr.k4, usd: studio.usd.k4, url: `${SITE}/floor-plan-to-render` }),
     ],
   };
 
@@ -175,39 +144,28 @@ export default async function PricingView({ currency }: { currency: Currency }) 
           the three-service summary row and the offers block above it pushed
           Pay below the fold. Pay is the sign-up CTA (sign-up, then the payment
           step with this amount, lib/gpu-start.ts). */}
-      <section className="px-5 pt-6 sm:pt-8" data-cf-section="hero">
-        <div className="cf-wide">
+      <section className="px-5 pt-6 sm:pt-7" data-cf-section="hero">
+        <div className="mx-auto w-full max-w-[1180px]">
           <h1 className="font-heading text-[26px] leading-[1.15] font-medium tracking-[-0.015em] text-ink sm:text-[34px]">
             Build your workstation
           </h1>
           <p className="mt-1.5 text-[15px] leading-6 text-ink-2 sm:text-[16px]">
             {adhocLabel ? `GPU workstations ${adhocLabel} an hour, ` : "GPU workstations "}
-            {usdView ? "no GST" : "GST included"}, billed per minute.
-            <span className="hidden sm:inline"> Pay here, then start in the Connect app.</span>{" "}
-            <a href="#cfd" className="whitespace-nowrap text-ink underline decoration-rule-strong underline-offset-4 hover:decoration-ink">CFD</a>
-            {" and "}
-            <a href="#studio" className="whitespace-nowrap text-ink underline decoration-rule-strong underline-offset-4 hover:decoration-ink">Studio</a>
-            {" prices are below."}
+            {usdView ? "no GST" : "GST included"}, billed per minute. Pay here, then start in the Connect app.
           </p>
         </div>
       </section>
 
-      {builderGpus(rateCard, currency).length ? (
-        <section id="build" className="scroll-mt-24 px-5 pt-4 sm:pt-5" data-cf-section="builder" aria-label="Build your workstation">
-          <div className="cf-wide">
-            <WorkstationBuilder
-              currency={currency}
-              gpus={builderGpus(rateCard, currency)}
-              disk={ladderDisk(rateCard, currency)}
-              intro={introBonus(rateCard, currency)}
-              second={null}
-              tiers={ladderBulkTiers(rateCard, currency)}
-              minTopup={firstTopupMin(rateCard, currency)}
-              maxTopup={topupMax(rateCard, currency)}
+      {builderData ? (
+        <section id="build" className="scroll-mt-24 px-5 pt-4" data-cf-section="builder" aria-label="Build your workstation">
+          <div className="mx-auto w-full max-w-[1180px]">
+            {/* Signed in, Pay opens the top-up dialog here; signed out, it is
+                the sign-up CTA. Bala's workflow reel sits on the left from
+                1280 px (owner, 1 Dec 2026). */}
+            <PayBuilder
+              data={builderData}
               where="pricing_builder"
-              payWord="Sign up and pay"
-              heading={null}
-              stickyBar="fixed"
+              layout={{ heading: null, stickyBar: "fixed", reel: { where: "pricing_builder" } }}
             />
           </div>
         </section>
@@ -290,120 +248,6 @@ export default async function PricingView({ currency }: { currency: Currency }) 
           effectiveFrom={effectiveFrom}
         />
       )}
-
-      {/* CFD for ducts and pipes. Only the published facts from /cfd. */}
-      <section id="cfd" className="cf-section scroll-mt-20 px-5" data-cf-section="cfd">
-        <div className="cfx-panel cf-wide relative overflow-hidden rounded-[28px] p-6 sm:p-10">
-          {/* The CFD explainer sketch, as on /cfd (16 Oct 2026). */}
-          <Image
-            src="/cfd/explainer/j-pressure-drop-gauges.webp"
-            alt=""
-            width={1536}
-            height={864}
-            sizes="320px"
-            className="cfx-art pointer-events-none absolute -top-4 right-0 hidden w-[320px] lg:block"
-          />
-          <div className="flex flex-wrap items-center gap-2.5">
-            <p className="text-[11.5px] font-semibold tracking-[0.12em] text-ink-2 uppercase">CFD for ducts and pipes</p>
-            <StatusBadge status="New" />
-          </div>
-          <h2 className="cf-section-title mt-4 max-w-[36rem]">
-            {`${meshSmall} for pre-processing / mesh check.`}
-          </h2>
-          <p className="cf-section-copy mt-3 max-w-[40rem]">
-            Upload one STL of your duct or pipe. We check it, build the real mesh on our machine and email you a quote.
-            The solver runs on our side, so you need no CFD licence.
-          </p>
-          <ul className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2">
-            {[
-              [
-                "Pre-processing / mesh check",
-                `${meshSmall} for most duct and pipe models; ${meshLarge} for very large models (over ${cellsOver} cells). Paid from your Coreframe wallet. We check your geometry, build a wall-resolved mesh and verify its quality; your exact run price comes with it. A separate charge, not deducted from the run.`,
-              ],
-              usdView
-                ? ["Mesh report and quote by email", "Runs are quoted in US dollars after the mesh is built: packages to choose from, each with its iteration budget and convergence targets."]
-                : ["Mesh report and quote by email", "Packages to choose from, each with its iteration budget and convergence targets."],
-              ["Pay only if you accept", "Nothing runs, and nothing more is charged, until you pay the quote."],
-              ["Held, then settled", "The quote is held in your wallet; you are charged for what the run used and the rest comes back."],
-              [
-                "Verified: mesh-independence study (GCI)",
-                `${verifiedPriceLine(usdView ? "USD" : "INR")} Your case on three meshes with the grid convergence index, for internal flow up to about ${VERIFIED.maxMcells} million cells; results within ${VERIFIED.deliveryHours} hours.`,
-              ],
-            ].map(([t, b]) => (
-              <li key={t} className="min-w-0 border-t border-ink/10 pt-4">
-                <p className="font-semibold text-ink">{t}</p>
-                <p className="mt-1 text-[15px] leading-6 text-ink-2">{b}</p>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-6 text-[14px] leading-6 text-ink-2">
-            {usdView
-              ? "Rejected before meshing: no charge. An invoice in US dollars on every payment. Rooms and HVAC airflow (steady analysis): describe one room instead of uploading an STL; it is pre-processed and quoted the same way."
-              : "Rejected before meshing: no charge. An invoice on every payment. Rooms and HVAC airflow (steady analysis): describe one room instead of uploading an STL; it is pre-processed and quoted the same way."}
-          </p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <TrackedLink
-              href="/cfd#start"
-              event="offering_cta_click"
-              params={{ offering: "cfd", label: "Get a CFD quote", location: "pricing_cfd" }}
-              className="cf-btn-primary"
-            >
-              Get a CFD quote
-            </TrackedLink>
-            <Link href="/cfd#sample" className="cf-btn-secondary">See a sample report</Link>
-            <Link href={VERIFIED.path} className="cf-btn-secondary">Mesh independence study</Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Studio: open since 16 Oct 2026. Prices from lib/studio-prices.ts
-          (apps/tools' live defaults; the rate card's usd.studio block). */}
-      <section id="studio" className="cf-section scroll-mt-20 px-5 pt-0" data-cf-section="studio">
-        <div className="cf-warm cf-wide grid items-center gap-8 rounded-[28px] p-6 sm:p-10 lg:grid-cols-[1.2fr_0.8fr]">
-          <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <p className="text-[11.5px] font-semibold tracking-[0.12em] text-ink-2 uppercase">Studio</p>
-            <StatusBadge status={offering("studio").status} />
-          </div>
-          <h2 className="cf-section-title mt-4">Pre-sale concept images from a floor plan.</h2>
-          <p className="cf-section-copy mt-3 max-w-[40rem]">
-            Studio turns a 2D DXF floor plan into generated room images in the browser. Previews are free, up to 5 a
-            day, then extra previews are {st.extraPreview} each; otherwise you pay only for what you keep,
-            from the same wallet as your workstation hours.
-          </p>
-          <ul className="mt-5 space-y-1.5 text-[15px] text-ink">
-            <li>Preview (three camera angles): free, up to 5 a day</li>
-            <li>Extra preview after that: {st.extraPreview}</li>
-            <li>Edit a preview: {st.edit}</li>
-            <li>2K download: {st.k2}</li>
-            <li>4K download: {st.k4}</li>
-          </ul>
-          <p className="mt-2 text-[13px] text-ink-3">{usdView ? "No GST (export of services)." : "GST included."}</p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <TrackedLink
-              href="/studio"
-              event="offering_cta_click"
-              params={{ offering: "studio", label: "Open Studio", location: "pricing_studio" }}
-              className="cf-btn-primary"
-            >
-              Open Studio
-            </TrackedLink>
-            <TrackedLink
-              href="/floor-plan-to-render"
-              event="offering_cta_click"
-              params={{ offering: "studio", label: "How Studio works", location: "pricing_studio_more" }}
-              className="cf-btn-secondary"
-            >
-              How Studio works
-            </TrackedLink>
-          </div>
-          </div>
-          <figure className="relative min-w-0 overflow-hidden rounded-[20px]">
-            <Image src="/studio-renders/studio-pro-bedroom-velvet-1024.webp" alt="Bedroom with green velvet curtains at golden hour, from Coreframe Studio Pro (generated image)" width={1024} height={768} sizes="(max-width: 1024px) 100vw, 360px" className="h-auto w-full" />
-            <span className="absolute right-2.5 bottom-2.5 rounded-md bg-black/60 px-2 py-1 text-[11px] font-semibold text-white">Generated image</span>
-          </figure>
-        </div>
-      </section>
 
       <div className="cf-rule" />
 

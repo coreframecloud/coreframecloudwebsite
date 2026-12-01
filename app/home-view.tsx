@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { PageByline } from "@/components/seo/page-byline";
 import { WALKTHROUGH_YOUTUBE_ID } from "@/components/home/landing/walkthrough-section";
-import { RedesignHero } from "@/components/home/redesign/hero";
 import { Bento } from "@/components/home/redesign/bento";
 import { FactsBand, BuiltFor, OfferBand, HowItWorks, LatestPosts, WhatIsCoreframe } from "@/components/home/redesign/bands";
 import { PayrollBand } from "@/components/home/payroll-band";
@@ -15,7 +14,6 @@ import {
   getRateCard,
   adhocRate as adhocRateFrom,
   introOfferFor,
-  introOfferShort,
   ladderRanges,
   vramRangeLabel,
 } from "@/lib/rate-card";
@@ -26,7 +24,7 @@ import {
  * Global wording (AEO plan, 1 Nov 2026, A2): 82 % of impressions are outside
  * India, where CTR was a fifth of India's under a title ending ", India".
  * The snippet answers the one query people ask assistants ("a ready-to-use
- * cloud workstation"); CFD and Studio keep their own pages and titles.
+ * cloud workstation").
  */
 export const homeMetadata: Metadata = {
   title: { absolute: "Cloud Virtual Workstations, Ready in 4 Clicks | Coreframe" },
@@ -41,8 +39,8 @@ export const homeMetadata: Metadata = {
  * world.siteground.com, our own renders behind the sections, then customer
  * words). The order:
  *
- *   1  hero        a real render, the company line, then the THREE services
- *                  as equal cards (GPU workstations · CFD · Studio), 13 Oct 2026
+ *   1  hero        the payroll line with the H1 and the builder sheet (1 Dec
+ *                  2026; the three-card hero went with CFD and Studio)
  *   2  the sheet   white page slides up over the hero, opening with
  *                  "What is Coreframe?" in plain sentences (30 Oct 2026, AEO)
  *   3  bands       one band per service, same order as the hero cards
@@ -70,14 +68,15 @@ export default async function HomeView({ currency }: { currency: Currency }) {
   const adhocRate = adhocBare ? `${ladder && ladder.count > 1 ? "from " : ""}${adhocBare}` : undefined;
   const intro = introOfferFor(rateCard, currency);
   const prices = offeringPrices(rateCard, currency);
-  const introLabel = intro ? introOfferShort(intro) : null;
 
   return (
     <main className="text-ink">
-      <RedesignHero introLabel={introLabel} prices={prices} currency={currency} builder={visitorBuilderData(rateCard, currency)} />
-      <div className="cfh-sheet">
-        {/* The payroll tagline, first thing on the sheet (owner, 11 Nov 2026). */}
-        <PayrollBand location="home_payroll_band" className="pt-16 sm:pt-20" />
+      {/* 1 Dec 2026 (owner): the three-card hero is gone with CFD and Studio,
+          and the 30-second reel no longer leads. The page opens on the
+          payroll line, which carries the H1 and the one primary action: it
+          opens "Build your workstation" in a sheet (pay on the page). */}
+      <div>
+        <PayrollBand location="home_hero" hero builder={visitorBuilderData(rateCard, currency)} className="pt-14 pb-2 sm:pt-20" />
         <WhatIsCoreframe fromRate={adhocRate} currency={currency} vramRange={vramRangeLabel(prices.vramSteps)} />
         <OfferingBands prices={prices} />
         <Bento

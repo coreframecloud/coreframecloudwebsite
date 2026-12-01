@@ -99,6 +99,24 @@ const securityHeaders = [
  */
 const CONTROL_PLANE = "https://control.coreframecloud.com";
 
+/** Every retired CFD / Studio URL (1 Dec 2026) and where it goes. */
+const RETIRED_REDIRECTS = [
+  ...["/cfd", "/usd/cfd", "/floor-plan-to-render", "/usd/floor-plan-to-render", "/studio", "/go/cfd", "/go/hvac", "/usd/go/cfd", "/usd/go/hvac"].flatMap(
+    (base) => [
+      { source: base, destination: "/", permanent: true },
+      { source: `${base}/:path*`, destination: "/", permanent: true },
+    ],
+  ),
+  // The free IFC checker presented itself as a pre-CFD check ("find what
+  // breaks a CFD conversion"), so it went with CFD. /tools/render-time stays.
+  { source: "/tools", destination: "/", permanent: true },
+  ...["pressure-drop-calculation-hand-calc-vs-cfd", "verification-vs-validation-cfd-mesh-independence"].map((slug) => ({
+    source: `/blog/${slug}`,
+    destination: "/blog",
+    permanent: true,
+  })),
+];
+
 const nextConfig: NextConfig = {
   // Marketing images the owner hosts on our own R2 bucket (custom domain),
   // e.g. the workstation frames in lib/workstation-frames.ts.
@@ -123,38 +141,6 @@ const nextConfig: NextConfig = {
        * Listed after the catch-all so this value wins.
        */
       { source: "/og/:path*", headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }] },
-      /**
-       * The CFD job page (16 Oct 2026): private to whoever holds the job's link.
-       * Never cached, never indexed, and no Referer leaves it (the job token is
-       * in the #fragment, which browsers do not send anyway; this is belt and
-       * braces for the path). Listed after the catch-all so its Referrer-Policy
-       * wins.
-       */
-      {
-        source: "/cfd/jobs/:path*",
-        headers: [
-          { key: "Cache-Control", value: "private, no-store, max-age=0" },
-          { key: "Referrer-Policy", value: "no-referrer" },
-          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
-        ],
-      },
-      /**
-       * Studio, the app (16 Oct 2026): its page loads Google Fonts, and it is
-       * a signed-in application page -- never cached at the edge, never
-       * indexed (it canonicals to /floor-plan-to-render, which should rank).
-       */
-      {
-        source: "/studio",
-        headers: [
-          { key: "Content-Security-Policy", value: STUDIO_CSP },
-          { key: "Cache-Control", value: "private, no-cache, must-revalidate" },
-          { key: "X-Robots-Tag", value: "noindex, follow" },
-        ],
-      },
-      {
-        source: "/studio/:path*",
-        headers: [{ key: "Content-Security-Policy", value: STUDIO_CSP }],
-      },
       // The shared IFC report is still a control-plane page (no nonce, no
       // inline script): it gets the same policy. /tools and /dwg-check are
       // pages of this site since 6 Nov 2026 and get the nonce CSP from
@@ -191,35 +177,8 @@ const nextConfig: NextConfig = {
       { source: "/tools/app.js", destination: `${CONTROL_PLANE}/tools/app.js` },
       // its API. Scoped to /api/tools so nothing else on /api is proxied.
       { source: "/api/tools/:path*", destination: `${CONTROL_PLANE}/api/tools/:path*` },
-      // STUDIO IS BACK ON THIS SITE (16 Oct 2026, owner: one account, one
-      // sign-in, one dashboard). Only the PAGE and its small static files come
-      // through Vercel: the page then calls control.coreframecloud.com/api/
-      // studio/* directly with this site's bearer token, so DXF uploads and
-      // rendered images still go Cloudflare -> our nginx with no Vercel
-      // body-size or proxy-timeout limit (the reason it moved to its own host
-      // on 13 Oct). Because the page runs on www's origin it reads the same
-      // `cf_customer_token` as every other page here: no second login.
-      // studio.coreframecloud.com/studio now 302s back here.
-      { source: "/studio", destination: `${CONTROL_PLANE}/studio` },
-      { source: "/studio/:path*", destination: `${CONTROL_PLANE}/studio/:path*` },
-      //
-      // These two API rewrites STAY, on purpose and temporarily. A browser tab
-      // that was already open on coreframecloud.com/studio when we cut over is
-      // still running the old page, and its fetches are relative, so they still
-      // arrive here. Redirecting an in-flight POST would lose its body; proxying
-      // it keeps that tab working until the person reloads. Delete both once the
-      // logs show nothing hitting them.
-      { source: "/api/studio/:path*", destination: `${CONTROL_PLANE}/api/studio/:path*` },
-      // Studio sign-in. NARROW on purpose: only /api/auth/studio/*, not all of
-      // /api/auth/*. The site's own signup calls the control host directly and
-      // rewriting every auth route through Vercel would change how that
-      // traffic is routed for no reason connected to the Studio.
-      //
-      // It has to be here at all because the Studio page is PROXIED to this
-      // origin by the two rules above, so its relative fetches resolve against
-      // www. Without this rule the sign-in call 404s on a page that is
-      // otherwise working, which reads as "the code never arrived".
-      { source: "/api/auth/studio/:path*", destination: `${CONTROL_PLANE}/api/auth/studio/:path*` },
+      // Studio was proxied here until 1 Dec 2026; CFD and Studio are retired
+      // from the website (owner), see redirects() below.
     ];
   },
   async redirects() {
@@ -231,7 +190,7 @@ const nextConfig: NextConfig = {
        */
       {
         source: "/ansys-cfd-gpu",
-        destination: "/cfd",
+        destination: "/",
         permanent: true,
       },
       /**
@@ -241,16 +200,8 @@ const nextConfig: NextConfig = {
        * /cfd-intake#sample lands on /cfd#sample. Old sign-in links carrying
        * next=/cfd-intake are mapped to /cfd in lib/return-path.ts.
        */
-      {
-        source: "/cfd-intake",
-        destination: "/cfd",
-        permanent: true,
-      },
-      {
-        source: "/cfd-intake/:path*",
-        destination: "/cfd/:path*",
-        permanent: true,
-      },
+      { source: "/cfd-intake", destination: "/", permanent: true },
+      { source: "/cfd-intake/:path*", destination: "/", permanent: true },
       {
         source: "/d5-render",
         destination: "/",
@@ -271,6 +222,15 @@ const nextConfig: NextConfig = {
       { source: "/spaces", destination: "https://control.coreframecloud.com/spaces/", permanent: false },
       { source: "/spaces/:path*", destination: "https://control.coreframecloud.com/spaces/", permanent: false },
       { source: "/terms", destination: "/terms-of-service", permanent: true },
+
+      /**
+       * CFD and Studio are retired from the website (owner, 1 Dec 2026:
+       * "remove the CFD and studio offering completely, retire them"). Every
+       * URL whose only purpose was CFD or Studio goes home, permanently; the
+       * blog posts about them go to the blog. The $ copies under /usd are
+       * listed too, since they are reachable directly.
+       */
+      ...RETIRED_REDIRECTS,
       { source: "/privacy", destination: "/privacy-policy", permanent: true },
       { source: "/refund", destination: "/refund-policy", permanent: true },
 
@@ -304,26 +264,7 @@ const nextConfig: NextConfig = {
         destination: "/enscape-cloud-gpu",
         permanent: true,
       },
-      /*
-       * Ad and campaign links to /studio land on the Studio landing page
-       * (funnel review, 3 Nov 2026). The app itself sends a signed-out
-       * visitor straight to /login, and 103 of 106 people who arrived from
-       * the Studio reel left on that sign-in screen. Only links carrying
-       * utm_source are moved; the site's own "Open Studio" buttons have
-       * none, so signed-in customers still go straight to the app.
-       */
-      {
-        source: "/studio",
-        has: [{ type: "query", key: "utm_source" }],
-        destination: "/floor-plan-to-render",
-        permanent: false,
-      },
-      /*
-       * The /studio -> studio.coreframecloud.com redirects (13 Oct 2026) are
-       * gone: Studio is served at /studio again, see rewrites() above. They
-       * were sent with Cache-Control max-age=0, must-revalidate, so browsers
-       * revalidate and pick up the change rather than holding the old 308.
-       */
+
     ];
   },
 };

@@ -39,7 +39,7 @@ export default function SignInSecurity() {
       </h2>
       <p className="mt-3 font-display text-lg leading-6 font-semibold text-ink">Lost a device?</p>
       <p className="mt-1 text-sm leading-6 text-ink-2">
-        End every session at once: this browser, other browsers, Studio and Coreframe Connect.
+        End every session at once: this browser, other browsers and Coreframe Connect.
       </p>
       {!confirming ? (
         <button

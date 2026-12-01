@@ -2,7 +2,6 @@ import type { MetadataRoute } from "next";
 import { SOFTWARE_PAGES } from "@/lib/software-pages";
 import { publishedPosts } from "@/lib/blog";
 import { PAGE_UPDATED as UPDATED } from "@/lib/page-dates";
-import { CFD_DEMO, HVAC_PAGE, HVAC_SERVICE } from "@/lib/cfd-pages";
 
 /**
  * Canonical host is www: the apex 308-redirects to it. Listing apex URLs here
@@ -69,14 +68,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // Video and animation rendering (19 Oct 2026): After Effects, Premiere, Blender animation, walkthroughs.
     { url: `${BASE}/video-animation-rendering`, lastModified: lm("/video-animation-rendering"), changeFrequency: "monthly", priority: 0.8 },
 
-    // COREFRAME STUDIO. Missing entirely until now, which is most of why it is
-    // in no index: /studio on this host is a permanent 301 to the app
-    // subdomain, so the only Studio URL the site had was one it had given away.
-    // This is the page that can actually rank -- prose, headings, FAQ schema --
-    // and the app now carries a canonical link back to it.
-    { url: `${BASE}/floor-plan-to-render`, lastModified: lm("/floor-plan-to-render"), changeFrequency: "monthly", priority: 0.9 },
-    // The 3BHK worked example (SEO review 18 Oct 2026, action 17).
-    { url: `${BASE}/floor-plan-to-render/3bhk-example`, lastModified: lm("/floor-plan-to-render/3bhk-example"), changeFrequency: "monthly", priority: 0.7 },
     { url: `${BASE}/enterprise`, lastModified: lm("/enterprise"), changeFrequency: "monthly", priority: 0.9 },
     { url: `${BASE}/education`, lastModified: lm("/education"), changeFrequency: "monthly", priority: 0.8 },
     // New route: pricing left the homepage anchor and became a page when the
@@ -129,10 +120,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     })),
 
-    // The free IFC pre-CFD checker (app/tools since 6 Nov 2026; it used to be
-    // a control-plane page behind a rewrite). /cfd is the conversion step
-    // behind it.
-    { url: `${BASE}/tools`, lastModified: lm("/tools"), changeFrequency: "monthly", priority: 0.8 },
     // The free render-time calculator (28 Oct 2026), a page of this site.
     { url: `${BASE}/tools/render-time`, lastModified: lm("/tools/render-time"), changeFrequency: "monthly", priority: 0.7 },
 
@@ -141,18 +128,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // ("find missing dimensions in DWG"), which is the kind of page an answer
     // engine can cite, rather than a landing page that describes a product.
     { url: `${BASE}/dwg-check`, lastModified: lm("/dwg-check"), changeFrequency: "monthly", priority: 0.9 },
-    // One of the three services (13 Oct 2026), so it ranks with the other two.
-    { url: `${BASE}/cfd`, lastModified: lm("/cfd"), changeFrequency: "weekly", priority: 0.9 },
-    // The Verified package's page (16 Oct 2026): mesh independence study / GCI.
-    { url: `${BASE}/cfd/mesh-independence-study`, lastModified: lm("/cfd/mesh-independence-study"), changeFrequency: "monthly", priority: 0.8 },
-    // The public 3D results demo (21 Oct 2026): the sample bend and reducer in the customer viewer.
-    { url: `${BASE}${CFD_DEMO.path}`, lastModified: lm(CFD_DEMO.path), changeFrequency: "monthly", priority: 0.6 },
-    // Room airflow / HVAC (SEO review 18 Oct 2026, action 13).
-    { url: `${BASE}${HVAC_PAGE.path}`, lastModified: lm(HVAC_PAGE.path), changeFrequency: "monthly", priority: 0.8 },
-    // The HVAC simulation service page (19 Oct 2026); the guide above supports it.
-    { url: `${BASE}${HVAC_SERVICE.path}`, lastModified: lm(HVAC_SERVICE.path), changeFrequency: "monthly", priority: 0.8 },
-    // Case study (13 Oct 2026): HVAC airflow on a real clinic floor.
-    { url: `${BASE}/cfd/projects/clinic-floor-hvac`, lastModified: lm("/cfd/projects/clinic-floor-hvac"), changeFrequency: "monthly", priority: 0.7 },
 
     // /contact is NOT here: it is a redirect to /request-demo, and a sitemap
     // should list destinations, not hops.

@@ -88,16 +88,6 @@ function bioLinks(rate: string | null, introHeadline: string | null): BioLink[] 
       href: "https://www.coreframecloud.com/pricing?utm_source=instagram&utm_medium=bio&utm_content=pricing",
     },
     {
-      label: "Check an IFC file before you convert it.",
-      note: "Free, no signup. It names the doors that lost their openings, the spaces that went missing and the wrong units.",
-      href: "https://www.coreframecloud.com/tools?utm_source=instagram&utm_medium=bio&utm_content=ifc_tool",
-    },
-    {
-      label: "CFD for your duct or pipe.",
-      note: "Upload one STL. We mesh it, email a quote, and deliver the pressure drop and a PDF report.",
-      href: "https://www.coreframecloud.com/cfd?utm_source=instagram&utm_medium=bio&utm_content=cfd",
-    },
-    {
       label: "Ask us something on WhatsApp.",
       note: "A file that won't open, a deadline this week, or what a month of this would cost.",
       href: `${COMPANY.whatsapp}?text=Hi%2C+I+saw+your+Instagram+and+want+to+know+more+about+Coreframe+Cloud.`,

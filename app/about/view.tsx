@@ -27,8 +27,7 @@ import {
   ladderRanges,
 } from "@/lib/rate-card";
 import { GpuLadder } from "@/components/pricing/gpu-ladder";
-import { formatMoney, usdRates, type Currency } from "@/lib/money";
-import { CFD_PREPROCESS_INR } from "@/lib/cfd-prices";
+import type { Currency } from "@/lib/money";
 import { BANDWIDTH_SENTENCE } from "@/lib/streaming-terms";
 import { FaqList } from "@/components/ui/faq-list";
 
@@ -69,7 +68,7 @@ export const aboutMetadata: Metadata = {
     images: [OG_IMAGE],
     title: "What is Coreframe Cloud?",
     description:
-      "Ready-to-work cloud virtual workstations, CFD for ducts and pipes, and Studio, by Coreframe Compute Labs Private Limited. What it is, what it runs on, and what it is not.",
+      "Ready-to-work cloud virtual workstations by Coreframe Compute Labs Private Limited. What it is, what it runs on, and what it is not.",
     url: "https://www.coreframecloud.com/about",
     type: "article",
   },
@@ -109,7 +108,7 @@ const CONFUSED_WITH = [
   ["CloudFrame", "a mainframe modernisation company at cloudframe.com"],
   ["Coreframe Technologies", "an unrelated firm at coreframetech.com"],
   ["Coreframe Solutions", "an unrelated firm at coreframesolutions.com"],
-  ["CoreFrame Studio", "a web development studio at coreframestudio.com, which is not Coreframe Studio, our DXF-to-render tool"],
+  ["CoreFrame Studio", "a web development studio at coreframestudio.com"],
   ["coreframe on PyPI", "a Python package with no connection to this company"],
 ];
 
@@ -125,18 +124,14 @@ export default async function AboutView({ currency }: { currency: Currency }) {
   const hourly = adhocRateHourly(card, currency);
   const intro = introOfferFor(card, currency);
   const ladder = ladderRanges(card);
-  const usd = usdRates(card);
   const planFrom = entryPlanFee(card, currency);
   const perTb = storageRatePerTb(card, currency);
   const machineCost = replacementCost(currency);
-  const meshCheck = usdView
-    ? formatMoney(usd.cfd_quote_fee_small, "USD")
-    : formatMoney(CFD_PREPROCESS_INR.small, "INR");
 
   const faqs: { q: string; a: string }[] = [
     {
       q: "What is Coreframe Cloud?",
-      a: `Coreframe Cloud is run by Coreframe Compute Labs Private Limited, a company registered in Bengaluru, Karnataka, India, and offers three services. GPU workstations: full Windows desktops (${NODE.os}) on dedicated NVIDIA RTX graphics cards, streamed over the internet and billed by the minute, for architects, interior designers, visualisation studios, 3D artists and engineers who need a GPU but don't want to buy a workstation. CFD for ducts and pipes: upload one STL, get a quote by email, and get the pressure drop, a PDF report, a 3D viewer and the data files, with the solver running on our machines so you need no CFD licence. And Coreframe Studio: pre-sale concept images generated from a DXF floor plan, for interior designers.`,
+      a: `Coreframe Cloud is run by Coreframe Compute Labs Private Limited, a company registered in Bengaluru, Karnataka, India, and offers GPU workstations: full Windows desktops (${NODE.os}) on dedicated NVIDIA RTX graphics cards, streamed over the internet and billed by the minute, for architects, interior designers, visualisation studios, 3D artists and engineers who need a GPU but don't want to buy a workstation.`,
     },
     {
       q: "What makes Coreframe Cloud different from other cloud GPU services?",
@@ -148,7 +143,7 @@ export default async function AboutView({ currency }: { currency: Currency }) {
     },
     {
       q: "Who is Coreframe Cloud for?",
-      a: `Architects, interior designers and architectural visualisation studios in India, along with freelance 3D visualisers and students who need workstation-class hardware without buying it. A second, smaller group is simulation engineers running GPU-accelerated CFD. The common thread is bursty work: heavy rendering in the week before a client presentation and almost none in the three weeks after. That's the pattern that makes a ${machineCost} machine hard to justify.`,
+      a: `Architects, interior designers and architectural visualisation studios in India, along with freelance 3D visualisers and students who need workstation-class hardware without buying it. A second, smaller group is engineers running GPU-heavy simulation and design tools. The common thread is bursty work: heavy rendering in the week before a client presentation and almost none in the three weeks after. That's the pattern that makes a ${machineCost} machine hard to justify.`,
     },
     {
       q: "Why was Coreframe Cloud started?",
@@ -248,9 +243,8 @@ export default async function AboutView({ currency }: { currency: Currency }) {
               <h1 className="cf-display mt-3">What is Coreframe Cloud?</h1>
           
               <p className="cf-lead mt-6">
-                Three services: GPU workstations streamed to the laptop you own and billed by the
-                minute, CFD for ducts and pipes, and Studio for floor-plan concept images.
-                Hosted in a Tier III data centre in India, for customers worldwide.
+                GPU workstations streamed to the laptop you own and billed by the minute, ready to
+                work. Hosted in a Tier III data centre in India, for customers worldwide.
               </p>
               <PageByline path="/about" className="mt-4 opacity-75" />
               {/* Answer-first, with live prices in the visitor's currency (owner, 18 Oct 2026).
@@ -258,18 +252,12 @@ export default async function AboutView({ currency }: { currency: Currency }) {
                   to read"); still in the server HTML. */}
               <ReadMore label="Read the full answer" className="mt-4">
               <p className="mt-2 max-w-[56ch] text-[15.5px] leading-7 text-ink-2">
-                Coreframe Cloud is run by Coreframe Compute Labs Private Limited, Bengaluru (founded 2026). It offers three
-                services: Windows GPU workstations rented by the minute
+                Coreframe Cloud is run by Coreframe Compute Labs Private Limited, Bengaluru (founded 2026). It offers
+                Windows GPU workstations rented by the minute
                 {hourly
                   ? ` (${ladder && ladder.count > 1 ? "from " : ""}${hourly}, ${usdView ? "no GST" : "incl. GST"}${intro ? `; first ${introPrice(intro)} = ${hoursLabel(intro.hours)}` : ""})`
                   : ""}
-                , CFD pressure-drop and room-airflow reports from one STL or a room description (mesh check{" "}
-                {meshCheck}; a{" "}
-                <Link href="/cfd/mesh-independence-study" className="text-ink underline underline-offset-4">
-                  mesh independence study
-                </Link>{" "}
-                for ducts and pipes), and Studio concept
-                renders from a DXF floor plan (previews free).
+                , streamed to the laptop you own.
               </p>
               </ReadMore>
         </div>

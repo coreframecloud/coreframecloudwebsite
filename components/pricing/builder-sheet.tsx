@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { WorkstationBuilder } from "@/components/pricing/workstation-builder";
+import { PayBuilder } from "@/components/pricing/pay-builder";
 import type { VisitorBuilderData } from "@/lib/offer-ladder";
 
 /**
@@ -62,7 +62,7 @@ export function BuilderSheetButton({
                 aria-modal="true"
                 aria-labelledby="sheet-build-title"
                 onClick={(e) => e.stopPropagation()}
-                className="relative max-h-[calc(100dvh-1.5rem)] w-full overflow-y-auto overscroll-contain rounded-t-[24px] bg-paper px-4 pt-4 text-ink shadow-[0_30px_80px_-20px_rgb(0_0_0/0.45)] sm:max-h-[calc(100dvh-2rem)] sm:max-w-[1080px] sm:rounded-[24px] sm:px-6 sm:pt-5"
+                className="relative max-h-[calc(100dvh-1.5rem)] w-full overflow-y-auto overscroll-contain rounded-t-[24px] bg-paper px-4 pt-4 text-ink shadow-[0_30px_80px_-20px_rgb(0_0_0/0.45)] sm:max-h-[calc(100dvh-2rem)] sm:max-w-[1080px] sm:rounded-[24px] sm:px-6 sm:pt-5 xl:max-w-[1200px]"
               >
                 <div className="flex items-center justify-between gap-3 pb-3">
                   <div className="min-w-0">
@@ -82,14 +82,10 @@ export function BuilderSheetButton({
                   </button>
                 </div>
                 <div className="pb-4 sm:pb-6">
-                  <WorkstationBuilder
-                    {...data}
-                    second={null}
+                  <PayBuilder
+                    data={data}
                     where={where}
-                    payWord="Sign up and pay"
-                    heading={null}
-                    headingId="sheet-build"
-                    stickyBar="sticky"
+                    layout={{ heading: null, headingId: "sheet-build", stickyBar: "sticky", reel: { where: `${where}_sheet` } }}
                   />
                 </div>
               </div>

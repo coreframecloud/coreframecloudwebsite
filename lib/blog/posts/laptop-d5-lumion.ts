@@ -110,7 +110,7 @@ export const laptopD5Lumion: BlogPost = {
     { type: "h2", text: "My laptop falls short. What are my options?" },
     {
       type: "p",
-      text: `There are four, and the right one depends on how often you render.`,
+      text: `There are three, and the right one depends on how often you render.`,
     },
     { type: "h3", text: "1. Make the scene lighter" },
     {
@@ -139,20 +139,6 @@ export const laptopD5Lumion: BlogPost = {
       type: "p",
       text: `Two things decide whether this works for you. The first is your connection: ${BANDWIDTH_SENTENCE} The second is your laptop's operating system. The Connect app runs on Windows and on Mac (Apple silicon or Intel), so a MacBook works too.`,
     },
-    { type: "h3", text: "4. Skip the renderer for early concepts" },
-    {
-      type: "p",
-      text: `For a first look at a furnished room from a floor plan, before anyone has modelled anything, an AI tool can be enough. Our own [Coreframe Studio](/floor-plan-to-render) reads a DXF plan and produces an interior image in the browser, with no GPU on your side. It's a concept tool. It won't replace a D5 or Lumion scene for client presentation, where every material and fitting has to be the one you specified.`,
-    },
-    {
-      type: "figure",
-      src: `${IMG}/studio-pro-living-stone.webp`,
-      alt: "An AI-generated image of a minimal living room on polished concrete, with a white sofa, a jute rug, a lounge chair and a window onto a garden.",
-      width: 1024,
-      height: 1280,
-      caption: "Generated with Coreframe Studio from a floor plan. This is an AI image, not a D5, Lumion or GPU-workstation render.",
-    },
-
     { type: "h2", text: "What should I look for if I'm buying a laptop for rendering?" },
     {
       type: "p",

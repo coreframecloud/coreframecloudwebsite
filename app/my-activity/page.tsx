@@ -15,8 +15,6 @@ import ActivityList, {
 } from "@/components/wallet/activity-list";
 import { announceWallet } from "@/components/wallet/wallet-events";
 import { SignupSteps } from "@/components/ui/signup-steps";
-import MyCfdJobs from "@/components/cfd/my-cfd-jobs";
-import MyStudioProjects from "@/components/studio/my-studio-projects";
 import SignInSecurity from "@/components/account/sign-in-security";
 import MobileNumberCard from "@/components/account/mobile-number-card";
 import MyTeamCard from "@/components/team/my-team-card";
@@ -542,8 +540,6 @@ export default function MyActivityPage() {
   // payment link, or this browser's saved choice. Named in the top-up dialog;
   // after payment the customer goes to /download with it.
   const [chosenGpu, setChosenGpu] = useState<string | null>(null);
-  // Arrived from Studio (?studio=1): the top-up offers the Rs 99 Studio starter.
-  const [studioCtx, setStudioCtx] = useState(false);
   const [blocked, setBlocked] = useState<string | null>(null);
   const card = useRateCard();
   // GPU extras (gpu-product-1110): licence statement, working disk allowance,
@@ -667,7 +663,6 @@ export default function MyActivityPage() {
         if (Number.isFinite(preset) && preset > 0 && preset <= 1_000_000) setTopUpPreset(preset);
         setTopUpOpen(true);
       }
-      if (params.get("studio") === "1") setStudioCtx(true);
       const gpuParam = cleanSlug(params.get("gpu"));
       if (gpuParam) {
         saveGpuChoice({ gpu: gpuParam, amount: Number(params.get("amount")) || null });
@@ -910,7 +905,7 @@ export default function MyActivityPage() {
                   services. The intro bonus is the one part that is GPU-only,
                   so it gets its own line rather than a footnote. */}
               <p className="mt-1 text-xs text-ink-2">
-                Pays for GPU workstations, CFD and Studio.
+                Pays for GPU workstations.
               </p>
               {(wallet?.gpu_only_bonus_rupees ?? 0) > 0 && (
                 <p className="mt-2 text-xs tabular-nums text-ink-2">
@@ -920,7 +915,7 @@ export default function MyActivityPage() {
                         day: "numeric", month: "short", year: "numeric",
                       })}`
                     : ""}
-                  . {formatRupees(wallet!.spendable_everywhere_rupees ?? 0, cur)} is usable on CFD and Studio too.
+                  .
                 </p>
               )}
               {(wallet?.studio_only_rupees ?? 0) > 0 && (
@@ -1050,7 +1045,7 @@ export default function MyActivityPage() {
                       onPick={(v) => openTopUp(v, "add_funds")}
                     />
                     <p className="mt-3 text-xs leading-5 text-ink-2">
-                      Bonus credit on top of what you pay, for GPU time{cur === "USD" ? " and CFD" : ", CFD and Studio"}
+                      Bonus credit on top of what you pay, for GPU time
                       {wallet?.intro_offer_available ? ", from your second top-up" : ""}.
                     </p>
                   </>
@@ -1098,6 +1093,7 @@ export default function MyActivityPage() {
                     builderDisk.current = r.diskGb;
                     openTopUp(r.amount, "add_funds");
                   }}
+                  layout={{ reel: { where: "my_activity_builder" } }}
                 />
               </section>
             ) : null}
@@ -1166,14 +1162,8 @@ export default function MyActivityPage() {
           }}
         />
 
-        {/* CFD jobs (16 Oct 2026): the account's simulations, each opening its
-            job page with the session. Above Activity: a job waiting on the
-            customer matters more than a ledger line. */}
-        <MyCfdJobs token={token} />
-
-        {/* Studio projects (16 Oct 2026): the same account's floor plans in
-            Studio, each opening the project at /studio. */}
-        <MyStudioProjects token={token} />
+        {/* CFD jobs and Studio projects were listed here until 1 Dec 2026,
+            when CFD and Studio were retired from the website (owner). */}
 
         {/* Saving your work. Above the wallet on purpose: a customer who
             loses a project cares about nothing else on this page. Named the
@@ -1326,14 +1316,7 @@ export default function MyActivityPage() {
         bulkTiers={wallet?.bulk_topup_tiers ?? null}
         walletCurrency={wallet?.wallet_currency ?? null}
         forGpu={chosenGpuView}
-        studioStarter={
-          studioCtx && wallet?.studio_starter_available
-            ? {
-                priceRupees: wallet.studio_starter_price_rupees ?? 99,
-                totalRupees: wallet.studio_starter_total_rupees ?? 300,
-              }
-            : null
-        }
+        studioStarter={null}
       />
     </main>
   );

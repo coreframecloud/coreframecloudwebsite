@@ -66,9 +66,6 @@ export function RateCardSection({
           <Link href="/signup" className="cf-btn-primary">
             {intro ? `Get started: ${introPrice(intro)} for ${hoursLabel(intro.hours)}` : "Create an account"}
           </Link>
-          <Link href="/floor-plan-to-render" className="cf-btn-secondary">
-            Studio: floor plan to render
-          </Link>
         </div>
       </div>
     </section>

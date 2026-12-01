@@ -3,8 +3,6 @@ import { blenderInteriorRender } from "./posts/blender-interior-render";
 import { laptopD5Lumion } from "./posts/laptop-d5-lumion";
 import { costWorkstationFarmBuy } from "./posts/cost-workstation-farm-buy";
 import { afterEffectsRemoteGpu } from "./posts/after-effects-remote-gpu";
-import { pressureDropHandCalcVsCfd } from "./posts/pressure-drop-hand-calc-vs-cfd";
-import { verificationVsValidationCfd } from "./posts/verification-vs-validation-cfd";
 import { cloudRenderingVsBuyingWorkstation } from "./posts/cloud-rendering-vs-buying-workstation";
 import { d5RenderSystemRequirementsLaptop } from "./posts/d5-render-system-requirements-laptop";
 import { realisticInteriorRendersDesignOptions } from "./posts/realistic-interior-renders-design-options";
@@ -37,10 +35,6 @@ export const POSTS: BlogPost[] = [
   // Published 19 Oct 2026 (Search Console question queries).
   cloudRenderingVsBuyingWorkstation,
   d5RenderSystemRequirementsLaptop,
-  // Published 18 Oct 2026 (SEO review action 14).
-  pressureDropHandCalcVsCfd,
-  // Published 17 Oct 2026 (Verified launch).
-  verificationVsValidationCfd,
   laptopD5Lumion,
   costWorkstationFarmBuy,
   blenderInteriorRender,

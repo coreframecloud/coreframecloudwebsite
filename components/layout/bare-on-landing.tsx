@@ -10,7 +10,7 @@ import { usePathname } from "next/navigation";
  * KEEP the floating WhatsApp button (owner, 20 Oct 2026: leave the site's
  * WhatsApp button as it is), so that one uses FloatOffOnSignup.
  */
-const AD_LANDING_PATHS = new Set(["/go/gpu", "/go/cfd", "/go/hvac"]);
+const AD_LANDING_PATHS = new Set(["/go/gpu"]);
 
 /**
  * Hides the site chrome on paid landing pages.
@@ -49,7 +49,7 @@ export function BareOnLanding({ children }: { children: React.ReactNode }) {
  * account or Studio is already signed up, and the strip's moving links sit right above working
  * controls (UI test, 17 Oct 2026: a click meant for the quote landed on it). So no strip there.
  */
-const NO_STRIP_PREFIXES = ["/cfd/jobs", "/my-activity", "/studio"];
+const NO_STRIP_PREFIXES = ["/my-activity"];
 
 export function NoStripOnAppPages({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();

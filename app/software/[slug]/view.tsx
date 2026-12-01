@@ -25,6 +25,8 @@ import {
   introPrice,
 } from "@/lib/rate-card";
 import { GpuLadder } from "@/components/pricing/gpu-ladder";
+import { PayBuilder } from "@/components/pricing/pay-builder";
+import { OfferLadder } from "@/components/pricing/offer-ladder";
 import { PayrollBand } from "@/components/home/payroll-band";
 import { LicenceNotice } from "@/components/licence/licence-notice";
 import type { Currency } from "@/lib/money";
@@ -289,13 +291,26 @@ export default async function SoftwareView({ slug, currency }: { slug: string; c
       </div>
     </section>
     {pointers ? (
-      // The GPU list with a big Launch on every live card, right under the
-      // hero (owner, 31 Oct 2026), the memory bars above it.
+      // Pick a GPU and pay, right under the hero (owner, 1 Dec 2026: the
+      // pricing page's design language): "Build your workstation" with the
+      // receipt and yellow Pay (signed out: "Sign up and pay"), the workflow
+      // reel on desktop, then the GPU list whose Choose buttons drive it.
       <section id="pick-a-gpu-section" className="cf-section scroll-mt-20 px-5 pb-0" aria-labelledby="pick-a-gpu">
-        <div className="cf-col">
-          <h2 id="pick-a-gpu" className="cf-section-title scroll-mt-24">Pick a GPU and launch.</h2>
-          <MemoryLadder card={card} className="mt-6" />
-          <div className="mt-6"><GpuLadder card={card} currency={currency} compact launch={{ location: "gpu_page_ladder" }} licence="full" /></div>
+        <div className="mx-auto w-full max-w-[1180px]">
+          <h2 id="pick-a-gpu" className="cf-section-title scroll-mt-24">Pick a GPU and pay.</h2>
+          {start.builder ? (
+            <div id="build" className="mt-5 scroll-mt-24">
+              <PayBuilder
+                data={start.builder}
+                where={`${where}_builder`}
+                layout={{ heading: null, stickyBar: "fixed", reel: { where: `${where}_builder` }, initialGpu: start.defaultSlug }}
+              />
+            </div>
+          ) : null}
+        </div>
+        <div className="cf-col mt-12">
+          <MemoryLadder card={card} />
+          <div className="mt-6"><GpuLadder card={card} currency={currency} compact {...(start.builder ? { choose: true } : { launch: { location: "gpu_page_ladder" } })} licence="full" /></div>
           <details className="group mt-4 rounded-[20px] border border-rule px-5">
             <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 font-medium text-ink [&::-webkit-details-marker]:hidden">
               Storage, system and location
@@ -307,6 +322,10 @@ export default async function SoftwareView({ slug, currency }: { slug: string; c
           </details>
         </div>
       </section>
+    ) : null}
+    {pointers ? (
+      // The offer ladder, below the builder and the GPU list (never above).
+      <OfferLadder card={card} currency={currency} className="cf-section px-5 pb-0" />
     ) : null}
     {pointers ? (
       // The payroll tagline after the hero and the GPU list (owner, 11 Nov 2026);

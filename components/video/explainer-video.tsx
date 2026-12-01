@@ -69,6 +69,8 @@ export function ExplainerVideo({
   where,
   className = "",
   autoPlay = true,
+  preload = "none",
+  caption,
 }: {
   video: ExplainerId;
   currency?: Currency;
@@ -76,6 +78,10 @@ export function ExplainerVideo({
   className?: string;
   /** Muted autoplay when in view. False: poster + play button. */
   autoPlay?: boolean;
+  /** "metadata" where the reel sits next to a payment step (1 Dec 2026). */
+  preload?: "none" | "metadata";
+  /** Replaces the default "label · length" caption. */
+  caption?: string;
 }) {
   const v = VIDEOS[video];
   const ref = useRef<HTMLVideoElement>(null);
@@ -140,7 +146,7 @@ export function ExplainerVideo({
           muted={muted}
           playsInline
           loop={autoPlay}
-          preload="none"
+          preload={preload}
           controls={started && !autoPlay}
           onPlay={onPlay}
           onEnded={() => track("video_done", { video, where })}
@@ -171,7 +177,7 @@ export function ExplainerVideo({
         ) : null}
       </div>
       <figcaption className="mt-2 text-center text-[13px] text-ink-3">
-        {v.label} · {v.length}
+        {caption ?? `${v.label} · ${v.length}`}
       </figcaption>
     </figure>
   );

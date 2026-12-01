@@ -56,12 +56,6 @@ export const COUNTRY_HEADER = "x-cf-country";
 const PAGES = new Set([
   "/",
   "/pricing",
-  "/cfd",
-  "/cfd/mesh-independence-study",
-  "/cfd/room-airflow-hvac",
-  "/cfd/hvac-simulation",
-  "/floor-plan-to-render",
-  "/floor-plan-to-render/3bhk-example",
   "/enterprise",
   "/about",
   "/links",
@@ -84,8 +78,6 @@ const PAGES = new Set([
   "/signup",
   // The paid landing pages (owner, 20 Oct 2026): one price, in the visitor's currency.
   "/go/gpu",
-  "/go/cfd",
-  "/go/hvac",
   // The free render-time calculator (28 Oct 2026): the one /tools page Next
   // serves itself; every other /tools path is the control plane's IFC checker.
   "/tools/render-time",

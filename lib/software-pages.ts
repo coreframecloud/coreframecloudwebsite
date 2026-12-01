@@ -496,9 +496,8 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
     lastUpdated: "30 November 2026",
     callouts: [
       {
-        h2: "Running your own CFD software?",
-        body: `Bring your own licence. A Coreframe workstation is a full Windows desktop (${NODE.os}) with a ${GPU_CLASS} and workstation RAM, so you install your CFD or simulation package and run it the way you would on a machine under your desk. If you only need the pressure drop of a duct or pipe, we can run it for you instead.`,
-        link: { href: "/cfd", label: "CFD for ducts and pipes" },
+        h2: "Running your own simulation software?",
+        body: `Bring your own licence. A Coreframe workstation is a full Windows desktop (${NODE.os}) with a ${GPU_CLASS} and workstation RAM, so you install your simulation package and run it the way you would on a machine under your desk.`,
       },
     ],
     description:

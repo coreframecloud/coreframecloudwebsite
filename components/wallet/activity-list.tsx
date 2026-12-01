@@ -62,8 +62,6 @@ const FILTERS: { key: "all" | Cat; label: string }[] = [
   { key: "all", label: "All" },
   { key: "gpu", label: "GPU sessions" },
   { key: "payments", label: "Top-ups & payments" },
-  { key: "cfd", label: "CFD" },
-  { key: "studio", label: "Studio" },
   { key: "bonus", label: "Bonuses" },
 ];
 
@@ -319,7 +317,7 @@ export default function ActivityList({
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h2 id="activity-title" className="cf-section-title">Activity.</h2>
           <p className="text-xs text-ink-3">
-            Sessions, top-ups, CFD and Studio, newest first.
+            Sessions and top-ups, newest first.
           </p>
         </div>
         {chips.length > 2 && (

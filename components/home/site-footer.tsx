@@ -44,8 +44,7 @@ export function SiteFooter({ currency = "INR" }: { currency?: Currency }) {
               <CoreframeWordmarkAtlas variant="light" iconSize={40} animated={false} />
             </Link>
             <p className="mt-3 max-w-xs text-[12.5px] leading-5 text-ink-2">
-              GPU workstations, CFD for ducts and pipes, and Studio for floor-plan concept
-              images. Hosted in India.
+              Cloud GPU workstations, ready to work, billed by the minute. Hosted in India.
             </p>
             <Link
               href={COMPANY.whatsapp}
@@ -104,7 +103,6 @@ export function SiteFooter({ currency = "INR" }: { currency?: Currency }) {
             <div className="mt-3 flex flex-col gap-0">
               {[
                 { label: "Everything preinstalled", href: "/apps" },
-                { label: "No-install IFC model checker", href: "/tools" },
                 { label: "Render-time calculator", href: "/tools/render-time" },
                 { label: "About Coreframe", href: "/about" },
                 { label: "Security and data", href: "/trust" },
@@ -140,13 +138,6 @@ export function SiteFooter({ currency = "INR" }: { currency?: Currency }) {
                 { label: "Cloud workstations for architects", href: "/best-cloud-workstations-for-architects" },
                 { label: "Workstation specs", href: "/compute-nodes" },
                 { label: "Free DWG dimension check", href: "/dwg-check" },
-                // The CFD and Studio guides (SEO review 18 Oct 2026): the
-                // clinic case study had no links in at all.
-                { label: "Mesh independence study (GCI)", href: "/cfd/mesh-independence-study" },
-                { label: "HVAC simulation service", href: "/cfd/hvac-simulation" },
-                { label: "Room airflow CFD for HVAC", href: "/cfd/room-airflow-hvac" },
-                { label: "HVAC CFD case study: a clinic floor", href: "/cfd/projects/clinic-floor-hvac" },
-                { label: "3BHK floor plan to render", href: "/floor-plan-to-render/3bhk-example" },
                 { label: "Book a demo or talk to us", href: "/request-demo" },
               ].map((l) => (
                 <Link key={l.href} href={l.href} className="flex min-h-11 items-center text-[13.5px] text-ink-2 transition hover:text-ink">{l.label}</Link>

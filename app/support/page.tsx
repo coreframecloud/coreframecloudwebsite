@@ -12,7 +12,7 @@ import { COMPANY } from "@/lib/company";
 
 export const metadata: Metadata = {
   title: "Support",
-  description: "Get help with Coreframe Connect, your workstation, wallet, CFD or Studio: email or WhatsApp us.",
+  description: "Get help with Coreframe Connect, your workstation or wallet: email or WhatsApp us.",
   alternates: { canonical: "/support" },
 };
 
@@ -26,7 +26,7 @@ export default function SupportPage() {
           <div className="cf-eyebrow">Support</div>
           <h1 className="cf-display mt-4">How can we help?</h1>
           <p className="mt-4 max-w-[60ch] text-[17px] leading-7 text-ink-2">
-            Questions about Coreframe Connect, a workstation, your wallet, a CFD job or Studio:
+            Questions about Coreframe Connect, a workstation or your wallet:
             message us and a person replies.
           </p>
         </div>

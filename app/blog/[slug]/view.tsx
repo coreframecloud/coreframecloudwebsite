@@ -34,9 +34,6 @@ import { FaqList } from "@/components/ui/faq-list";
 function midCtaFor(post: BlogPost): { text: string; href: string; label: string } {
   if (post.midCta) return post.midCta;
   const topic = `${post.slug} ${post.eyebrow} ${post.targetQueries.join(" ")}`.toLowerCase();
-  if (/\b(cfd|hvac|airflow|duct|pipe|pressure drop|openfoam)\b/.test(topic)) {
-    return { text: "Have the STL? Upload it and see the price before you sign up.", href: "/cfd#start", label: "Get a CFD price" };
-  }
   const app = ["D5 Render", "Lumion", "Enscape", "Twinmotion", "Unreal Engine", "Blender", "3ds Max", "Revit", "V-Ray"].find((a) => topic.includes(a.toLowerCase()));
   return {
     text: app ? `Run ${app} on an RTX workstation from the laptop you own.` : "Run your heaviest scene on an RTX workstation from the laptop you own.",

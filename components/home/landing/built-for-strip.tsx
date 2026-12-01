@@ -23,7 +23,6 @@ const PROFILES: [string, string][] = [
   ["Architecture student", "Your thesis shouldn't be capped by what a four-year-old laptop can hold."],
   ["Studio principal", "Four designers and one machine that can render. You've done that maths already."],
   ["Mechanical engineer", "You need a workstation for six weeks, and a purchase order takes eight."],
-  ["CFD analyst", "The solve runs on the cluster. Looking at the result shouldn't need a second machine."],
   ["HVAC designer", "The federated model opens eventually. You'd rather it just opened."],
   ["3D visualiser", "Your client has seen 8K. Going back to 2K is not a conversation you want."],
   ["Product designer", "Two hours of GPU a week doesn't justify a card that costs more than your laptop."],
