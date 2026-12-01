@@ -112,6 +112,13 @@ export function ladderDisk(card: RateCard | null | undefined, cur: Currency): Di
   };
 }
 
+/** The one GPU new My disks are sold for (rate card offer_ladder.disk.gpu_slug), or null
+ *  while unpublished. Existing disks on other cards (the A4000's, sales stopped 24 Nov
+ *  2026) keep working; only NEW disk offers follow this. */
+export function newDiskGpuSlug(card: RateCard | null | undefined): string | null {
+  return ladderOf(card)?.disk?.gpu_slug || null;
+}
+
 /** The bulk tiers in `cur`, ascending; [] when unpublished. */
 export function ladderBulkTiers(card: RateCard | null | undefined, cur: Currency): Tier[] {
   return tiersOf(ladderOf(card)?.bulk_tiers?.[cur]);

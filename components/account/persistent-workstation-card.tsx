@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { formatMoney, parseCurrency, type Currency } from "@/lib/money";
 import { DiskArt } from "@/components/my-activity/disk-art";
+import { useRateCard } from "@/lib/use-rate-card";
+import { newDiskGpuSlug } from "@/lib/offer-ladder";
 import { confettiBurst } from "@/lib/confetti";
 import { errMsg, errorText, inputCls, jsonBody, okMsg, quietBtn, readJson, shortDate, solidBtn, teamApi } from "@/lib/team";
 
@@ -66,6 +68,8 @@ interface Workstation {
   backup_monthly_price?: number | null;
   monthly_total?: number;
   paid_through: string | null;
+  /** Free window from a Month pass (1 Dec 2026), else absent/null. */
+  included_until?: string | null;
   period_start: string | null;
   grace_until: string | null;
   in_use: boolean;
@@ -130,6 +134,10 @@ export default function PersistentWorkstationCard({
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  // New disks only on the card the rate card sells them for (RTX 5080 today):
+  // never offer a NEW disk on another card, whatever an older API lists.
+  const rateCard = useRateCard();
+  const sellSlug = newDiskGpuSlug(rateCard);
 
   const load = useCallback(async () => {
     try {
@@ -164,7 +172,10 @@ export default function PersistentWorkstationCard({
 
   const cur: Currency = parseCurrency(status.currency) ?? "INR";
   const ws = status.workstation;
-  const groups = choicesOf(status);
+  const allGroups = choicesOf(status);
+  const groups = sellSlug ? allGroups.filter((c) => c.id === sellSlug) : allGroups.filter((c) => c.id !== "");
+  // Nothing to set up and no disk: no card (never an empty offer).
+  if (!ws && groups.length === 0) return null;
   const group = groups.length === 1 ? groups[0] : groups.find((c) => c.id === choiceId) ?? null;
   const groupOptions = group?.options ?? [];
   const chosen = groupOptions.find((o) => o.size_gb === size && isOpen(o)) ?? (group ? groupOptions.find(isOpen) : undefined);
@@ -308,6 +319,9 @@ export default function PersistentWorkstationCard({
                   {ws.boots > 0 ? <> · {ws.boots} session{ws.boots === 1 ? "" : "s"}</> : null}
                 </span>
               </p>
+              {ws.included_until && Date.parse(ws.included_until) > Date.now() ? (
+                <p className="text-[14px] leading-5 font-medium text-ink">Included with your Month pass until {shortDate(ws.included_until)}.</p>
+              ) : null}
               {status.available_on_text ? <p className="text-[13px] leading-5 text-ink-3">{status.available_on_text}.</p> : null}
               {ws.message && (
                 <div className={`cf-glass-inset border-l-2! px-4 py-3 text-[13px] leading-5 ${ws.status === "grace" ? "border-l-destructive! text-ink" : "border-l-blue! text-ink-2"}`}>
@@ -378,8 +392,10 @@ export default function PersistentWorkstationCard({
             <div className="mt-3 space-y-4">
               <ul className="space-y-1.5 text-[14.5px] leading-5 text-ink">
                 <li className="flex gap-2">{tick}<span>{status.line || "Your apps, settings and files stay between sessions."}</span></li>
-                {status.available_on_text && groups.length <= 1 ? (
-                  <li className="flex gap-2">{tick}<span>{status.available_on_text}.</span></li>
+                {/* The GROUP's own "Works on" line: the top-level one lists every card an
+                    old-style disk works on (the A4000 too), which read as an A4000 offer. */}
+                {groups.length === 1 && groups[0].available_on_text ? (
+                  <li className="flex gap-2">{tick}<span>{groups[0].available_on_text}.</span></li>
                 ) : null}
                 <li className="flex gap-2">{tick}<span>Monthly from your wallet · remove any time</span></li>
               </ul>

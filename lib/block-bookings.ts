@@ -21,13 +21,79 @@ export type BlockOfferPack = BlockPack & {
   price: number;
   list_price: number;
   saving: number;
+  /** My disk with this pass (owner rule, 1 Dec 2026), only on cards that sell My
+   *  disk; absent otherwise. Month pass: included free for the window; Week pass:
+   *  the 50%-off first-month price; 20-hour pass: optional at the normal price.
+   *  POST /gpu-bookings takes `with_disk: {size_gb}` to add it. */
+  disk?: PassDisk | null;
 };
+
+export type PassDiskOption = { size_gb: number; price: number; first_month_price?: number | null };
+
+/** pack.disk (control plane 4cc69836). `note` carries "Rs"; never shown: lines are built from the numbers. */
+export type PassDisk = {
+  included?: boolean | null;
+  terms?: "included" | "first_month_off" | "normal" | string | null;
+  size_gb?: number | null;
+  price?: number | null;
+  first_month_price?: number | null;
+  first_month_percent?: number | null;
+  included_days?: number | null;
+  currency?: string | null;
+  options?: PassDiskOption[] | null;
+  note?: string | null;
+};
+
+/** The customer's disk on that card (gpu-extras offers[].my_disk), or null. */
+export type OfferMyDisk = { id: number; size_gb: number; status: string; paid_through?: string | null; included_until?: string | null };
+
+/** The sizes this pack offers, default first; [] when the disk is unusable. */
+export function passDiskOptions(d: PassDisk | null | undefined): PassDiskOption[] {
+  if (!d) return [];
+  const list = (d.options ?? []).filter((o) => o && o.size_gb > 0 && typeof o.price === "number");
+  if (list.length) return list;
+  return d.size_gb && typeof d.price === "number" ? [{ size_gb: d.size_gb, price: d.price, first_month_price: d.first_month_price }] : [];
+}
+
+/** What adding this size costs now: 0 when included, else its first-month price
+ *  (the same as the monthly price on "normal" terms). */
+export function passDiskCost(d: PassDisk | null | undefined, o: PassDiskOption | null | undefined): number | null {
+  if (!d || !o) return null;
+  if (d.included) return 0;
+  const v = o.first_month_price ?? o.price;
+  return typeof v === "number" && v >= 0 ? v : null;
+}
+
+/** True when the first month is really cheaper than the monthly price. */
+export const passDiskDiscounted = (o: PassDiskOption | null | undefined) =>
+  o != null && o.first_month_price != null && o.first_month_price < o.price;
+
+/** The pack tile's one line for My disk, e.g. "My disk 200 GB included for 30 days". */
+export function passDiskLine(d: PassDisk | null | undefined, cur: Currency): string | null {
+  const o = passDiskOptions(d)[0];
+  const cost = passDiskCost(d, o);
+  if (cost == null || !d || !o) return null;
+  if (d.included) return `My disk ${o.size_gb} GB included${d.included_days ? ` for ${d.included_days} days` : ""}`;
+  if (passDiskDiscounted(o)) return `+ My disk ${formatMoney(cost, cur)} first month`;
+  return `+ My disk ${formatMoney(o.price, cur)}/month`;
+}
+
+/** The longer sentence for the confirm step, from the numbers. */
+export function passDiskTerms(d: PassDisk, o: PassDiskOption, cur: Currency): string {
+  if (d.included) {
+    return `Included${d.included_days ? ` for ${d.included_days} days` : ""}. After that it continues only if you keep it, at ${formatMoney(o.price, cur)}/month.`;
+  }
+  if (passDiskDiscounted(o)) return `${formatMoney(o.first_month_price!, cur)} first month, then ${formatMoney(o.price, cur)}/month from your wallet.`;
+  return `${formatMoney(o.price, cur)}/month from your wallet; remove it any time.`;
+}
 
 export type BlockOffer = {
   profile_slug: string;
   profile_name: string;
   hourly_rate: number;
   packs: BlockOfferPack[];
+  /** Signed in (gpu-extras): the customer's My disk on this card, else null. */
+  my_disk?: OfferMyDisk | null;
 };
 
 export type Booking = {

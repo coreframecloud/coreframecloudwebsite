@@ -120,7 +120,16 @@ function ago(at: number): string {
   return `${Math.round(h / 24)} d ago`;
 }
 
-export default function ConnectionCheck({ inIndia, className = "" }: { inIndia: boolean; className?: string }) {
+export default function ConnectionCheck({
+  inIndia,
+  className = "",
+  embedded = false,
+}: {
+  inIndia: boolean;
+  className?: string;
+  /** Folded into another card (My Activity's Launch in Connect, 1 Dec 2026): one compact block, no card of its own. */
+  embedded?: boolean;
+}) {
   const [result, setResult] = useState<Result | null>(null);
   const [running, setRunning] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -174,6 +183,38 @@ export default function ConnectionCheck({ inIndia, className = "" }: { inIndia: 
   const lvl = result ? LEVELS[result.level] : null;
   const tone =
     result == null ? "text-ink-3" : result.level === 0 ? "text-destructive" : result.level === 1 ? "text-ink" : "text-blue";
+
+  if (embedded) {
+    return (
+      <div className={`border-t border-rule pt-4 ${className}`} aria-live="polite">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <div className="min-w-0">
+            <h3 className="text-[14px] font-semibold text-ink">Your connection</h3>
+            {result && lvl ? (
+              <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] leading-5 tabular-nums text-ink-2">
+                <span className="flex gap-0.5" aria-hidden="true">
+                  {[0, 1, 2, 3].map((i) => (
+                    <span key={i} className={`h-2 w-3.5 rounded-full ${i <= result.level ? (result.level === 0 ? "bg-destructive" : "bg-blue") : "bg-ink/10"}`} />
+                  ))}
+                </span>
+                <b className={`font-semibold ${tone}`}>{lvl.name}</b>
+                <span>
+                  · {result.delayMs} ms{result.mbps != null ? ` · ${result.mbps} Mbps` : ""} · {ago(result.at)}
+                </span>
+              </p>
+            ) : (
+              <p className="mt-1 text-[13px] leading-5 text-ink-2">How smooth it will feel from where you are. About ten seconds.</p>
+            )}
+          </div>
+          <button type="button" onClick={() => void run()} disabled={running} className="cf-btn-secondary min-h-10 px-4 text-[12.5px]" data-cf-cta="my_activity_connection_check">
+            {running ? "Checking…" : result ? "Test again" : "Check"}
+          </button>
+        </div>
+        {result && lvl ? <p className="mt-1.5 text-[12.5px] leading-5 text-ink-3">{lvl.line}</p> : null}
+        {failed && <p className="mt-2 text-xs leading-5 text-destructive">The check could not finish. Please try again.</p>}
+      </div>
+    );
+  }
 
   return (
     <section className={`cf-glass flex flex-col p-5 sm:p-6 ${className}`} aria-live="polite">

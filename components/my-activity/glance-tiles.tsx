@@ -71,7 +71,7 @@ export function NowTile({ sessions, currency }: { sessions: GlanceSession[]; cur
     return () => clearInterval(t);
   }, [live]);
   return (
-    <section className="cf-glass flex flex-col p-5">
+    <section className="cf-glass flex flex-col p-4 sm:p-5">
       <h2 className="text-[13px] font-semibold tracking-[0.08em] text-ink-2 uppercase">{live ? "Right now" : "Last session"}</h2>
       {live ? (
         <>
@@ -87,7 +87,7 @@ export function NowTile({ sessions, currency }: { sessions: GlanceSession[]; cur
               ? `Streaming for ${duration((now - new Date(live.stream_started_at).getTime()) / 60000)}`
               : "Getting ready"}
           </p>
-          <p className="mt-auto pt-3 text-xs text-ink-3">Billed per minute while you stream.</p>
+          <p className="mt-auto pt-2 text-xs text-ink-3">Billed per minute while you stream.</p>
         </>
       ) : last ? (
         <>
@@ -95,7 +95,7 @@ export function NowTile({ sessions, currency }: { sessions: GlanceSession[]; cur
           <p className="mt-1 text-sm tabular-nums text-ink-2">
             {duration(last.billable_minutes)} · {money(last.billed_amount_rupees, currency)}
           </p>
-          <p className="mt-auto pt-3 text-xs text-ink-3">{when(last.login_time)}</p>
+          <p className="mt-auto pt-2 text-xs text-ink-3">{when(last.login_time)}</p>
         </>
       ) : (
         <>
@@ -117,13 +117,13 @@ export function MonthTile({ sessions, currency }: { sessions: GlanceSession[]; c
   const minutes = mine.reduce((a, s) => a + (s.billable_minutes || 0), 0);
   const spent = mine.reduce((a, s) => a + (s.billed_amount_rupees || 0), 0);
   return (
-    <section className="cf-glass flex flex-col p-5">
+    <section className="cf-glass flex flex-col p-4 sm:p-5">
       <h2 className="text-[13px] font-semibold tracking-[0.08em] text-ink-2 uppercase">This month</h2>
       <p className="mt-3 font-display text-2xl leading-none font-semibold tabular-nums text-ink">{duration(minutes)}</p>
       <p className="mt-2 text-sm tabular-nums text-ink-2">
         {mine.length} {mine.length === 1 ? "session" : "sessions"} · {money(spent, currency)}
       </p>
-      <p className="mt-auto pt-3 text-xs text-ink-3">
+      <p className="mt-auto pt-2 text-xs text-ink-3">
         {now.toLocaleDateString("en-IN", { month: "long", year: "numeric" })}
       </p>
     </section>

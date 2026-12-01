@@ -9,7 +9,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { effectiveHourly, passHours, windowLabel, type BlockOffer, type BlockOfferPack } from "@/lib/block-bookings";
+import { effectiveHourly, passDiskLine, passHours, windowLabel, type BlockOffer, type BlockOfferPack } from "@/lib/block-bookings";
 import { formatMoney, type Currency } from "@/lib/money";
 
 const check = (
@@ -105,6 +105,21 @@ export function PassesPicker({
                     {effectiveHourly(p, currency)}/hr instead of {formatMoney(o.hourly_rate, currency)}
                   </span>
                 </li>
+                {(() => {
+                  // My disk with the pass (owner, 1 Dec 2026). A customer who has one on
+                  // this card: a Month pass extends it free; no "add" anywhere else.
+                  const line = o.my_disk
+                    ? p.disk?.included
+                      ? `Your My disk included for ${p.disk.included_days ?? 30} more days`
+                      : null
+                    : passDiskLine(p.disk, currency);
+                  return line ? (
+                    <li className="flex gap-2 tabular-nums">
+                      {check}
+                      <span className={p.disk?.included ? "font-semibold text-ink" : undefined}>{line}</span>
+                    </li>
+                  ) : null;
+                })()}
               </ul>
               {onBuy ? (
                 <button

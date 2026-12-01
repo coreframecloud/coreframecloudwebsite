@@ -172,7 +172,9 @@ export function WorkstationBuilder({
 }) {
   const cur = currency;
   const m = (v: number) => formatMoney(v, cur);
-  const diskGpu = disk ? gpus.find((g) => !disk.gpuSlug || g.slug === disk.gpuSlug) ?? null : null;
+  // The disk offer names its GPU; with no GPU named there is no disk row (never the
+  // first card in the list, which would put My disk on the A4000).
+  const diskGpu = disk?.gpuSlug ? gpus.find((g) => g.slug === disk.gpuSlug) ?? null : null;
   const defaultGpu = (initialGpu && gpus.some((g) => g.slug === initialGpu) ? initialGpu : null) ?? diskGpu?.slug ?? (preferGpu && gpus.some((g) => g.slug === preferGpu) ? preferGpu : null) ?? gpus[0]?.slug ?? "";
   // Until the customer picks one (here or with a GPU row's Choose), the
   // default follows the disk offer, which may arrive after the first render.
