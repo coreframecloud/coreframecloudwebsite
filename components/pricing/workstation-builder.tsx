@@ -291,6 +291,13 @@ export function WorkstationBuilder({
     if (onPay) onPay(res);
     else if (where) startGpu({ gpu: gpu.slug, amount: r.pay }, where);
   };
+  // A plain top-up of any amount, like Add funds today (owner, 1 Dec 2026): no hours or disk
+  // chosen; amount 0 means "no preset" (the dialog / payment step opens empty).
+  const payAny = () => {
+    const res: BuilderResult = { amount: 0, gpuSlug: gpu.slug, hours: 0, diskGb: null };
+    if (onPay) onPay(res);
+    else if (where) startGpu({ gpu: gpu.slug, amount: 0 }, `${where}_any_amount`);
+  };
   const shownMoney = m(r.pay === shown ? r.pay : cur === "USD" ? Math.round(shown * 100) / 100 : Math.round(shown));
   const firstDisk = disk?.options[0] ?? null;
   const showDisk = Boolean(disk && diskGpu);
@@ -670,6 +677,10 @@ export function WorkstationBuilder({
               {payWord} {m(r.pay)}
             </span>
             <span aria-hidden="true">→</span>
+          </button>
+          <button type="button" onClick={payAny} data-cf-cta={`${where ?? "builder"}_any_amount`}
+            className="self-center text-[13px] font-medium text-ink-2 underline decoration-ink-3/40 underline-offset-4 hover:text-ink">
+            {signedIn ? "Or add any amount to your wallet" : "Or sign up and add any amount"}
           </button>
           <p className="text-[12px] leading-[1.45] text-ink-2">
             {cur === "USD" ? "No GST (export of services)." : "GST included."} Hours are taken from your wallet by the minute

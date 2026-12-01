@@ -1091,7 +1091,7 @@ export default function MyActivityPage() {
                   introOffer={introOffer}
                   onPay={(r) => {
                     builderDisk.current = r.diskGb;
-                    openTopUp(r.amount, "add_funds");
+                    openTopUp(r.amount > 0 ? r.amount : null, "add_funds");
                   }}
                   layout={{ reel: { where: "my_activity_builder" } }}
                 />
