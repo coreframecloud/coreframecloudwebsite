@@ -202,6 +202,34 @@ export type B2cStorage = {
   scratch_cleared_at_session_end: boolean;
 };
 
+/** One GPU class a team plan can be bought on (owner, 1 Dec 2026): plan hours
+ *  count only on this card. Every figure derived by the control plane from the
+ *  card's live ad-hoc rate (services/plan_pricing.py). */
+export type RateCardPlanClass = {
+  gpu_slug: string;
+  gpu_name: string;
+  gpu_model?: string | null;
+  architecture?: string | null;
+  cuda_cores?: number | null;
+  vram_gb: number | null;
+  vcpu: number | null;
+  cpu_label?: string | null;
+  ram_gb: number | null;
+  discount_percent: number;
+  list_hourly: number;
+  usd_list_hourly: number | null;
+  hourly_rate: number;
+  usd_hourly_rate: number | null;
+  monthly_fee: number;
+  usd_monthly_fee: number | null;
+  effective_included_hourly: number | null;
+  usd_effective_included_hourly?: number | null;
+  overage_hourly_rate: number;
+  usd_overage_hourly_rate: number | null;
+  /** The optional per-member My disk is sold on this card (offer_ladder.disk has sizes/prices). */
+  my_disk: boolean;
+};
+
 export type RateCardPlan = {
   code: string;
   name: string;
@@ -229,6 +257,13 @@ export type RateCardPlan = {
    *  null; planTiers() leaves it out, quotePlans() returns it. Optional so an
    *  older control plane does not break the build. */
   quote_on_request?: boolean;
+  /** Per GPU class (1 Dec 2026), cheapest first; the flat fee/rate fields above
+   *  are the cheapest class. Absent on an older API. */
+  gpu_classes?: RateCardPlanClass[];
+  from_gpu_slug?: string | null;
+  /** What the included storage would cost at the list per-TB rate (it is free). */
+  storage_value_rupees?: number | null;
+  usd_storage_value?: number | null;
 };
 
 export type RateCard = {
@@ -767,6 +802,26 @@ export function lowestPublishedHourly(
     a.effective_included_hourly_rupees! <= b.effective_included_hourly_rupees! ? a : b,
   );
   return { rupees: best.effective_included_hourly_rupees!, planName: best.name };
+}
+
+/**
+ * The lowest per-hour plan rate on any GPU class (1 Dec 2026: "from ₹54/hour"),
+ * with the plan and the card it is on. Null on an older API without classes.
+ */
+export function lowestPlanClassRate(
+  card: RateCard | null,
+  cur: Currency = "INR",
+): { value: number; planName: string; gpuName: string; plan: RateCardPlan } | null {
+  let best: { value: number; planName: string; gpuName: string; plan: RateCardPlan } | null = null;
+  for (const p of card?.plans ?? []) {
+    if (p.quote_on_request) continue;
+    for (const c of p.gpu_classes ?? []) {
+      const v = cur === "USD" ? c.usd_hourly_rate : c.hourly_rate;
+      if (v == null || v <= 0) continue;
+      if (!best || v < best.value) best = { value: v, planName: p.name, gpuName: c.gpu_name, plan: p };
+    }
+  }
+  return best;
 }
 
 /** "₹229/hr, GST included" — or without the clause if the card says otherwise. */
