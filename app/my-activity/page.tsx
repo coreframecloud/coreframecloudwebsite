@@ -182,10 +182,14 @@ function FilesCard({ wallet }: { wallet: WalletData | null }) {
               {Math.round(frac * 100)}% used · {Math.max(0, quotaGb - used / 1024 ** 3).toFixed(1)} GB free
             </p>
           ) : null}
-          <p className="mt-2 text-[13px] leading-5 text-ink-2">
-            Above your {wallet.storage_allowance_gb ?? 50} GB allowance, storage is charged pro rata from your wallet
-            {wallet.storage_rate_rupees_per_tb_month != null ? ` (${sym}${wallet.storage_rate_rupees_per_tb_month}/TB a month, daily)` : ""}.
-          </p>
+          {/* Only where the 50 GB allowance applies (a paid account); an unpaid
+              account's drive is the smaller trial size and cannot go above it. */}
+          {wallet.storage_paid_unlocked || wallet.paid_access ? (
+            <p className="mt-2 text-[13px] leading-5 text-ink-2">
+              Above your {wallet.storage_allowance_gb ?? 50} GB allowance, storage is charged pro rata from your wallet
+              {wallet.storage_rate_rupees_per_tb_month != null ? ` (${sym}${wallet.storage_rate_rupees_per_tb_month}/TB a month, daily)` : ""}.
+            </p>
+          ) : null}
         </div>
       </div>
       <p className="mt-3 text-[14px] leading-6 text-ink">{kept}</p>
