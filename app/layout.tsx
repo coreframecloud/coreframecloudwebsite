@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, IBM_Plex_Mono, Poppins } from "next/font/google";
+import { Inter, IBM_Plex_Mono, Poppins, Instrument_Serif } from "next/font/google";
 
 /**
  * Three families, one job each (11 Oct 2026): Poppins carries every heading,
@@ -22,6 +22,15 @@ const poppins = Poppins({
   subsets: ["latin"],
   weight: ["500", "600"],
   variable: "--font-poppins",
+  display: "swap",
+});
+
+/** Editorial serif, italic, for the one statement line on the home hero (owner, 1 Dec 2026). */
+const serif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["italic"],
+  variable: "--font-serif",
   display: "swap",
 });
 
@@ -284,7 +293,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en-IN"
-      className={`${inter.variable} ${plexMono.variable} ${poppins.variable}`}
+      className={`${inter.variable} ${plexMono.variable} ${serif.variable} ${poppins.variable}`}
       data-cf-consent-default={consentNotice ? "notice" : undefined}
     >
       <head>

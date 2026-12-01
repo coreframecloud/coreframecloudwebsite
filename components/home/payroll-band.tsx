@@ -46,7 +46,15 @@ export function PayrollBand({
         >
           At a studio, waiting isn&rsquo;t an annoyance. It&rsquo;s <span className="cf-hl-marker">payroll</span>.
         </Heading>
-        <p className={hero ? "mx-auto mt-3 max-w-[36rem] text-[16px] leading-[1.5] text-ink-2 sm:text-[18px]" : "cf-lead mx-auto mt-4 max-w-[36rem]"}>
+        {/* The statement line (owner, 1 Dec 2026): its own editorial face,
+            one line from tablet up, not the yellow highlight. */}
+        <p
+          className={
+            hero
+              ? "mx-auto mt-4 font-[family-name:var(--font-serif)] text-[clamp(22px,3.1vw,36px)] leading-[1.2] italic text-ink text-balance md:whitespace-nowrap"
+              : "cf-lead mx-auto mt-4 max-w-[36rem]"
+          }
+        >
           Three people watching a progress bar is three salaries standing still.
         </p>
         {hero ? (
