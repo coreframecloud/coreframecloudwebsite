@@ -138,22 +138,61 @@ export function OfferLadder({
   className = "cf-section px-5 pb-0",
   inner = "cf-wide",
   id = "offers",
+  compact = false,
+  moreHref,
+  stack = false,
 }: {
   card: RateCard | null;
   currency: Currency;
   className?: string;
   inner?: string;
   id?: string;
+  /**
+   * One strip (1 Dec 2026, the three-screen pages): the headline of each
+   * offer in three columns, without its second line. The conditions stay one
+   * tap away (`moreHref`, the full list on /pricing) and the no-stacking note
+   * stays under it.
+   */
+  compact?: boolean;
+  moreHref?: string;
+  /** The full list in one column, for a half-width slot beside another block. */
+  stack?: boolean;
 }) {
   const lines = offerLadderLines(card, currency);
   if (!lines.length) return null;
   return (
     <section id={id} className={`${className} scroll-mt-20`} aria-labelledby={`${id}-title`} data-cf-section="offer-ladder">
       <div className={inner}>
-        <div className="rounded-[24px] border border-rule bg-paper-2 p-5 sm:p-8">
+        {compact ? (
+          <div className="rounded-[24px] border border-rule bg-paper-2 px-5 py-5 sm:px-7">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+              <h2 id={`${id}-title`} className="font-heading text-[20px] leading-7 font-medium text-ink sm:text-[22px]">
+                <span className="mr-3 align-[2px] text-[12.5px] font-semibold tracking-[0.12em] text-ink-2 uppercase">Offers</span>
+                More credit at every step.
+              </h2>
+              {moreHref ? (
+                <a href={moreHref} className="inline-flex min-h-11 items-center text-[14px] font-medium text-ink underline decoration-rule underline-offset-4 hover:decoration-ink lg:min-h-0">
+                  Every offer and its terms&nbsp;<span aria-hidden="true">→</span>
+                </a>
+              ) : null}
+            </div>
+            <ul className="mt-3 grid gap-x-8 gap-y-2.5 sm:grid-cols-2 lg:grid-cols-3">
+              {lines.map((l) => (
+                <li key={l.key} className="flex min-w-0 gap-2.5">
+                  <Check />
+                  <p className="min-w-0 text-[14.5px] leading-6 text-ink tabular-nums">{l.main}</p>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-[13px] leading-5 text-ink-2">
+              The first-top-up bonus and the bulk bonus never stack. Prices {taxWords(currency)}.
+            </p>
+          </div>
+        ) : (
+        <div className={`rounded-[24px] border border-rule bg-paper-2 p-5 ${stack ? "sm:p-6" : "sm:p-8"}`}>
           <p className="text-[13px] font-semibold tracking-[0.12em] text-ink-2 uppercase">Offers</p>
-          <h2 id={`${id}-title`} className="cf-section-title mt-3">More credit at every step.</h2>
-          <ul className="mt-6 grid gap-x-8 gap-y-5 md:grid-cols-2">
+          <h2 id={`${id}-title`} className={stack ? "mt-2 font-heading text-[24px] leading-8 font-medium text-ink" : "cf-section-title mt-3"}>More credit at every step.</h2>
+          <ul className={`mt-5 grid gap-x-8 gap-y-4 ${stack ? "" : "md:grid-cols-2"}`}>
             {lines.map((l) => (
               <li key={l.key} className="flex min-w-0 gap-3">
                 <Check />
@@ -168,6 +207,7 @@ export function OfferLadder({
             The first-top-up bonus and the bulk bonus never stack. Prices {taxWords(currency)}.
           </p>
         </div>
+        )}
       </div>
     </section>
   );

@@ -1,10 +1,9 @@
 "use client";
 
-import { NODE } from "@/lib/node-spec";
 import { trackEvent } from "@/lib/analytics";
 import Link from "next/link";
 import { STORAGE, type StorageTerms } from "@/lib/storage-terms";
-import { hoursLabel, type IntroOffer, introMoreGpusNote, introPrice } from "@/lib/rate-card";
+import type { IntroOffer } from "@/lib/rate-card";
 import { formatMoney, type Currency, type UsdRateCard } from "@/lib/money";
 
 /**
@@ -48,9 +47,9 @@ function Price({ value, unit }: { value?: string | null; unit: string }) {
     );
   }
   return (
-    <div className="mt-4 flex items-end gap-2">
-      <span className="text-5xl font-bold text-ink">{value}</span>
-      <span className="mb-1.5 text-lg text-ink-2">{unit}</span>
+    <div className="mt-3 flex flex-wrap items-baseline gap-x-2">
+      <span className="font-heading text-[34px] leading-none font-semibold text-ink tabular-nums">{value}</span>
+      <span className="text-[15px] text-ink-2">{unit}</span>
     </div>
   );
 }
@@ -65,7 +64,6 @@ export function PricingSection({
   perMinute,
   example,
   commitmentCheaper = false,
-  intro = null,
   effectiveFrom = null,
   currency = "INR",
   usdTopup = null,
@@ -94,8 +92,14 @@ export function PricingSection({
 }) {
   const usdView = currency === "USD";
   return (
-    <section id="pricing" className="border-b border-rule">
-      <div className="cf-wide px-5 py-10 lg:py-14">
+    <section id="pricing" className="cf-band px-5">
+      <div className="cf-page">
+        {/* Compact since 1 Dec 2026 (UX review): three cards in one row (pay
+            as you go, team plans, more storage) instead of two tall cards and
+            a bar. The pay-as-you-go card lost its own "Sign up" button: the
+            builder at the top of the page is the one place to pay. */}
+        <p className="text-[12.5px] font-semibold tracking-[0.12em] text-ink-2 uppercase">Ways to pay</p>
+        <h2 className="cf-section-title mt-2">By the minute, or a plan for the studio.</h2>
         {/* NO HEADER HERE. This component used to carry its own "PRICING /
             Two ways to render." because it lived three-quarters of the way
             down the homepage and needed to announce itself. It is now the body
@@ -103,11 +107,11 @@ export function PricingSection({
             two eyebrows and two headings stacked. The page owns the heading;
             this owns the cards. */}
 
-        <div className="mt-12 grid gap-6 lg:grid-cols-2">
+        <div className="mt-5 grid gap-4 lg:grid-cols-3">
 
           {/* Ad-hoc */}
-          <div className="rounded-[28px] border border-rule bg-paper-2 p-8">
-            <div className="cf-eyebrow">
+          <div className="flex min-w-0 flex-col rounded-[24px] border border-rule bg-paper-2 p-5 sm:p-6">
+            <div className="cf-eyebrow self-start">
               Ad-hoc · Pay-as-you-go
             </div>
             <Price value={adhocRate} unit="/ GPU-hour" />
@@ -122,34 +126,28 @@ export function PricingSection({
                 {example ? `, so a ${example.minutes}-minute session costs ${example.cost}` : ""}
               </p>
             ) : null}
-            <p className="mt-4 text-sm leading-6 text-ink-2">No contract. {billingNote}</p>
+            <p className="mt-3 text-sm leading-6 text-ink-2">No contract. {billingNote}</p>
 
-            <ul className="mt-6 space-y-2 text-sm text-ink-2">
+            <ul className="mt-4 space-y-2 text-sm text-ink-2">
               {usdView && usdTopup && (
                 <li className="flex gap-2"><span className="text-blue">✓</span> <span><b className="text-ink">Top up from {formatMoney(usdTopup.topup_min_first, "USD")} to {formatMoney(usdTopup.topup_max, "USD")}</b>{usdTopup.bulk_topup_tiers.length ? ` · ${usdTopup.bulk_topup_tiers.map((t) => `${formatMoney(t.min, "USD")}+ adds ${t.percent}%`).join(", ")}` : ""}</span></li>
               )}
-              {intro && (
-                <li className="flex gap-2"><span className="text-blue">✓</span> <span><b className="text-ink">First top-up: {introPrice(intro)} = {hoursLabel(intro.hours)}{intro.gpuName ? ` on the ${intro.gpuName}` : ""}</b>{introMoreGpusNote(intro)}{usdView ? ", no GST" : ""}{intro.validityDays ? ` · use within ${intro.validityDays} days` : ""}</span></li>
-              )}
-              <li className="flex gap-2"><span className="text-blue">✓</span> Email and mobile sign-up, no paperwork</li>
-              <li className="flex gap-2"><span className="text-blue">✓</span> A full Windows workstation, streamed at {NODE.stream}; pick your GPU above</li>
+              {/* The first-top-up line, "email and mobile sign-up" and "a full
+                  Windows workstation" sat here too; all three are said above
+                  on this page (offers, builder, GPU list). 1 Dec 2026. */}
               <li className="flex gap-2"><span className="text-blue">✓</span> {storage.paidGb} GB of your own storage, kept between sessions</li>
             </ul>
 
-            <div className="mt-8">
-              <Link
-                href="/signup"
-                className="cf-btn-primary w-full text-center block"
-                onClick={() => trackEvent("signup_click", { location: "pricing_adhoc" })}
-              >
-                Sign up
-              </Link>
-            </div>
+            <p className="mt-auto pt-5">
+              <a href="#build" className="inline-flex min-h-11 items-center text-[14px] font-medium text-ink underline decoration-rule underline-offset-4 hover:decoration-ink">
+                Build your workstation&nbsp;<span aria-hidden>↑</span>
+              </a>
+            </p>
           </div>
 
           {/* Committed */}
-          <div className="rounded-[28px] border border-blue/20 bg-blue/[0.04] p-8">
-            <div className="cf-eyebrow">
+          <div className="flex min-w-0 flex-col rounded-[24px] border border-rule bg-paper-2 p-5 sm:p-6">
+            <div className="cf-eyebrow self-start">
               Committed monthly plans
             </div>
             {usdView ? (
@@ -185,43 +183,36 @@ export function PricingSection({
               For studios: shared hours, shared cloud storage and a login for each person.
             </p>
 
-            <ul className="mt-6 space-y-2 text-sm text-ink-2">
+            <ul className="mt-4 space-y-2 text-sm text-ink-2">
               <li className="flex gap-2"><span className="text-blue">✓</span> 2 to 10 TB of shared cloud storage</li>
               <li className="flex gap-2"><span className="text-blue">✓</span> 5 to 25 team logins</li>
               <li className="flex gap-2"><span className="text-blue">✓</span> Hours included every month</li>
               {entryPlanFee ? <li className="flex gap-2"><span className="text-blue">✓</span> Plans from {entryPlanFee}/month</li> : null}
             </ul>
 
-            <div className="mt-8">
+            <div className="mt-auto pt-5">
               <Link
                 href="/enterprise"
-                className="cf-btn-primary w-full text-center block"
+                className="cf-btn-primary w-full"
                 onClick={() => trackEvent("enterprise_click", { location: "pricing_committed" })}
               >
                 See team plans →
               </Link>
             </div>
           </div>
-        </div>
 
-        {/* Storage add-on — available on any plan, including ad-hoc */}
-        <div className="mt-6 rounded-[24px] border border-rule bg-paper-2 px-6 py-6 sm:flex sm:items-center sm:justify-between sm:gap-6">
-          <div>
-            <div className="cf-eyebrow">
-              Add-on · More storage
-            </div>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-ink-2">
+          {/* Storage add-on, available on any plan, including ad-hoc */}
+          <div className="flex min-w-0 flex-col rounded-[24px] border border-rule bg-paper-2 p-5 sm:p-6">
+            <div className="cf-eyebrow self-start">Add-on · More storage</div>
+            {storageRate ? <Price value={storageRate} unit={`/ TB / month${usdView ? ", no GST" : ""}`} /> : null}
+            <p className="mt-3 text-sm leading-6 text-ink-2">
               Add storage to any account. Your files stay while the subscription is active.
             </p>
-          </div>
-          <div className="mt-4 shrink-0 sm:mt-0 sm:text-right">
-            <div className="text-3xl font-bold text-ink">{storageRate ?? "—"}</div>
-            <div className="text-sm text-ink-2">/ TB / month{usdView ? ", no GST" : ""}</div>
           </div>
         </div>
 
         {/* Licences and GST, as chips */}
-        <div className="mt-6 flex flex-wrap gap-2.5 text-[13.5px]">
+        <div className="mt-4 flex flex-wrap gap-2 text-[13.5px]">
           {(usdView
             ? ["Prices in US dollars", "No GST: export of services", "Invoice in US dollars", "D5, Blender, Twinmotion installed", "Your own licence for paid apps like Lumion"]
             : ["GST included in every price", "Tax invoice with the GST split", "D5, Blender, Twinmotion installed", "Your own licence for paid apps like Lumion"]

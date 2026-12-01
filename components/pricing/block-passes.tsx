@@ -37,15 +37,15 @@ export function BlockPasses({ card, currency }: { card: RateCard | null; currenc
   );
 
   return (
-    <section className="cf-section px-5 pt-0" data-cf-section="passes" aria-labelledby="passes-title">
-      <div className="cf-wide">
+    <section className="cf-band px-5" data-cf-section="passes" aria-labelledby="passes-title">
+      <div className="cf-page">
         <p className="text-[13px] font-semibold tracking-[0.12em] text-ink-2 uppercase">Passes</p>
-        <h2 id="passes-title" className="cf-section-title mt-3">{title.charAt(0).toUpperCase() + title.slice(1)}</h2>
-        <p className="cf-section-copy mt-3 max-w-[40rem]">
+        <h2 id="passes-title" className="cf-section-title mt-2">{title.charAt(0).toUpperCase() + title.slice(1)}</h2>
+        <p className="cf-section-copy mt-2 max-w-[40rem]">
           A block of hours on one GPU, paid up front at a lower hourly price. Prices {taxWords(currency)}.
         </p>
 
-        <div className="mt-7 grid gap-4">
+        <div className="mt-5 grid gap-4">
           {offers.map((o) => (
             <div key={o.profile_slug} className="min-w-0 rounded-[20px] border border-rule bg-paper-2 p-5 sm:p-6">
               <p className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -85,13 +85,13 @@ export function BlockPasses({ card, currency }: { card: RateCard | null; currenc
         </div>
 
         {terms.length ? (
-          <ul className="mt-5 list-disc space-y-1 pl-5 text-[14px] leading-6 text-ink-2">
+          <ul className="mt-4 list-disc gap-x-10 space-y-1 pl-5 text-[14px] leading-6 text-ink-2 lg:columns-2">
             {terms.map((t) => (
               <li key={t}>{t}</li>
             ))}
           </ul>
         ) : null}
-        <p className="mt-3 text-[14px] leading-6 text-ink-2">
+        <p className="mt-1 text-[14px] leading-6 text-ink-2">
           Signed in? Passes are in{" "}
           <Link href="/my-activity#passes" className="inline-flex min-h-[44px] items-center text-ink underline underline-offset-4">
             My Activity

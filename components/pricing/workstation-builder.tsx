@@ -122,6 +122,7 @@ export function WorkstationBuilder({
   lead = "Pick a GPU, choose your hours, and keep your own Windows if you like. The total updates as you go.",
   signedIn = false,
   stickyBar = "none",
+  stickyFrom = "top",
   reel = null,
   preferGpu = null,
   initialGpu = null,
@@ -149,6 +150,13 @@ export function WorkstationBuilder({
   signedIn?: boolean;
   /** Phones: "fixed" pins total + Pay to the window, "sticky" to the bottom of a scrolling sheet. */
   stickyBar?: "fixed" | "sticky" | "none";
+  /**
+   * When the phone bar may first appear. "top": whenever Pay is off screen
+   * (pages that open on the builder). "reached": only once the builder has
+   * scrolled into view, for a page where it sits further down (the home page),
+   * so a visitor is not shown a total before they have seen the order.
+   */
+  stickyFrom?: "top" | "reached";
   /**
    * Bala's 64-second workflow reel (owner, 1 Dec 2026) beside the builder
    * wherever someone pays: a 9:16 pane on the left from 1280 px (muted
@@ -228,7 +236,17 @@ export function WorkstationBuilder({
     io.observe(el);
     return () => io.disconnect();
   }, [stickyBar]);
-  const barOn = stickyBar !== "none" && !payInView;
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [reached, setReached] = useState(stickyFrom === "top");
+  useEffect(() => {
+    if (stickyBar === "none" || stickyFrom === "top") return;
+    const el = rootRef.current;
+    if (!el || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([e]) => setReached(e.isIntersecting || e.boundingClientRect.top < 0));
+    io.observe(el);
+    return () => io.disconnect();
+  }, [stickyBar, stickyFrom]);
+  const barOn = stickyBar !== "none" && !payInView && reached;
   useEffect(() => {
     if (stickyBar !== "fixed") return;
     if (barOn) document.body.dataset.cfSticky = "1";
@@ -311,7 +329,7 @@ export function WorkstationBuilder({
     "flex min-h-[52px] items-center justify-between gap-3 rounded-full bg-hl px-6 text-[17px] font-bold text-hl-ink shadow-[inset_0_0_0_1px_oklch(17.74%_0.0044_264.46/0.12)] transition hover:brightness-[0.97] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-blue disabled:opacity-50";
 
   return (
-    <div className="min-w-0" data-cf-builder="">
+    <div ref={rootRef} className="min-w-0" data-cf-builder="">
       {heading ? <h2 id={headingId} className="cf-section-title">{heading}</h2> : null}
       {heading && lead ? <p className="cf-section-copy mt-3 max-w-[40rem]">{lead}</p> : null}
 

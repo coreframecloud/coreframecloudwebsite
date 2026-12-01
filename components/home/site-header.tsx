@@ -12,7 +12,7 @@ import { useRateCard } from "@/lib/use-rate-card";
 import { API_BASE } from "@/lib/api-base";
 import { forgetLocalSession, signOutThisSession } from "@/lib/session-cookie";
 import { COOKIE_SESSION, adoptLegacyToken, apiFetch } from "@/lib/session";
-import { OFFERINGS, type OfferingStatus } from "@/lib/offerings";
+import { OFFERINGS, STUDIO_NOTICE, type OfferingStatus } from "@/lib/offerings";
 import { WALLET_CHANGED_EVENT } from "@/components/wallet/wallet-events";
 
 // True on the client after hydration, false during SSR — without a setState
@@ -42,7 +42,8 @@ function useMounted(): boolean {
 // it now opens on a light section, so the header starts solid everywhere.
 const DARK_HERO = new Set<string>([]);
 
-type NavLink = { label: string; href: string; status?: OfferingStatus; blurb?: string };
+/** `note`: a neutral tag for something named but not on sale (Studio, 1 Dec 2026). */
+type NavLink = { label: string; href: string; status?: OfferingStatus; blurb?: string; note?: string };
 
 const serviceLinks: NavLink[] = OFFERINGS.map((o) => ({
   label: o.name,
@@ -56,7 +57,23 @@ const navLinks: NavLink[] = [
   ...serviceLinks,
   { label: "Pricing", href: "/pricing" },
   { label: "Enterprise", href: "/enterprise" },
+  // Owner, 1 Dec 2026: Studio stays visible by name with an "Under
+  // development" tag. Not for sale: it links to the notice page, last in the bar.
+  { label: STUDIO_NOTICE.label, href: STUDIO_NOTICE.href, note: STUDIO_NOTICE.tag },
 ];
+
+/** The neutral tag: ink tint, never the yellow (the primary action's) or the blue. */
+function NoteTag({ text, overHero }: { text: string; overHero: boolean }) {
+  return (
+    <span
+      className={`rounded-full px-1.5 py-0.5 text-[10.5px] leading-none font-semibold tracking-[0.08em] whitespace-nowrap uppercase ${
+        overHero ? "bg-white/15 text-white" : "bg-ink/[0.07] text-ink-2"
+      }`}
+    >
+      {text}
+    </span>
+  );
+}
 
 function NavTag({ status, overHero }: { status: OfferingStatus; overHero: boolean }) {
   // Quiet on purpose (27 Nov 2026). A solid blue "New" beside two nav links
@@ -370,6 +387,7 @@ export function SiteHeader() {
               >
                 {item.label}
                 {item.status ? <NavTag status={item.status} overHero={overHero} /> : null}
+                {item.note ? <NoteTag text={item.note} overHero={overHero} /> : null}
               </Link>
             </span>
           ))}
@@ -447,14 +465,15 @@ export function SiteHeader() {
               >
                 Sign in
               </Link>
-              {/* The bar's one filled control, in the action blue (27 Nov 2026):
-                  it was ink, the same weight as the wordmark beside it. It goes
-                  to /signup, the page headed "Create your account"; "Sign in"
-                  beside it keeps /login. Both pages run the same form. */}
+              {/* The bar's one filled control. An ink pill again (1 Dec 2026,
+                  UX review): the pages now carry ink pills and ONE yellow Pay,
+                  and a blue button in the bar was a third button colour on
+                  every screen. It goes to /signup, the page headed "Create
+                  your account"; "Sign in" beside it keeps /login. */}
               <Link
                 href="/signup"
                 className={`inline-flex min-h-10 items-center justify-center rounded-full px-5 py-2 text-sm font-semibold transition ${
-                  overHero ? "bg-white text-ink hover:bg-white/90" : "bg-blue text-white hover:bg-blue-ink"
+                  overHero ? "bg-white text-ink hover:bg-white/90" : "bg-ink text-white hover:bg-[#2a2d33]"
                 }`}
                 onClick={() => trackEvent("signup_click", { location: "header_cta" })}
               >
@@ -516,9 +535,10 @@ export function SiteHeader() {
                   setOpen(false);
                   trackEvent("nav_click", { label: item.label, location: "mobile_menu" });
                 }}
-                className="rounded-cf px-3 py-2.5 text-sm font-medium text-ink transition hover:bg-paper-2 hover:text-ink"
+                className="flex min-h-11 items-center gap-2 rounded-cf px-3 py-2.5 text-sm font-medium text-ink transition hover:bg-paper hover:text-ink"
               >
                 {item.label}
+                {item.note ? <NoteTag text={item.note} overHero={false} /> : null}
               </Link>
             ))}
             {mounted && auth ? (
@@ -577,14 +597,14 @@ export function SiteHeader() {
                 <Link
                   href="/login"
                   onClick={() => { setOpen(false); trackEvent("signin_click", { location: "mobile_menu" }); }}
-                  className="flex-1 inline-flex min-h-11 items-center justify-center rounded-cf border border-rule px-5 py-2.5 text-sm font-medium text-ink-2"
+                  className="flex-1 inline-flex min-h-11 items-center justify-center rounded-full border border-rule-strong px-5 py-2.5 text-sm font-medium text-ink"
                 >
                   Sign in
                 </Link>
                 <Link
                   href="/signup"
                   onClick={() => { setOpen(false); trackEvent("signup_click", { location: "mobile_menu" }); }}
-                  className="flex-1 inline-flex min-h-11 items-center justify-center rounded-cf bg-blue px-5 py-2.5 text-sm font-semibold text-white"
+                  className="flex-1 inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white"
                 >
                   Get started
                 </Link>

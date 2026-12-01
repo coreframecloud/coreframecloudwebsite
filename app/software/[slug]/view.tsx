@@ -3,7 +3,6 @@ import { ViewContent } from "@/components/analytics/view-content";
 import Link from "next/link";
 import { GenImage, OwnImage } from "@/components/visuals/media";
 import { PageHeroBg } from "@/components/page-hero-bg";
-import { StreamDiagram, FileSyncDiagram } from "@/components/visuals/diagrams";
 import { notFound } from "next/navigation";
 import {
   SOFTWARE_PAGES,
@@ -27,7 +26,6 @@ import {
 import { GpuLadder } from "@/components/pricing/gpu-ladder";
 import { PayBuilder } from "@/components/pricing/pay-builder";
 import { OfferLadder } from "@/components/pricing/offer-ladder";
-import { PayrollBand } from "@/components/home/payroll-band";
 import { LicenceNotice } from "@/components/licence/licence-notice";
 import type { Currency } from "@/lib/money";
 import { NODE } from "@/lib/node-spec";
@@ -41,11 +39,9 @@ import { billingSentence, introBonusPhrase } from "@/lib/rate-card";
 import { GpuCineBand } from "@/components/gpu-cine-band";
 import { GPU_HEROES } from "@/lib/gpu-heroes";
 import { Pointers, ReadMore, type Pointer } from "@/components/visuals/pointers";
-import { AtAGlance, glanceProps } from "@/components/home/redesign/at-a-glance";
-import { Reveal } from "@/components/home/redesign/reveal";
-import { HowItWorksStrip, MemoryLadder } from "@/components/visuals/gpu-infographics";
+import { MemoryLadder } from "@/components/visuals/gpu-infographics";
 import { softwareStart } from "@/lib/software-start";
-import { SoftwareFitPanel, SoftwarePickSection, SoftwareStartEnd, SoftwareStartHero } from "@/components/software/software-start";
+import { SoftwareFitPanel, SoftwarePickSection, SoftwareStartHero } from "@/components/software/software-start";
 import { FaqList } from "@/components/ui/faq-list";
 
 /**
@@ -256,7 +252,7 @@ export default async function SoftwareView({ slug, currency }: { slug: string; c
   const appName = facts?.app ?? "it";
   return (
     <>
-    <section className="cf-section cf-pagehero px-5">
+    <section className="cf-pagehero cf-pagehero--tight px-5">
       {heroBg ? <PageHeroBg image={heroBg} /> : null}
       <div className={heroBg ? "cf-wide" : "cf-wide grid items-center gap-10 lg:grid-cols-[1.05fr_1fr]"}>
         <div className={heroBg ? "min-w-0 max-w-[620px]" : "min-w-0"}>
@@ -290,13 +286,18 @@ export default async function SoftwareView({ slug, currency }: { slug: string; c
         )}
       </div>
     </section>
+    {/* 1 Dec 2026 (owner: two to three screens, an informed purchase): the
+        builder with its receipt and yellow Pay comes right under the hero on
+        EVERY software page (it was three screens down on the application
+        pages), and what follows is said once. Gone from these pages: the
+        payroll band and the at-a-glance bubbles (the hero already says both),
+        the two "how it works" diagrams and the three-step strip (the workflow
+        reel beside the builder shows it), and the closing "Start" button (the
+        builder's own bar keeps Pay one tap away on phones). The long answers
+        stay in the HTML inside one accordion. */}
     {pointers ? (
-      // Pick a GPU and pay, right under the hero (owner, 1 Dec 2026: the
-      // pricing page's design language): "Build your workstation" with the
-      // receipt and yellow Pay (signed out: "Sign up and pay"), the workflow
-      // reel on desktop, then the GPU list whose Choose buttons drive it.
-      <section id="pick-a-gpu-section" className="cf-section scroll-mt-20 px-5 pb-0" aria-labelledby="pick-a-gpu">
-        <div className="mx-auto w-full max-w-[1180px]">
+      <section id="pick-a-gpu-section" className="cf-band scroll-mt-20 px-5 pt-[clamp(32px,4vw,56px)]" aria-labelledby="pick-a-gpu">
+        <div className="cf-page">
           <h2 id="pick-a-gpu" className="cf-section-title scroll-mt-24">Pick a GPU and pay.</h2>
           {start.builder ? (
             <div id="build" className="mt-5 scroll-mt-24">
@@ -307,86 +308,58 @@ export default async function SoftwareView({ slug, currency }: { slug: string; c
               />
             </div>
           ) : null}
-        </div>
-        <div className="cf-col mt-12">
-          <MemoryLadder card={card} />
-          <div className="mt-6"><GpuLadder card={card} currency={currency} compact {...(start.builder ? { choose: true } : { launch: { location: "gpu_page_ladder" } })} licence="full" /></div>
-          <details className="group mt-4 rounded-[20px] border border-rule px-5">
-            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 font-medium text-ink [&::-webkit-details-marker]:hidden">
-              Storage, system and location
-              <span aria-hidden className="text-ink-3 transition group-open:rotate-45">+</span>
-            </summary>
-            <div className="pb-4">
-              <SpecTable rows={specRows(card)} caption="The workstation you rent: storage, system and location" />
+          <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-10">
+            <MemoryLadder card={card} />
+            <div className="min-w-0">
+              <GpuLadder card={card} currency={currency} compact {...(start.builder ? { choose: true } : { launch: { location: "gpu_page_ladder" } })} licence="full" />
+              <details className="group mt-4 rounded-[20px] border border-rule px-5">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 font-medium text-ink [&::-webkit-details-marker]:hidden">
+                  Storage, system and location
+                  <span aria-hidden className="text-ink-3 transition group-open:rotate-45">+</span>
+                </summary>
+                <div className="pb-4">
+                  <SpecTable rows={specRows(card)} caption="The workstation you rent: storage, system and location" />
+                </div>
+              </details>
             </div>
-          </details>
+          </div>
         </div>
       </section>
-    ) : null}
-    {pointers ? (
-      // The offer ladder, below the builder and the GPU list (never above).
-      <OfferLadder card={card} currency={currency} className="cf-section px-5 pb-0" />
-    ) : null}
-    {pointers ? (
-      // The payroll tagline after the hero and the GPU list (owner, 11 Nov 2026);
-      // the list stays right under the hero (owner, 31 Oct 2026).
-      <PayrollBand location="gpu_page_payroll_band" className="cf-section" />
-    ) : null}
-    {pointers ? (
-      // The home page's at-a-glance bubbles (owner, 31 Oct 2026), same
-      // component, same live price and VRAM range.
-      <section className="cf-section px-5" aria-labelledby="at-a-glance">
-        <div className="cf-wide">
-          <h2 id="at-a-glance" className="cf-section-title">At a glance.</h2>
-          <Reveal className="mt-8">
-            <AtAGlance {...glanceProps(card, currency)} />
-          </Reveal>
-        </div>
-      </section>
-    ) : null}
-        {/* The cinema band (owner, 16 Oct 2026): the sci-fi hero's look carried
-        down the page. Details and FAQ below stay light. */}
-    {/* The GPU workstations page drops the testimonial carousel (owner,
-        31 Oct 2026: "shorten it"); every other page keeps it. */}
-    <GpuCineBand page={page.slug} testimonials={!pointers}>
-      {pointers ? (
-        // GPU workstations page (owner, 31 Oct 2026): "Why rent a GPU for
-        // this" removed (its facts are in the hero pointers and the bubbles;
-        // it carried no schema, and llms-full.txt still lists page.why), and
-        // the two diagrams became one three-step strip.
-        <section className="cf-wide" aria-labelledby="how-it-works">
-          <h2 id="how-it-works" className="cf-section-title">How it works.</h2>
-          <HowItWorksStrip className="mt-6" />
-        </section>
-      ) : (
-        <>
-      <section className="cf-wide">
-        <h2 className="cf-section-title">Why rent a GPU for this.</h2>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {page.why.map((point) => (
-            <div key={point} className="cf-card cfh-lift text-[15px] leading-6 break-words text-ink-2">
-              {point}
-            </div>
-          ))}
-        </div>
-      </section>
+    ) : (
+      <div className="cf-band px-5 pt-[clamp(32px,4vw,56px)]">
+        <SoftwarePickSection
+          data={start}
+          currency={currency}
+          where={where}
+          title={`What ${appName} costs per hour here.`}
+          footnote={
+            <>
+              <LicenceNotice variant="short" className="mb-3" />
+              <p>
+                {facts?.preinstalled
+                  ? `${appName} is already on the machine, so no paid minutes go on installing it. `
+                  : `You sign in to ${appName} with your own licence; the price is for the machine. `}
+                {billingSentence(card, currency)}{" "}
+                <Link href="/pricing" className="text-ink underline underline-offset-4">
+                  Full pricing
+                </Link>
+                .
+              </p>
+            </>
+          }
+        />
+      </div>
+    )}
+    {/* The offers, one strip, below the builder (never above it). */}
+    <OfferLadder card={card} currency={currency} className="px-5" inner="cf-page" compact moreHref="/pricing#offers" />
 
-      {/* How it works, as two animated diagrams instead of paragraphs. */}
-      <section className="cf-wide mt-14 grid gap-6 lg:grid-cols-2">
-        <div className="rounded-[24px] bg-tint-blue p-6">
-          <p className="mb-3 text-[13px] font-semibold tracking-[0.06em] text-ink-2 uppercase">Your laptop, our workstation</p>
-          <StreamDiagram />
-        </div>
-        <div className="rounded-[24px] bg-tint-mint p-6">
-          <p className="mb-3 text-[13px] font-semibold tracking-[0.06em] text-ink-2 uppercase">Files wait on your drive</p>
-          <FileSyncDiagram />
-        </div>
-      </section>
+    {/* The cinema band (owner, 16 Oct 2026) on the application pages: the
+        approved customer quotes. The GPU workstations page has none (owner,
+        31 Oct 2026: "shorten it"). "Why rent a GPU for this" is the first row
+        of the accordion below. */}
+    {pointers ? null : <GpuCineBand page={page.slug} tight className="!mt-[clamp(28px,3.6vw,48px)]" />}
 
-        </>
-      )}
-    </GpuCineBand>
-    <main className="cf-gpu-page cf-section px-5">
+    <main className="cf-gpu-page cf-band px-5">
       <ViewContent name={page.metaTitle ?? page.title} category="workstation" />
       <JsonLd data={faqPage(faqs)} />
       <JsonLd data={breadcrumbList([{ name: page.metaTitle ?? page.title, path: `/software/${page.slug}` }])} />
@@ -400,18 +373,30 @@ export default async function SoftwareView({ slug, currency }: { slug: string; c
         })}
       />
 
-      {/* "The machine." moved up under the hero as "Pick a GPU and launch." (31 Oct 2026). */}
+      <div className="cf-page grid items-start gap-x-10 gap-y-10 lg:grid-cols-2">
+        {/* Preinstalled vs bring your own licence, and the recommended card (11 Nov 2026). */}
+        {pointers ? null : <SoftwareFitPanel data={start} className="!mx-0 !max-w-none" />}
+        {facts ? <MeasuredFacts app={facts.app} rows={facts.measured} className="min-w-0" /> : null}
 
-      {/* Preinstalled vs bring your own licence, and the recommended card (11 Nov 2026). */}
-      {pointers ? null : <SoftwareFitPanel data={start} />}
-
-      {pointers ? (
-        // One accordion for the long answers (owner, 31 Oct 2026): the
-        // callouts, the detail sections and the licensing note, all still in
-        // the HTML.
-        <section className="cf-col mt-12" aria-labelledby="more-details">
+        {/* One accordion for the long answers (owner, 31 Oct 2026, now on
+            every software page): the callouts, the detail sections and the
+            licensing note, all still in the HTML. */}
+        <section className="min-w-0" aria-labelledby="more-details">
           <h2 id="more-details" className="cf-section-title">More details.</h2>
-          <div className="mt-6 divide-y divide-rule rounded-[24px] border border-rule">
+          <div className="mt-5 divide-y divide-rule rounded-[24px] border border-rule">
+            {!pointers && page.why.length ? (
+              <details className="group px-5 sm:px-6">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-medium text-ink [&::-webkit-details-marker]:hidden">
+                  Why rent a GPU for this
+                  <span aria-hidden className="text-ink-3 transition group-open:rotate-45">+</span>
+                </summary>
+                <ul className="list-disc space-y-1.5 pb-5 pl-5 text-[15px] leading-6 break-words text-ink-2">
+                  {page.why.map((point) => (
+                    <li key={point}>{point}</li>
+                  ))}
+                </ul>
+              </details>
+            ) : null}
             {page.callouts?.map((c) => (
               <details key={c.h2} className="group px-5 sm:px-6">
                 <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-medium text-ink [&::-webkit-details-marker]:hidden">
@@ -446,157 +431,43 @@ export default async function SoftwareView({ slug, currency }: { slug: string; c
                 <span aria-hidden className="text-ink-3 transition group-open:rotate-45">+</span>
               </summary>
               <p className="text-[15px] leading-6 break-words text-ink-2">{page.licence}</p>
-              <Link href="/apps" className="mb-3 inline-flex min-h-[44px] items-center text-sm text-blue underline underline-offset-4">
+              <Link href="/apps" className="mb-3 inline-flex min-h-[44px] items-center text-sm text-ink underline underline-offset-4">
                 See what is preinstalled →
               </Link>
             </details>
           </div>
-        </section>
-      ) : null}
-
-      {!pointers && page.callouts?.map((c) => (
-        <section key={c.h2} className="cf-col mt-16">
-          <h2 className="cf-section-title">{c.h2}</h2>
-          <p className="cf-section-copy mt-4">
-            {c.body}
-            {c.link ? (
-              <>
-                {" "}
-                <Link href={c.link.href} className="text-ink underline underline-offset-4">
-                  {c.link.label}
-                </Link>
-                .
-              </>
-            ) : null}
-          </p>
-        </section>
-      ))}
-
-      {/* What it costs per hour, on every software page (SEO plan 22 Oct
-          2026): the GPU ladder from the live rate card, the visitor's currency
-          only, and the billing sentence from the API's own fields. The GPU
-          rental page already shows the ladder in its answer passage. */}
-      {/* What it costs per hour, on every software page (SEO plan 22 Oct 2026), now
-          the price-first picker (11 Nov 2026): every live card with its price in the
-          visitor's currency only, the recommended one chosen, and Start. */}
-      {page.livePrice !== "answer" ? (
-        <SoftwarePickSection
-          data={start}
-          currency={currency}
-          where={where}
-          title={`What ${appName} costs per hour here.`}
-          className="mt-16"
-          footnote={
-            <>
-            <LicenceNotice variant="short" className="mb-3" />
-            {/* licence notice (11 Nov 2026): the licence statement from branch gpu-product-1110
-                (<LicenceNotice variant="short" />, which that branch hangs under the old
-                <GpuLadder licence="short" /> here) belongs on this line when both merge. */}
-            <p>
-              {facts?.preinstalled
-                ? `${appName} is already on the machine, so no paid minutes go on installing it. `
-                : `You sign in to ${appName} with your own licence; the price is for the machine. `}
-              {billingSentence(card, currency)}{" "}
-              <Link href="/pricing" className="text-ink underline underline-offset-4">
-                Full pricing
-              </Link>
-              .
+          {!pointers && page.teamPlansLink ? (
+            <p className="mt-4 text-[15px] leading-6 text-ink-2">
+              Studio of 3 or more?{" "}
+              <Link href="/enterprise" className="text-ink underline underline-offset-4">
+                Team plans
+              </Link>{" "}
+              share one pool of hours and one {currency === "USD" ? "invoice" : "GST invoice"}.
             </p>
-            </>
-          }
-        />
-      ) : null}
-
-      {facts ? <MeasuredFacts app={facts.app} rows={facts.measured} className="cf-col mt-16" /> : null}
-
-      {!pointers && page.sections?.length ? (
-        <section className="cf-col mt-16">
-          <h2 className="cf-section-title">The details.</h2>
-          <div className="mt-6 divide-y divide-rule rounded-[24px] border border-rule">
-            {page.sections.map((section) => (
-              <details key={section.h2} className="group px-6 py-3">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 font-medium text-ink [&::-webkit-details-marker]:hidden">
-                  {section.h2}
-                  <span aria-hidden className="text-ink-3 transition group-open:rotate-45">+</span>
-                </summary>
-                {section.body.map((para) => (
-                  <p key={para} className="mt-3 text-[15px] leading-6 break-words text-ink-2">
-                    {para}
-                  </p>
-                ))}
-              </details>
-            ))}
-          </div>
+          ) : null}
         </section>
-      ) : null}
+      </div>
 
-      {pointers ? null : (
-      <section className="cf-col mt-16">
-        <div className="cf-note">
-          <p className="text-[15px] leading-6 break-words text-ink-2"><span className="font-semibold text-ink">Licensing. </span>{page.licence}</p>
-          <Link href="/apps" className="mt-2 inline-flex min-h-[44px] items-center text-sm text-blue underline underline-offset-4">
-            See what is preinstalled →
-          </Link>
-        </div>
-        {page.teamPlansLink ? (
-          <p className="mt-5 text-[15px] leading-6 text-ink-2">
-            Studio of 3 or more?{" "}
-            <Link href="/enterprise" className="text-ink underline underline-offset-4">
-              Team plans
-            </Link>{" "}
-            share one pool of hours and one {currency === "USD" ? "invoice" : "GST invoice"}.
-          </p>
-        ) : null}
-      </section>
-      )}
-
-      <section className={`cf-col ${pointers ? "mt-12" : "mt-16"}`}>
+      <section className="cf-page mt-[clamp(28px,3.6vw,48px)]">
         <h2 className="cf-section-title">Questions.</h2>
-        <FaqList items={faqs} className="mt-6" />
+        <div className="mt-5 grid items-start gap-3 lg:grid-cols-2">
+          <FaqList items={faqs.slice(0, Math.ceil(faqs.length / 2))} />
+          <FaqList items={faqs.slice(Math.ceil(faqs.length / 2))} />
+        </div>
       </section>
-
-      {/* The same one action at the foot, and on phones the sticky bar (11 Nov 2026). */}
-      <SoftwareStartEnd data={start} where={where} className={pointers ? "mt-12" : "mt-16"} />
 
       {related.length > 0 && (
-        <section className={`cf-col border-t border-rule ${pointers ? "mt-12 pt-6" : "mt-16 pt-8"}`}>
-          {pointers ? (
-            <details className="group">
-              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 font-medium text-ink [&::-webkit-details-marker]:hidden">
-                Related guides
-                <span aria-hidden className="text-ink-3 transition group-open:rotate-45">+</span>
-              </summary>
-              <ul className="mt-2 flex flex-wrap gap-2">
-                {related.map((r) => (
-                  <li key={r.href} className="min-w-0">
-                    <Link href={r.href} className="inline-flex min-h-[44px] items-center rounded-full border border-rule px-4 text-[14px] break-words text-ink hover:border-ink">
-                      {r.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          ) : (
-          <>
-          <p className="cf-eyebrow mb-4 text-[13px]">Related</p>
-          <ul className={pointers ? "flex flex-wrap gap-2" : "space-y-1"}>
+        <section className="cf-page mt-8 border-t border-rule pt-5">
+          <p className="text-[12.5px] font-semibold tracking-[0.12em] text-ink-2 uppercase">Related guides</p>
+          <ul className="mt-3 flex flex-wrap gap-2">
             {related.map((r) => (
               <li key={r.href} className="min-w-0">
-                <Link
-                  href={r.href}
-                  className={
-                    pointers
-                      ? "inline-flex min-h-[44px] items-center rounded-full border border-rule px-4 text-[14px] break-words text-ink hover:border-ink"
-                      : "inline-flex min-h-[44px] items-center break-words text-blue underline-offset-4 hover:underline"
-                  }
-                >
+                <Link href={r.href} className="inline-flex min-h-[44px] items-center rounded-full border border-rule px-4 text-[14px] break-words text-ink hover:border-ink">
                   {r.label}
                 </Link>
               </li>
             ))}
           </ul>
-          </>
-          )}
         </section>
       )}
     </main>

@@ -10,9 +10,6 @@ import { PayBuilder } from "@/components/pricing/pay-builder";
 import { visitorBuilderData } from "@/lib/offer-ladder";
 import { PricingSection } from "@/components/home/pricing-section";
 import { ExplainerFaq } from "@/components/home/explainer-faq";
-import { BillingMeter } from "@/components/visuals/billing-meter";
-import { RateBars } from "@/components/visuals/diagrams";
-import { GenImage } from "@/components/visuals/media";
 import {
   getRateCard,
   worldwidePriceFaq,
@@ -27,10 +24,8 @@ import {
   perMinuteRate,
   sessionCostExample,
   commitmentIsCheaper,
-  adhocRateValue,
   lowestPublishedHourly,
   planStorageIsFree,
-  rupees,
   otherCurrencyLine,
   taxWords,
   publicGpus,
@@ -93,28 +88,11 @@ export default async function PricingView({ currency }: { currency: Currency }) 
   // the API publishes usd.intro_offer (owner, 18 Oct 2026), else none.
   const intro = introOfferFor(rateCard, currency);
   const storage = storageTerms(rateCard);
-  // Rate bars: pay-as-you-go against the lowest plan rate, both from the card.
-  const adhocNum = adhocRateValue(rateCard, currency);
   // Plans compared on what an included hour actually costs (the rate card's
   // effective_included_hourly_rupees), not the extra-hour rate.
   const lowest = lowestPublishedHourly(rateCard);
   const lowestPlan = lowest ? (rateCard?.plans ?? []).find((pl) => pl.name === lowest.planName) : undefined;
   const effectiveFrom = lowest ? { ...lowest, storageFree: lowestPlan ? planStorageIsFree(lowestPlan) : false } : null;
-  // The included-hour comparison is a rupee figure; the USD view lists the
-  // plans' dollar fee and overage rate instead.
-  // Only drawn while committing is actually cheaper than the "from" rate (it
-  // is not once a GPU cheaper than any plan's included hour is public).
-  const rateBars =
-    !usdView && adhocNum && effectiveFrom && commitmentIsCheaper(rateCard)
-      ? [
-          { label: "Pay as you go, per hour", value: rupees(adhocNum), ratio: 1 },
-          {
-            label: `Team plans, per included hour from (${effectiveFrom.planName})`,
-            value: `≈ ${rupees(effectiveFrom.rupees)}`,
-            ratio: effectiveFrom.rupees / adhocNum,
-          },
-        ]
-      : [];
 
   // The structured data keeps an INR Offer (India) and a USD Offer
   // (elsewhere) for each price: invisible, and true of both copies. Every
@@ -175,45 +153,37 @@ export default async function PricingView({ currency }: { currency: Currency }) 
 
       {/* The GPU list: each row's Choose selects that card in the builder
           above and scrolls back to it (one way to pay, owner 1 Dec 2026). */}
-      <section className="cf-section px-5 pb-0" data-cf-section="ladder">
-        <div className="cf-wide">
-          <p className="text-[11.5px] font-semibold tracking-[0.12em] text-ink-2 uppercase">Pick your GPU</p>
-          <h2 className="cf-section-title mt-3">
-            {ladderCount > 1 ? "One workstation, your choice of GPU." : "The workstation."}
-          </h2>
-          <p className="cf-section-copy mt-3 max-w-[40rem]">
-            {ladderCount > 1
-              ? `Every workstation is a full Windows desktop streamed to your laptop, with the applications installed, that you drive yourself through the Connect app; it is not a Linux server you SSH into. Pick the GPU for the job. Per GPU-hour, ${taxWords(currency)}, billed per minute.`
-              : `A full Windows desktop streamed to your laptop, with the applications installed, that you drive yourself; not a Linux server you SSH into. Per GPU-hour, ${taxWords(currency)}, billed per minute.`}
-          </p>
-          <div className="mt-7">
-            <GpuLadder card={rateCard} currency={currency} choose licence="full" />
+      <section className="cf-band px-5 pt-[clamp(40px,5vw,64px)]" data-cf-section="ladder">
+        <div className="cf-page grid items-start gap-x-8 gap-y-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+          <div className="min-w-0">
+            <p className="text-[12.5px] font-semibold tracking-[0.12em] text-ink-2 uppercase">Pick your GPU</p>
+            <h2 className="cf-section-title mt-2">
+              {ladderCount > 1 ? "One workstation, your choice of GPU." : "The workstation."}
+            </h2>
+            <p className="cf-section-copy mt-2">
+              {ladderCount > 1
+                ? `Every workstation is a full Windows desktop streamed to your laptop, with the applications installed, that you drive yourself through the Connect app; it is not a Linux server you SSH into. Pick the GPU for the job. Per GPU-hour, ${taxWords(currency)}, billed per minute.`
+                : `A full Windows desktop streamed to your laptop, with the applications installed, that you drive yourself; not a Linux server you SSH into. Per GPU-hour, ${taxWords(currency)}, billed per minute.`}
+            </p>
+            <div className="mt-5">
+              <GpuLadder card={rateCard} currency={currency} choose licence="full" />
+            </div>
+            <p className="mt-3 text-[14px] leading-6 text-ink-2">{otherCurrencyLine(currency)}</p>
           </div>
-          <p className="mt-4 text-[14px] leading-6 text-ink-2">{otherCurrencyLine(currency)}</p>
+          {/* The offer ladder (owner, 1 Dec 2026), beside the GPU list from lg
+              and under it on a phone: always below the builder, never above. */}
+          <OfferLadder card={rateCard} currency={currency} className="min-w-0" inner="" stack />
         </div>
       </section>
 
-      {/* The billing idea as motion, not a paragraph: a session meter at the
-          live rate, the two rates side by side, and a generated scene. */}
-      <section className="cf-section px-5">
-        <div className="cf-wide grid items-center gap-8 lg:grid-cols-2">
-          <BillingMeter ratePerHour={adhocNum} currency={currency} />
-          <div>
-            <p className="text-[11.5px] font-semibold tracking-[0.12em] text-ink-2 uppercase">GPU workstations</p>
-            <h2 className="cf-section-title mt-3">Pay for the minutes you use.</h2>
-            <p className="cf-section-copy mt-3">End the session and billing stops.</p>
-            {rateBars.length ? <div className="mt-7"><RateBars rows={rateBars} /></div> : null}
-          </div>
-        </div>
-      </section>
+      {/* "Pay for the minutes you use" (a session meter and two rate bars) sat
+          here until 1 Dec 2026. Per-minute billing is already said in the page
+          header, the builder and the GPU list, and the pay-as-you-go against
+          team-plan comparison is the two cards below. */}
 
       {/* Day, week and month passes (gpu-product-1110, item 5): only while the
           rate card carries block_bookings, in this page's currency only. */}
       <BlockPasses card={rateCard} currency={currency} />
-
-      {/* The offer ladder (owner, 1 Dec 2026), below the builder and the GPU
-          list: it must never sit above the builder. */}
-      <OfferLadder card={rateCard} currency={currency} className="cf-section px-5 pt-0 pb-0" />
 
       {usdView ? (
         <PricingSection
@@ -249,26 +219,13 @@ export default async function PricingView({ currency }: { currency: Currency }) 
         />
       )}
 
-      <div className="cf-rule" />
+      {/* The decorative cafe photograph that closed the page went 1 Dec 2026:
+          it added most of a screen between the prices and the questions. */}
+      <ExplainerFaq storage={storage} intro={intro} adhocRate={adhocLabel} currency={currency} worldwide={worldwidePriceFaq(rateCard, currency)} columns />
 
-      <section className="cf-section px-5 pb-0">
-        <div className="cf-wide">
-          <GenImage
-            src="/visuals/gen-designer-cafe-laptop-16x9.webp"
-            alt="An interior designer working on a laptop in a cafe"
-            width={1600}
-            height={914}
-            sizes="(max-width: 960px) 100vw, 960px"
-            parallax
-          />
-        </div>
-      </section>
-
-      <div className="cf-wide px-5 pt-6">
+      <div className="cf-page px-5 pb-6">
         <PageByline path="/pricing" className="text-ink-3" />
       </div>
-
-      <ExplainerFaq storage={storage} intro={intro} adhocRate={adhocLabel} currency={currency} worldwide={worldwidePriceFaq(rateCard, currency)} />
     </main>
   );
 }

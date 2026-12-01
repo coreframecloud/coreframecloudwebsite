@@ -80,3 +80,15 @@ export const OFFERINGS: Offering[] = [
 export function offering(id: OfferingId): Offering {
   return OFFERINGS.find((o) => o.id === id)!;
 }
+
+/**
+ * Studio (owner, 1 Dec 2026): retired as a live app, still shown by name with
+ * an "Under development" tag in the header nav and the footer. Not for sale:
+ * no price, no CTA, no place in the sitemap, llms.txt or the offers. It is
+ * deliberately NOT in OFFERINGS, which drives the service bands and schema.
+ */
+export const STUDIO_NOTICE = {
+  label: "Studio",
+  tag: "Under development",
+  href: "https://studio.coreframecloud.com/",
+} as const;

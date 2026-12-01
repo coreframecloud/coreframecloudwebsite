@@ -19,224 +19,200 @@ import {
   COMPANY_LINKEDIN_URL,
 } from "@/lib/company";
 import { visiblePosts } from "@/lib/blog";
-import { OFFERINGS } from "@/lib/offerings";
+import { OFFERINGS, STUDIO_NOTICE } from "@/lib/offerings";
 import { SOFTWARE_DIRECTORY } from "@/lib/software-facts";
 import type { Currency } from "@/lib/money";
 import { CookieSettingsLink } from "@/components/consent/consent-banner";
 import { PreferredSourceFooterLink } from "@/components/seo/preferred-source";
 
-/** `currency`: the visitor's display currency (proxy.ts via the layout). */
-export function SiteFooter({ currency = "INR" }: { currency?: Currency }) {
+/**
+ * The compact footer (owner, 1 Dec 2026: "our footer section is too big and
+ * long"). It was seven columns and about 70 links, 1,100 px tall on a desktop
+ * and several screens on a phone. Now: a brand line with the contacts as one
+ * row of icons, three short link groups, one closed "more" row, and one
+ * bottom row with the legal links and the registered identity.
+ *
+ * Nothing a crawler relied on is gone. Every application page and guide the
+ * old columns linked is still a plain <a> in the server HTML, inside a native
+ * <details> (the site's rule since 31 Oct 2026: collapse, never display:none).
+ *
+ * `currency`: the visitor's display currency (proxy.ts via the layout).
+ */
+
+const link = "flex min-h-11 items-center text-[13.5px] text-ink-2 transition hover:text-ink lg:min-h-8";
+const icon =
+  "grid h-11 w-11 place-items-center rounded-full text-ink-2 transition hover:bg-white/10 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+
+/** How many application pages the Software group lists before "All software". */
+const SOFTWARE_SHOWN = 5;
+
+/** The guides: pages that answer one search each. Anchor text says what the page is. */
+const GUIDES: { label: string; href: string }[] = [
+  { label: "Architectural visualization", href: "/architectural-visualization" },
+  { label: "Cloud rendering for architects", href: "/cloud-rendering-for-architects" },
+  { label: "Video and animation rendering", href: "/video-animation-rendering" },
+  { label: "Workstations and storage for studios", href: "/solutions" },
+  { label: "Is 8 GB of VRAM enough?", href: "/vram-for-architectural-rendering" },
+  { label: "D5 Render system requirements", href: "/blog/d5-render-system-requirements-laptop" },
+  { label: "Lumion system requirements", href: "/blog/lumion-system-requirements" },
+  { label: "Enscape system requirements", href: "/blog/enscape-system-requirements" },
+  { label: "iRender alternative: Coreframe compared", href: "/coreframe-vs-irender" },
+  { label: "Vast.ai alternative for Windows", href: "/vast-ai-alternative-windows-workstation" },
+  { label: "Cloud workstations for architects", href: "/best-cloud-workstations-for-architects" },
+  { label: "Workstation specs", href: "/compute-nodes" },
+  { label: "Render-time calculator", href: "/tools/render-time" },
+  { label: "Free DWG dimension check", href: "/dwg-check" },
+];
+
+function Group({ title, children, className = "" }: { title: string; children: React.ReactNode; className?: string }) {
   return (
-    <footer className="cf-footer mt-10 rounded-t-[40px] bg-night text-white sm:rounded-t-[64px]">
-      {/* pb-28 is not decoration. The WhatsApp button is `fixed bottom-6 right-6`
-          and ~56px tall, so at full scroll it sits on top of the last ~80px of
-          the page. Without this padding it covers the registered address and
-          GSTIN — the two lines that are on the page for compliance reasons. */}
-      <div className="mx-auto max-w-7xl px-4 pt-16 pb-28 sm:px-6 lg:px-8">
+    <div className={className}>
+      <h2 className="cf-eyebrow">{title}</h2>
+      <div className="mt-2 flex flex-col">{children}</div>
+    </div>
+  );
+}
 
-        {/* Main row */}
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[minmax(170px,1fr)_auto_auto_auto_auto_auto_auto]">
-
-          {/* Brand + tagline */}
+export function SiteFooter({ currency = "INR" }: { currency?: Currency }) {
+  const tel = `tel:${COMPANY.phone.replace(/\s+/g, "")}`;
+  const software = SOFTWARE_DIRECTORY.slice(0, SOFTWARE_SHOWN);
+  const moreSoftware = SOFTWARE_DIRECTORY.slice(SOFTWARE_SHOWN);
+  return (
+    <footer className="cf-footer mt-10 rounded-t-[32px] bg-night text-white sm:rounded-t-[48px]">
+      {/* The bottom padding on phones is not decoration: the WhatsApp button is
+          fixed bottom-right and 56 px tall, so at full scroll it would sit on
+          the registered address and GSTIN, the lines that are here for
+          compliance. From lg the bottom row keeps clear of it on the right
+          instead (lg:pr-44), which costs no height. */}
+      <div className="mx-auto max-w-7xl px-4 pt-10 pb-24 sm:px-6 sm:pt-12 lg:px-8 lg:pb-8">
+        <div className="grid gap-x-10 gap-y-7 lg:grid-cols-[minmax(260px,1.5fr)_repeat(3,minmax(0,1fr))]">
+          {/* Brand line and the contacts */}
           <div>
             <Link href="/" aria-label="COREFRAME Home" className="inline-flex min-h-11 items-center">
               <CoreframeWordmarkAtlas variant="light" iconSize={40} animated={false} />
             </Link>
-            <p className="mt-3 max-w-xs text-[12.5px] leading-5 text-ink-2">
+            <p className="mt-1 max-w-xs text-[13.5px] leading-5 text-ink-2">
               Cloud GPU workstations, ready to work, billed by the minute. Hosted in India.
             </p>
-            <Link
-              href={COMPANY.whatsapp}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-3 inline-flex min-h-11 items-center text-[12.5px] font-medium text-blue transition hover:text-blue"
-            >
-              WhatsApp: {COMPANY.phone}
-            </Link>
-          </div>
-
-          {/* The three services first, as equals (13 Oct 2026), from the same
-              list as the header and the homepage hero. */}
-          <div>
-            <h2 className="cf-eyebrow">Services</h2>
-            <div className="mt-3 flex flex-col gap-0">
-              {OFFERINGS.map((o) => (
-                <Link key={o.id} href={o.href} className="flex min-h-11 items-center gap-2 text-[13.5px] text-ink-2 transition hover:text-ink">
-                  {o.footerName}
-                  {o.status !== "Live" ? (
-                    <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[11px] leading-none font-semibold tracking-[0.08em] text-white uppercase">
-                      {o.status === "Opening soon" ? "Soon" : o.status}
-                    </span>
-                  ) : null}
-                </Link>
-              ))}
-              {[
-                { label: "Pricing", href: "/pricing" },
-                { label: "Team plans", href: "/enterprise" },
-                { label: "Colleges and universities", href: "/education" },
-              ].map((l) => (
-                <Link key={l.href} href={l.href} className="flex min-h-11 items-center text-[13.5px] text-ink-2 transition hover:text-ink">{l.label}</Link>
-              ))}
-            </div>
-          </div>
-
-          {/* Every application page (SEO plan, 22 Oct 2026). Until now the
-              footer linked D5, Lumion and Enscape only, so the nine /software
-              pages had 2-7 internal links each and Google reached them late.
-              One column, generated from lib/software-facts.ts, so a new page
-              cannot be published and left out. */}
-          <div>
-            <h2 className="cf-eyebrow">Software</h2>
-            <div className="mt-3 flex flex-col gap-0">
-              {SOFTWARE_DIRECTORY.map((s) => (
-                <Link key={s.href} href={s.href} className="flex min-h-11 items-center text-[13.5px] text-ink-2 transition hover:text-ink">
-                  {s.short}
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          {/* Free tools and the company. */}
-          <div>
-            <h2 className="cf-eyebrow">Explore</h2>
-            <div className="mt-3 flex flex-col gap-0">
-              {[
-                { label: "Everything preinstalled", href: "/apps" },
-                { label: "Render-time calculator", href: "/tools/render-time" },
-                { label: "About Coreframe", href: "/about" },
-                { label: "Security and data", href: "/trust" },
-                // Only when /blog exists on this build: published posts on the
-                // live site, drafts too on a preview. A link to a page that
-                // 404s in production is worse than no link.
-                ...(visiblePosts().length ? [{ label: "Blog", href: "/blog" }] : []),
-              ].map((l) => (
-                <Link key={l.href} href={l.href} className="flex min-h-11 items-center text-[13.5px] text-ink-2 transition hover:text-ink">{l.label}</Link>
-              ))}
-            </div>
-          </div>
-
-          {/* Guides. The pages that answer a specific search but had few or no
-              links pointing at them (GEO/SEO audit, 13 Oct 2026). Anchor text
-              says what the page is, so the link itself describes it. */}
-          <div>
-            <h2 className="cf-eyebrow">Guides</h2>
-            <div className="mt-3 flex flex-col gap-0">
-              {[
-                { label: "Architectural visualization", href: "/architectural-visualization" },
-                { label: "Cloud rendering for architects", href: "/cloud-rendering-for-architects" },
-                { label: "Video and animation rendering", href: "/video-animation-rendering" },
-                { label: "Rent a GPU workstation in India", href: "/software/gpu-workstation-rental-india" },
-                { label: "Workstations and storage for studios", href: "/solutions" },
-                { label: "Is 8 GB of VRAM enough?", href: "/vram-for-architectural-rendering" },
-                // Week report 6 Nov 2026: the site's most-shown page, at position 8.7.
-                { label: "D5 Render system requirements", href: "/blog/d5-render-system-requirements-laptop" },
-                { label: "Lumion system requirements", href: "/blog/lumion-system-requirements" },
-                { label: "Enscape system requirements", href: "/blog/enscape-system-requirements" },
-                { label: "iRender alternative: Coreframe compared", href: "/coreframe-vs-irender" },
-                { label: "Vast.ai alternative for Windows", href: "/vast-ai-alternative-windows-workstation" },
-                { label: "Cloud workstations for architects", href: "/best-cloud-workstations-for-architects" },
-                { label: "Workstation specs", href: "/compute-nodes" },
-                { label: "Free DWG dimension check", href: "/dwg-check" },
-                { label: "Book a demo or talk to us", href: "/request-demo" },
-              ].map((l) => (
-                <Link key={l.href} href={l.href} className="flex min-h-11 items-center text-[13.5px] text-ink-2 transition hover:text-ink">{l.label}</Link>
-              ))}
-            </div>
-          </div>
-
-          {/* Legal */}
-          <div>
-            <h2 className="cf-eyebrow">Legal</h2>
-            <div className="mt-3 flex flex-col gap-0">
-              {[
-                { label: "Privacy Policy", href: "/privacy-policy" },
-                { label: "Terms of Service", href: "/terms-of-service" },
-                { label: "Fair Use Policy", href: "/fair-use-policy" },
-                { label: "Refund Policy", href: "/refund-policy" },
-              ].map((l) => (
-                <Link key={l.href} href={l.href} className="flex min-h-11 items-center text-[13.5px] text-ink-2 transition hover:text-ink">{l.label}</Link>
-              ))}
-              {/* Reopens the consent bar (10 Nov 2026). */}
-              <CookieSettingsLink className="flex min-h-11 items-center text-left text-[13.5px] text-ink-2 transition hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue" />
-            </div>
-          </div>
-
-          {/* Contact */}
-          <div>
-            <h2 className="cf-eyebrow">Contact</h2>
-            <div className="mt-3 flex flex-col gap-0">
-              {/* Each mark sits beside its own visible label and is aria-hidden,
-                  so a screen reader reads the contact once rather than twice.
-                  They inherit currentColor, so the hover state comes free and
-                  there is nothing to update when the palette moves. */}
-              <Link href="/support" className="flex min-h-11 items-center text-[13.5px] font-medium text-ink transition hover:text-blue">
-                Support
-              </Link>
-              <Link href={`mailto:${COMPANY.email}`} className="flex min-h-11 items-center gap-2 text-[13.5px] text-ink-2 transition hover:text-ink">
-                <MailIcon className="h-[15px] w-[15px]" />
-                {COMPANY.email}
-              </Link>
-              <Link href={COMPANY.whatsapp} target="_blank" rel="noreferrer" className="flex min-h-11 items-center gap-2 text-[13.5px] text-ink-2 transition hover:text-ink">
-                <WhatsAppIcon className="h-[15px] w-[15px]" />
-                WhatsApp {COMPANY.phone}
-              </Link>
-              {/* Owner, 1 Nov 2026: every contact in the footer does its job in
-                  one tap -- call dials, WhatsApp opens a chat, mail writes. */}
-              <a href={`tel:${COMPANY.phone.replace(/\s+/g, "")}`} className="flex min-h-11 items-center gap-2 text-[13.5px] text-ink-2 transition hover:text-ink">
-                <PhoneIcon className="h-[15px] w-[15px]" />
-                Call {COMPANY.phone}
+            {/* Every contact does its job in one tap (owner, 1 Nov 2026): mail
+                writes, call dials, WhatsApp opens a chat. One row of marks,
+                each with its name for a screen reader. */}
+            <div className="mt-3 -ml-3 flex flex-wrap items-center">
+              <a href={`mailto:${COMPANY.email}`} className={icon} aria-label={`Email ${COMPANY.email}`} title={COMPANY.email}>
+                <MailIcon className="h-[18px] w-[18px]" />
               </a>
-              {/* The handle, not the word "Instagram". People search the handle,
-                  and it is the only social profile in the Organization schema
-                  (layout.tsx sameAs) -- a footer link is what makes that claim
-                  verifiable to a crawler instead of an assertion. */}
-              <Link href={COMPANY_INSTAGRAM_URL} target="_blank" rel="noreferrer" className="flex min-h-11 items-center gap-2 text-[13.5px] text-ink-2 transition hover:text-ink">
-                <InstagramIcon className="h-[15px] w-[15px]" />
-                {COMPANY_INSTAGRAM_HANDLE}
-              </Link>
-              <Link href={COMPANY_LINKEDIN_URL} target="_blank" rel="noreferrer" className="flex min-h-11 items-center gap-2 text-[13.5px] text-ink-2 transition hover:text-ink">
-                <LinkedInIcon className="h-[15px] w-[15px]" />
-                Follow us on LinkedIn
-              </Link>
-              {/* Owner, 16 Nov 2026: Google's "preferred source" for Top Stories. */}
-              <PreferredSourceFooterLink />
-              {/* The building, linked to the Business Profile — this is the
-                  address a visitor navigates to. The registered survey-number
-                  address stays in the bottom bar, labelled, so the two read as
-                  two facts about one office rather than a contradiction. */}
-              <Link
-                href={COMPANY_MAPS_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="flex min-h-11 max-w-[17rem] items-start gap-2 py-1.5 text-[12.5px] leading-5 text-ink-2 transition hover:text-ink"
-              >
-                <MapPinIcon className="mt-0.5 h-[15px] w-[15px]" />
-                <span>
-                  <span className="block font-medium text-ink">Find us on Google Maps</span>
-                  {COMPANY_VISITING_ADDRESS_LINE}
+              <a href={tel} className={icon} aria-label={`Call ${COMPANY.phone}`} title={`Call ${COMPANY.phone}`}>
+                <PhoneIcon className="h-[18px] w-[18px]" />
+              </a>
+              <a href={COMPANY.whatsapp} target="_blank" rel="noreferrer" className={icon} aria-label={`WhatsApp ${COMPANY.phone}`} title={`WhatsApp ${COMPANY.phone}`}>
+                <WhatsAppIcon className="h-[18px] w-[18px]" />
+              </a>
+              {/* The Instagram profile is the one in the Organization schema
+                  (layout.tsx sameAs); this link is what lets a crawler verify it. */}
+              <a href={COMPANY_INSTAGRAM_URL} target="_blank" rel="noreferrer" className={icon} aria-label={`Instagram ${COMPANY_INSTAGRAM_HANDLE}`} title={COMPANY_INSTAGRAM_HANDLE}>
+                <InstagramIcon className="h-[18px] w-[18px]" />
+              </a>
+              <a href={COMPANY_LINKEDIN_URL} target="_blank" rel="noreferrer" className={icon} aria-label="Coreframe on LinkedIn" title="LinkedIn">
+                <LinkedInIcon className="h-[18px] w-[18px]" />
+              </a>
+              {/* The building, linked to the Business Profile. */}
+              <a href={COMPANY_MAPS_URL} target="_blank" rel="noreferrer" className={icon} aria-label={`Find us on Google Maps: ${COMPANY_VISITING_ADDRESS_LINE}`} title={COMPANY_VISITING_ADDRESS_LINE}>
+                <MapPinIcon className="h-[18px] w-[18px]" />
+              </a>
+            </div>
+            <p className="mt-1 text-[13.5px] leading-6 text-ink-2">
+              <a href={`mailto:${COMPANY.email}`} className="text-ink-2 transition hover:text-ink">{COMPANY.email}</a>
+              <span aria-hidden> · </span>
+              <a href={tel} className="text-ink-2 whitespace-nowrap transition hover:text-ink">{COMPANY.phone}</a>
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-x-6 gap-y-6 lg:contents">
+            <Group title="Product">
+              {OFFERINGS.map((o) => (
+                <Link key={o.id} href={o.href} className={link}>{o.footerName}</Link>
+              ))}
+              <Link href="/pricing" className={link}>Pricing</Link>
+              <Link href="/enterprise" className={link}>Team plans</Link>
+              <Link href="/education" className={link}>Colleges and universities</Link>
+              <Link href="/download" className={link}>Download the app</Link>
+              {/* Studio (owner, 1 Dec 2026): named, tagged, not for sale. */}
+              <a href={STUDIO_NOTICE.href} className={`${link} gap-x-1.5`}>
+                {STUDIO_NOTICE.label}
+                <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[10px] leading-none font-semibold tracking-[0.05em] whitespace-nowrap text-white/80 uppercase">
+                  {STUDIO_NOTICE.tag}
                 </span>
-              </Link>
+              </a>
+            </Group>
+
+            <Group title="Company">
+              <Link href="/about" className={link}>About Coreframe</Link>
+              <Link href="/trust" className={link}>Security and data</Link>
+              {/* Only when /blog exists on this build: a link to a page that
+                  404s in production is worse than no link. */}
+              {visiblePosts().length ? <Link href="/blog" className={link}>Blog</Link> : null}
+              <Link href="/support" className={link}>Support</Link>
+              <Link href="/request-demo" className={link}>Book a demo</Link>
+            </Group>
+
+            {/* The application pages people ask for most; the rest are one
+                tap away in the row below and in /apps. Generated from
+                lib/software-facts.ts, so a new page cannot be left out. */}
+            <div className="col-span-2 lg:col-span-1 lg:order-none">
+              <h2 className="cf-eyebrow">Software</h2>
+              <div className="mt-2 flex flex-wrap gap-x-6 lg:flex-col">
+                {software.map((s) => (
+                  <Link key={s.href} href={s.href} className={link}>{s.short}</Link>
+                ))}
+                <Link href="/apps" className={link}>Everything preinstalled</Link>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Bottom bar */}
-        {/* Registered identity. Must match the GST certificate exactly — see lib/company.ts */}
-        <div className="mt-8 border-t border-rule pt-5 flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
-          {/* 10px at white/25 was unreadable on this background — that was the
-              specific complaint about small text. 12px at white/45 stays quiet
-              without being a squint. */}
-          <p className="text-[12.5px] leading-5 text-ink-2">
-            © {new Date().getFullYear()} {COMPANY.displayName} · CIN {COMPANY.cin}
-          </p>
-          <SoundToggle className="order-last" />
-          <div className="text-[12.5px] leading-5 text-ink-2 sm:text-right">
-            <p>Registered office: {COMPANY_ADDRESS_LINE}</p>
-            <p className="mt-0.5">
-              GSTIN {COMPANY.gstin} · {currency === "USD" ? "Prices in US dollars, no GST" : "All prices include GST"}
+        {/* Every other application page and guide: closed by default, in the
+            HTML always (SEO plan 22 Oct and GEO audit 13 Oct 2026: these pages
+            rely on a sitewide link). */}
+        <details className="group mt-6 border-t border-rule">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-[13.5px] font-medium text-ink-2 transition hover:text-ink [&::-webkit-details-marker]:hidden">
+            <span aria-hidden className="text-[16px] leading-none transition-transform duration-200 group-open:rotate-45">+</span>
+            More software and guides
+          </summary>
+          <ul className="flex flex-wrap gap-x-5 pb-3">
+            {[...moreSoftware.map((s) => ({ label: s.short, href: s.href })), ...GUIDES].map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="flex min-h-11 items-center text-[13.5px] text-ink-2 transition hover:text-ink lg:min-h-8">{l.label}</Link>
+              </li>
+            ))}
+          </ul>
+        </details>
+
+        {/* Bottom row: the legal links and the registered identity, which must
+            match the GST certificate exactly (lib/company.ts). */}
+        <div className="flex flex-col gap-x-8 gap-y-3 border-t border-rule pt-4 lg:flex-row lg:items-start lg:justify-between lg:pr-44">
+          <div className="min-w-0 text-[12.5px] leading-5 text-ink-2">
+            <p>
+              © {new Date().getFullYear()} {COMPANY.displayName} · CIN {COMPANY.cin} · GSTIN {COMPANY.gstin}
+            </p>
+            <p>
+              Registered office: {COMPANY_ADDRESS_LINE} · {currency === "USD" ? "Prices in US dollars, no GST" : "All prices include GST"}
             </p>
           </div>
+          <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-5 text-[12.5px] lg:max-w-[27rem] lg:shrink-0 lg:justify-end">
+            {[
+              { label: "Privacy", href: "/privacy-policy" },
+              { label: "Terms", href: "/terms-of-service" },
+              { label: "Fair use", href: "/fair-use-policy" },
+              { label: "Refunds", href: "/refund-policy" },
+            ].map((l) => (
+              <Link key={l.href} href={l.href} className="flex min-h-11 items-center text-ink-2 transition hover:text-ink lg:min-h-8">{l.label}</Link>
+            ))}
+            {/* Reopens the consent bar (10 Nov 2026). */}
+            <CookieSettingsLink className="flex min-h-11 items-center text-left text-ink-2 transition hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue lg:min-h-8" />
+            {/* Owner, 16 Nov 2026: Google's "preferred source" for Top Stories. */}
+            <PreferredSourceFooterLink className="flex min-h-11 items-center gap-1.5 text-ink-2 transition hover:text-ink lg:min-h-8" />
+            <SoundToggle className="min-h-11 lg:min-h-8" />
+          </nav>
         </div>
       </div>
     </footer>

@@ -65,16 +65,9 @@ export function PayrollBand({
                 </TrackedLink>
               )}
             </div>
-            {/* The trust line (AEO plan 1 Nov 2026, A1), moved from the old
-                hero: the approved hosting claim, facts only. */}
-            <ul className="mt-6 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[13px] leading-6 text-ink-2 sm:text-[14px]" aria-label="How it is hosted">
-              {["Tier III data centre", "Data stays in India", "Billed per minute", "Encrypted streaming"].map((t) => (
-                <li key={t} className="flex items-center gap-2">
-                  <span aria-hidden className="h-1 w-1 rounded-full bg-ink/40" />
-                  {t}
-                </li>
-              ))}
-            </ul>
+            {/* The trust line that sat here (Tier III, India, per minute,
+                encrypted) is now the four facts right under this band
+                (components/home/compact/story.tsx <Glance/>), said once. */}
           </>
         ) : (
           <p className="mt-6">

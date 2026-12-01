@@ -82,7 +82,15 @@ export function SoftwareStartHero({
       ) : null}
       <div id="cf-hero-cta" className="mt-4">
         {data.builder && startCard(data) ? (
-          <ChooseStartButton slug={startCard(data)!.slug} name={startCard(data)!.name} where={`${where}_hero`} />
+          // A white pill on the dark hero (1 Dec 2026, UX review): the page's
+          // one filled colour is the yellow Pay in the builder right below; the
+          // blue here was a third button colour in one viewport.
+          <ChooseStartButton
+            slug={startCard(data)!.slug}
+            name={startCard(data)!.name}
+            where={`${where}_hero`}
+            className="cfh-pill-light min-h-12 w-full px-7 text-[15px] sm:w-auto"
+          />
         ) : (
           <GpuStartButton gpus={data.gpus} defaultSlug={data.defaultSlug} amount={data.amount} where={`${where}_hero`} />
         )}

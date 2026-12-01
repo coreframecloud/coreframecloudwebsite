@@ -33,7 +33,7 @@ import type { ComponentProps } from "react";
 
 /** Layout props passed through to the builder (heading, reel, sticky bar...). */
 type BuilderLayout = Partial<
-  Pick<ComponentProps<typeof WorkstationBuilder>, "heading" | "headingId" | "lead" | "stickyBar" | "reel" | "where" | "initialGpu">
+  Pick<ComponentProps<typeof WorkstationBuilder>, "heading" | "headingId" | "lead" | "stickyBar" | "stickyFrom" | "reel" | "where" | "initialGpu">
 >;
 
 type PwOption = { size_gb: number; price: number; available?: boolean; first_month_price?: number | null; first_month_percent?: number | null };

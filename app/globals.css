@@ -193,6 +193,20 @@ body {
     @apply mx-auto w-full max-w-[960px] border-t border-rule;
   }
 
+  /* The pay pages (1 Dec 2026, UX review). The pricing page and the software
+     pages open on the builder at 1180px, then dropped to 960 and 680 for the
+     sections under it, so the left edge jumped twice down one page. cf-page
+     is the builder width for every block on those pages; cf-band is the one
+     vertical step between their sections (the 86px of cf-section at desktop
+     made each a screen of its own). */
+  .cf-page {
+    @apply mx-auto w-full max-w-[1180px];
+  }
+
+  .cf-band {
+    @apply py-[clamp(28px,3.6vw,48px)];
+  }
+
   /* ── Type ───────────────────────────────────────────────────────────────
      Display sizes are clamped rather than stepped through breakpoints, so a
      heading is never stranded at an awkward size on a tablet. */
@@ -835,6 +849,12 @@ body {
 @media (min-width: 640px) {
   .cf-pagehero { border-bottom-left-radius: 64px; border-bottom-right-radius: 64px; }
 }
+/* Software pages (1 Dec 2026): a shorter hero, so the builder under it starts
+   inside the first screen on a desktop. */
+.cf-pagehero.cf-pagehero--tight {
+  padding-top: clamp(36px, 4.4vw, 60px);
+  padding-bottom: clamp(36px, 4.4vw, 60px);
+}
 .cf-pagehero :is(.cf-display, .cf-section-title, .text-ink, h1, h2, h3, strong) { color: #fff; }
 .cf-pagehero :is(.cf-lead, .cf-section-copy, .text-ink-2, .text-ink-3, p) { color: rgb(255 255 255 / 0.74); }
 .cf-pagehero .cf-eyebrow { background: rgb(255 255 255 / 0.12); color: #fff; }
@@ -1346,6 +1366,8 @@ body:has([data-usd-view]) .cf-ticker {
 }
 @media (min-width: 640px) { .cf-cine--band { border-radius: 64px; } }
 .cf-cine--panel { border-radius: 28px; }
+/* The quotes band on the software pages (1 Dec 2026): half the padding. */
+.cf-cine--band.cf-cine--tight { padding-block: clamp(32px, 4vw, 52px); }
 
 .cf-cine :is(h2, h3, strong, .cf-section-title, .cfh-h2, .text-ink) { color: #fff; }
 .cf-cine :is(p, li, dd, .cf-section-copy, .text-ink-2, .text-ink-3, .text-ink\/80) { color: rgb(255 255 255 / 0.78); }
@@ -1751,3 +1773,4 @@ html.cf-consent-open { overflow: hidden; }
    shot, a chart on white): multiply makes that white take the colour of the
    card under it, so no white box shows. Never on photos or renders. */
 .cf-on-white { mix-blend-mode: multiply; }
+

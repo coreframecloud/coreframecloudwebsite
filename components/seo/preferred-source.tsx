@@ -27,15 +27,15 @@ export function PreferredSourceButton({ className = "" }: { className?: string }
 }
 
 /** The footer line, styled like the footer's other contact links. */
-export function PreferredSourceFooterLink() {
+export function PreferredSourceFooterLink({ className = "flex min-h-11 max-w-[17rem] items-start gap-2 py-1.5 text-[13.5px] leading-5 text-ink-2 transition hover:text-ink" }: { className?: string }) {
   return (
     <a
       href={PREFERRED_SOURCE_URL}
       target="_blank"
       rel="noopener"
-      className="flex min-h-11 max-w-[17rem] items-start gap-2 py-1.5 text-[13.5px] leading-5 text-ink-2 transition hover:text-ink"
+      className={className}
     >
-      <GoogleIcon className="mt-0.5 h-[15px] w-[15px]" />
+      <GoogleIcon className="mt-0.5 h-[15px] w-[15px] shrink-0" />
       <span>{LABEL}</span>
     </a>
   );

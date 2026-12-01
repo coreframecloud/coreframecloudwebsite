@@ -34,7 +34,7 @@ import { downloadPath, startGpu } from "@/lib/gpu-start";
 import type { VisitorBuilderData } from "@/lib/offer-ladder";
 
 type Layout = Partial<
-  Pick<ComponentProps<typeof WorkstationBuilder>, "heading" | "headingId" | "lead" | "stickyBar" | "reel" | "initialGpu">
+  Pick<ComponentProps<typeof WorkstationBuilder>, "heading" | "headingId" | "lead" | "stickyBar" | "stickyFrom" | "reel" | "initialGpu">
 >;
 
 type Wallet = BuilderWallet &

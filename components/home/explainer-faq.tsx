@@ -111,21 +111,35 @@ export function ExplainerFaq({
   adhocRate,
   currency = "INR",
   worldwide,
+  columns = false,
 }: {
   storage: StorageTerms;
   intro: IntroOffer | null;
   adhocRate?: string;
   currency?: Currency;
   worldwide?: QA | null;
+  /** Two lists side by side from lg, at the page width (the pay pages, 1 Dec 2026):
+   *  the same questions and the same JSON-LD in half the height. */
+  columns?: boolean;
 }) {
   const faq = buildFaq(storage, intro, adhocRate, currency, worldwide);
+  const half = Math.ceil(faq.length / 2);
 
   return (
-    <section id="faq" className="cf-wide scroll-mt-24 px-5 py-20" data-cf-section="faq">
-      <p className="cf-eyebrow">Questions people actually ask</p>
-      <h2 className="cf-section-title mt-4">Straight answers.</h2>
+    <section id="faq" className={columns ? "cf-band scroll-mt-24 px-5" : "cf-wide scroll-mt-24 px-5 py-20"} data-cf-section="faq">
+      <div className={columns ? "cf-page" : undefined}>
+      <p className={columns ? "text-[12.5px] font-semibold tracking-[0.12em] text-ink-2 uppercase" : "cf-eyebrow"}>Questions people actually ask</p>
+      <h2 className={`cf-section-title ${columns ? "mt-2" : "mt-4"}`}>Straight answers.</h2>
 
-      <FaqList items={faq} openFirst className="mt-9" />
+      {columns ? (
+        <div className="mt-5 grid items-start gap-3 lg:grid-cols-2">
+          <FaqList items={faq.slice(0, half)} />
+          <FaqList items={faq.slice(half)} />
+        </div>
+      ) : (
+        <FaqList items={faq} openFirst className="mt-9" />
+      )}
+      </div>
 
       <script
         type="application/ld+json"
