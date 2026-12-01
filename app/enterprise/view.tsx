@@ -14,8 +14,7 @@ const ENTERPRISE_HERO: HeroImage = {
   alt: "A busy design studio: a team at a long shared desk with monitors showing colourful 3D artwork, prints pinned on the walls",
   pos: "60% 55%",
   posMobile: "70% 50%",
-  strongScrim: true,
-  blur: true,
+  fade: true,
 };
 import { NODE } from "@/lib/node-spec";
 import {

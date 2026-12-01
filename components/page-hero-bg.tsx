@@ -33,6 +33,9 @@ export type HeroImage = {
   credit?: string;
   /** Soften a busy photo behind the text (owner, 1 Dec 2026: enterprise). */
   blur?: boolean;
+  /** Dark only under the text, fading slowly to the bright picture on the right
+   *  (owner, 1 Dec 2026: enterprise). */
+  fade?: boolean;
 };
 
 export function PageHeroBg({ image, sizes = "100vw" }: { image: HeroImage; sizes?: string }) {
@@ -51,7 +54,7 @@ export function PageHeroBg({ image, sizes = "100vw" }: { image: HeroImage; sizes
   return (
     <>
       <picture
-        className={`cf-pagehero-bg${image.strongScrim ? " cf-pagehero-bg--strong" : ""}${image.blur ? " cf-pagehero-bg--blur" : ""}`}
+        className={`cf-pagehero-bg${image.strongScrim ? " cf-pagehero-bg--strong" : ""}${image.blur ? " cf-pagehero-bg--blur" : ""}${image.fade ? " cf-pagehero-bg--fade" : ""}`}
         style={style}
       >
         {mobile ? <source media="(max-width: 899px)" srcSet={mobile} sizes="100vw" /> : null}
