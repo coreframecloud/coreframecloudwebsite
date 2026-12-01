@@ -228,3 +228,11 @@
 @media (prefers-reduced-motion: reduce) {
   .cf-line-in, .cf-total-bump { animation: none; }
 }
+
+/* The stream in the home page's "What is Coreframe?" picture (1 Dec 2026):
+   the dashes drift from the workstation to the laptop. Still under reduced motion. */
+@keyframes cf-stream { to { stroke-dashoffset: -24; } }
+.cf-stream { animation: cf-stream 1.4s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .cf-stream { animation: none; }
+}

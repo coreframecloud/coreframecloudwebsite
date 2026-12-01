@@ -1,11 +1,10 @@
 import Link from "next/link";
 import type { Currency } from "@/lib/money";
-import { formatMoney } from "@/lib/money";
 import type { RateCard } from "@/lib/rate-card";
-import { ladderDisk, type VisitorBuilderData } from "@/lib/offer-ladder";
-import type { StorageTerms } from "@/lib/storage-terms";
+import type { VisitorBuilderData } from "@/lib/offer-ladder";
 import { SOFTWARE_DIRECTORY } from "@/lib/software-facts";
-import { ExplainerVideo } from "@/components/video/explainer-video";
+import { ExplainerVideo, ExplainerVideoButton } from "@/components/video/explainer-video";
+import { HowGraphic } from "@/components/home/compact/how-graphic";
 import { PayBuilder } from "@/components/pricing/pay-builder";
 import { OfferLadder } from "@/components/pricing/offer-ladder";
 import { FaqList, type FaqItem } from "@/components/ui/faq-list";
@@ -14,12 +13,12 @@ import { FaqList, type FaqItem } from "@/components/ui/faq-list";
  * The home page (owner, 1 Dec 2026, second pass: "too much text everywhere",
  * "the builder must come much earlier", "let the reel explain the workflow").
  *
- *   1  the payroll line, then "Build your workstation" straight under it, with
- *      the receipt and the yellow Pay in the first desktop screen and the
+ *   1  the payroll line
+ *   2  "What is Coreframe?": one picture and one sentence, the workflow reel
+ *      beside it (third pass: explain first, then ask for payment)
+ *   3  "Build your workstation" with the receipt, the yellow Pay and the
  *      offers as one line of subtext
- *   2  the workflow reel, large enough to read, beside "What is Coreframe?":
- *      one sentence and a handful of one-line facts
- *   3  five questions, the application links, the footer
+ *   4  five questions, the application links, the footer
  *
  * Every figure is read from the live rate card in the visitor's currency; the
  * hardware lines are the builder's own GPU data (lib/offer-ladder.ts), so the
@@ -61,67 +60,43 @@ export function BuildSection({
 }
 
 /**
- * Screen 2: the workflow reel carries "how it works" (muted autoplay in view,
- * a sound button; never autoplayed under reduced motion), and beside it what
- * Coreframe is, as one sentence and one-line facts. The full answer stays in
- * the server HTML in a closed <details> (AEO, 30 Oct 2026).
+ * "What is Coreframe?", before the builder (owner, 1 Dec 2026, third pass: the
+ * builder straight after the hook felt like asking for payment before saying
+ * what Coreframe is). One picture (HowGraphic) with one sentence, and the
+ * 30-second ad reel beside it (who it is for): muted autoplay in view on a
+ * desktop; on a phone the picture comes first and the reel is tap-to-play
+ * under it. The one-minute setup reel is a row that opens it. The six
+ * one-line facts of the second pass are gone: the picture says them, and the
+ * builder right below carries each card's spec. The full answer stays in the
+ * server HTML in a closed <details> (AEO, 30 Oct 2026).
  */
-export function ReelAndFacts({
-  data,
-  card,
-  currency,
-  storage,
-  fromRate,
-}: {
-  data: VisitorBuilderData | null;
-  card: RateCard | null;
-  currency: Currency;
-  storage: StorageTerms;
-  fromRate?: string;
-}) {
-  const disk = ladderDisk(card, currency);
-  const d0 = disk?.options[0] ?? null;
-  const diskGpu = disk ? data?.gpus.find((g) => g.slug === disk.gpuSlug) : null;
+export function WhatIsCoreframe({ currency, fromRate }: { currency: Currency; fromRate?: string }) {
   const rate = fromRate?.replace(/^from /, "");
   const price = rate ? ` ${fromRate?.startsWith("from ") ? "from" : "at"} ${rate} an hour${currency === "USD" ? "" : " including GST"}` : "";
-  const facts: { k: string; v: string }[] = [
-    ...(data?.gpus ?? []).map((g) => ({ k: g.name, v: `${g.spec} · ${g.cpu}` })),
-    { k: "Installed", v: "Unreal Engine, D5 Render, Blender, Twinmotion" },
-    { k: "Your files", v: `${storage.paidGb} GB of storage, kept 30 days after your last top-up` },
-    ...(d0
-      ? [{ k: "My disk", v: `Keep your own Windows, from ${formatMoney(d0.price, currency)} a month${diskGpu ? ` (${diskGpu.name})` : ""}` }]
-      : []),
-    { k: "Hosted", v: "Tier III data centre, all data in India" },
-  ];
   return (
-    <section className="mt-10 bg-tint-blue sm:mt-14" aria-labelledby="what-is-coreframe" data-cf-section="reel-facts">
-      <div className={`${WRAP} grid items-center gap-8 py-10 sm:py-14 lg:grid-cols-[minmax(0,440px)_minmax(0,1fr)] lg:gap-14`}>
-        <ExplainerVideo
-          video="faq"
-          currency={currency}
-          where="home_reel"
-          preload="metadata"
-          caption="Sign-up to first session, in one minute"
-          widthClass="max-w-[440px]"
-        />
+    <section className="mt-8 bg-tint-blue sm:mt-10" aria-labelledby="what-is-coreframe" data-cf-section="what-is">
+      <div className={`${WRAP} grid items-center gap-8 py-9 sm:py-12 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)] lg:gap-12`}>
+        {/* The 30-second ad reel says who Coreframe is for (owner, 1 Dec 2026);
+            the rupee cut for India, the dollar cut elsewhere. */}
+        <div className="hidden lg:block">
+          <ExplainerVideo video="how" currency={currency} where="home_reel" preload="metadata" caption="Who it is for, in 30 seconds" widthClass="max-w-[400px]" />
+        </div>
         <div className="min-w-0">
           <h2 id="what-is-coreframe" className="cf-section-title">What is Coreframe?</h2>
-          <p className="mt-3 max-w-[34rem] text-[16px] leading-[1.6] text-ink sm:text-[17px]">
+          <p className="mt-3 max-w-[36rem] text-[16px] leading-[1.6] text-ink sm:text-[17px]">
             A full Windows desktop with a dedicated NVIDIA RTX GPU and your design software installed, streamed to your own computer.
           </p>
-          <dl className="mt-5 divide-y divide-ink/10 border-y border-ink/10">
-            {facts.map((f) => (
-              <div key={f.k} className="flex flex-col gap-x-4 py-2.5 sm:flex-row sm:items-baseline">
-                <dt className="shrink-0 font-heading text-[15px] leading-6 font-medium text-ink sm:w-[7.5rem]">{f.k}</dt>
-                <dd className="min-w-0 text-[14.5px] leading-6 text-ink-2 tabular-nums">{f.v}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-3 flex flex-wrap gap-x-5 text-[14px] leading-6 text-ink-2">
+          <HowGraphic className="mt-6" />
+          <div className="mt-6 lg:hidden">
+            <ExplainerVideo video="how" currency={currency} where="home_reel_phone" autoPlay={false} caption="Who it is for, in 30 seconds" widthClass="max-w-[360px]" />
+          </div>
+          {/* The one-minute setup reel, one tap away: how it works, start to finish. */}
+          <ExplainerVideoButton video="faq" currency={currency} where="home_setup_tile" label="How it works: sign-up to first session (1 min)" className="mt-5 max-w-[26rem]" />
+          <div className="mt-2 flex flex-wrap items-center gap-x-5 text-[14px] leading-6 text-ink-2">
             <Link href="/apps" className={`inline-flex min-h-11 items-center ${underline}`}>Everything installed</Link>
             <Link href="/trust" className={`inline-flex min-h-11 items-center ${underline}`}>Security and data</Link>
-            <Link href="/enterprise" className={`inline-flex min-h-11 items-center ${underline}`}>Team plans</Link>
-          </p>
+            <a href="#build" className={`inline-flex min-h-11 items-center font-medium text-ink ${underline}`}>Build your workstation&nbsp;<span aria-hidden>↓</span></a>
+          </div>
           <details className="cf-answer group">
             <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 text-[14px] font-medium text-ink-2 transition hover:text-ink [&::-webkit-details-marker]:hidden">
               <span aria-hidden className="text-[16px] leading-none transition-transform duration-200 group-open:rotate-45">+</span>

@@ -29,7 +29,6 @@ import { CARD_FACTS, NODE } from "@/lib/node-spec";
 import { ladderDisk, visitorBuilderData } from "@/lib/offer-ladder";
 import { storageTerms } from "@/lib/storage-terms";
 import { BANDWIDTH_SENTENCE } from "@/lib/streaming-terms";
-import { formatMoney } from "@/lib/money";
 import { LastUpdated } from "@/components/gpu/spec-table";
 import { SOFTWARE_CONTENT_DATE } from "@/lib/page-dates";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -42,7 +41,8 @@ import { GPU_HEROES } from "@/lib/gpu-heroes";
 import { Pointers, ReadMore, type Pointer } from "@/components/visuals/pointers";
 import { softwareStart } from "@/lib/software-start";
 import { SoftwareFitPanel, SoftwarePickSection, SoftwareStartHero } from "@/components/software/software-start";
-import { FaqList } from "@/components/ui/faq-list";
+import { FaqList, type FaqItem } from "@/components/ui/faq-list";
+import { MY_DISK_QUESTION, myDiskFaq } from "@/components/pricing/my-disk-answer";
 
 /**
  * `related` may name a top-level landing page as well as a /software slug.
@@ -204,7 +204,6 @@ function rentalPointers(card: RateCard | null, currency: Currency, priceInHero =
  * FAQPage data (they remain in lib/software-pages.ts).
  */
 function rentalFaqs(card: RateCard | null, currency: Currency): { q: string; a: string }[] {
-  const m = (v: number) => formatMoney(v, currency);
   const r = liveRate(card, currency);
   const many = (ladderRanges(card)?.count ?? 0) > 1;
   const gpus = visitorBuilderData(card, currency)?.gpus ?? [];
@@ -212,8 +211,6 @@ function rentalFaqs(card: RateCard | null, currency: Currency): { q: string; a: 
   const scratch = card?.b2c_storage?.scratch_gb;
   const disk = ladderDisk(card, currency);
   const diskGpu = disk ? gpus.find((g) => g.slug === disk.gpuSlug) : null;
-  const diskPct = disk?.firstMonthPercent ?? null;
-  const diskSizes = disk?.options.map((o) => `${o.sizeGb} GB for ${m(o.price)} a month`).join(" or ");
   const specs = gpus
     .map((g) => {
       const f = CARD_FACTS[g.slug];
@@ -247,12 +244,8 @@ function rentalFaqs(card: RateCard | null, currency: Currency): { q: string; a: 
     },
   ];
   if (specs) out.push({ q: "What GPU, CPU and RAM do I get?", a: `${specs} One customer per GPU: the whole card is yours for the session.` });
-  if (disk && diskGpu && diskSizes) {
-    out.push({
-      q: "Can I keep my setup between sessions?",
-      a: `Yes, with My disk on the ${diskGpu.name}: your own Windows disk, kept between sessions, ${diskSizes}${diskPct ? `, with ${diskPct}% off the first month of your first disk` : ""}. It is not offered on other cards.`,
-    });
-  }
+  const mine = myDiskFaq(card, currency);
+  if (mine) out.push({ q: mine.q, a: mine.a });
   return out;
 }
 
@@ -296,6 +289,10 @@ export default async function SoftwareView({ slug, currency }: { slug: string; c
           ...(intro ? [intro] : []),
         ];
 
+  // The page shows the My disk answer with its bold name, link and Connect
+  // screenshot; the FAQPage data above keeps the same answer as plain text.
+  const mineShown = myDiskFaq(card, currency);
+  const shownFaqs: FaqItem[] = faqs.map((f) => (mineShown && f.q === MY_DISK_QUESTION ? { q: f.q, a: mineShown.node } : f));
   const answer = page.livePrice === "answer" ? rentalAnswer(card, currency) : null;
   // The GPU rental page (the nav's "GPU workstations"): pointers + bubbles.
   const pointers = page.livePrice === "answer" ? rentalPointers(card, currency) : null;
@@ -499,8 +496,8 @@ export default async function SoftwareView({ slug, currency }: { slug: string; c
       <section className="cf-page mt-[clamp(28px,3.6vw,48px)]">
         <h2 className="cf-section-title">Questions.</h2>
         <div className="mt-5 grid items-start gap-3 lg:grid-cols-2">
-          <FaqList items={faqs.slice(0, Math.ceil(faqs.length / 2))} />
-          <FaqList items={faqs.slice(Math.ceil(faqs.length / 2))} />
+          <FaqList items={shownFaqs.slice(0, Math.ceil(shownFaqs.length / 2))} />
+          <FaqList items={shownFaqs.slice(Math.ceil(shownFaqs.length / 2))} />
         </div>
       </section>
 

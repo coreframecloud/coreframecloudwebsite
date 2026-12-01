@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { PageByline } from "@/components/seo/page-byline";
 import { PayrollBand } from "@/components/home/payroll-band";
-import { BuildSection, HomeFaq, HOME_FAQ_QUESTIONS, ReelAndFacts, SoftwareLine } from "@/components/home/compact/story";
+import { BuildSection, HomeFaq, HOME_FAQ_QUESTIONS, SoftwareLine, WhatIsCoreframe } from "@/components/home/compact/story";
 import { buildFaq } from "@/components/home/explainer-faq";
+import { myDiskFaq } from "@/components/pricing/my-disk-answer";
+import type { FaqItem } from "@/components/ui/faq-list";
 import type { Currency } from "@/lib/money";
 import { visitorBuilderData } from "@/lib/offer-ladder";
 import { storageTerms } from "@/lib/storage-terms";
@@ -25,18 +27,18 @@ export const homeMetadata: Metadata = {
 };
 
 /**
- * The home page (owner, 1 Dec 2026, two passes the same day). It was eleven
- * sections and about ten screens; then three screens with the builder on the
- * third; now the builder comes straight after the hook:
+ * The home page (owner, 1 Dec 2026, three passes the same day). It was eleven
+ * sections and about ten screens; then the builder sat straight under the
+ * hook, which read as asking for payment before saying what Coreframe is. Now:
  *
- *   1  the payroll line (the H1), then "Build your workstation" with the
- *      receipt and yellow Pay, the offers as one line under it
- *   2  the workflow reel, large, beside "What is Coreframe?" in a few lines
- *   3  five questions, the application links, the footer
+ *   1  the payroll line (the H1)
+ *   2  "What is Coreframe?" as one picture, the workflow reel beside it
+ *   3  "Build your workstation" with the receipt and yellow Pay, the offers
+ *      as one line under it
+ *   4  five questions, the application links, the footer
  *
- * The hero's pill that opened the builder in a sheet is gone: the builder is
- * the next thing on the page. The older sections still exist under
- * components/home for the pages that use them.
+ * The older sections still exist under components/home for the pages that
+ * use them.
  *
  * Every figure is read from the live rate card; a missing value removes its
  * line. Rendered twice (owner, 18 Oct 2026: one currency per visitor): / in
@@ -54,13 +56,20 @@ export default async function HomeView({ currency }: { currency: Currency }) {
   const storage = storageTerms(rateCard);
   // Five of the site's own answers (components/home/explainer-faq.tsx).
   const allFaq = buildFaq(storage, introOfferFor(rateCard, currency), adhocRate, currency);
-  const faq = HOME_FAQ_QUESTIONS.flatMap((q) => allFaq.filter((f) => f.q === q));
+  // ...and "Can I keep my setup between sessions?" with My disk in plain words
+  // and the Connect launch step (owner, 1 Dec 2026), from the live rate card.
+  const mine = myDiskFaq(rateCard, currency);
+  const faq: FaqItem[] = [
+    ...HOME_FAQ_QUESTIONS.flatMap((q) => allFaq.filter((f) => f.q === q)),
+    ...(mine ? [{ q: mine.q, a: mine.node }] : []),
+  ];
 
   return (
     <main className="text-ink">
       <PayrollBand location="home_hero" hero className="pt-7 sm:pt-9" />
+      {/* Explain first, then the builder (owner, 1 Dec 2026, third pass). */}
+      <WhatIsCoreframe currency={currency} fromRate={adhocRate} />
       {builder ? <BuildSection data={builder} card={rateCard} fromRate={adhocRate} currency={currency} /> : null}
-      <ReelAndFacts data={builder} card={rateCard} currency={currency} storage={storage} fromRate={adhocRate} />
       <HomeFaq items={faq} />
       <SoftwareLine />
       {/* Who and when (GEO check 18 Oct 2026, G-DATES / G-BYLINE). */}

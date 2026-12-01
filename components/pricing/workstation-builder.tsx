@@ -530,7 +530,9 @@ export function WorkstationBuilder({
                   How My disk billing works
                   <span aria-hidden="true" className="transition-transform group-open:rotate-90 motion-reduce:transition-none">›</span>
                 </summary>
-                <ul className="mt-2 space-y-1.5 rounded-[12px] border border-rule bg-paper-2 px-3.5 py-3 text-[13px] leading-[1.45] text-ink">
+                {/* #my-disk-billing: the FAQ's "My disk" link lands here; a fragment inside a closed
+                    <details> opens it in Chrome and scrolls to it elsewhere. */}
+                <ul id="my-disk-billing" className="mt-2 scroll-mt-28 space-y-1.5 rounded-[12px] border border-rule bg-paper-2 px-3.5 py-3 text-[13px] leading-[1.45] text-ink">
                   {[
                     diskOpt?.firstMonth != null
                       ? `A monthly subscription. Your first month is ${pctOff(diskOpt)}% off (your first disk only); after that it renews at ${m(diskOpt.price)} a month.`
