@@ -83,6 +83,8 @@ const PAGES = new Set([
   "/tools/render-time",
   // Content quick wins (11 Nov 2026): quotes both cards' live rates.
   "/rtx-a4000-vs-rtx-a5000",
+  // The college page (1 Dec 2026): its app screens show the wallet and limits.
+  "/education",
 ]);
 
 /** Dynamic routes with a /usd copy: exactly one segment after the prefix, so

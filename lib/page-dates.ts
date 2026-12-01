@@ -25,7 +25,7 @@ export const PAGE_UPDATED: Record<string, string> = {
   "/trust": "2026-11-01",
   "/video-animation-rendering": "2026-10-19",
   "/enterprise": "2026-10-18",
-  "/education": "2026-11-17",
+  "/education": "2026-12-01",
   "/pricing": "2026-11-23",
   "/help/software-licences": "2026-11-27",
   "/compute-nodes": "2026-11-01",

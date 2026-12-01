@@ -1804,3 +1804,38 @@ html.cf-consent-open { overflow: hidden; }
 
 /* A busy photo softened behind the hero text (enterprise, 1 Dec 2026). */
 .cf-pagehero-bg.cf-pagehero-bg--blur img { filter: blur(3px) saturate(1.05); transform: scale(1.04); }
+
+/* ── /education "A peek inside" gallery (1 Dec 2026) ─────────────────────
+   App screens in a quiet frame: alpha border, concentric radius, a 2px lift
+   and a 1.02 zoom inside the frame on hover; the viewer fades and settles
+   from 0.97 (ease-out, 200 ms). Nothing moves under reduced motion. */
+.cf-shot { --r-outer: 16px; --pad: 0px; cursor: zoom-in; }
+.cf-shot-frame {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--r-outer);
+  border: 1px solid rgb(0 0 0 / 0.1);
+  background: var(--color-paper-2);
+  box-shadow: 0 1px 2px rgb(16 17 19 / 0.04), 0 18px 40px -28px rgb(16 17 19 / 0.35);
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 200ms ease;
+}
+.cf-shot-frame img { transition: transform 300ms cubic-bezier(0.23, 1, 0.32, 1); }
+@media (hover: hover) and (pointer: fine) {
+  .cf-shot:hover .cf-shot-frame { transform: translateY(-2px); box-shadow: 0 1px 2px rgb(16 17 19 / 0.05), 0 26px 50px -28px rgb(16 17 19 / 0.45); }
+  .cf-shot:hover .cf-shot-frame img { transform: scale(1.02); }
+  .cf-lb-btn:hover { background: rgb(255 255 255 / 0.2); }
+}
+.cf-shot:active .cf-shot-frame { transform: scale(0.99); transition-duration: 120ms; }
+.cf-shot:focus-visible { outline: none; }
+.cf-shot:focus-visible .cf-shot-frame { outline: 2px solid var(--color-blue); outline-offset: 3px; }
+.cf-lb-btn { transition: background-color 150ms ease, transform 120ms ease-out; }
+.cf-lb-btn:active { transform: scale(0.95); }
+.cf-lightbox { animation: cf-lb-in 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+.cf-lb-img { animation: cf-lb-img-in 220ms cubic-bezier(0.23, 1, 0.32, 1); }
+@keyframes cf-lb-in { from { opacity: 0; } }
+@keyframes cf-lb-img-in { from { opacity: 0; transform: scale(0.97); } }
+@media (prefers-reduced-motion: reduce) {
+  .cf-shot-frame, .cf-shot-frame img { transition: none; }
+  .cf-shot:hover .cf-shot-frame, .cf-shot:hover .cf-shot-frame img, .cf-shot:active .cf-shot-frame { transform: none; }
+  .cf-lb-img { animation: cf-lb-in 150ms ease; }
+}
