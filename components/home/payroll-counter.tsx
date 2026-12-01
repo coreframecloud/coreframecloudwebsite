@@ -46,19 +46,19 @@ export function PayrollCounter({ currency = "INR" }: { currency?: Currency }) {
 
   useEffect(() => {
     const tick = () => {
-      // Cap at a ten-hour working day so the number stays sensible at night.
-      const secs = Math.min(startOfWorkday(new Date(), currency) / 1000, 10 * 3600);
+      // Since 9:30 this morning, no cap: it must always be visibly moving.
+      const secs = startOfWorkday(new Date(), currency) / 1000;
       setValue(secs * perSecond);
     };
     tick();
-    const id = window.setInterval(tick, 1000);
+    const id = window.setInterval(tick, 100);
     return () => window.clearInterval(id);
   }, [currency, perSecond]);
 
   const shown =
     value == null
       ? "—"
-      : `${b.sym}${Math.floor(value).toLocaleString(b.locale)}`;
+      : `${b.sym}${value.toLocaleString(b.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
   return (
     <div className="mx-auto mt-6 flex max-w-[44rem] flex-col items-center">
