@@ -237,10 +237,10 @@ export default async function EnterpriseView({ currency }: { currency: Currency 
             marketing scenes (owner, 11 Oct 2026); never called a customer. */}
         <figure className="mx-auto mt-8 w-full max-w-[1440px] overflow-hidden sm:mt-10 min-[1440px]:rounded-[32px]">
           <Image
-            src="/visuals/gen-enterprise-studio-1344.webp"
+            src="/visuals/gen-enterprise-studio-2880.webp"
             alt="A busy design studio: a team at a long shared desk with monitors showing colourful 3D artwork, others reviewing work on a wall screen, prints pinned on both walls"
-            width={1344}
-            height={768}
+            width={2880}
+            height={1607}
             sizes="(min-width: 1440px) 1440px, 100vw"
             preload
             className="h-[clamp(240px,42vw,600px)] w-full object-cover object-[50%_58%]"
