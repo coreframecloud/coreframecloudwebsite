@@ -40,8 +40,8 @@ const VIDEOS: Record<ExplainerId, { label: string; length: string; poster: strin
   faq: {
     label: "Setup in 6 steps + quick answers",
     length: "1 min",
-    poster: "/video/faq-poster.webp",
-    src: () => "/video/setup-faq.mp4",
+    poster: "/video/faq-poster-hd.webp",
+    src: () => "/video/setup-faq-hd.mp4",
     aria: "Setting up Coreframe in six steps: create your account, confirm your mobile, add credit, install Coreframe Connect, press Connect, save to drive N. Then quick answers: not a render farm, what is installed, keeping your apps with a disk, privacy, internet speed.",
   },
 };
