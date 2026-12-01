@@ -8,6 +8,7 @@
  */
 
 import { gpuSpecLine, hourlyValue, publicGpus, usdHourlyValue, type RateCard } from "@/lib/rate-card";
+import { plainAnswer } from "@/lib/faq-text";
 import { SOFTWARE_FACTS } from "@/lib/software-facts";
 
 export const SITE = "https://www.coreframecloud.com";
@@ -35,7 +36,8 @@ export function faqPage(faqs: { q: string; a: string }[]) {
     mainEntity: faqs.map((f) => ({
       "@type": "Question",
       name: f.q,
-      acceptedAnswer: { "@type": "Answer", text: f.a },
+      // Pointer answers ("Lead.\n- point") go out as one plain paragraph.
+      acceptedAnswer: { "@type": "Answer", text: plainAnswer(f.a) },
     })),
   };
 }

@@ -11,8 +11,9 @@ import type { RateCard } from "@/lib/rate-card";
  *
  * Sizes, prices, the first-month offer and the card it runs on come from the
  * live rate card (lib/offer-ladder.ts); with no disk on offer this returns
- * null and the question is not asked. `a` is the same answer as plain text,
- * for FAQPage structured data; `node` is what the page shows.
+ * null and the question is not asked. `a` is the same answer in FaqList's
+ * pointer form ("Lead.\n- point"); pass it through plainAnswer() for FAQPage
+ * structured data. `node` is what the page shows.
  *
  * The picture is the real Connect 1.4.4 renderer (apps/desktop-client in the
  * control-plane repo) drawn in headless Chrome against a mock API with a
@@ -35,22 +36,33 @@ export function myDiskFaq(card: RateCard | null, currency: Currency): { q: strin
   const gpu = visitorBuilderData(card, currency)?.gpus.find((g) => g.slug === disk.gpuSlug);
   if (!gpu) return null;
   const m = (v: number) => formatMoney(v, currency);
-  const sizes = disk.options.map((o) => `${o.sizeGb} GB for ${m(o.price)} a month`).join(" or ");
-  const first = disk.firstMonthPercent ? `, with ${disk.firstMonthPercent}% off the first month of your first disk` : "";
-  const lead = ` is your own persistent Windows disk on the ${gpu.name}: your apps, settings and files stay exactly as you left them, session after session.`;
-  const terms = ` ${sizes}, renewed monthly from your wallet${first}.`;
+  const lead = "is your own persistent Windows disk, kept between sessions.";
+  // Pointers (owner, 1 Dec 2026: crisp, pointer-based answers), in FaqList's "\n- " form.
+  const points = [
+    `On the ${gpu.name}`,
+    "Apps, settings and files stay exactly as you left them",
+    disk.options.map((o) => `${o.sizeGb} GB for ${m(o.price)} a month`).join(" or "),
+    "Renewed monthly from your wallet",
+    ...(disk.firstMonthPercent ? [`${disk.firstMonthPercent}% off the first month of your first disk`] : []),
+  ];
   const shotMatches = disk.options.length === 2 && disk.options.every((o, i) => o.price === SHOT_PRICES[currency][i]) && disk.options[0].sizeGb === 200 && disk.options[1].sizeGb === 350;
   return {
     q: MY_DISK_QUESTION,
-    a: `Yes. My disk${lead}${terms}`,
+    a: `Yes. My disk ${lead}\n${points.map((p) => `- ${p}`).join("\n")}`,
     node: (
       <>
-        Yes.{" "}
-        <a href="#my-disk-billing" className="font-semibold text-ink underline decoration-rule-strong underline-offset-4 hover:decoration-ink">
-          My disk
-        </a>
-        {lead}
-        {terms}
+        <p className="text-ink">
+          Yes.{" "}
+          <a href="#my-disk-billing" className="font-semibold text-ink underline decoration-rule-strong underline-offset-4 hover:decoration-ink">
+            My disk
+          </a>{" "}
+          {lead}
+        </p>
+        <ul className="mt-1 list-disc space-y-0.5 pl-5">
+          {points.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+        </ul>
         {shotMatches ? (
           <span className="mt-3 block">
             <Image

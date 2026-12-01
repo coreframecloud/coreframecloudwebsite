@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
+export { plainAnswer } from "@/lib/faq-text";
+
 /**
  * One question list for the whole site (design/ux-laws, 27 Nov 2026).
  *
@@ -53,7 +55,9 @@ export function FaqList({
  */
 function Answer({ a }: { a: ReactNode }) {
   const base = "max-w-[68ch] pb-5 text-[15px] leading-7 break-words text-ink-2";
-  if (typeof a !== "string" || !a.includes("\n")) return <p className={base}>{a}</p>;
+  // A node answer (bold, a link, a picture, its own list) gets a block, not a <p>.
+  if (typeof a !== "string") return <div className={base}>{a}</div>;
+  if (!a.includes("\n")) return <p className={base}>{a}</p>;
   const lines = a.split("\n").map((l) => l.trim()).filter(Boolean);
   const lead = lines.filter((l) => !l.startsWith("- "));
   const points = lines.filter((l) => l.startsWith("- ")).map((l) => l.slice(2));

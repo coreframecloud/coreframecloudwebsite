@@ -21,6 +21,7 @@ import { hoursLabel, type IntroOffer, introBonusPhrase, introPrice, withArticle 
 import { BANDWIDTH_SENTENCE } from "@/lib/streaming-terms";
 import type { Currency } from "@/lib/money";
 import { FaqList } from "@/components/ui/faq-list";
+import { plainAnswer } from "@/lib/faq-text";
 
 type QA = { q: string; a: string };
 
@@ -141,7 +142,7 @@ export function ExplainerFaq({
             mainEntity: faq.map((f) => ({
               "@type": "Question",
               name: f.q,
-              acceptedAnswer: { "@type": "Answer", text: f.a.split("\n").map((l) => l.replace(/^- /, "")).join(" ") },
+              acceptedAnswer: { "@type": "Answer", text: plainAnswer(f.a) },
             })),
           }),
         }}
