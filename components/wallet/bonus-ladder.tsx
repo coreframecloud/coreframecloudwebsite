@@ -37,32 +37,40 @@ export function bonusMoney(v: number, currency: Currency): string {
 const sortTiers = (tiers: BulkTier[]) => [...tiers].sort((a, b) => tierMin(a) - tierMin(b));
 
 /**
- * A stack of coins: two plain ones for the money paid, then `level` blue ones
- * for the bonus, so the three tiles read as a staircase at a glance.
+ * A stack of coins in the brand's ink style (owner, 1 Dec 2026: the old
+ * shaded cylinders looked like disks and sat off the theme): thin ink
+ * outlines, the money paid as plain coins, then `level` coins with a teal wash
+ * for the bonus, so the tiles read as a staircase at a glance.
  */
 function CoinStack({ level, active }: { level: number; active: boolean }) {
   const base = 2;
   const coins = base + level;
   const step = 5;
   const cx = 24;
-  const rx = 13;
-  const ry = 4;
+  const rx = 12;
+  const ry = 3.6;
   const bottom = 40;
+  const wash = active ? "oklch(72% 0.09 185 / 0.85)" : "oklch(82% 0.07 185 / 0.55)";
   return (
     <svg viewBox="0 0 48 44" width="48" height="44" aria-hidden="true" className="mx-auto block">
       {Array.from({ length: coins }, (_, k) => {
         const y = bottom - ry - k * step - 4;
         const bonus = k >= base;
-        const side = bonus ? (active ? "var(--color-blue-ink)" : "#9db6e8") : "#c9ccd1";
-        const top = bonus ? (active ? "var(--color-blue)" : "#c6d6f4") : "#eceef0";
+        const fill = bonus ? wash : "var(--color-paper)";
         return (
-          <g key={k}>
-            <ellipse cx={cx} cy={y + step} rx={rx} ry={ry} fill={side} />
-            <rect x={cx - rx} y={y} width={rx * 2} height={step} fill={side} />
-            <ellipse cx={cx} cy={y} rx={rx} ry={ry} fill={top} stroke={side} strokeWidth="0.75" />
+          <g key={k} stroke="var(--color-ink)" strokeWidth="1.1" strokeLinejoin="round">
+            <path d={`M${cx - rx} ${y} v${step} a${rx} ${ry} 0 0 0 ${rx * 2} 0 v-${step}`} fill={fill} />
+            <ellipse cx={cx} cy={y} rx={rx} ry={ry} fill={fill} />
           </g>
         );
       })}
+      {/* a small spark over the bonus */}
+      <path
+        d={`M${cx + rx + 5} ${bottom - (coins - 1) * step - 14} v6 M${cx + rx + 2} ${bottom - (coins - 1) * step - 11} h6`}
+        stroke={active ? "var(--color-ink)" : "oklch(55% 0.09 185)"}
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -122,7 +130,7 @@ export function BonusLadder({
             type="button"
             onClick={() => onPick(tierMin(t))}
             aria-label={`Top up ${formatMoney(tierMin(t), currency)}, get ${bonusMoney(tierBonus(t), currency)} extra`}
-            className={`${cls} cursor-pointer hover:border-blue/60`}
+            className={`${cls} cf-lift cursor-pointer hover:border-ink/30`}
           >
             {body}
           </button>

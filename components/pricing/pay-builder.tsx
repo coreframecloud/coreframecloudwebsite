@@ -127,6 +127,7 @@ export function PayBuilder({ data, where, layout = {} }: { data: VisitorBuilderD
           bulkTiers={wallet?.bulk_topup_tiers ?? null}
           walletCurrency={wallet?.wallet_currency ?? null}
           forGpu={gpu ? { name: shortGpuName(gpu.name), href: downloadPath(gpu.slug) } : null}
+          next={order.diskGb ? { label: "Set up My disk", text: `Next, set up your ${order.diskGb} GB My disk in My Activity.`, href: "/my-activity#my-disk" } : null}
         />
       ) : null}
     </>

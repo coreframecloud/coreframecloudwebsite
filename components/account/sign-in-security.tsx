@@ -34,7 +34,7 @@ export default function SignInSecurity() {
 
   return (
     <section className="cf-glass flex h-full flex-col p-5" aria-labelledby="sign-in-security">
-      <h2 id="sign-in-security" className="cf-eyebrow self-start">
+      <h2 id="sign-in-security" className="font-heading text-[22px] leading-7 font-medium text-ink self-start">
         Sign-in and security
       </h2>
       <p className="mt-3 font-display text-lg leading-6 font-semibold text-ink">Lost a device?</p>

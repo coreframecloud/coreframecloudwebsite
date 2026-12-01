@@ -49,7 +49,7 @@
  */
 
 import { apiFetch, sessionMarker } from "@/lib/session";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { trackCheckoutStarted, trackConversion, trackPaymentAttempt } from "@/lib/analytics";
 import { flush as flushWebEvents, track as trackWebEvent } from "@/lib/web-events";
 import { hoursLabel, type IntroOffer } from "@/lib/rate-card";
@@ -78,6 +78,7 @@ import {
 import Link from "next/link";
 import { GstInvoiceFields } from "@/components/wallet/gst-invoice-fields";
 import { SignupSteps } from "@/components/ui/signup-steps";
+import { confettiBurst } from "@/lib/confetti";
 
 export { bulkBonusFor, type BulkTier };
 
@@ -165,7 +166,16 @@ export default function TopUpDialog({
   studioStarter,
   forGpu,
   checkout = null,
+  next = null,
 }: {
+  /**
+   * After a successful payment (owner, 1 Dec 2026): a short confetti burst,
+   * "Payment received", then the download page after ~2 s (the button works
+   * at once). When the payment was for something whose next step is on the
+   * page that opened the dialog (a pass, a My disk set-up), pass `next`: the
+   * dialog then stays and shows that step instead of leaving.
+   */
+  next?: { label: string; text?: string; href?: string; onClick?: () => void } | null;
   /**
    * The minimal checkout step (owner, 1 Dec 2026: "clicking Pay must not open
    * the Add funds pop-up with presets again"). Only the screen changes; the
@@ -275,6 +285,29 @@ export default function TopUpDialog({
   // This payment was the account's first (27 Nov 2026). Kept apart from the
   // prop, which turns false as soon as the wallet is re-read after paying.
   const [paidFirst, setPaidFirst] = useState(false);
+  // A new opening is a new payment: never show the last one's receipt.
+  useEffect(() => {
+    if (open) setDone(null);
+  }, [open]);
+  // Paid: party paper once, then on to the download (unless `next` keeps the
+  // customer here). "Stay here" cancels the move.
+  const [leaving, setLeaving] = useState(false);
+  const stopLeaving = useRef<() => void>(() => {});
+  const downloadHref = forGpu?.href ?? (paidFirst ? "/download?step=4" : "/download");
+  useEffect(() => {
+    if (!done) return;
+    confettiBurst();
+    if (next) return;
+    setLeaving(true);
+    const t = setTimeout(() => window.location.assign(downloadHref), 2200);
+    const stop = () => clearTimeout(t);
+    stopLeaving.current = () => {
+      stop();
+      setLeaving(false);
+    };
+    return stop;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per payment
+  }, [done]);
   // Starter mode: the order is the Rs 99 Studio starter, not a free amount.
   const [starterMode, setStarterMode] = useState(false);
   useEffect(() => {
@@ -871,43 +904,57 @@ export default function TopUpDialog({
       aria-labelledby="cf-topup-title"
     >
       <div
-        className="cf-glass min-h-dvh w-full overflow-y-auto p-5 max-sm:rounded-none max-sm:border-0 max-sm:bg-paper max-sm:shadow-none sm:min-h-0 sm:max-h-[calc(100dvh-2rem)] sm:max-w-xl sm:p-6"
+        className="cf-glass bg-paper min-h-dvh w-full overflow-y-auto p-5 max-sm:rounded-none max-sm:border-0 max-sm:bg-paper max-sm:shadow-none sm:min-h-0 sm:max-h-[calc(100dvh-2rem)] sm:max-w-xl sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         {done ? (
-          <div className="text-center">
+          <div className="text-center" role="status">
             {/* The end of sign-up (27 Nov 2026): three steps ticked, one left,
                 and that one is the button below. */}
             {paidFirst ? <SignupSteps current={4} gpuFlowOnly className="mb-6 text-left" /> : null}
-            <p id="cf-topup-title" className="text-sm leading-5 font-medium text-ink-2">Paid</p>
-            <p data-sound="success" className="mt-2 font-heading text-[26px] leading-8 font-medium text-ink">Wallet topped up</p>
-            <p className="mt-2 font-display text-3xl font-bold tabular-nums text-blue">
+            <span aria-hidden="true" className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-tint-mint text-[#1f7a70]">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
+                <path d="M5 12.5l4.5 4.5L19 7.5" />
+              </svg>
+            </span>
+            <p id="cf-topup-title" data-sound="success" className="mt-4 font-heading text-[26px] leading-8 font-medium text-ink">Payment received</p>
+            <p className="mt-2 font-display text-3xl font-bold tabular-nums text-ink">
               {money(done.credited)}
             </p>
             <p className="mt-2 text-[15px] leading-6 text-ink-2">
-              New balance {money(done.balance)}. Your invoice is in Activity below.
+              New balance {money(done.balance)}. The invoice is in My Activity.
             </p>
 
-            {forGpu ? (
-              <a href={forGpu.href} className="cf-btn-dl mt-6 w-full px-6">
-                Download Connect for your {forGpu.name}
-              </a>
-            ) : paidFirst ? (
-              /* A first top-up with no card chosen beforehand still ends on
-                 the next thing to do, not on "Done". The yellow pill is the
-                 same one My Activity uses for the download. */
+            {next ? (
               <>
-                <Link href="/download?step=4" className="cf-btn-dl mt-6 w-full px-6">
-                  Download Connect
-                </Link>
-                <button onClick={onClose} className="mt-2 inline-flex min-h-11 items-center justify-center px-4 text-[14px] font-medium text-ink-2 hover:text-ink">
-                  Not now
+                {next.text ? <p className="mt-5 text-[15px] leading-6 font-medium text-ink">{next.text}</p> : null}
+                {next.href ? (
+                  <a href={next.href} onClick={next.onClick} className="cf-btn-primary mt-5 w-full">{next.label}</a>
+                ) : (
+                  <button type="button" onClick={next.onClick ?? onClose} className="cf-btn-primary mt-5 w-full">{next.label}</button>
+                )}
+                <button type="button" onClick={onClose} className="mt-2 inline-flex min-h-11 items-center justify-center px-4 text-[14px] font-medium text-ink-2 hover:text-ink">
+                  Close
                 </button>
               </>
             ) : (
-            <button onClick={onClose} className="cf-btn-primary mt-6 w-full">
-              Done
-            </button>
+              <>
+                <Link href={downloadHref} className="cf-btn-dl mt-6 w-full px-6">
+                  {forGpu ? `Download Connect for your ${forGpu.name}` : "Download Coreframe Connect"}
+                </Link>
+                {leaving ? (
+                  <p className="mt-3 text-[13px] leading-5 text-ink-2">
+                    Taking you to the download page…{" "}
+                    <button type="button" onClick={() => stopLeaving.current()} className="font-medium text-blue underline-offset-2 hover:underline">
+                      Stay here
+                    </button>
+                  </p>
+                ) : (
+                  <button type="button" onClick={onClose} className="mt-2 inline-flex min-h-11 items-center justify-center px-4 text-[14px] font-medium text-ink-2 hover:text-ink">
+                    Close
+                  </button>
+                )}
+              </>
             )}
           </div>
         ) : (
@@ -1042,8 +1089,8 @@ export default function TopUpDialog({
                             type="button"
                             aria-pressed={selected}
                             onClick={() => { setOtherMode(false); pickAmount(p, true); }}
-                            className={`flex min-h-16 min-w-0 flex-col items-center justify-center rounded-cf border px-1 py-2 tabular-nums transition-colors ${
-                              selected ? "border-blue bg-blue-soft" : "border-rule bg-paper hover:border-blue/60"
+                            className={`cf-lift flex min-h-16 min-w-0 flex-col items-center justify-center rounded-cf border px-1 py-2 tabular-nums ${
+                              selected ? "border-blue bg-blue-soft ring-1 ring-blue" : "border-rule bg-paper hover:border-blue/60"
                             }`}
                           >
                             <span className={`text-base leading-6 font-semibold ${selected ? "text-blue-ink" : "text-ink"}`}>
@@ -1063,9 +1110,9 @@ export default function TopUpDialog({
                         type="button"
                         aria-pressed={isOther}
                         onClick={() => { setOtherMode(true); setError(""); }}
-                        className={`flex min-h-16 min-w-0 flex-col items-center justify-center rounded-cf border px-1 py-2 transition-colors ${
+                        className={`cf-lift flex min-h-16 min-w-0 flex-col items-center justify-center rounded-cf border px-1 py-2 ${
                           presets.length % 3 === 2 ? "col-span-1" : presets.length % 3 === 1 ? "col-span-2 sm:col-span-1" : ""
-                        } ${isOther ? "border-blue bg-blue-soft" : "border-rule bg-paper hover:border-blue/60"}`}
+                        } ${isOther ? "border-blue bg-blue-soft ring-1 ring-blue" : "border-rule bg-paper hover:border-blue/60"}`}
                       >
                         <span className={`text-base leading-6 font-semibold ${isOther ? "text-blue-ink" : "text-ink"}`}>Other</span>
                         <span className="mt-0.5 text-[13px] leading-5 text-ink-2">Any amount</span>

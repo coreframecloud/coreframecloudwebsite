@@ -116,7 +116,7 @@ export default function MyTeamCard({ onTeamChanged }: { onTeamChanged?: (team: M
   const invites = team.invites ?? [];
   const invitesBlock = invites.length > 0 && (
     <div className="mt-6">
-      <p className="cf-eyebrow">{inTeam ? "Invites" : "Or, if you were invited"}</p>
+      <p className="text-[13px] font-semibold tracking-[0.08em] text-ink-2 uppercase">{inTeam ? "Invites" : "Or, if you were invited"}</p>
       <ul className="mt-3 space-y-3">
         {invites.map((inv) => {
           const icur = teamCurrency(inv.currency, cur);
@@ -203,7 +203,7 @@ export default function MyTeamCard({ onTeamChanged }: { onTeamChanged?: (team: M
     return (
       <section className="cf-glass p-5 sm:p-6" aria-labelledby={`${id}-h`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id={`${id}-h`} className="cf-section-title">Your team.</h2>
+          <h2 id={`${id}-h`} className="font-heading text-[22px] leading-7 font-medium text-ink">Your team</h2>
           <span className="rounded-full border border-rule-strong bg-paper-2 px-2.5 py-0.5 text-xs font-medium text-ink-2">
             {roleLabel(team.role)}
           </span>
@@ -271,8 +271,8 @@ export default function MyTeamCard({ onTeamChanged }: { onTeamChanged?: (team: M
   if (pendingTo) {
     return (
       <section className="cf-glass p-5 sm:p-6" aria-labelledby={`${id}-h`}>
-        <p className="cf-eyebrow">Your company</p>
-        <h2 id={`${id}-h`} className="cf-section-title mt-3">Request sent.</h2>
+        <p className="text-[13px] font-semibold tracking-[0.08em] text-ink-2 uppercase">Your company</p>
+        <h2 id={`${id}-h`} className="font-heading text-[22px] leading-7 font-medium text-ink mt-1">Request sent</h2>
         <p className="mt-2 text-[15px] leading-7 text-ink-2">{GENERIC_SENT}</p>
         <dl className="mt-4 divide-y divide-rule border-t border-rule">
           <div className="flex flex-wrap justify-between gap-2 py-3">
@@ -296,11 +296,9 @@ export default function MyTeamCard({ onTeamChanged }: { onTeamChanged?: (team: M
   // ── No team: connect ──────────────────────────────────────────────────────
   return (
     <section className="cf-glass p-5 sm:p-6" aria-labelledby={`${id}-h`}>
-      <p className="cf-eyebrow">Your company</p>
-      <h2 id={`${id}-h`} className="cf-section-title mt-3">Connect with my team.</h2>
-      <p className="mt-2 text-[15px] leading-7 text-ink-2">
-        Type the email of your company&rsquo;s Coreframe admin. Once they approve, your company pays for
-        workstation time and you get the shared project drive.
+      <h2 id={`${id}-h`} className="font-heading text-[22px] leading-7 font-medium text-ink">Connect with your team</h2>
+      <p className="mt-2 text-[14.5px] leading-6 text-ink-2">
+        Your company&rsquo;s Coreframe admin approves, then the company pays and you share its project drive.
       </p>
       {/* Form spacing system: subtitle -> field 24px, label -> input 8px,
           field -> button 24px on a phone (side by side from sm up). */}

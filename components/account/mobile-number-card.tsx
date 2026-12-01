@@ -162,7 +162,7 @@ export default function MobileNumberCard() {
 
   return (
     <section className="cf-glass flex h-full flex-col p-5" aria-labelledby="mobile-number">
-      <h2 id="mobile-number" className="cf-eyebrow self-start">
+      <h2 id="mobile-number" className="font-heading text-[22px] leading-7 font-medium text-ink self-start">
         Mobile number
       </h2>
       <p className="mt-3 font-display text-lg leading-6 font-semibold tabular-nums text-ink">

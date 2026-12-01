@@ -9,7 +9,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { effectiveHourly, passHours, windowLabel, type BlockOffer } from "@/lib/block-bookings";
+import { effectiveHourly, passHours, windowLabel, type BlockOffer, type BlockOfferPack } from "@/lib/block-bookings";
 import { formatMoney, type Currency } from "@/lib/money";
 
 const check = (
@@ -20,7 +20,21 @@ const check = (
   </span>
 );
 
-export function PassesPicker({ offers, currency, preferSlug }: { offers: BlockOffer[]; currency: Currency; preferSlug?: string }) {
+export function PassesPicker({
+  offers,
+  currency,
+  preferSlug,
+  onBuy,
+  bare = false,
+}: {
+  offers: BlockOffer[];
+  currency: Currency;
+  preferSlug?: string;
+  /** Signed in (My Activity): Buy opens the page's own confirm step instead of linking there. */
+  onBuy?: (offer: BlockOffer, pack: BlockOfferPack) => void;
+  /** No outer frame: the host card already is one. */
+  bare?: boolean;
+}) {
   const first = offers.find((o) => o.profile_slug === preferSlug) ?? offers[0];
   const [slug, setSlug] = useState(first?.profile_slug ?? "");
   const o = offers.find((x) => x.profile_slug === slug) ?? first;
@@ -28,7 +42,7 @@ export function PassesPicker({ offers, currency, preferSlug }: { offers: BlockOf
   const best = Math.max(...o.packs.map((x) => x.discount_pct));
 
   return (
-    <div className="min-w-0 rounded-[20px] border border-rule bg-paper-2 p-5 sm:p-6">
+    <div className={bare ? "min-w-0" : "min-w-0 rounded-[20px] border border-rule bg-paper-2 p-5 sm:p-6"}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         {offers.length > 1 ? (
           <div role="radiogroup" aria-label="GPU for the pass" className="flex flex-wrap gap-2">
@@ -92,16 +106,30 @@ export function PassesPicker({ offers, currency, preferSlug }: { offers: BlockOf
                   </span>
                 </li>
               </ul>
-              <Link
-                href={`/my-activity?pass=${encodeURIComponent(`${o.profile_slug}.${p.key}`)}#passes`}
-                data-cf-cta="pricing_pass_buy"
-                aria-label={`Buy ${p.label} for ${o.profile_name}`}
-                className={`mt-auto flex min-h-[46px] w-full items-center justify-center rounded-full text-[15px] font-semibold transition-[filter,transform] duration-150 hover:brightness-95 active:scale-[0.97] ${
+              {onBuy ? (
+                <button
+                  type="button"
+                  data-cf-cta="my_activity_pass_buy"
+                  aria-label={`Buy ${p.label} for ${o.profile_name}`}
+                  onClick={() => onBuy(o, p)}
+                  className={`mt-auto flex min-h-[46px] w-full items-center justify-center rounded-full text-[15px] font-semibold transition-[filter,transform] duration-150 hover:brightness-95 active:scale-[0.97] ${
                   top ? "bg-hl text-hl-ink" : "bg-ink text-paper"
                 }`}
-              >
-                Buy {p.label.toLowerCase()}
-              </Link>
+                >
+                  Buy {p.label.toLowerCase()}
+                </button>
+              ) : (
+                <Link
+                  href={`/my-activity?pass=${encodeURIComponent(`${o.profile_slug}.${p.key}`)}#passes`}
+                  data-cf-cta="pricing_pass_buy"
+                  aria-label={`Buy ${p.label} for ${o.profile_name}`}
+                  className={`mt-auto flex min-h-[46px] w-full items-center justify-center rounded-full text-[15px] font-semibold transition-[filter,transform] duration-150 hover:brightness-95 active:scale-[0.97] ${
+                    top ? "bg-hl text-hl-ink" : "bg-ink text-paper"
+                  }`}
+                >
+                  Buy {p.label.toLowerCase()}
+                </Link>
+              )}
             </li>
           );
         })}

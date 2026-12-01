@@ -177,7 +177,7 @@ export default function ConnectionCheck({ inIndia, className = "" }: { inIndia: 
 
   return (
     <section className={`cf-glass flex flex-col p-5 sm:p-6 ${className}`} aria-live="polite">
-      <h2 className="cf-eyebrow">Your connection</h2>
+      <h2 className="font-heading text-[22px] leading-7 font-medium text-ink">Your connection</h2>
 
       {result && lvl ? (
         <>

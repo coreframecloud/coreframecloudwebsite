@@ -320,7 +320,7 @@ export function WorkstationBuilder({
 
   const row = "min-w-0 px-4 py-4 sm:px-5";
   const payBtnBar =
-    "flex min-h-[52px] items-center justify-between gap-3 rounded-full bg-hl px-6 text-[17px] font-bold text-hl-ink shadow-[inset_0_0_0_1px_oklch(17.74%_0.0044_264.46/0.12)] transition hover:brightness-[0.97] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-blue disabled:opacity-50";
+    "flex min-h-[52px] items-center justify-between gap-3 rounded-full bg-hl px-6 text-[17px] font-bold text-hl-ink shadow-[inset_0_0_0_1px_oklch(17.74%_0.0044_264.46/0.12)] transition hover:brightness-[0.97] active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-blue disabled:opacity-50";
   const bar: ReactNode = (
 
         <div
@@ -350,11 +350,11 @@ export function WorkstationBuilder({
         </div>
   );
   const chip = (on: boolean) =>
-    `inline-flex min-h-10 items-center rounded-full border px-3.5 text-[14px] tabular-nums transition-colors ${
+    `cf-press inline-flex min-h-10 items-center rounded-full border px-3.5 text-[14px] tabular-nums ${
       on ? "border-ink bg-ink text-white" : "border-rule-strong bg-paper text-ink hover:bg-paper-2"
     }`;
   const payBtn =
-    "flex min-h-[52px] items-center justify-between gap-3 rounded-full bg-hl px-6 text-[17px] font-bold text-hl-ink shadow-[inset_0_0_0_1px_oklch(17.74%_0.0044_264.46/0.12)] transition hover:brightness-[0.97] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-blue disabled:opacity-50";
+    "flex min-h-[52px] items-center justify-between gap-3 rounded-full bg-hl px-6 text-[17px] font-bold text-hl-ink shadow-[inset_0_0_0_1px_oklch(17.74%_0.0044_264.46/0.12)] transition hover:brightness-[0.97] active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-blue disabled:opacity-50";
 
   return (
     <div ref={rootRef} className="min-w-0" data-cf-builder="">
@@ -400,7 +400,7 @@ export function WorkstationBuilder({
                       pickBuilderGpu(g.slug);
                       if (diskGpu && g.slug !== diskGpu.slug) setDiskOn(false);
                     }}
-                    className={`relative flex min-w-0 flex-col gap-1 rounded-[14px] border-2 px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue sm:px-3.5 ${
+                    className={`cf-lift relative flex min-w-0 flex-col gap-1 rounded-[14px] border-2 px-3 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue sm:px-3.5 ${
                       on ? "border-blue bg-blue-soft" : "border-rule bg-paper-2 hover:border-blue/40"
                     }`}
                   >

@@ -7,7 +7,6 @@ import { apiFetch } from "@/lib/session";
 import { formatMoney, parseCurrency, type Currency } from "@/lib/money";
 import { errorText, jsonBody, readJson } from "@/lib/team";
 import {
-  effectiveHourly,
   passHours,
   windowLabel,
   type BlockOffer,
@@ -17,6 +16,8 @@ import {
 } from "@/lib/block-bookings";
 import { LicenceNotice } from "@/components/licence/licence-notice";
 import { LICENCE_END_REMINDER } from "@/lib/licence-notice";
+import { PassesPicker } from "@/components/pricing/passes-picker";
+import { confettiBurst } from "@/lib/confetti";
 
 /**
  * My Activity: the GPU extras (gpu-product-1110, 11 Nov 2026).
@@ -114,7 +115,7 @@ export function LicenceCard({ licence }: { licence: LicenceExtra | null | undefi
   if (!licence || typeof licence.statement !== "string") return null;
   return (
     <section className="cf-glass p-5 sm:p-6" aria-labelledby="licence-heading">
-      <h2 id="licence-heading" className="cf-eyebrow">Software and licences</h2>
+      <h2 id="licence-heading" className="font-heading text-[22px] leading-7 font-medium text-ink">Software and licences</h2>
       <LicenceNotice force text={licence.statement} className="mt-3" />
       {/* Sessions are ended in Connect, not here, so the reminder sits with
           the statement rather than beside an End button. */}
@@ -136,7 +137,7 @@ export function StorageAllowanceCard({ allowance }: { allowance: StorageAllowanc
   return (
     <section className="cf-glass p-5 sm:p-6" aria-labelledby="allowance-heading">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 id="allowance-heading" className="cf-eyebrow">Working disk allowance</h2>
+        <h2 id="allowance-heading" className="font-heading text-[22px] leading-7 font-medium text-ink">Working disk allowance</h2>
         {allowance.tier ? (
           <span className="text-[13px] font-semibold text-ink-2">{allowance.tier.name}</span>
         ) : null}
@@ -175,9 +176,11 @@ export function PassesCard({
   bookings: BlockBookingsExtra | null | undefined;
   currency: string | null | undefined;
   onBought: () => void;
-  /** Opens checkout for this amount when the wallet's paid credit is short (402). */
-  onTopUp?: (amount: number) => void;
+  /** Opens checkout for this amount when the wallet's paid credit is short
+   *  (402); `resume` reopens this pass's confirm step once the money is in. */
+  onTopUp?: (amount: number, resume: () => void) => void;
 }) {
+  const [prefer, setPrefer] = useState<string | undefined>(undefined);
   const [pick, setPick] = useState<Pick | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -198,6 +201,7 @@ export function PassesCard({
     const offer = bookings.offers.find((o) => o.profile_slug === slug);
     const pack = offer?.packs?.find((p) => p.key === key);
     if (offer && pack) {
+      setPrefer(offer.profile_slug);
       setPick({ offer, pack });
       document.getElementById("passes")?.scrollIntoView({ block: "start" });
     }
@@ -238,8 +242,9 @@ export function PassesCard({
         setError(errorText(body, "The pass could not be bought. Please try again."));
         return;
       }
-      setDone(`${pick.pack.label} for ${pick.offer.profile_name} bought. It applies from your next launch.`);
+      setDone(`${pick.pack.label} for ${pick.offer.profile_name} bought. It applies from your next launch in Connect.`);
       setPick(null);
+      confettiBurst();
       onBought();
     } catch {
       setError("Something went wrong. Please try again.");
@@ -250,20 +255,31 @@ export function PassesCard({
 
   return (
     <section id="passes" className="cf-glass scroll-mt-20 p-5 sm:p-6" aria-labelledby="passes-heading">
-      <h2 id="passes-heading" className="cf-eyebrow">Passes</h2>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <h2 id="passes-heading" className="font-heading text-[22px] leading-7 font-medium text-ink">Passes</h2>
+        {offers.length ? <span className="text-[13px] text-ink-3">Hours up front, at a lower rate</span> : null}
+      </div>
 
       {active.length ? (
         <ul className="mt-4 space-y-2">
-          {active.map((b) => (
-            <li key={b.id} className="cf-glass-inset flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-4 py-3">
-              <span className="text-[14px] text-ink">
-                <b className="font-semibold">{b.label}</b> · {b.profile_name}
-              </span>
-              <span className="text-[14px] tabular-nums text-ink-2">
-                {passHours(b.hours_left)} left · until {localDateTime(b.expires_at)}
-              </span>
-            </li>
-          ))}
+          {active.map((b) => {
+            const used = b.hours > 0 ? Math.min(1, Math.max(0, (b.hours - b.hours_left) / b.hours)) : 0;
+            return (
+              <li key={b.id} className="cf-glass-inset px-4 py-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                  <span className="text-[15px] text-ink">
+                    <b className="font-semibold">{b.label}</b> · {b.profile_name.replace(/^NVIDIA\s+/, "")}
+                  </span>
+                  <span className="text-[14px] tabular-nums text-ink-2">
+                    <b className="font-semibold text-ink">{passHours(b.hours_left)} left</b> · until {localDateTime(b.expires_at)}
+                  </span>
+                </div>
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-ink/10" aria-hidden="true">
+                  <div className="h-full rounded-full bg-blue" style={{ width: `${Math.max(2, (1 - used) * 100)}%` }} />
+                </div>
+              </li>
+            );
+          })}
         </ul>
       ) : null}
 
@@ -273,55 +289,35 @@ export function PassesCard({
         </p>
       ) : null}
 
-      {offers.map((o) => (
-        <div key={o.profile_slug} className="mt-5">
-          <p className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-            <span className="font-heading text-[17px] font-medium text-ink">{o.profile_name}</span>
-            <span className="text-[13px] text-ink-3">Normal rate {formatMoney(o.hourly_rate, cur)}/hr</span>
-          </p>
-          <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {o.packs.map((p) => (
-              <li key={p.key} className="cf-glass-inset flex min-w-0 items-center gap-4 px-4 py-3 sm:flex-col sm:items-stretch sm:py-4">
-                <div className="min-w-0 flex-1">
-                <p className="text-[13px] font-semibold tracking-[0.04em] text-ink-2 uppercase">{p.label}</p>
-                <p className="mt-2 flex flex-wrap items-baseline gap-x-2">
-                  <span className="font-display text-2xl leading-none font-bold tabular-nums text-ink">{formatMoney(p.price, cur)}</span>
-                  {p.list_price > p.price ? (
-                    <s className="text-[14px] tabular-nums text-ink-3">{formatMoney(p.list_price, cur)}</s>
-                  ) : null}
-                </p>
-                <p className="mt-2 text-[14px] leading-5 text-ink-2">
-                  {passHours(p.hours)} within {windowLabel(p.window_hours)}
-                </p>
-                <p className="mt-1 text-[14px] leading-5 text-ink-2">
-                  {effectiveHourly(p, cur)}/hr
-                  {p.saving > 0 ? <span className="font-semibold text-ink"> · save {formatMoney(p.saving, cur)}</span> : null}
-                </p>
-                </div>
-                <button
-                  type="button"
-                  aria-label={`Buy ${p.label} for ${o.profile_name}`}
-                  className="cf-btn-secondary min-h-[44px] shrink-0 px-5 sm:mt-auto sm:w-full"
-                  onClick={() => {
-                    setError(null);
-                    setDone(null);
-                    setPick({ offer: o, pack: p });
-                  }}
-                >
-                  Buy
-                </button>
-              </li>
-            ))}
-          </ul>
+      {offers.length ? (
+        <div className="mt-5">
+          <PassesPicker
+            key={prefer ?? "default"}
+            offers={offers}
+            currency={cur}
+            preferSlug={prefer}
+            bare
+            onBuy={(o, p) => {
+              setError(null);
+              setDone(null);
+              setPick({ offer: o, pack: p });
+            }}
+          />
         </div>
-      ))}
+      ) : null}
 
       {terms.length ? (
-        <ul className="mt-5 list-disc space-y-1 pl-5 text-[13px] leading-5 text-ink-2">
-          {terms.map((t) => (
-            <li key={t}>{t}</li>
-          ))}
-        </ul>
+        <details className="group mt-4">
+          <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-1.5 text-[13px] font-medium text-ink-2 underline decoration-rule-strong underline-offset-4 hover:text-ink [&::-webkit-details-marker]:hidden">
+            Pass terms
+            <span aria-hidden="true" className="transition-transform group-open:rotate-90 motion-reduce:transition-none">›</span>
+          </summary>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] leading-5 text-ink-2">
+            {terms.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
+        </details>
       ) : null}
 
       {/* Portalled to <body>: the card is a .cf-glass (backdrop-filter), which
@@ -337,7 +333,7 @@ export function PassesCard({
           {/* Form spacing system (owner, 30 Oct 2026): title → subtitle 8,
               subtitle → content 24, blocks 20, last block → buttons 24. */}
           <div
-            className="cf-glass min-h-dvh w-full overflow-y-auto p-5 max-sm:rounded-none max-sm:border-0 max-sm:bg-paper max-sm:shadow-none sm:min-h-0 sm:max-h-[calc(100dvh-2rem)] sm:max-w-lg sm:p-6"
+            className="cf-glass bg-paper min-h-dvh w-full overflow-y-auto p-5 max-sm:rounded-none max-sm:border-0 max-sm:bg-paper max-sm:shadow-none sm:min-h-0 sm:max-h-[calc(100dvh-2rem)] sm:max-w-lg sm:p-6"
             onClick={(e) => e.stopPropagation()}
           >
             <h2 id="pass-confirm-title" className="font-heading text-[24px] leading-8 font-medium text-ink">
@@ -378,24 +374,31 @@ export function PassesCard({
                   type="button"
                   className="cf-btn-primary min-h-[44px] w-full sm:w-auto"
                   onClick={() => {
-                    const amount = pick.pack.price;
+                    const again = pick;
                     setShort(false);
                     setError(null);
-                    onTopUp(amount);
+                    setPick(null);
+                    onTopUp(again.pack.price, () => {
+                      setError(null);
+                      setPick(again);
+                    });
                   }}
                 >
                   Top up {formatMoney(pick.pack.price, cur)} first
                 </button>
               ) : null}
+              {short && onTopUp ? null : (
               <button
                 ref={confirmRef}
                 type="button"
                 className="cf-btn-primary min-h-[44px] w-full sm:w-auto"
                 disabled={busy}
                 onClick={() => void buy()}
+                data-cf-cta="my_activity_pass_confirm"
               >
                 {busy ? "Buying…" : `Buy for ${formatMoney(pick.pack.price, cur)}`}
               </button>
+              )}
               <button
                 type="button"
                 className="cf-btn-secondary min-h-[44px] w-full sm:w-auto"

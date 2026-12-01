@@ -2,9 +2,9 @@
 
 /**
  * My Activity at a glance (owner, 23 Nov 2026): the session the customer is in
- * (or their last one), the month so far, recent sessions as cards, and the N:
- * drive. Everything here is read from data the page already loads; nothing is
- * fetched twice.
+ * (or their last one) and the month so far. (Recent-session cards and the N:
+ * tile went 1 Dec 2026: the Activity list and the Your files card say the same.)
+ * Everything here is read from data the page already loads.
  */
 
 import { useEffect, useState } from "react";
@@ -72,7 +72,7 @@ export function NowTile({ sessions, currency }: { sessions: GlanceSession[]; cur
   }, [live]);
   return (
     <section className="cf-glass flex flex-col p-5">
-      <h2 className="cf-eyebrow">{live ? "Right now" : "Last session"}</h2>
+      <h2 className="text-[13px] font-semibold tracking-[0.08em] text-ink-2 uppercase">{live ? "Right now" : "Last session"}</h2>
       {live ? (
         <>
           <p className="mt-3 flex items-center gap-2 font-display text-lg leading-6 font-semibold text-ink">
@@ -118,7 +118,7 @@ export function MonthTile({ sessions, currency }: { sessions: GlanceSession[]; c
   const spent = mine.reduce((a, s) => a + (s.billed_amount_rupees || 0), 0);
   return (
     <section className="cf-glass flex flex-col p-5">
-      <h2 className="cf-eyebrow">This month</h2>
+      <h2 className="text-[13px] font-semibold tracking-[0.08em] text-ink-2 uppercase">This month</h2>
       <p className="mt-3 font-display text-2xl leading-none font-semibold tabular-nums text-ink">{duration(minutes)}</p>
       <p className="mt-2 text-sm tabular-nums text-ink-2">
         {mine.length} {mine.length === 1 ? "session" : "sessions"} · {money(spent, currency)}
@@ -126,55 +126,6 @@ export function MonthTile({ sessions, currency }: { sessions: GlanceSession[]; c
       <p className="mt-auto pt-3 text-xs text-ink-3">
         {now.toLocaleDateString("en-IN", { month: "long", year: "numeric" })}
       </p>
-    </section>
-  );
-}
-
-/** The N: drive: what survives a session, and how full it is. */
-export function FilesTile({ usedBytes, quotaGb }: { usedBytes: number; quotaGb: number | null }) {
-  const usedGb = usedBytes / 1024 ** 3;
-  const pct = quotaGb && quotaGb > 0 ? Math.min(100, (usedGb / quotaGb) * 100) : null;
-  return (
-    <section className="cf-glass flex flex-col p-5">
-      <h2 className="cf-eyebrow">Your files</h2>
-      <p className="mt-3 font-display text-2xl leading-none font-semibold tabular-nums text-ink">
-        {usedGb < 0.1 ? `${Math.round(usedBytes / 1024 ** 2)} MB` : `${usedGb.toFixed(usedGb < 10 ? 1 : 0)} GB`}
-        {quotaGb ? <span className="text-base font-normal text-ink-3"> of {quotaGb} GB</span> : null}
-      </p>
-      {pct != null && (
-        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-ink/10" aria-hidden="true">
-          <div className="h-full rounded-full bg-blue" style={{ width: `${Math.max(2, pct)}%` }} />
-        </div>
-      )}
-      <p className="mt-auto pt-3 text-xs leading-5 text-ink-3">
-        Save to <span className="font-mono text-ink">N:</span> inside a session. Everything else is wiped.{" "}
-        <a href="#where-work-is-saved" className="text-blue underline-offset-2 hover:underline">How</a>
-      </p>
-    </section>
-  );
-}
-
-/** The last few sessions as small cards; the full history stays in Activity below. */
-export function RecentSessions({ sessions, currency }: { sessions: GlanceSession[]; currency: Currency }) {
-  const done = sessions.filter((s) => !isLive(s) && (s.billable_minutes > 0 || s.billed_amount_rupees > 0)).slice(0, 4);
-  if (done.length === 0) return null;
-  return (
-    <section>
-      <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h2 className="cf-eyebrow">Recent sessions</h2>
-        <a href="#activity" className="text-sm text-blue underline-offset-2 hover:underline">All activity</a>
-      </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {done.map((s) => (
-          <div key={s.id} className="cf-glass-inset flex flex-col gap-1 p-4">
-            <p className="text-sm font-semibold text-ink">{label(s)}</p>
-            <p className="text-xs text-ink-3">{when(s.login_time)}</p>
-            <p className="mt-1 text-sm tabular-nums text-ink-2">
-              {duration(s.billable_minutes)} · {money(s.billed_amount_rupees, currency)}
-            </p>
-          </div>
-        ))}
-      </div>
     </section>
   );
 }

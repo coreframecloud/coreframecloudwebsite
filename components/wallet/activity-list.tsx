@@ -315,7 +315,7 @@ export default function ActivityList({
     <section className="cf-glass overflow-hidden" aria-labelledby="activity-title">
       <div className="border-b border-rule px-4 py-4 sm:px-6">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h2 id="activity-title" className="cf-section-title">Activity.</h2>
+          <h2 id="activity-title" className="font-heading text-[22px] leading-7 font-medium text-ink">Activity and invoices</h2>
           <p className="text-xs text-ink-3">
             Sessions and top-ups, newest first.
           </p>

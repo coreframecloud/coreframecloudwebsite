@@ -2,8 +2,7 @@
 
 import { TutorialThumb } from "@/components/my-activity/tutorial-card";
 import ConnectionCheck from "@/components/my-activity/connection-check";
-import { FilesTile, MonthTile, NowTile, RecentSessions, type GlanceSession } from "@/components/my-activity/glance-tiles";
-import { PersistentDiskTip } from "@/components/account/persistent-disk-tip";
+import { MonthTile, NowTile, type GlanceSession } from "@/components/my-activity/glance-tiles";
 import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import TopUpDialog, { type BulkTier } from "@/components/wallet/top-up-dialog";
@@ -119,6 +118,10 @@ interface WalletData {
   /** The currency of the wallet that PAYS: the organisation's for a member
    *  of one, else the same as wallet_currency. The balance is in it. */
   billing_currency?: string | null;
+  /** File retention (1 Dec 2026): the sentence to show, e.g. "Your files are
+   *  kept until 31 Dec. Any top-up extends it."; null when nothing is true to say. */
+  files_kept_until?: string | null;
+  files_kept_text?: string | null;
 }
 
 function formatBytes(bytes: number): string {
@@ -130,21 +133,22 @@ function formatBytes(bytes: number): string {
 
 /**
  * The first thing a signed-in customer without paid access needs: how to get
- * it. Paid-first onboarding (10 Oct 2026) replaced the free-minutes card with
- * this. Every number is from the rate card or the wallet status — the intro
- * card renders nothing it cannot source, and the "add funds to start" state
- * drops the amount rather than typing one.
+ * it. Paid-first onboarding (10 Oct 2026). Every number is from the rate card
+ * or the wallet status; the card renders nothing it cannot source.
  */
 function StartCard({
   wallet,
   offer,
   fallbackMin,
   onAdd,
+  onBuild,
 }: {
   wallet: WalletData | null;
   offer: IntroOffer | null;
   fallbackMin: number | null;
   onAdd: (amount: number | null, source: "intro_offer" | "first_topup") => void;
+  /** Opens the workstation builder (the wallet card, which also has it, is hidden until the first top-up). */
+  onBuild?: () => void;
 }) {
   if (!wallet) return null;
   const cur: Currency = parseCurrency(wallet.wallet_currency) ?? "INR";
@@ -152,50 +156,49 @@ function StartCard({
   const introLive = wallet.intro_offer_available === true && offer != null && offer.currency === cur;
   const needsPayment = wallet.paid_access === false;
   if (!introLive && !needsPayment) return null;
+  const pay = cur === "USD" ? "Card, in US dollars, no GST." : "Card, UPI or netbanking.";
 
   if (introLive) {
     return (
-      <section className="cf-glass border-l-2! border-l-blue! p-5 sm:p-6">
+      <section className="cf-glass p-5 sm:p-6" data-cf-section="intro_offer">
         {/* Step 3 of sign-up, until the first top-up is paid (27 Nov 2026). */}
         {needsPayment ? <SignupSteps current={3} gpuFlowOnly className="mb-5" /> : null}
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="cf-eyebrow">Intro offer</h2>
-          {offer.validityDays ? (
-            <span className="font-mono text-[11px] whitespace-nowrap text-ink-2">
-              Use within {offer.validityDays} days
-            </span>
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0">
+            <p className="text-[13px] font-semibold tracking-[0.08em] text-ink-2 uppercase">
+              Intro offer{offer.validityDays ? <span className="font-normal normal-case tracking-normal"> · use within {offer.validityDays} days</span> : null}
+            </p>
+            <p className="mt-2 font-display text-3xl leading-tight font-bold text-ink">
+              {introPrice(offer)} <span className="text-blue">→</span> {hoursLabel(offer.hours)}
+              {offer.gpuName ? <span className="text-ink-2"> of {offer.gpuName}</span> : null}
+            </p>
+            {wallet.intro_offer_bonus_percent_now ? (
+              <p className="mt-2 text-[15px] leading-6 text-ink">
+                <span className="cf-hl-marker font-semibold">{wallet.intro_offer_bonus_percent_now}% extra credit</span> on your first top-up
+                {wallet.intro_offer_bonus_cap_now
+                  ? `, up to ${cur === "USD" ? formatMoney(wallet.intro_offer_bonus_cap_now, "USD") : rupees(wallet.intro_offer_bonus_cap_now)}`
+                  : ""}
+                .
+              </p>
+            ) : null}
+            <p className="mt-1 text-sm leading-6 text-ink-2">One per customer, billed per minute. {pay}</p>
+          </div>
+          <div className="flex shrink-0 flex-col items-stretch gap-1 sm:items-end">
+          <button
+              type="button"
+              onClick={() => onAdd(offer.price, "intro_offer")}
+              className="cf-btn-primary w-full shrink-0 sm:w-auto"
+              data-cf-cta="my_activity_intro_offer"
+            >
+              Add {introPrice(offer)} · {hoursLabel(offer.hours, true)}
+            </button>
+          {onBuild ? (
+            <button type="button" onClick={onBuild} className="inline-flex min-h-11 items-center justify-center text-[14px] font-medium text-ink-2 underline decoration-rule-strong underline-offset-4 hover:text-ink" data-cf-cta="my_activity_builder">
+              Or build your workstation
+            </button>
           ) : null}
+          </div>
         </div>
-        <p className="mt-3 font-display text-3xl leading-tight font-bold text-ink">
-          {introPrice(offer)} <span className="text-blue">→</span>{" "}
-          {hoursLabel(offer.hours)}
-          {offer.gpuName ? <span className="text-ink-2"> of {offer.gpuName}</span> : null}
-        </p>
-        {wallet.intro_offer_bonus_percent_now ? (
-          <p className="mt-2 text-[15px] leading-6 font-medium text-ink">
-            {wallet.intro_offer_bonus_percent_now}% extra credit on your first top-up
-            {wallet.intro_offer_bonus_cap_now
-              ? `, up to ${cur === "USD" ? formatMoney(wallet.intro_offer_bonus_cap_now, "USD") : rupees(wallet.intro_offer_bonus_cap_now)}`
-              : ""}
-            .
-          </p>
-        ) : null}
-        <p className="mt-2 text-sm leading-6 text-ink-2">
-          {needsPayment
-            ? "Your account is ready, and your first top-up unlocks sessions. It\u2019s "
-            : "Your first top-up is "}
-          one per customer and billed per minute of streaming.{" "}
-          {cur === "USD"
-            ? "Pay by card in US dollars, with no GST."
-            : "Pay by card, UPI or netbanking; international cards work too."}
-        </p>
-        <button
-          type="button"
-          onClick={() => onAdd(offer.price, "intro_offer")}
-          className="cf-btn-primary mt-5 w-full sm:w-auto"
-        >
-          Add {introPrice(offer)} · {hoursLabel(offer.hours, true)}
-        </button>
       </section>
     );
   }
@@ -204,196 +207,133 @@ function StartCard({
   const min = wallet.min_topup_rupees_now ?? (cur === "USD" ? null : fallbackMin);
   const fmt = (v: number) => (cur === "USD" ? formatMoney(v, "USD") : rupees(v));
   return (
-    <section className="cf-glass border-l-2! border-l-blue! p-5 sm:p-6">
+    <section className="cf-glass p-5 sm:p-6" data-cf-section="first_topup">
       <SignupSteps current={3} gpuFlowOnly className="mb-5" />
-      <h2 className="cf-eyebrow">Ready when you are</h2>
-      <p className="mt-3 font-display text-2xl leading-tight font-bold text-ink">
-        {min ? `Add ${fmt(min)} to start.` : "Add funds to start."}
-      </p>
-      <p className="mt-2 text-sm leading-6 text-ink-2">
-        Your account is set up. Sessions start once your wallet has its first top-up, and
-        they&rsquo;re billed per minute of streaming.
-      </p>
-      <button
-        type="button"
-        onClick={() => onAdd(min, "first_topup")}
-        className="cf-btn-primary mt-5 w-full sm:w-auto"
-      >
-        {min ? `Add ${fmt(min)}` : "Add funds"}
-      </button>
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <p className="font-display text-2xl leading-tight font-bold text-ink">
+            {min ? `Add ${fmt(min)} to start.` : "Add funds to start."}
+          </p>
+          <p className="mt-1 text-sm leading-6 text-ink-2">Sessions start after your first top-up, billed per minute. {pay}</p>
+        </div>
+        <div className="flex shrink-0 flex-col items-stretch gap-1 sm:items-end">
+        <button
+            type="button"
+            onClick={() => onAdd(min, "first_topup")}
+            className="cf-btn-primary w-full shrink-0 sm:w-auto"
+            data-cf-cta="my_activity_first_topup"
+          >
+            {min ? `Add ${fmt(min)}` : "Add funds"}
+          </button>
+        {onBuild ? (
+          <button type="button" onClick={onBuild} className="inline-flex min-h-11 items-center justify-center text-[14px] font-medium text-ink-2 underline decoration-rule-strong underline-offset-4 hover:text-ink" data-cf-cta="my_activity_builder">
+            Or build your workstation
+          </button>
+        ) : null}
+        </div>
+      </div>
     </section>
   );
 }
 
-/** Disk usage. The free-minutes half of this panel went with the trial. */
-function UsageCards({ wallet }: { wallet: WalletData | null }) {
+/**
+ * Your files on N: (1 Dec 2026 rework): how full the drive is, how long the
+ * files are kept (the API's own sentence, files_kept_text), any storage bill,
+ * and where to save. Replaces the separate Storage card, the "Your files"
+ * tile and the "Where your work is saved" panel, which said the same three
+ * times.
+ */
+function FilesCard({ wallet }: { wallet: WalletData | null }) {
   if (!wallet) return null;
   // Storage is billed in the account's currency (wallet_currency).
   const sym = parseCurrency(wallet.wallet_currency) === "USD" ? "$" : "₹";
   const quotaGb =
     wallet.storage_quota_gb ||
     (wallet.storage_quota_bytes ? Math.round(wallet.storage_quota_bytes / 1024 ** 3) : 0);
-  // What is included without a top-up. Trial storage is retired, so a missing
-  // figure is 0 — not the old "20" — and the bar then shows one zone.
-  const freeTier = wallet.storage_free_tier_gb ?? 0;
   const capGb = wallet.storage_paid_cap_gb || quotaGb || 0;
-  // Fraction of the CAP, not of the current quota, so the fill sits in the
-  // same place on the bar whether or not the paid tier is unlocked.
-  const usedFrac = capGb > 0 ? Math.min(1, (wallet.storage_used_bytes ?? 0) / (capGb * 1024 ** 3)) : 0;
-  const freeFrac = capGb > 0 ? Math.min(1, freeTier / capGb) : 0;
+  const used = wallet.storage_used_bytes ?? 0;
+  const frac = quotaGb > 0 ? Math.min(1, used / (quotaGb * 1024 ** 3)) : 0;
+  const kept =
+    wallet.files_kept_text ||
+    "Kept until 30 days after your last top-up (10 days after a package ends). Any top-up extends it.";
 
   return (
-    <div className="mt-4 grid grid-cols-1 gap-4">
-      {/* USAGE is the headline. The previous version made "20 GB free" the big
-          number and pushed actual usage into small text above the panel, so a
-          full-width allocation bar read as a full disk. Now the number answers
-          "how much have I used", and the bar is a real meter: tinted ZONES
-          behind showing the allowance split, a solid FILL in front showing
-          consumption, and a tick where the free tier ends. */}
-      <div className="cf-glass p-5 sm:p-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <h2 className="cf-eyebrow">
-            Storage
-          </h2>
-          {wallet.storage_allowance_gb ? (
-            <span className="font-mono text-[11px] whitespace-nowrap text-ink-2">
-              {wallet.storage_allowance_gb} GB included
+    <section id="where-work-is-saved" className="cf-glass scroll-mt-24 p-5 sm:p-6" aria-labelledby="files-heading" data-cf-section="files">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <h2 id="files-heading" className="font-heading text-[22px] leading-7 font-medium text-ink">Your files</h2>
+        <span className="text-[13px] text-ink-3">
+          <span className="font-mono font-semibold text-ink">N:</span> Coreframe Datalake
+        </span>
+      </div>
+
+      <div className="mt-4 flex items-end gap-2">
+        <span className="font-display text-3xl leading-none font-bold tabular-nums text-ink">{formatBytes(used)}</span>
+        {quotaGb ? <span className="pb-0.5 text-sm text-ink-2">of {quotaGb} GB</span> : null}
+      </div>
+      {quotaGb ? (
+        <div className="mt-3 h-2 overflow-hidden rounded-full bg-ink/10" aria-hidden="true">
+          <div
+            className={`h-full rounded-full ${frac > 0.9 ? "bg-destructive" : "bg-blue"}`}
+            style={{ width: `${used > 0 ? Math.max(1.5, frac * 100) : 0}%` }}
+          />
+        </div>
+      ) : null}
+      <p className="mt-3 text-[14px] leading-6 text-ink">{kept}</p>
+      {!wallet.storage_paid_unlocked && capGb > 0 && wallet.paid_access === false ? (
+        <p className="text-[13px] leading-5 text-ink-3">{capGb} GB unlocks with your first top-up.</p>
+      ) : null}
+
+      {/* The standing daily charge, shown before it has taken anything. */}
+      {(wallet.storage_daily_charge_rupees ?? 0) > 0 && (
+        <div className="cf-glass-inset mt-4 border-l-2! border-l-blue! px-4 py-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <span className="text-sm text-ink">
+              <b>{sym}{(wallet.storage_daily_charge_rupees ?? 0).toFixed(2)} a day</b> for the{" "}
+              {(wallet.storage_billable_gb ?? 0).toFixed(1)} GB above your {wallet.storage_allowance_gb ?? 50} GB
             </span>
-          ) : null}
-        </div>
-
-        <div className="mt-4 flex items-end gap-2">
-          <span className="font-display text-4xl leading-none font-bold tabular-nums text-ink">
-            {formatBytes(wallet.storage_used_bytes ?? 0)}
-          </span>
-          <span className="pb-0.5 text-sm font-medium whitespace-nowrap text-ink-2">used of {quotaGb} GB</span>
-        </div>
-
-        {/* THE STANDING DAILY CHARGE, ON SCREEN BEFORE IT HAS TAKEN ANYTHING.
-            A customer who tops up for GPU time and finds out months later that
-            storage drank it is a customer lost for the price of a line of text.
-            Shown whenever there is a charge, and not shown at all when there
-            is nothing to say. */}
-        {(wallet.storage_daily_charge_rupees ?? 0) > 0 && (
-          <div className="cf-glass-inset mt-4 border-l-2! border-l-blue! px-4 py-3">
-            <p className="mb-2 font-mono text-[11.5px] leading-none font-medium tracking-[0.2em] uppercase text-ink-2">Storage billing</p>
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-              <span className="text-sm text-ink">
-                <b>{sym}{(wallet.storage_daily_charge_rupees ?? 0).toFixed(2)} a day</b> for the{" "}
-                {(wallet.storage_billable_gb ?? 0).toFixed(1)} GB above your{" "}
-                {wallet.storage_allowance_gb ?? 50} GB
-              </span>
-              <span className="font-mono text-xs whitespace-nowrap tabular-nums text-ink-2">
-                {sym}{(wallet.storage_month_to_date_rupees ?? 0).toFixed(2)} this month
-              </span>
-            </div>
-            <p className="mt-2 text-xs leading-5 text-ink-2">
-              {wallet.storage_rate_rupees_per_tb_month != null
-                ? `Taken from your wallet each morning at ${sym}${wallet.storage_rate_rupees_per_tb_month}/TB/month.`
-                : "Taken from your wallet each morning at the published storage rate."}{" "}
-              Delete what you
-              don&rsquo;t need and the charge stops the same day. There&rsquo;s nothing to cancel.
-            </p>
-          </div>
-        )}
-
-        {/* An open storage bill. Says what is true and what is NOT true, because
-            the natural fear on seeing this is that files are already gone. */}
-        {wallet.storage_dunning_stage && wallet.storage_dunning_stage !== "current" && (
-          <div className="cf-glass-inset mt-3 border-l-2! border-l-blue! px-4 py-3">
-            <p className="mb-2 font-mono text-[11.5px] leading-none font-medium tracking-[0.2em] uppercase text-ink-2">Payment failed</p>
-            <p className="text-sm font-semibold text-ink">
-              A storage charge could not be taken.
-            </p>
-            <p className="mt-1 text-xs leading-5 text-ink-2">
-              {wallet.storage_dunning_stage === "read_only"
-                ? "Your storage is read-only for now. Every file is still there and still downloadable."
-                : wallet.storage_dunning_stage === "sessions_blocked"
-                ? "New GPU sessions are paused until this clears. Your files are untouched and still downloadable."
-                : "Nothing has been deleted. Add funds and it clears on the next daily charge."}{" "}
-              Your first {wallet.storage_allowance_gb ?? 50} GB is never affected.
-            </p>
-          </div>
-        )}
-
-        <div className="relative mt-4 h-3.5 w-full overflow-hidden rounded-full bg-ink/10">
-          {/* Zones: what the allowance is made of. Faint - this is the track. */}
-          <div className="absolute inset-0 flex">
-            <div className="h-full bg-blue/20" style={{ width: `${freeFrac * 100}%` }} />
-            <div
-              className={`h-full ${wallet.storage_paid_unlocked ? "bg-blue/20" : "bg-transparent"}`}
-              style={{ width: `${(1 - freeFrac) * 100}%` }}
-            />
-          </div>
-          {/* Where the included tier ends, when there is one. */}
-          {freeFrac > 0 && freeFrac < 1 && (
-            <div
-              className="absolute top-0 h-full w-px bg-ink/25"
-              style={{ left: `${freeFrac * 100}%` }}
-            />
-          )}
-          {/* Consumption. A minimum sliver so "a little" never looks like none. */}
-          {usedFrac > 0 && (
-            <div
-              className={`absolute left-0 top-0 h-full rounded-full ${
-                usedFrac > 0.9 ? "bg-destructive" : usedFrac > 0.75 ? "bg-blue-ink" : "bg-blue"
-              }`}
-              style={{ width: `${Math.max(1.5, usedFrac * 100)}%` }}
-            />
-          )}
-        </div>
-
-        {/* Scale, so the tick means something without hovering. */}
-        <div className="mt-1 flex font-mono text-[10px] tabular-nums text-ink-3">
-          <span style={{ width: `${freeFrac * 100}%` }}>0</span>
-          <span className="flex-1">{freeFrac > 0 && freeFrac < 1 ? `${freeTier} GB` : ""}</span>
-          <span>{capGb} GB</span>
-        </div>
-
-        <div className="mt-4 space-y-1.5 text-xs">
-          {freeTier > 0 && (
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 shrink-0 rounded-full bg-blue" />
-              <span className="text-ink-2">
-                <b className="text-ink">{freeTier} GB included</b> · not billed
-              </span>
-            </div>
-          )}
-          <div className="flex items-center gap-2">
-            <span
-              className={`h-2 w-2 shrink-0 rounded-full ${
-                wallet.storage_paid_unlocked ? "bg-blue" : "bg-ink/15"
-              }`}
-            />
-            <span className={wallet.storage_paid_unlocked ? "text-ink-2" : "text-ink-2"}>
-              {wallet.storage_paid_unlocked ? (
-                <>
-                  <b className="text-blue">{freeTier > 0 ? "+" : ""}{capGb - freeTier} GB unlocked</b> by your
-                  top-up. The space stays yours whatever your balance does
-                </>
-              ) : (
-                <>
-                  <b className="text-ink-2">{freeTier > 0 ? "+" : ""}{capGb - freeTier} GB</b> unlocks with your
-                  first top-up, and stays unlocked
-                </>
-              )}
+            <span className="font-mono text-xs whitespace-nowrap tabular-nums text-ink-2">
+              {sym}{(wallet.storage_month_to_date_rupees ?? 0).toFixed(2)} this month
             </span>
           </div>
-        </div>
-
-        <div className="cf-glass-inset mt-3 flex items-start gap-2 px-3 py-2.5">
-          <span className="mt-0.5 text-sm text-blue" aria-hidden="true">↻</span>
-          <p className="text-xs leading-5 text-ink-2">
-            <b className="text-ink">Your files stay put.</b> Everything on your drive is
-            kept until 30 days after your last top-up (on a package, 10 days after it ends).
-            Any top-up extends it, and we email you 7 days and 1 day before.
+          <p className="mt-1 text-xs leading-5 text-ink-2">
+            From your wallet each morning{wallet.storage_rate_rupees_per_tb_month != null ? ` at ${sym}${wallet.storage_rate_rupees_per_tb_month}/TB/month` : ""}.
+            Delete what you don&rsquo;t need and it stops the same day.
           </p>
         </div>
-        <p className="mt-2 text-xs text-ink-3">
-          The workstation itself is wiped after every session. Only this drive persists.
-        </p>
-      </div>
-    </div>
+      )}
+
+      {/* An open storage bill: says what is true, and that nothing is gone. */}
+      {wallet.storage_dunning_stage && wallet.storage_dunning_stage !== "current" && (
+        <div className="cf-glass-inset mt-3 border-l-2! border-l-destructive! px-4 py-3">
+          <p className="text-sm font-semibold text-ink">A storage charge could not be taken.</p>
+          <p className="mt-1 text-xs leading-5 text-ink-2">
+            {wallet.storage_dunning_stage === "read_only"
+              ? "Your storage is read-only for now. Every file is still there and downloadable."
+              : wallet.storage_dunning_stage === "sessions_blocked"
+              ? "New GPU sessions are paused until this clears. Your files are untouched."
+              : "Nothing has been deleted. Add funds and it clears on the next daily charge."}{" "}
+            Your first {wallet.storage_allowance_gb ?? 50} GB is never affected.
+          </p>
+        </div>
+      )}
+
+      {/* Where to save, as three short pointers. */}
+      <ul className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-3">
+        {[
+          { k: "Kept", c: "text-[#1f6f66]", t: <>Everything under <span className="font-mono text-ink">N:\</span>, every session.</> },
+          { k: "Erased", c: "text-destructive", t: <>Desktop, Downloads and <span className="font-mono text-ink">C:\</span>, unless you have My disk.</> },
+          { k: "Tip", c: "text-blue", t: <>Keep the whole project folder on N:, textures included.</> },
+        ].map((x) => (
+          <li key={x.k} className="cf-glass-inset px-4 py-3">
+            <p className={`text-[12px] font-semibold tracking-[0.08em] uppercase ${x.c}`}>{x.k}</p>
+            <p className="mt-1 text-[13.5px] leading-5 text-ink-2">{x.t}</p>
+          </li>
+        ))}
+      </ul>
+      <a href="/how-to-use#saving-your-work" className="mt-3 inline-flex min-h-11 items-center text-[14px] font-medium text-blue underline-offset-4 hover:underline">
+        Saving your work: the guide
+      </a>
+    </section>
   );
 }
 
@@ -405,6 +345,8 @@ function formatRupees(x: number, currency: Currency = "INR"): string {
     maximumFractionDigits: whole ? 0 : 2,
   })}`;
 }
+
+type TopUpNext = { label: string; text?: string; href?: string; onClick?: () => void };
 
 interface UserInfo {
   full_name: string;
@@ -495,14 +437,11 @@ async function openInvoice(invoiceId: number) {
 
 export default function MyActivityPage() {
   const [mounted, setMounted] = useState(false);
-  // Disk tip only for customers without a disk yet (owner, 19 Nov 2026); null = not known yet.
-  const [hasDisk, setHasDisk] = useState<boolean | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<UserInfo | null>(null);
   const [wallet, setWallet] = useState<WalletData | null>(null);
   // The account's currency (wallet_currency); every wallet amount is in it.
   const cur: Currency = parseCurrency(wallet?.wallet_currency) ?? "INR";
-  const sym = cur === "USD" ? "$" : "₹";
   // A member's balance is the organisation's wallet, in its currency.
   const balSym = (parseCurrency(wallet?.billing_currency) ?? cur) === "USD" ? "$" : "₹";
   const [sessions, setSessions] = useState<SessionRow[]>([]);
@@ -534,6 +473,9 @@ export default function MyActivityPage() {
   // chosen in the builder (here, or before sign-up), "any" for the builder's
   // "add any amount"; null is the full Add funds dialog with its preset cards.
   const [topUpMode, setTopUpMode] = useState<"fixed" | "any" | null>(null);
+  // What the dialog offers after a payment instead of moving on to /download:
+  // the next step here (a pass, a My disk set-up).
+  const [topUpNext, setTopUpNext] = useState<TopUpNext | null>(null);
   // Build your workstation (offer ladder, 1 Dec 2026): the panel is open, and
   // the disk size chosen in it for the payment now in the dialog; once that
   // payment is credited, `diskNext` points the customer to the My disk card.
@@ -637,7 +579,13 @@ export default function MyActivityPage() {
     };
   }, [refresh]);
 
-  function openTopUp(amount: number | null, source: "intro_offer" | "first_topup" | "add_funds", mode: "fixed" | "any" | null = null) {
+  function openTopUp(
+    amount: number | null,
+    source: "intro_offer" | "first_topup" | "add_funds",
+    mode: "fixed" | "any" | null = null,
+    next: TopUpNext | null = null,
+  ) {
+    setTopUpNext(next);
     setTopUpMode(mode);
     setTopUpPreset(amount);
     setTopUpOpen(true);
@@ -650,6 +598,23 @@ export default function MyActivityPage() {
         location: source === "intro_offer" ? "my_activity_intro_offer" : "my_activity_first_topup",
       });
     }
+  }
+
+  function closeTopUp() {
+    setTopUpOpen(false);
+    setTopUpPreset(null);
+    setTopUpMode(null);
+    setTopUpNext(null);
+    builderDisk.current = null;
+    // Clear the deep link so a refresh does not reopen the dialog.
+    if (
+      typeof window !== "undefined" &&
+      (window.location.hash === "#add-funds" || window.location.search.includes("topup="))
+    ) {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+    // Whatever happened in the dialog, the page re-reads the wallet.
+    void refresh();
   }
 
   useEffect(() => {
@@ -820,313 +785,28 @@ export default function MyActivityPage() {
   // How to start: the intro offer, or "add funds to start" when the account
   // has no paid access yet. Retail only — an org's wallet is the org admin's
   // to fund.
-  const retail = user?.customer_type !== "b2b" && user?.role !== "org_admin";
+  const toggleBuilder = () => {
+    const open = !builderOpen;
+    setBuilderOpen(open);
+    if (open) {
+      trackEvent("builder_open", { location: "my_activity" });
+      setTimeout(() => document.getElementById("build")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+    }
+  };  const retail = user?.customer_type !== "b2b" && user?.role !== "org_admin";
+  const orgAdmin = user?.role === "org_admin";
   const unpaidRetail = retail && wallet?.paid_access === false;
   const startCard = retail ? (
-    <StartCard wallet={wallet} offer={introOffer} fallbackMin={minFirstTopup(card)} onAdd={openTopUp} />
+    <StartCard
+      wallet={wallet}
+      offer={introOffer}
+      fallbackMin={minFirstTopup(card)}
+      onAdd={openTopUp}
+      onBuild={wallet?.paid_access === false ? () => { if (!builderOpen) toggleBuilder(); } : undefined}
+    />
   ) : null;
-
-  return (
-    <main className="relative min-h-screen text-ink">
-      <div className="cf-aurora" />
-      <div className="mx-auto max-w-5xl space-y-8 px-4 py-12 sm:px-6 sm:py-16">
-
-        {/* Header */}
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0">
-            <p className="cf-eyebrow mb-2">
-              Account
-            </p>
-            <h1 className="cf-section-title">
-              My activity.
-              {user?.full_name && (
-                <span className="font-normal break-words text-ink-3"> · {user.full_name}</span>
-              )}
-            </h1>
-          </div>
-        </div>
-
-        {/* Unpaid account (owner, 27 Nov 2026): the top-up card comes first,
-            so step 3 of sign-up sits above step 4 (Download). Once paid it
-            drops back below the Download row. */}
-        {unpaidRetail && startCard}
-
-        {/* Dashboard (owner, 23 Nov 2026): tiles first. Row 1 is how to start
-            (Download Connect, the page's ONE yellow highlight: permanent, because a
-            customer on a new machine needs the installer again) and how it will
-            feel from here (the connection check). */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-5">
-          <section className="cf-glass flex flex-col p-5 sm:p-6 md:col-span-3">
-            <h2 className="cf-eyebrow">Start working</h2>
-            <p className="mt-3 font-display text-xl leading-7 font-semibold text-balance text-ink">
-              Your GPU workstation opens in the Coreframe Connect app.
-            </p>
-            <p className="mt-2 text-sm leading-6 text-ink-2">
-              Install it once on each computer you work from, sign in with this account, and launch.
-              Already installed? Open Connect from your Start menu.
-            </p>
-            <TutorialThumb className="mt-4" />
-            <div className="mt-auto flex flex-wrap items-center gap-3 pt-5">
-              <Link href="/download" className="cf-btn-dl w-full gap-2 px-6 sm:w-auto">
-                <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true">
-                  <path d="M10 2a1 1 0 0 1 1 1v8.586l2.293-2.293a1 1 0 1 1 1.414 1.414l-4 4a1 1 0 0 1-1.414 0l-4-4a1 1 0 1 1 1.414-1.414L9 11.586V3a1 1 0 0 1 1-1Z" />
-                  <path d="M3 15a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1a1 1 0 0 1 1-1Z" />
-                </svg>
-                Download Coreframe Connect
-              </Link>
-              <a href="/how-to-use" className="inline-flex min-h-11 items-center text-sm text-blue underline-offset-2 hover:underline">How it works</a>
-            </div>
-          </section>
-          <ConnectionCheck
-            inIndia={(wallet?.country_code ?? "IN").toUpperCase() === "IN"}
-            className="md:col-span-2"
-          />
-        </div>
-
-
-        {!unpaidRetail && startCard}
-
-        {/* At a glance (owner, 23 Nov 2026): the session, the wallet, the month
-            and the files, as tiles. Detail cards follow below. */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <NowTile sessions={glance} currency={cur} />
-          {user?.role === "org_admin" ? (
-            <section className="cf-glass flex flex-col border-l-2! border-l-blue! p-5">
-              <h2 className="cf-eyebrow">Org wallet</h2>
-              <p className="mt-3 font-display text-2xl leading-none font-bold tabular-nums text-blue">
-                {balSym}{wallet ? wallet.wallet_balance_rupees.toFixed(2) : "0.00"}
-              </p>
-              <p className="mt-2 text-xs text-ink-2">Shared across your organisation</p>
-              <a href="/org-admin" className="cf-btn-secondary mt-auto w-full">Org portal</a>
-            </section>
-          ) : user?.customer_type !== "b2b" ? (
-            <section className="cf-glass flex flex-col border-l-2! border-l-blue! p-5">
-              <h2 className="cf-eyebrow">
-                Wallet
-              </h2>
-              <p className="mt-3 font-display text-2xl leading-none font-bold tabular-nums text-blue">
-                {wallet
-                  ? cur === "USD"
-                    ? formatMoney(wallet.wallet_total_rupees ?? wallet.wallet_balance_rupees, "USD")
-                    : `₹${(wallet.wallet_total_rupees ?? wallet.wallet_balance_rupees).toLocaleString("en-IN", {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      })}`
-                  : `${sym}0.00`}
-              </p>
-              {/* ONE WALLET (13 Oct 2026): the same money pays for all three
-                  services. The intro bonus is the one part that is GPU-only,
-                  so it gets its own line rather than a footnote. */}
-              <p className="mt-1 text-xs text-ink-2">
-                Pays for GPU workstations.
-              </p>
-              {(wallet?.gpu_only_bonus_rupees ?? 0) > 0 && (
-                <p className="mt-2 text-xs tabular-nums text-ink-2">
-                  Includes a welcome bonus of {formatRupees(wallet!.gpu_only_bonus_rupees!, cur)} for GPU time
-                  {wallet!.gpu_only_bonus_expires_at
-                    ? `, until ${new Date(wallet!.gpu_only_bonus_expires_at).toLocaleDateString("en-IN", {
-                        day: "numeric", month: "short", year: "numeric",
-                      })}`
-                    : ""}
-                  .
-                </p>
-              )}
-              {(wallet?.studio_only_rupees ?? 0) > 0 && (
-                <p className="mt-2 text-xs tabular-nums text-ink-2">
-                  Includes Studio-only {formatRupees(wallet!.studio_only_rupees!, cur)} from the Studio starter
-                  {wallet!.studio_only_bonus_expires_at
-                    ? `; its bonus lasts until ${new Date(wallet!.studio_only_bonus_expires_at).toLocaleDateString("en-IN", {
-                        day: "numeric", month: "short", year: "numeric",
-                      })}`
-                    : ""}
-                  .
-                </p>
-              )}
-              {/*
-                "from ₹X/hr", because there is no single rate any more — it
-                depends which workstation you launch. This reads the cheapest
-                live rate for the customer's segment from the rate card.
-
-                It previously showed `hourly_rate_rupees_per_hour`, the
-                per-customer override, which defaults to 99 and is charged to
-                nobody. A customer seeing "₹99/hr" here and then a ₹399 line on
-                their invoice has every reason to dispute it.
-
-                No hardcoded fallback: an em-dash beats a wrong price.
-              */}
-              <p className="mt-1 text-xs text-ink-2">
-                {wallet?.gpu_rate_from_rupees != null
-                  ? cur === "USD"
-                    ? `GPU time from ${formatMoney(wallet.gpu_rate_from_rupees, "USD")}/hr · no GST`
-                    : `GPU time from ₹${Math.round(wallet.gpu_rate_from_rupees)}/hr · GST included`
-                  : "Rates unavailable right now"}
-              </p>
-              {/* Minutes granted before the trial was retired (10 Oct 2026)
-                  are still the customer's; say so while any remain. */}
-              {(wallet?.trial_minutes_remaining ?? 0) > 0 && (
-                <p className="mt-2 text-xs tabular-nums text-ink-2">
-                  Plus {wallet!.trial_minutes_remaining} earlier-granted GPU minutes
-                  {wallet!.trial_expires_at ? `, until ${formatDate(wallet!.trial_expires_at)}` : ""}
-                </p>
-              )}
-              {wallet?.next_expiry && (
-                <p className="mt-2 text-xs tabular-nums text-ink-2">
-                  {cur === "USD"
-                    ? formatMoney(wallet.next_expiry.amount_rupees, "USD")
-                    : `₹${Math.round(wallet.next_expiry.amount_rupees).toLocaleString("en-IN")}`} expires on{" "}
-                  {new Date(wallet.next_expiry.expires_at).toLocaleDateString("en-IN", {
-                    day: "numeric", month: "short", year: "numeric",
-                  })}
-                </p>
-              )}
-              <div className="mt-auto pt-4">
-                <button
-                  type="button"
-                  onClick={() => openTopUp(null, "add_funds")}
-                  className="cf-btn-primary w-full"
-                >
-                  Add funds
-                </button>
-              </div>
-            </section>
-          ) : (
-            <section className="cf-glass flex flex-col p-5">
-              <h2 className="cf-eyebrow">Wallet</h2>
-              <p className="mt-3 font-display text-2xl leading-none font-bold tabular-nums text-blue">
-                {balSym}{wallet ? wallet.wallet_balance_rupees.toFixed(2) : "0.00"}
-              </p>
-              <p className="mt-2 text-xs text-ink-2">Managed by your org admin</p>
-            </section>
-          )}
-          <MonthTile sessions={glance} currency={cur} />
-          <FilesTile
-            usedBytes={wallet?.storage_used_bytes ?? 0}
-            quotaGb={wallet ? (wallet.storage_quota_gb || (wallet.storage_quota_bytes ? Math.round(wallet.storage_quota_bytes / 1024 ** 3) : null)) : null}
-          />
-        </div>
-
-        <RecentSessions sessions={glance} currency={cur} />
-
-        {/* Wallet section — layout depends on role */}
-        {user?.role === "org_admin" ? (
-          /* B2B Org admin: the balance is in the tiles; the portal link here */
-          <div className="grid grid-cols-1 gap-4">
-            <div className="cf-glass flex flex-col justify-between p-5 sm:p-6">
-              <div>
-                <h2 className="cf-eyebrow mb-2">
-                  Team and wallet
-                </h2>
-                <p className="text-sm leading-6 text-ink-2">
-                  Top up the org wallet, invite people and read usage in the org portal.
-                </p>
-              </div>
-              <a href="/org-admin" className="cf-btn-primary mt-6 w-full sm:w-auto">
-                Go to org portal
-              </a>
-            </div>
-          </div>
-        ) : user?.customer_type !== "b2b" ? (
-          /* `role === "r_customer"` — a role deleted in the roles refresh and
-             mapped to `member`. This condition was therefore false for every
-             user, so no B2C customer saw their wallet or recharge option here
-             at all. Keyed on customer_type now: retail is a SEGMENT, not a
-             capability, which is the whole reason the role was removed. */
-          /* B2C retail customer: balance + recharge coming soon */
-          <div className="grid grid-cols-1 gap-4">
-            <div id="add-funds" className="cf-glass flex flex-col justify-between p-5 sm:p-6">
-              <div>
-                <h2 className="cf-eyebrow mb-2">
-                  Add funds
-                </h2>
-                {/* This card used to say "online recharge is coming soon" and
-                    offer a mailto link. Nothing was gating it — the web wallet
-                    had simply never been wired to the payment endpoints the API
-                    and the Connect client already had. The dialog asks the
-                    server whether recharge is configured and falls back to the
-                    contact route only if it says no. */}
-                {/* The bulk bonus, drawn (owner, 16 Oct 2026). Tiers from the
-                    wallet status, in the account's currency; a tile opens the
-                    dialog with that amount. */}
-                {(wallet?.bulk_topup_tiers?.length ?? 0) > 0 && (
-                  <>
-                    <p className="mb-3 font-display text-xl leading-7 font-semibold text-ink">
-                      Top up more, get more.
-                    </p>
-                    <BonusLadder
-                      tiers={wallet!.bulk_topup_tiers!}
-                      currency={cur}
-                      onPick={(v) => openTopUp(v, "add_funds")}
-                    />
-                    <p className="mt-3 text-xs leading-5 text-ink-2">
-                      Bonus credit on top of what you pay, for GPU time
-                      {wallet?.intro_offer_available ? ", from your second top-up" : ""}.
-                    </p>
-                  </>
-                )}
-                <p className={`text-sm leading-6 text-ink-2 ${(wallet?.bulk_topup_tiers?.length ?? 0) > 0 ? "mt-2" : ""}`}>
-                  {cur === "USD"
-                    ? "Top up by card, in US dollars. No GST (export of services); an invoice is issued automatically."
-                    : "Top up by card, UPI or netbanking. A GST invoice is issued automatically."}
-                </p>
-              </div>
-              <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                <button
-                  type="button"
-                  onClick={() => openTopUp(null, "add_funds")}
-                  className="cf-btn-primary w-full sm:w-auto"
-                >
-                  Add funds
-                </button>
-                <button
-                  type="button"
-                  aria-expanded={builderOpen}
-                  aria-controls="build"
-                  onClick={() => {
-                    const open = !builderOpen;
-                    setBuilderOpen(open);
-                    if (open) {
-                      trackEvent("builder_open", { location: "my_activity" });
-                      setTimeout(() => document.getElementById("build")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
-                    }
-                  }}
-                  className="cf-btn-secondary w-full sm:w-auto"
-                >
-                  {builderOpen ? "Hide the builder" : "Build your workstation"}
-                </button>
-              </div>
-            </div>
-            {builderOpen ? (
-              <section id="build" className="cf-glass scroll-mt-20 p-5 sm:p-6" aria-label="Build your workstation">
-                <BuildWorkstationPanel
-                  card={card}
-                  currency={cur}
-                  wallet={wallet}
-                  introOffer={introOffer}
-                  onPay={(r) => {
-                    builderDisk.current = r.diskGb;
-                    openTopUp(r.amount > 0 ? r.amount : null, "add_funds", r.amount > 0 ? "fixed" : "any");
-                  }}
-                  layout={{ reel: { where: "my_activity_builder" } }}
-                />
-              </section>
-            ) : null}
-            {diskNext ? (
-              <div className="cf-glass-inset flex flex-wrap items-center justify-between gap-3 border-l-2! border-l-blue! px-4 py-3">
-                <p className="text-sm leading-6 text-ink">
-                  Paid. Next, set up your {diskNext} GB My disk in the card below; its first month comes from your wallet.
-                </p>
-                <a href="#my-disk" className="cf-btn-primary">Set up My disk</a>
-              </div>
-            ) : null}
-          </div>
-        ) : (
-          /* B2B engineer: the balance is in the tiles (managed by the org admin) */
-          null
-        )}
-
-        {/* Teams v2 (20 Oct 2026): "Your team" for a member, "Connect with my
-            team" for anyone in no team, and invites with Accept / Decline.
-            Joining or leaving changes which wallet pays, so it refreshes. */}
+  // Teams v2 (20 Oct 2026). Joining or leaving a team changes which wallet
+  // pays, so it refreshes.
+  const teamCard = (
         <MyTeamCard
           onTeamChanged={(t) => {
             // The cached account says which wallet layout to show; a team
@@ -1139,33 +819,207 @@ export default function MyActivityPage() {
             void refresh();
           }}
         />
+  );
+  const longDate = (iso: string) =>
+    new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  const balance = wallet
+    ? retail
+      ? wallet.wallet_total_rupees ?? wallet.wallet_balance_rupees
+      : wallet.wallet_balance_rupees
+    : 0;
+  const balanceText =
+    balSym === "$"
+      ? formatMoney(balance, "USD")
+      : `₹${balance.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  // Offer ladder (1 Dec 2026): the open second-top-up offer, in this account's currency.
+  const second =
+    retail && !wallet?.intro_offer_available && wallet?.second_topup_offer?.percent &&
+    (!wallet.second_topup_offer.currency || parseCurrency(wallet.second_topup_offer.currency) === cur)
+      ? wallet.second_topup_offer
+      : null;
+  const tiers = retail && !wallet?.intro_offer_available && !unpaidRetail ? wallet?.bulk_topup_tiers ?? [] : [];
 
-        {/* Disk. Rendered for every segment: a B2B engineer on the org's
-            pooled wallet still has their own storage. */}
-        <UsageCards wallet={wallet} />
 
-        {/* Persistent disk on the RTX 5080 (owner, 18 Nov 2026): set up in
-            the Connect app (Disk in the menu). With the storage cards, since
-            "Where your work is saved" says C: and installed apps are erased. */}
-        {hasDisk === false && <PersistentDiskTip className="cf-glass p-5 sm:p-6" />}
+  return (
+    <main className="relative min-h-screen text-ink">
+      <div className="cf-aurora" />
+      <div className="mx-auto max-w-5xl space-y-5 px-4 py-10 sm:space-y-6 sm:px-6 sm:py-14">
 
-        {/* Persistent workstation (22 Oct 2026): the customer's own Windows disk on
-            the per-session workstations. Paid from the wallet, so a change here
-            re-reads the balance and the ledger. Renders nothing while the API has
-            the feature switched off. */}
+        {/* Header */}
+        <header className="min-w-0">
+          <p className="text-[13px] font-semibold tracking-[0.1em] text-ink-2 uppercase">My activity</p>
+          <h1 className="mt-1 font-heading text-[clamp(28px,3.6vw,40px)] leading-[1.15] font-medium tracking-[-0.015em] break-words text-ink">
+            {user?.full_name ? `Hi, ${user.full_name.split(" ")[0]}.` : "Your account."}
+          </h1>
+        </header>
+
+        {/* Unpaid account (owner, 27 Nov 2026): the top-up card comes first,
+            so step 3 of sign-up sits above step 4 (Download). */}
+        {unpaidRetail && startCard}
+
+        {/* 1. The wallet and the three things to do with it, then Connect. */}
+        <div className={`grid grid-cols-1 gap-5 lg:gap-6 ${unpaidRetail ? "md:grid-cols-2" : "lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]"}`}>
+          {unpaidRetail ? null : (
+          <div className="flex min-w-0 flex-col gap-5 lg:gap-6">
+          <section id="add-funds" className="cf-glass scroll-mt-24 flex flex-1 flex-col p-5 sm:p-6" aria-labelledby="wallet-heading" data-cf-section="wallet">
+            <h2 id="wallet-heading" className="text-[13px] font-semibold tracking-[0.08em] text-ink-2 uppercase">
+              {orgAdmin ? "Organisation wallet" : retail ? "Wallet" : "Team wallet"}
+            </h2>
+            <p className="mt-2 font-display text-[clamp(36px,4.4vw,46px)] leading-none font-bold tracking-[-0.01em] tabular-nums text-ink">
+              {balanceText}
+            </p>
+            <ul className="mt-3 space-y-1 text-[13.5px] leading-5 tabular-nums text-ink-2">
+              {retail && (wallet?.gpu_only_bonus_rupees ?? 0) > 0 ? (
+                <li>
+                  Includes {formatRupees(wallet!.gpu_only_bonus_rupees!, cur)} bonus for GPU time
+                  {wallet!.gpu_only_bonus_expires_at ? `, until ${longDate(wallet!.gpu_only_bonus_expires_at)}` : ""}
+                </li>
+              ) : null}
+              {retail && (wallet?.studio_only_rupees ?? 0) > 0 ? (
+                <li>Includes {formatRupees(wallet!.studio_only_rupees!, cur)} Studio-only credit</li>
+              ) : null}
+              {(wallet?.trial_minutes_remaining ?? 0) > 0 ? (
+                <li>
+                  Plus {wallet!.trial_minutes_remaining} earlier-granted GPU minutes
+                  {wallet!.trial_expires_at ? `, until ${formatDate(wallet!.trial_expires_at)}` : ""}
+                </li>
+              ) : null}
+              {retail && wallet?.next_expiry ? (
+                <li>
+                  {formatRupees(wallet.next_expiry.amount_rupees, cur)} expires on {longDate(wallet.next_expiry.expires_at)}
+                </li>
+              ) : null}
+              {orgAdmin ? <li>Shared across your organisation</li> : null}
+              {!retail && !orgAdmin ? <li>Paid by your team · managed by your admin</li> : null}
+            </ul>
+
+            {second ? (
+              <p className="mt-4 flex items-start gap-2 rounded-[12px] border border-rule bg-paper px-3 py-2.5 text-[13.5px] leading-5 text-ink">
+                <span aria-hidden="true" className="mt-1.5 h-2 w-2 flex-none rounded-full bg-hl ring-2 ring-hl/40" />
+                <span>
+                  <b className="font-semibold">{second.percent}% extra</b> on your next top-up
+                  {second.cap ? `, up to ${formatRupees(second.cap, cur)}` : ""}
+                  {second.ends_at ? `, until ${longDate(second.ends_at)}` : ""}.
+                </span>
+              </p>
+            ) : null}
+
+            <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+              {retail ? (
+                <>
+                  <button type="button" onClick={() => openTopUp(null, "add_funds")} className="cf-btn-primary w-full sm:w-auto" data-cf-cta="my_activity_add_funds">
+                    Add funds
+                  </button>
+                  <button
+                    type="button"
+                    aria-expanded={builderOpen}
+                    aria-controls="build"
+                    onClick={toggleBuilder}
+                    className="cf-btn-secondary w-full sm:w-auto"
+                    data-cf-cta="my_activity_builder"
+                  >
+                    {builderOpen ? "Hide the builder" : "Build your workstation"}
+                  </button>
+                </>
+              ) : orgAdmin ? (
+                <a href="/org-admin" className="cf-btn-primary w-full sm:w-auto">Org portal</a>
+              ) : null}
+            </div>
+
+            {tiers.length > 0 ? (
+              <div className="mt-5 border-t border-rule pt-4">
+                <p className="mb-3 text-[14px] font-semibold text-ink">Top up more, get more</p>
+                <BonusLadder tiers={tiers} currency={cur} onPick={(v) => openTopUp(v, "add_funds")} />
+                <p className="mt-2 text-[12.5px] leading-5 text-ink-3">
+                  Extra credit for GPU time{second ? `; the larger of this and your ${second.percent}% applies` : ""}.
+                </p>
+              </div>
+            ) : null}
+            {retail ? (
+              <p className="mt-4 text-[12.5px] leading-5 text-ink-3">
+                {cur === "USD" ? "Card, in US dollars · no GST · invoice with every top-up" : "Card, UPI or netbanking · GST invoice with every top-up"}
+              </p>
+            ) : null}
+          </section>
+          {/* A team member: who pays sits right under the wallet it explains. */}
+          {retail ? null : teamCard}
+          </div>
+          )}
+
+          <div className={unpaidRetail ? "contents" : "flex min-w-0 flex-col gap-5 lg:gap-6"}>
+          <section className="cf-glass flex flex-col p-5 sm:p-6" aria-labelledby="launch-heading" data-cf-section="launch">
+            <h2 id="launch-heading" className="font-heading text-[22px] leading-7 font-medium text-ink">Launch in Connect</h2>
+            <p className="mt-2 text-[14.5px] leading-6 text-ink-2">
+              Your workstation opens in the Coreframe Connect app. Install it once, sign in, launch.
+            </p>
+            <TutorialThumb className="mt-4" />
+            <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-5">
+              <Link href="/download" className="cf-btn-dl w-full gap-2 px-6 sm:w-auto" data-cf-cta="my_activity_download">
+                <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true">
+                  <path d="M10 2a1 1 0 0 1 1 1v8.586l2.293-2.293a1 1 0 1 1 1.414 1.414l-4 4a1 1 0 0 1-1.414 0l-4-4a1 1 0 1 1 1.414-1.414L9 11.586V3a1 1 0 0 1 1-1Z" />
+                  <path d="M3 15a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1a1 1 0 0 1 1-1Z" />
+                </svg>
+                Download Coreframe Connect
+              </Link>
+              <a href="/how-to-use" className="inline-flex min-h-11 items-center text-sm font-medium text-blue underline-offset-4 hover:underline">How it works</a>
+            </div>
+          </section>
+          <ConnectionCheck inIndia={(wallet?.country_code ?? "IN").toUpperCase() === "IN"} className="flex-1" />
+          </div>
+        </div>
+
+        {builderOpen && retail ? (
+          <section id="build" className="cf-glass scroll-mt-20 p-5 sm:p-6" aria-label="Build your workstation">
+            <BuildWorkstationPanel
+              card={card}
+              currency={cur}
+              wallet={wallet}
+              introOffer={introOffer}
+              onPay={(r) => {
+                builderDisk.current = r.diskGb;
+                openTopUp(
+                  r.amount > 0 ? r.amount : null,
+                  "add_funds",
+                  r.amount > 0 ? "fixed" : "any",
+                  r.diskGb
+                    ? {
+                        label: "Set up My disk",
+                        text: `Next, set up your ${r.diskGb} GB My disk. Its first month comes from your wallet.`,
+                        onClick: () => {
+                          closeTopUp();
+                          setTimeout(() => document.getElementById("my-disk")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+                        },
+                      }
+                    : null,
+                );
+              }}
+              layout={{ reel: { where: "my_activity_builder" } }}
+            />
+          </section>
+        ) : null}
+        {diskNext ? (
+          <div className="cf-glass-inset flex flex-wrap items-center justify-between gap-3 border-l-2! border-l-blue! px-4 py-3">
+            <p className="text-sm leading-6 text-ink">
+              Paid. Next, set up your {diskNext} GB My disk below; its first month comes from your wallet.
+            </p>
+            <a href="#my-disk" className="cf-btn-primary">Set up My disk</a>
+          </div>
+        ) : null}
+
+        {!unpaidRetail && startCard}
+
+        {/* 2. My disk: the customer's own Windows. Paid from the wallet, so a
+            change here re-reads the balance and the ledger. Renders nothing
+            while the API has the feature switched off. */}
         <PersistentWorkstationCard
           onChanged={() => {
             setDiskNext(null);
             void refresh();
           }}
-          onHasDisk={setHasDisk}
         />
 
-        {/* Working disk allowance and day / week / month passes
-            (gpu-product-1110, items 1 and 5): each only while the API sends
-            its section. A pass is paid from the wallet, so buying one
-            re-reads the balance too. */}
-        <StorageAllowanceCard allowance={gpuExtras?.storage_allowance} />
+        {/* 3. Passes (RTX 5080, offer ladder): one GPU picker, three packs.
+            Paid from the wallet, so buying one re-reads the balance too. */}
         <PassesCard
           bookings={gpuExtras?.block_bookings}
           currency={gpuExtras?.currency}
@@ -1173,98 +1027,48 @@ export default function MyActivityPage() {
             void reloadGpuExtras();
             void refresh();
           }}
-          onTopUp={(amount) => openTopUp(amount, "add_funds", "fixed")}
+          onTopUp={(amount, resume) =>
+            openTopUp(amount, "add_funds", "fixed", {
+              label: "Buy the pass",
+              text: "Your wallet is topped up. Next, buy the pass.",
+              onClick: () => {
+                closeTopUp();
+                resume();
+              },
+            })
+          }
         />
 
-        {/* CFD jobs and Studio projects were listed here until 1 Dec 2026,
-            when CFD and Studio were retired from the website (owner). */}
-
-        {/* Saving your work. Above the wallet on purpose: a customer who
-            loses a project cares about nothing else on this page. Named the
-            drive explicitly after a customer ended a session unsure which
-            location survived — "your NAS drive" is not an instruction, "N:" is. */}
-        <section id="where-work-is-saved" className="cf-glass border-l-2! border-l-blue! p-5 sm:p-6 scroll-mt-24">
-          <div className="flex items-start gap-3">
-            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"
-                 className="mt-0.5 h-5 w-5 shrink-0 text-blue">
-              <path fillRule="evenodd" clipRule="evenodd" d="M10 1.5a1 1 0 0 1 .87.5l8 14A1 1 0 0 1 18 17.5H2a1 1 0 0 1-.87-1.5l8-14a1 1 0 0 1 .87-.5Zm0 5a.9.9 0 0 0-.9.98l.35 3.87a.55.55 0 0 0 1.1 0l.35-3.87A.9.9 0 0 0 10 6.5Zm0 7a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z" />
-            </svg>
-            <div className="min-w-0">
-              <h2 className="cf-section-title">Where your work is saved.</h2>
-              <p className="mt-2 text-[15px] leading-7 text-ink-2">
-                Inside a session, save everything to{" "}
-                <span className="rounded-cf border border-rule-strong bg-paper-2 px-1.5 py-0.5 font-mono text-sm font-semibold whitespace-nowrap text-ink">
-                  N:
-                </span>,
-                the drive labelled <span className="font-semibold text-ink">Coreframe Datalake</span>.
-                It&rsquo;s already mapped when the desktop appears, and it&rsquo;s the only
-                place that survives the session.
-              </p>
-
-              <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="cf-glass-inset p-4">
-                  <p className="font-mono text-[11.5px] leading-none font-medium tracking-[0.2em] uppercase text-blue">Kept</p>
-                  <p className="mt-2 text-sm leading-6 text-ink-2">
-                    Anything under <span className="font-mono text-ink">N:\</span>. It&rsquo;ll be
-                    waiting next session, and you can download it from here any time.
-                  </p>
-                </div>
-                <div className="cf-glass-inset p-4">
-                  <p className="font-mono text-[11.5px] leading-none font-medium tracking-[0.2em] uppercase text-destructive">Erased</p>
-                  <p className="mt-2 text-sm leading-6 text-ink-2">
-                    Desktop, Documents, Downloads, <span className="font-mono text-ink">C:\</span>,
-                    and anything you installed. Wiped when the session ends.
-                  </p>
-                </div>
-                <div className="cf-glass-inset p-4">
-                  <p className="font-mono text-[11.5px] leading-none font-medium tracking-[0.2em] uppercase text-blue">Linked assets</p>
-                  <p className="mt-2 text-sm leading-6 text-ink-2">
-                    Keep the whole project folder on N:, not just the scene file. D5, Twinmotion
-                    and 3ds Max break if textures move.
-                  </p>
-                </div>
-              </div>
-
-              <p className="mt-5 text-sm leading-6 text-ink-2">
-                Working from a local copy? Save to <span className="font-mono text-ink">N:</span> before
-                you finish, or use <span className="text-ink">Save As</span> and point it there at the
-                start so every later save lands in the right place.
-              </p>
-
-              <div className="mt-5 flex flex-wrap gap-3">
-                <a href="/how-to-use#saving-your-work" className="cf-btn-secondary w-full sm:w-auto">
-                  Read the full guide
-                </a>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Licence statement (gpu-product-1110, item 3): only while the API
-            sends it. Next to "Where your work is saved": both are about what
-            happens when a session ends. */}
+        {/* 4. Usage: the session now (or the last one), the month, the
+            connection; then the files on N:. */}
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:gap-6">
+          <NowTile sessions={glance} currency={cur} />
+          <MonthTile sessions={glance} currency={cur} />
+        </div>
+        <FilesCard wallet={wallet} />
+        <StorageAllowanceCard allowance={gpuExtras?.storage_allowance} />
         <LicenceCard licence={gpuExtras?.licence} />
 
+        {/* 5. Activity and invoices: ONE list (owner, 16 Oct 2026); see
+            activity-list.tsx. */}
         <div id="activity" className="scroll-mt-24">
-        {/* Activity: ONE list (owner, 16 Oct 2026). Wallet history, Recent
-            sessions and Payment history showed the same charges two or three
-            times, each in its own scrolling table. See activity-list.tsx. */}
-        <ActivityList
-          ledger={ledger}
-          sessions={sessions}
-          payments={payments}
-          pooled={ledgerPooled}
-          currency={cur}
-          moreOnServer={ledgerMore}
-          loadingMore={loadingMore}
-          onLoadMore={loadMoreLedger}
-          onOpenInvoice={openInvoice}
-        />
+          <ActivityList
+            ledger={ledger}
+            sessions={sessions}
+            payments={payments}
+            pooled={ledgerPooled}
+            currency={cur}
+            moreOnServer={ledgerMore}
+            loadingMore={loadingMore}
+            onLoadMore={loadMoreLedger}
+            onOpenInvoice={openInvoice}
+          />
         </div>
 
-        {/* Account (owner, 23 Nov 2026): the two account cards side by side
-            inside the page column, sized like the tiles above. */}
-        <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
+        {/* 6. Account: team (here for a retail account; a team member sees it
+            under the wallet, since it says who pays), mobile, sign-in security. */}
+        {retail ? teamCard : null}
+        <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-2 lg:gap-6">
           <MobileNumberCard />
           <SignInSecurity />
         </div>
@@ -1272,38 +1076,19 @@ export default function MyActivityPage() {
 
       <TopUpDialog
         open={topUpOpen}
-        onClose={() => {
-          setTopUpOpen(false);
-          setTopUpPreset(null);
-          setTopUpMode(null);
-          builderDisk.current = null;
-          // Clear the deep link so a refresh does not reopen the dialog.
-          if (
-            typeof window !== "undefined" &&
-            (window.location.hash === "#add-funds" || window.location.search.includes("topup="))
-          ) {
-            window.history.replaceState(null, "", window.location.pathname);
-          }
-          // Whatever happened in the dialog, the page re-reads the wallet.
-          void refresh();
-        }}
+        onClose={closeTopUp}
         onCredited={() => {
           // Paid from the builder with My disk in it: point to the My disk card.
           if (builderDisk.current) {
             setDiskNext(builderDisk.current);
             setBuilderOpen(false);
           }
-          // Paid for a card chosen before sign-up: straight on to Connect, with that card.
-          if (chosenGpu) {
-            const to = downloadPath(chosenGpu);
-            clearGpuChoice();
-            setTimeout(() => window.location.assign(to), 1500);
-          }
+          // A card chosen before sign-up: the dialog itself moves on to
+          // Connect for it (forGpu), after its "Payment received" moment.
+          if (chosenGpu) clearGpuChoice();
           // The verify response's balance is the GPU mirror, not the whole
           // wallet the card shows (wallet_total_rupees), so it is not written
-          // into the card: that is how the card kept saying ₹399.63 after a
-          // ₹2,000 top-up. Flip the onboarding flags now, then re-read
-          // everything from the server.
+          // into the card. Flip the onboarding flags now, then re-read.
           setWallet((w) =>
             w
               ? {
@@ -1333,6 +1118,7 @@ export default function MyActivityPage() {
         forGpu={chosenGpuView}
         studioStarter={null}
         checkout={topUpMode}
+        next={topUpNext}
       />
     </main>
   );
