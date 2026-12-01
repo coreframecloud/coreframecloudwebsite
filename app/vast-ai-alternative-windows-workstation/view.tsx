@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BillingPoints } from "@/components/pricing/billing-points";
 import Link from "next/link";
 import type { Currency } from "@/lib/money";
 import { PageByline } from "@/components/seo/page-byline";
@@ -6,7 +7,7 @@ import { Fold } from "@/components/visuals/fold";
 import { BackgroundGlow } from "@/components/home/background-glow";
 import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumbList, faqPage, OG_IMAGE } from "@/lib/seo";
-import { getRateCard, adhocRateHourly, billingSentence, ladderRanges } from "@/lib/rate-card";
+import { getRateCard, adhocRateHourly, ladderRanges } from "@/lib/rate-card";
 import { FaqList } from "@/components/ui/faq-list";
 
 /**
@@ -66,7 +67,6 @@ export default async function VastAlternativeView({ currency }: { currency: Curr
   const ladder = ladderRanges(card);
   const usdView = currency === "USD";
   const tax = usdView ? "with no GST" : "including GST";
-  const billing = billingSentence(card, currency);
   const from = ladder && ladder.count > 1 ? "from " : "";
 
   /** [row, Coreframe, Vast.ai] */
@@ -280,18 +280,13 @@ export default async function VastAlternativeView({ currency }: { currency: Curr
 
           <section className="mt-14">
             <h2 className="cf-section-title">What a workstation costs here.</h2>
-            <p className="mt-4 leading-8 text-ink-2">
-              {hourly ? (
-                <>
-                  <strong className="font-semibold text-ink">{from ? "From " : ""}{hourly}</strong>, {tax}.{" "}
-                </>
-              ) : null}
-              {billing}{" "}
-              <Link href="/pricing" className={LINK}>
-                Every GPU and its price
-              </Link>
-              .
-            </p>
+            <BillingPoints
+              card={card}
+              currency={currency}
+              className="mt-4 leading-8 text-ink-2"
+              first={hourly ? <><strong className="font-semibold text-ink">{from ? "From " : ""}{hourly}</strong>, {tax}</> : undefined}
+              last={<Link href="/pricing" className={LINK}>Every GPU and its price</Link>}
+            />
           </section>
 
           <section className="mt-14">

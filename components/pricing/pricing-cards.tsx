@@ -14,12 +14,13 @@
  */
 
 import Link from "next/link";
+import { BillingPoints } from "@/components/pricing/billing-points";
+import { PointerText } from "@/components/ui/pointer-text";
 import {
   adhocRate,
   bestOverageRate,
   entryPlanFee,
   storageRatePerTb,
-  billingSentence,
   type RateCard,
 } from "@/lib/rate-card";
 import type { Currency } from "@/lib/money";
@@ -47,10 +48,8 @@ export function PricingCards({
         <div className="text-4xl font-bold text-ink">
           {adhoc ?? "—"} <span className="text-lg font-normal text-ink-3">/ GPU-hr</span>
         </div>
-        <p className="mt-3 text-sm leading-6 text-ink-2">
-          No commitment. {billingSentence(card, currency)}
-          {adhocNote ? ` ${adhocNote}` : ""}
-        </p>
+        <BillingPoints card={card} currency={currency} className="mt-3 text-sm leading-6 text-ink-2" />
+        {adhocNote ? <PointerText text={adhocNote} className="mt-2 text-sm leading-6 text-ink-2" /> : null}
       </div>
 
       <div className="rounded-[20px] border border-blue/20 bg-blue/[0.04] p-6">

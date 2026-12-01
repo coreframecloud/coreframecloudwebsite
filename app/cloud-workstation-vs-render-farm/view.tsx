@@ -1,4 +1,5 @@
 import type { Currency } from "@/lib/money";
+import { BillingPoints } from "@/components/pricing/billing-points";
 import { StreamDiagram } from "@/components/visuals/diagrams";
 import { PageByline } from "@/components/seo/page-byline";
 import { GenImage } from "@/components/visuals/media";
@@ -11,7 +12,6 @@ import { breadcrumbList, faqPage, OG_IMAGE } from "@/lib/seo";
 import {
   getRateCard,
   adhocRateHourly,
-  billingSentence,
   introOfferFaq,
   ladderPhrase,
   pricingFaqAnswer,
@@ -205,15 +205,13 @@ export default async function WorkstationVsFarmView({ currency }: { currency: Cu
           {hourly ? (
             <section className="mt-14">
               <h2 className="cf-section-title">What a workstation costs here.</h2>
-              <p className="mt-4 leading-8 text-ink-2">
-                <strong className="font-semibold text-ink">{hourly}</strong>,{" "}
-                {currency === "USD" ? "with no GST" : "with GST included"}.{" "}
-                {billingSentence(card, currency)}{" "}
-                <Link href="/pricing" className="text-blue underline underline-offset-4">
-                  Full pricing and monthly plans
-                </Link>
-                .
-              </p>
+              <BillingPoints
+                card={card}
+                currency={currency}
+                className="mt-4 leading-8 text-ink-2"
+                first={<><strong className="font-semibold text-ink">{hourly}</strong>, {currency === "USD" ? "with no GST" : "with GST included"}</>}
+                last={<Link href="/pricing" className="text-blue underline underline-offset-4">Full pricing and monthly plans</Link>}
+              />
             </section>
           ) : null}
 

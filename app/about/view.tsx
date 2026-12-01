@@ -17,6 +17,7 @@ import {
   getRateCard,
   introOfferFaq,
   adhocRateHourly,
+  billingPoints,
   billingSentence,
   entryPlanFee,
   storageRatePerTb,
@@ -287,12 +288,11 @@ export default async function AboutView({ currency }: { currency: Currency }) {
           <div className="rounded-[24px] bg-tint-blue p-6">
             <StreamDiagram />
           </div>
-          <p className="cf-section-copy mt-5">
-            You sign in, a Windows machine ({NODE.os}) starts in about two minutes, and you use it like the
-            computer under your desk: open the CAD file, set up the scene, render, save. Your
-            project files stay on storage in India between sessions. Close the session and billing
-            stops.
-          </p>
+          <ul className="cf-section-copy mt-5 list-disc space-y-1.5 pl-5">
+            <li>You sign in, a Windows machine ({NODE.os}) starts in about two minutes, and you use it like the computer under your desk: open the CAD file, set up the scene, render, save.</li>
+            <li>Your project files stay on storage in India between sessions.</li>
+            <li>Close the session and billing stops.</li>
+          </ul>
 
           <Fold title="The company.">
             <dl className="mt-6 divide-y divide-rule rounded-cf border border-rule bg-paper-2">
@@ -313,10 +313,10 @@ export default async function AboutView({ currency }: { currency: Currency }) {
           </Fold>
 
           <Fold title="What the machine is.">
-            <p className="cf-section-copy mt-4">
-              Each node has one GPU and goes to one customer at a time. You don&rsquo;t share the
-              card with anyone, and you don&rsquo;t get a virtualised slice of it.
-            </p>
+            <ul className="cf-section-copy mt-4 list-disc space-y-1.5 pl-5">
+              <li>Each node has one GPU and goes to one customer at a time.</li>
+              <li>You don&rsquo;t share the card with anyone, and you don&rsquo;t get a virtualised slice of it.</li>
+            </ul>
             {/* The GPU ladder from the live rate card (owner, 21 Oct 2026). */}
             <div className="mt-6"><GpuLadder card={card} currency={currency} compact /></div>
             <dl className="mt-4 divide-y divide-rule rounded-cf border border-rule bg-paper-2">
@@ -327,15 +327,11 @@ export default async function AboutView({ currency }: { currency: Currency }) {
                 </div>
               ))}
             </dl>
-            <p className="cf-section-copy mt-5">
-              Every session starts from an identical clean image. Nothing you install during a
-              session survives it, and no trace of another customer&rsquo;s work is on the machine
-              when you get it. Your files live on separate storage that does persist.{" "}
-              <Link href="/how-to-use" className="text-blue underline underline-offset-4">
-                How a session works
-              </Link>
-              .
-            </p>
+            <ul className="cf-section-copy mt-5 list-disc space-y-1.5 pl-5">
+              <li>Every session starts from an identical clean image.</li>
+              <li>Nothing you install during a session survives it, and no trace of another customer&rsquo;s work is on the machine when you get it.</li>
+              <li>Your files live on separate storage that does persist.{" "}<Link href="/how-to-use" className="text-blue underline underline-offset-4">How a session works</Link></li>
+            </ul>
           </Fold>
 
           <Fold title="The four problems this solves.">
@@ -343,54 +339,50 @@ export default async function AboutView({ currency }: { currency: Currency }) {
             <h3 className="mt-8 text-lg leading-6 font-semibold text-ink">
               1. Getting at the hardware.
             </h3>
-            <p className="cf-section-copy mt-3">
-              A workstation-class GPU with {ladder?.vram ?? "16 GB"} of VRAM is not a card most design studios in India own. A
-              workstation built around our base node&rsquo;s {NODE.gpu} lands at about {machineCost}, and the
-              machines people actually work on commonly ship with 6 to 8 GB. That number limits
-              what fits on the card. Geometry, textures and lightmaps all have to fit, and when
-              they don&rsquo;t, the work gets cut down to size and your 4K still comes out
-              smaller.
-            </p>
+            <ul className="cf-section-copy mt-3 list-disc space-y-1.5 pl-5">
+              <li>A workstation-class GPU with {ladder?.vram ?? "16 GB"} of VRAM is not a card most design studios in India own.</li>
+              <li>A workstation built around our base node&rsquo;s {NODE.gpu} lands at about {machineCost}, and the machines people actually work on commonly ship with 6 to 8 GB.</li>
+              <li>That number limits what fits on the card.</li>
+              <li>Geometry, textures and lightmaps all have to fit, and when they don&rsquo;t, the work gets cut down to size and your 4K still comes out smaller.</li>
+            </ul>
 
             <h3 className="mt-8 text-lg leading-6 font-semibold text-ink">
               2. The machine is wherever you are.
             </h3>
-            <p className="cf-section-copy mt-3">
-              You reach it from any laptop over the internet, so it works from a site visit, a
-              client&rsquo;s office or home, and not only from the desk it was bought for. Your
-              connection needs to be steady more than fast. {BANDWIDTH_SENTENCE} Test it before you promise a client a
-              live demo, or tether.
-            </p>
+            <ul className="cf-section-copy mt-3 list-disc space-y-1.5 pl-5">
+              <li>You reach it from any laptop over the internet, so it works from a site visit, a client&rsquo;s office or home, and not only from the desk it was bought for.</li>
+              <li>Your connection needs to be steady more than fast.</li>
+              <li>{BANDWIDTH_SENTENCE} Test it before you promise a client a live demo, or tether.</li>
+            </ul>
 
             <h3 className="mt-8 text-lg leading-6 font-semibold text-ink">
               3. Your own computer stops being held hostage by a render.
             </h3>
-            <p className="cf-section-copy mt-3">
-              We won&rsquo;t tell you your scenes will render faster. That depends on your scene,
-              your settings and your geometry, and anyone who puts a number on it before seeing your
-              file is guessing. What changes is who waits, and where.
-            </p>
-            <p className="cf-section-copy mt-4">
-              The render runs on the rented machine, so your own computer stays free for modelling,
-              drafting or email while it works. A revision also doesn&rsquo;t have to turn into a
-              second meeting. When a client asks for a different finish, you make the change where
-              you&rsquo;re sitting and show them the result before the meeting ends. You
-              don&rsquo;t drive back to the office, render overnight and book another appointment.
-            </p>
+            <ul className="cf-section-copy mt-3 list-disc space-y-1.5 pl-5">
+              <li>We won&rsquo;t tell you your scenes will render faster.</li>
+              <li>That depends on your scene, your settings and your geometry, and anyone who puts a number on it before seeing your file is guessing.</li>
+              <li>What changes is who waits, and where.</li>
+            </ul>
+            <ul className="cf-section-copy mt-4 list-disc space-y-1.5 pl-5">
+              <li>The render runs on the rented machine, so your own computer stays free for modelling, drafting or email while it works.</li>
+              <li>A revision also doesn&rsquo;t have to turn into a second meeting.</li>
+              <li>When a client asks for a different finish, you make the change where you&rsquo;re sitting and show them the result before the meeting ends.</li>
+              <li>You don&rsquo;t drive back to the office, render overnight and book another appointment.</li>
+            </ul>
 
             <h3 className="mt-8 text-lg leading-6 font-semibold text-ink">
               4. The files travel with you.
             </h3>
-            <p className="cf-section-copy mt-3">
-              Your projects don&rsquo;t live on the workstation. They sit on a project drive in
-              India, mapped into every session, so if you sign in from a different
-              laptop in a different city you get the same drive with the same work on it. The
-              workstation resets to a clean image between sessions, but the drive doesn&rsquo;t. A
-              colleague can carry on without anything going on a pen drive.
-              {perTb
-                ? ` Storage beyond what your plan includes costs ${perTb} per TB per month, billed on the space you reserve.`
-                : ""}
-            </p>
+            <ul className="cf-section-copy mt-3 list-disc space-y-1.5 pl-5">
+              <li>Your projects don&rsquo;t live on the workstation.</li>
+              <li>
+                They sit on a project drive in India, mapped into every session, so if you sign in from a different
+                laptop in a different city you get the same drive with the same work on it.
+              </li>
+              <li>The workstation resets to a clean image between sessions, but the drive doesn&rsquo;t.</li>
+              <li>A colleague can carry on without anything going on a pen drive.</li>
+              {perTb ? <li>Storage beyond what your plan includes costs {perTb} per TB per month, billed on the space you reserve.</li> : null}
+            </ul>
           </Fold>
 
           <Fold title="What it is not.">
@@ -441,23 +433,24 @@ export default async function AboutView({ currency }: { currency: Currency }) {
           {hourly ? (
             <section className="mt-14">
               <h2 className="cf-section-title">What it costs.</h2>
-              <p className="cf-section-copy mt-4">
-                Ad-hoc sessions are{" "}
-                <strong className="font-semibold text-ink">{hourly}</strong>,{" "}
-                {usdView ? "with no GST (export of services)." : "and that already includes 18% GST."}{" "}
-                {billingSentence(card, currency)}
-                {planFrom
-                  ? ` If your studio renders every week, there are committed monthly plans from ${planFrom} a month, and extra hours on a plan bill below the ad-hoc rate.`
-                  : ""}
-              </p>
-              <p className="cf-section-copy mt-4">
-                The prices on this page come from the same rate card our billing charges from, so
-                they always match what you actually pay.{" "}
-                <Link href="/pricing" className="text-blue underline underline-offset-4">
-                  Full pricing
-                </Link>
-                .
-              </p>
+              <ul className="cf-section-copy mt-4 list-disc space-y-1.5 pl-5">
+                <li>
+                  Ad-hoc sessions are <strong className="font-semibold text-ink">{hourly}</strong>,{" "}
+                  {usdView ? "with no GST (export of services)" : "and that already includes 18% GST"}
+                </li>
+                {billingPoints(card, currency).map((b) => (
+                  <li key={b}>{b}</li>
+                ))}
+                {planFrom ? (
+                  <li>
+                    If your studio renders every week, there are committed monthly plans from {planFrom} a month, and
+                    extra hours on a plan bill below the ad-hoc rate
+                  </li>
+                ) : null}
+              </ul>
+              <ul className="cf-section-copy mt-4 list-disc space-y-1.5 pl-5">
+                <li>The prices on this page come from the same rate card our billing charges from, so they always match what you actually pay.{" "}<Link href="/pricing" className="text-blue underline underline-offset-4">Full pricing</Link></li>
+              </ul>
             </section>
           ) : null}
 
@@ -470,10 +463,10 @@ export default async function AboutView({ currency }: { currency: Currency }) {
 
           <section className="cf-note mt-14">
             <h2 className="cf-section-title">Try it on your own file.</h2>
-            <p className="cf-section-copy mt-3">
-              We won&rsquo;t guess how fast your scenes will render. Bring the heaviest file you
-              have and run it on one of our machines.
-            </p>
+            <ul className="cf-section-copy mt-3 list-disc space-y-1.5 pl-5">
+              <li>We won&rsquo;t guess how fast your scenes will render.</li>
+              <li>Bring the heaviest file you have and run it on one of our machines.</li>
+            </ul>
             <Link href="/signup" className="cf-btn-primary mt-6 min-h-[44px]">
               Get started
             </Link>

@@ -1,11 +1,12 @@
 import { GenImage } from "@/components/visuals/media";
+import { BillingPoints } from "@/components/pricing/billing-points";
 import { PageByline } from "@/components/seo/page-byline";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumbList } from "@/lib/seo";
 import Link from "next/link";
 import { BackgroundGlow } from "@/components/home/background-glow";
-import { getRateCard, adhocRateHourly, adhocRate, billingSentence, ladderRanges, taxWords } from "@/lib/rate-card";
+import { getRateCard, adhocRateHourly, adhocRate, ladderRanges, taxWords } from "@/lib/rate-card";
 import { GpuLadder } from "@/components/pricing/gpu-ladder";
 import type { Currency } from "@/lib/money";
 import { storageTerms } from "@/lib/storage-terms";
@@ -171,8 +172,8 @@ export default async function ComputeNodesView({ currency }: { currency: Currenc
                       : "The price you see is the price you pay. Every invoice shows the taxable value and the 18% GST split, so you can claim input credit."}
                   </li>
                   <li>
-                    <span className="font-medium text-ink">Billed per minute.</span>{" "}
-                    {billingSentence(card, currency)}
+                    <span className="font-medium text-ink">Billed per minute.</span>
+                    <BillingPoints card={card} currency={currency} className="mt-1" />
                   </li>
                   <li>
                     <span className="font-medium text-ink">Nothing to commit to.</span> Start a node

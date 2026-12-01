@@ -5,6 +5,7 @@ import type { VisitorBuilderData } from "@/lib/offer-ladder";
 import { SOFTWARE_DIRECTORY } from "@/lib/software-facts";
 import { ExplainerVideo, ExplainerVideoButton } from "@/components/video/explainer-video";
 import { HowGraphic } from "@/components/home/compact/how-graphic";
+import { ScrollCue } from "@/components/ui/scroll-cue";
 import { PayBuilder } from "@/components/pricing/pay-builder";
 import { OfferLadder } from "@/components/pricing/offer-ladder";
 import { FaqList, type FaqItem } from "@/components/ui/faq-list";
@@ -95,7 +96,6 @@ export function WhatIsCoreframe({ currency, fromRate }: { currency: Currency; fr
           <div className="mt-2 flex flex-wrap items-center gap-x-5 text-[14px] leading-6 text-ink-2">
             <Link href="/apps" className={`inline-flex min-h-11 items-center ${underline}`}>Everything installed</Link>
             <Link href="/trust" className={`inline-flex min-h-11 items-center ${underline}`}>Security and data</Link>
-            <a href="#build" className={`inline-flex min-h-11 items-center font-medium text-ink ${underline}`}>Build your workstation&nbsp;<span aria-hidden>↓</span></a>
           </div>
           <details className="cf-answer group">
             <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 text-[14px] font-medium text-ink-2 transition hover:text-ink [&::-webkit-details-marker]:hidden">
@@ -118,6 +118,10 @@ export function WhatIsCoreframe({ currency, fromRate }: { currency: Currency; fr
             </p>
           </details>
         </div>
+      </div>
+      {/* What comes next (owner, 1 Dec 2026): the builder, right below. */}
+      <div className={`${WRAP} -mt-4 flex justify-center pb-6 sm:-mt-6 sm:pb-8`}>
+        <ScrollCue />
       </div>
     </section>
   );

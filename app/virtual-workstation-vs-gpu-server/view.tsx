@@ -1,4 +1,5 @@
 import type { Currency } from "@/lib/money";
+import { BillingPoints } from "@/components/pricing/billing-points";
 import { StreamDiagram } from "@/components/visuals/diagrams";
 import { PageByline } from "@/components/seo/page-byline";
 import { GenImage } from "@/components/visuals/media";
@@ -292,18 +293,13 @@ export default async function WorkstationVsServerView({ currency }: { currency: 
 
           <section className="mt-14">
             <h2 className="cf-section-title">What a workstation costs here.</h2>
-            <p className="mt-4 leading-8 text-ink-2">
-              {hourly ? (
-                <>
-                  <strong className="font-semibold text-ink">From {hourly}</strong>, {tax}.{" "}
-                </>
-              ) : null}
-              {billing}{" "}
-              <Link href="/pricing" className={LINK}>
-                Every GPU and its price
-              </Link>
-              .
-            </p>
+            <BillingPoints
+              card={card}
+              currency={currency}
+              className="mt-4 leading-8 text-ink-2"
+              first={hourly ? <><strong className="font-semibold text-ink">From {hourly}</strong>, {tax}</> : undefined}
+              last={<Link href="/pricing" className={LINK}>Every GPU and its price</Link>}
+            />
           </section>
 
           <section className="mt-14">

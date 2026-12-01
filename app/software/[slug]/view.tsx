@@ -11,7 +11,6 @@ import {
 } from "@/lib/software-pages";
 import {
   adhocRate,
-  cheapestGpu,
   getRateCard,
   hoursLabel,
   introOfferFaq,
@@ -35,13 +34,15 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumbList, faqPage, OG_IMAGE, softwareServiceLd } from "@/lib/seo";
 import { MeasuredFacts } from "@/components/gpu/measured-facts";
 import { softwareFacts } from "@/lib/software-facts";
-import { billingSentence, introBonusPhrase, introMoreGpusNote, withArticle } from "@/lib/rate-card";
+import { billingPoints } from "@/lib/rate-card";
 import { GpuCineBand } from "@/components/gpu-cine-band";
 import { GPU_HEROES } from "@/lib/gpu-heroes";
-import { Pointers, ReadMore, type Pointer } from "@/components/visuals/pointers";
+import { Pointers, type Pointer } from "@/components/visuals/pointers";
 import { softwareStart } from "@/lib/software-start";
 import { SoftwareFitPanel, SoftwarePickSection, SoftwareStartHero } from "@/components/software/software-start";
 import { FaqList, type FaqItem } from "@/components/ui/faq-list";
+import { PointerText } from "@/components/ui/pointer-text";
+import { ScrollCue } from "@/components/ui/scroll-cue";
 import { MY_DISK_QUESTION, myDiskFaq } from "@/components/pricing/my-disk-answer";
 
 /**
@@ -141,28 +142,6 @@ function liveRate(card: RateCard | null, currency: Currency): { rate: string; ta
   };
 }
 
-/** The answer-first passage for the GPU rental page, lowest price first. */
-function rentalAnswer(card: RateCard | null, currency: Currency): string | null {
-  const r = liveRate(card, currency);
-  if (!r) return null;
-  const intro = introOfferFor(card, currency);
-  // The ladder (owner, 21 Oct 2026): "from" the cheapest public GPU's rate.
-  const ladder = ladderRanges(card);
-  const many = (ladder?.count ?? 0) > 1;
-  const gpu = cheapestGpu(card);
-  const machine = many
-    ? `a GPU workstation running ${NODE.os} (${ladder!.gpu}, ${ladder!.vram} VRAM)`
-    : `a ${gpu?.name ?? "GPU"} workstation running ${NODE.os} (${ladder?.vram ?? NODE.vram})`;
-  const billed = r.perMinute ? ", billed per minute" : "";
-  const from = many ? "from " : "";
-  return [
-    intro
-      ? `Your first ${introPrice(intro)} top-up buys ${hoursLabel(intro.hours)}${intro.gpuName ? ` on ${withArticle(intro.gpuName)}` : ""}${introMoreGpusNote(intro)}${introBonusPhrase(intro) ? `, because new customers get ${introBonusPhrase(intro)}` : ""}. After that it is ${from}${r.rate} an hour ${r.tax}${billed}.`
-      : `${machine.charAt(0).toUpperCase()}${machine.slice(1)} costs ${from}${r.rate} an hour, ${r.tax}${billed}.`,
-    `Hosted in ${NODE.location}, streamed to your laptop with the Coreframe Connect app.`,
-  ].join(" ");
-}
-
 /**
  * The GPU rental hero as pointers (owner, 31 Oct 2026: "a lot of text by the
  * spaceship image... do it as pointers"). Every pointer restates the intro,
@@ -211,39 +190,62 @@ function rentalFaqs(card: RateCard | null, currency: Currency): { q: string; a: 
   const scratch = card?.b2c_storage?.scratch_gb;
   const disk = ladderDisk(card, currency);
   const diskGpu = disk ? gpus.find((g) => g.slug === disk.gpuSlug) : null;
-  const specs = gpus
-    .map((g) => {
-      const f = CARD_FACTS[g.slug];
-      return `${g.name}: ${g.spec.replace(" · ", ", ")}, ${g.cpu}${f ? `, ${f.os}` : ""}, a ${g.disk} system disk${f?.extra ? ` and ${f.extra}` : ""}.`;
-    })
-    .join(" ");
+  // Pointers (owner, 1 Dec 2026): "Lead.\n- point", which FaqList draws as a list
+  // and faqPage() sends to search engines as one plain paragraph.
+  const pts = (lead: string, points: (string | null | false | undefined)[]) =>
+    `${lead}\n${points.filter((x): x is string => Boolean(x)).map((x) => `- ${x}`).join("\n")}`;
+  const cardLines = gpus.map((g) => {
+    const f = CARD_FACTS[g.slug];
+    return `${g.name}: ${g.spec.replace(" · ", ", ")}, ${g.cpu}${f ? `, ${f.os}` : ""}, ${g.disk} system disk${f?.extra ? ` and ${f.extra}` : ""}`;
+  });
   const out: { q: string; a: string }[] = [
     {
       q: "Is it a render farm, or do I get a full desktop?",
-      a: "A full desktop. Each workstation is a Windows PC with a dedicated NVIDIA RTX GPU, streamed to your own computer through the Coreframe Connect app. You open your own applications, work in the viewport and render, as you would at your desk. A render farm takes a finished file and sends back images; this is the whole machine.",
+      a: pts("A full desktop.", [
+        "A Windows PC with a dedicated NVIDIA RTX GPU",
+        "Streamed to your own computer through the Coreframe Connect app",
+        "Open your own applications, work in the viewport, render",
+        "A render farm only takes a finished file and sends back images",
+      ]),
     },
     {
       q: "How am I billed?",
-      a: `${r ? `${many ? "From " : ""}${r.rate} an hour, ${r.tax}. ` : ""}${billingSentence(card, currency)} You add money to your wallet and sessions draw from it; there is no subscription.`,
+      a: pts(r ? `${many ? "From " : ""}${r.rate} an hour, ${r.tax}.` : "By the minute, from your wallet.", [
+        ...billingPoints(card, currency),
+        "Paid from your wallet, no subscription",
+      ]),
     },
     {
       q: "What internet do I need?",
-      a: `${BANDWIDTH_SENTENCE} A stable connection matters as much as speed.`,
+      a: pts(BANDWIDTH_SENTENCE, ["A stable connection matters as much as speed"]),
     },
     {
       q: "Where do my files live, and do they stay?",
-      a: `In your own file storage in India: ${st.paidGb} GB on a paid account, kept between sessions and until 30 days after your last top-up.${scratch ? ` Each session also has a ${scratch} GB scratch drive, which is cleared when the session ends.` : ""} Save to your storage, not to the desktop.`,
+      a: pts("On your own drive, in India.", [
+        `${st.paidGb} GB on a paid account`,
+        `Kept until ${st.retentionDays} days after your last top-up`,
+        scratch ? `A ${scratch} GB scratch drive each session, cleared when it ends` : null,
+        "Save to your drive, not to the desktop",
+      ]),
     },
     {
       q: "Do I need to install anything? Does it work on a Mac?",
-      a: "One app, Coreframe Connect, for Windows or Mac. Download it after signing up, sign in with the same email and start a workstation from inside it.",
+      a: pts("One app: Coreframe Connect.", [
+        "For Windows or Mac",
+        "Download it after signing up",
+        "Sign in with the same email and start a workstation from it",
+      ]),
     },
     {
       q: "Can I install my own software?",
-      a: `Yes, during a session. A one-time workstation is reset when the session ends, so what you installed is gone the next time.${diskGpu ? ` With My disk on the ${diskGpu.name} your own Windows, apps and settings stay installed.` : ""} Commercial software runs on your own licence.`,
+      a: pts("Yes, during a session.", [
+        "A one-time workstation is reset when the session ends",
+        diskGpu ? `With My disk on the ${diskGpu.name}, your Windows, apps and settings stay` : null,
+        "Commercial software runs on your own licence",
+      ]),
     },
   ];
-  if (specs) out.push({ q: "What GPU, CPU and RAM do I get?", a: `${specs} One customer per GPU: the whole card is yours for the session.` });
+  if (cardLines.length) out.push({ q: "What GPU, CPU and RAM do I get?", a: pts("One customer per GPU: the whole card is yours.", cardLines) });
   const mine = myDiskFaq(card, currency);
   if (mine) out.push({ q: mine.q, a: mine.a });
   return out;
@@ -293,7 +295,57 @@ export default async function SoftwareView({ slug, currency }: { slug: string; c
   // screenshot; the FAQPage data above keeps the same answer as plain text.
   const mineShown = myDiskFaq(card, currency);
   const shownFaqs: FaqItem[] = faqs.map((f) => (mineShown && f.q === MY_DISK_QUESTION ? { q: f.q, a: mineShown.node } : f));
-  const answer = page.livePrice === "answer" ? rentalAnswer(card, currency) : null;
+  // What used to be the separate "More details" accordion, as rows of the same list.
+  const body = "text-[15px] leading-7 break-words text-ink-2";
+  const detailRows: FaqItem[] = [
+    ...(page.livePrice !== "answer" && page.why.length
+      ? [{
+          q: "Why rent a GPU for this?",
+          a: (
+            <ul className="list-disc space-y-0.5 pl-5">
+              {page.why.map((point) => (
+                <li key={point}>{point.replace(/\.$/, "")}</li>
+              ))}
+            </ul>
+          ),
+        }]
+      : []),
+    ...(page.callouts ?? []).map((c) => ({
+      q: c.h2,
+      a: (
+        <>
+          <PointerText text={c.body} className={body} />
+          {c.link ? (
+            <p className="mt-1">
+              <Link href={c.link.href} className="text-ink underline underline-offset-4">{c.link.label}</Link>
+            </p>
+          ) : null}
+        </>
+      ),
+    })),
+    ...(page.sections ?? []).map((sec) => ({
+      q: sec.h2,
+      a: (
+        <>
+          {sec.body.map((para) => (
+            <PointerText key={para} text={para} className={`${body} [&+*]:mt-2`} />
+          ))}
+        </>
+      ),
+    })),
+    {
+      q: "Licensing",
+      a: (
+        <>
+          <PointerText text={page.licence} className={body} />
+          <p className="mt-1">
+            <Link href="/apps" className="text-ink underline underline-offset-4">See what is preinstalled</Link>
+          </p>
+        </>
+      ),
+    },
+  ];
+  const allRows: FaqItem[] = [...shownFaqs, ...detailRows];
   // The GPU rental page (the nav's "GPU workstations"): pointers + bubbles.
   const pointers = page.livePrice === "answer" ? rentalPointers(card, currency) : null;
 
@@ -313,16 +365,15 @@ export default async function SoftwareView({ slug, currency }: { slug: string; c
           <SoftwareStartHero data={start} where={where} appName={start.fit?.app} />
           {pointers ? (
             <>
+              {/* The "Read more" paragraph went on 1 Dec 2026 (owner). Its price
+                  and first-top-up lines are in the price block above and in
+                  "How am I billed?"; what it alone said is one pointer under
+                  the questions below. */}
               <Pointers items={pointers} className="mt-7" />
-              <ReadMore className="mt-5">
-                <p className="cf-lead mt-2">{page.intro}</p>
-                {answer ? <p className="cf-section-copy mt-4">{answer}</p> : null}
-              </ReadMore>
             </>
           ) : (
             <>
-              <p className="cf-lead mt-7">{page.intro}</p>
-              {answer ? <p className="cf-section-copy mt-5">{answer}</p> : null}
+              <PointerText text={page.intro} className="mt-6 text-[16px] leading-[1.55] text-ink-2 sm:text-[17px]" />
             </>
           )}
           {/* The hero's "Sign up / Pricing" pair and the GPU page's "Pick a GPU and launch"
@@ -330,6 +381,8 @@ export default async function SoftwareView({ slug, currency }: { slug: string; c
           {/* Every page carries a byline and date (GEO check 18 Oct 2026). Pages
               without their own lastUpdated were last edited 11 Oct 2026. */}
           <LastUpdated date={page.lastUpdated ?? SOFTWARE_CONTENT_DATE} path={`/software/${page.slug}`} className="mt-6" />
+          {/* What comes next (owner, 1 Dec 2026): the builder is right below. */}
+          {start.builder ? <ScrollCue tone="dark" className="mt-5" /> : null}
         </div>
         {heroBg ? null : hero.generated ? (
           <GenImage src={hero.src} alt={hero.alt} width={hero.w} height={hero.h} sizes="(max-width: 1024px) 100vw, 480px" parallax priority />
@@ -375,16 +428,21 @@ export default async function SoftwareView({ slug, currency }: { slug: string; c
           footnote={
             <>
               <LicenceNotice variant="short" className="mb-3" />
-              <p>
-                {facts?.preinstalled
-                  ? `${appName} is already on the machine, so no paid minutes go on installing it. `
-                  : `You sign in to ${appName} with your own licence; the price is for the machine. `}
-                {billingSentence(card, currency)}{" "}
-                <Link href="/pricing" className="text-ink underline underline-offset-4">
-                  Full pricing
-                </Link>
-                .
-              </p>
+              <ul className="list-disc space-y-0.5 pl-5">
+                <li>
+                  {facts?.preinstalled
+                    ? `${appName} is already on the machine: no paid minutes go on installing it`
+                    : `You sign in to ${appName} with your own licence; the price is for the machine`}
+                </li>
+                {billingPoints(card, currency).map((b) => (
+                  <li key={b}>{b}</li>
+                ))}
+                <li>
+                  <Link href="/pricing" className="text-ink underline underline-offset-4">
+                    Full pricing
+                  </Link>
+                </li>
+              </ul>
             </>
           }
         />
@@ -418,87 +476,38 @@ export default async function SoftwareView({ slug, currency }: { slug: string; c
         })}
       />
 
-      <div className="cf-page grid items-start gap-x-10 gap-y-10 lg:grid-cols-2">
+      <div className={`cf-page grid items-start gap-x-10 gap-y-10 lg:grid-cols-2 ${!facts && pointers ? "hidden" : ""}`}>
         {/* Preinstalled vs bring your own licence, and the recommended card (11 Nov 2026). */}
         {pointers ? null : <SoftwareFitPanel data={start} className="!mx-0 !max-w-none" />}
         {facts ? <MeasuredFacts app={facts.app} rows={facts.measured} className="min-w-0" /> : null}
 
-        {/* One accordion for the long answers (owner, 31 Oct 2026, now on
-            every software page): the callouts, the detail sections and the
-            licensing note, all still in the HTML. */}
-        <section className="min-w-0" aria-labelledby="more-details">
-          <h2 id="more-details" className="cf-section-title">More details.</h2>
-          <div className="mt-5 divide-y divide-rule rounded-[24px] border border-rule">
-            {!pointers && page.why.length ? (
-              <details className="group px-5 sm:px-6">
-                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-medium text-ink [&::-webkit-details-marker]:hidden">
-                  Why rent a GPU for this
-                  <span aria-hidden className="text-ink-3 transition group-open:rotate-45">+</span>
-                </summary>
-                <ul className="list-disc space-y-1.5 pb-5 pl-5 text-[15px] leading-6 break-words text-ink-2">
-                  {page.why.map((point) => (
-                    <li key={point}>{point}</li>
-                  ))}
-                </ul>
-              </details>
-            ) : null}
-            {page.callouts?.map((c) => (
-              <details key={c.h2} className="group px-5 sm:px-6">
-                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-medium text-ink [&::-webkit-details-marker]:hidden">
-                  {c.h2}
-                  <span aria-hidden className="text-ink-3 transition group-open:rotate-45">+</span>
-                </summary>
-                <p className="pb-5 text-[15px] leading-6 break-words text-ink-2">
-                  {c.body}
-                  {c.link ? (
-                    <>
-                      {" "}
-                      <Link href={c.link.href} className="text-ink underline underline-offset-4">{c.link.label}</Link>.
-                    </>
-                  ) : null}
-                </p>
-              </details>
-            ))}
-            {page.sections?.map((section) => (
-              <details key={section.h2} className="group px-5 sm:px-6">
-                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-medium text-ink [&::-webkit-details-marker]:hidden">
-                  {section.h2}
-                  <span aria-hidden className="text-ink-3 transition group-open:rotate-45">+</span>
-                </summary>
-                {section.body.map((para) => (
-                  <p key={para} className="pb-4 text-[15px] leading-6 break-words text-ink-2">{para}</p>
-                ))}
-              </details>
-            ))}
-            <details className="group px-5 sm:px-6">
-              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-medium text-ink [&::-webkit-details-marker]:hidden">
-                Licensing
-                <span aria-hidden className="text-ink-3 transition group-open:rotate-45">+</span>
-              </summary>
-              <p className="text-[15px] leading-6 break-words text-ink-2">{page.licence}</p>
-              <Link href="/apps" className="mb-3 inline-flex min-h-[44px] items-center text-sm text-ink underline underline-offset-4">
-                See what is preinstalled →
-              </Link>
-            </details>
-          </div>
-          {!pointers && page.teamPlansLink ? (
-            <p className="mt-4 text-[15px] leading-6 text-ink-2">
-              Studio of 3 or more?{" "}
-              <Link href="/enterprise" className="text-ink underline underline-offset-4">
-                Team plans
-              </Link>{" "}
-              share one pool of hours and one {currency === "USD" ? "invoice" : "GST invoice"}.
-            </p>
-          ) : null}
-        </section>
       </div>
 
-      <section className="cf-page mt-[clamp(28px,3.6vw,48px)]">
-        <h2 className="cf-section-title">Questions.</h2>
+      {/* ONE section (owner, 1 Dec 2026: "More details" and "Questions" were
+          two): the questions first, then the long answers that used to be
+          "More details" (why rent, the callouts, the detail sections,
+          licensing) as rows of the same list. All of it stays in the HTML;
+          the FAQPage data above carries the questions only. */}
+      <section className={`cf-page ${facts || !pointers ? "mt-[clamp(28px,3.6vw,48px)]" : ""}`} aria-labelledby="questions">
+        <h2 id="questions" className="cf-section-title">Questions.</h2>
+        {pointers ? (
+          <p className="mt-2 max-w-[60ch] text-[15px] leading-6 text-ink-2">
+            Windows GPU workstations (visualization workstations for rendering and design), by the minute, from a Tier III data centre in India.
+          </p>
+        ) : null}
         <div className="mt-5 grid items-start gap-3 lg:grid-cols-2">
-          <FaqList items={shownFaqs.slice(0, Math.ceil(shownFaqs.length / 2))} />
-          <FaqList items={shownFaqs.slice(Math.ceil(shownFaqs.length / 2))} />
+          <FaqList items={allRows.slice(0, Math.ceil(allRows.length / 2))} />
+          <FaqList items={allRows.slice(Math.ceil(allRows.length / 2))} />
         </div>
+        {!pointers && page.teamPlansLink ? (
+          <p className="mt-4 text-[15px] leading-6 text-ink-2">
+            Studio of 3 or more?{" "}
+            <Link href="/enterprise" className="text-ink underline underline-offset-4">
+              Team plans
+            </Link>{" "}
+            share one pool of hours and one {currency === "USD" ? "invoice" : "GST invoice"}.
+          </p>
+        ) : null}
       </section>
 
       {related.length > 0 && (

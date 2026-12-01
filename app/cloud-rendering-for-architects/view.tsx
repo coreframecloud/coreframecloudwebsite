@@ -1,4 +1,5 @@
 import { formatMoney, type Currency } from "@/lib/money";
+import { PointerText } from "@/components/ui/pointer-text";
 import { StreamDiagram } from "@/components/visuals/diagrams";
 import { PageByline } from "@/components/seo/page-byline";
 import { ViewContent } from "@/components/analytics/view-content";
@@ -302,7 +303,7 @@ export default async function ArchitectsView({ currency }: { currency: Currency 
                   <p className="font-display text-2xl font-semibold tracking-[-0.02em] break-words text-ink">
                     {p.price}
                   </p>
-                  <p className="mt-2.5 text-sm leading-[1.62] break-words text-ink-2">{p.note}</p>
+                  <PointerText text={p.note} className="mt-2.5 text-sm leading-[1.62] break-words text-ink-2" />
                   <Link
                     href={p.href}
                     target={p.href.startsWith("https://wa") ? "_blank" : undefined}

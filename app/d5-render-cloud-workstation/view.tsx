@@ -1,4 +1,5 @@
 import type { Currency } from "@/lib/money";
+import { BillingPoints } from "@/components/pricing/billing-points";
 import { StreamDiagram } from "@/components/visuals/diagrams";
 import { PageByline } from "@/components/seo/page-byline";
 import { ViewContent } from "@/components/analytics/view-content";
@@ -16,7 +17,6 @@ import {
   getRateCard,
   introOfferFaq,
   adhocRateHourly,
-  billingSentence,
   ladderRanges,
   pricingFaqAnswer,
 } from "@/lib/rate-card";
@@ -304,13 +304,12 @@ export default async function D5View({ currency }: { currency: Currency }) {
         {hourly ? (
           <section className="mt-14">
             <h2 className="cf-section-title">What D5 Render costs per hour here.</h2>
-            <p className="mt-4 leading-8 text-ink-2">
-              <strong className="font-semibold text-ink">{hourly}</strong>,{" "}
-              {usdView
-                ? "in US dollars with no GST (export of services)."
-                : "with 18% GST already included in that figure."}{" "}
-              {billingSentence(card, currency)}
-            </p>
+            <BillingPoints
+              card={card}
+              currency={currency}
+              className="mt-4 leading-8 text-ink-2"
+              first={<><strong className="font-semibold text-ink">{hourly}</strong>, {usdView ? "in US dollars with no GST (export of services)" : "with 18% GST already included in that figure"}</>}
+            />
             <p className="mt-4 leading-8 text-ink-2">
               We read that price from the same rate card billing charges from,
               so the figure on this page can&rsquo;t drift from what you&rsquo;re

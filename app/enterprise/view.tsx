@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ORG_ID, SITE, breadcrumbList, faqPage, regionalOffers } from "@/lib/seo";
 import { formatMoney, type Currency } from "@/lib/money";
@@ -168,15 +169,22 @@ export default async function EnterpriseView({ currency }: { currency: Currency 
     ),
   };
 
+  // Pointer answers ("Lead.\n- point"; FaqList draws the list, faqPage() sends plain text).
   const faqs = [
-    { q: "How many people can use one plan?", a: "Each plan includes a set number of team logins, shown on its card. Everyone signs in with their own account." },
-    { q: "What if we use more hours than the plan includes?", a: "You keep working. Extra hours are charged at the plan's lower hourly rate, shown on each card." },
-    { q: "Do we need our own software licences?", a: "For paid software, yes: Lumion and similar tools run on your own licence. D5 Render, Blender and Twinmotion come installed." },
+    { q: "How many people can use one plan?", a: "A set number of team logins per plan.\n- The number is on each plan card\n- Everyone signs in with their own account" },
+    { q: "What if we use more hours than the plan includes?", a: "You keep working.\n- Extra hours are charged at the plan's lower hourly rate\n- The rate is on each plan card" },
+    { q: "Do we need our own software licences?", a: "For paid software, yes.\n- Lumion and similar tools run on your own licence\n- D5 Render, Blender and Twinmotion come installed" },
     usdView
-      ? { q: "Is there GST?", a: "No. Plans billed in US dollars carry no GST (export of services), and the invoice is in US dollars." }
-      : { q: "Is GST included?", a: "Yes. Every price includes 18% GST, and the invoice shows the split so you can claim input tax credit." },
+      ? { q: "Is there GST?", a: "No.\n- Plans billed in US dollars carry no GST (export of services)\n- The invoice is in US dollars" }
+      : { q: "Is GST included?", a: "Yes.\n- Every price includes 18% GST\n- The invoice shows the split, so you can claim input tax credit" },
     ...(storageRate ? [{ q: "Can we add more storage?", a: `Yes, at ${storageRate} per TB a month, ${taxWords(currency)}.` }] : []),
   ];
+
+  // Exactly one plan is "Most popular": the one the API marks (popular /
+  // featured, when it sends either), else the one named in PLAN_PRESENTATION,
+  // else the middle plan.
+  const flagged = plans.find((p) => (p as { popular?: boolean; featured?: boolean }).popular || (p as { featured?: boolean }).featured);
+  const popularName = (flagged ?? plans.find((p) => PLAN_PRESENTATION[p.name]?.highlight) ?? plans[Math.floor((plans.length - 1) / 2)])?.name ?? null;
 
   return (
     <div className="relative min-h-screen bg-paper text-ink">
@@ -185,52 +193,59 @@ export default async function EnterpriseView({ currency }: { currency: Currency 
       {teamLd.offers.length ? <JsonLd data={teamLd} /> : null}
 
       <main className="relative">
-        <section className="cf-section cf-pagehero px-5">
-          <div className="cf-wide grid items-center gap-10 lg:grid-cols-[1fr_1.05fr]">
-            <div className="min-w-0">
+        {/* The hero (owner, 1 Dec 2026): the words on paper, then the studio
+            picture full width under them. No text sits on the picture: it is
+            bright and busy edge to edge, and a scrim strong enough for AA
+            contrast would hide the half of it the text covered. */}
+        <section className="px-5 pt-[clamp(36px,5vw,72px)]">
+          <div className="cf-page">
+            <div className="max-w-[46rem]">
               <div className="cf-eyebrow">Team plans</div>
               <h1 className="cf-display mt-3">One account for the whole studio.</h1>
-              <p className="cf-lead mt-5">
-                Shared hours. Shared storage. A login for everyone. One bill.
-              </p>
-              {/* Answer-first, every figure from the rate card (SEO review 18 Oct 2026, 3.7). */}
-              {usdView ? (
-                fromFee ? (
-                  <p className="mt-4 max-w-[52ch] text-[15.5px] leading-7 text-ink-2">
-                    Team plans give a studio one shared pool of GPU hours, shared cloud storage and one invoice.
-                    Plans start at {fromFee} a month, no GST
-                    {entry?.usd_overage_hourly_rate ? `, with extra hours at ${formatMoney(entry.usd_overage_hourly_rate, "USD")}` : ""}.
-                  </p>
-                ) : null
-              ) : fromFee ? (
-                <p className="mt-4 max-w-[52ch] text-[15.5px] leading-7 text-ink-2">
-                  Team plans give a studio one shared pool of GPU hours, shared cloud storage and one GST invoice. Plans
-                  start at {fromFee} a month incl. GST
-                  {entry?.effective_included_hourly_rupees != null && adhocText
-                    ? ` (about ${inr(entry.effective_included_hourly_rupees)} per included hour against ${adhocText} pay-as-you-go)`
-                    : ""}
-                  {entry?.overage_hourly_rate_rupees != null ? `, with extra hours at ${inr(entry.overage_hourly_rate_rupees)}` : ""}.
-                </p>
+              <p className="cf-lead mt-4">Shared hours. Shared storage. A login for everyone. One bill.</p>
+              {/* Answer-first, every figure from the rate card (SEO review 18 Oct
+                  2026, 3.7), as pointers (owner, 1 Dec 2026: no paragraphs
+                  where bullets work). */}
+              {fromFee ? (
+                <ul className="mt-4 list-disc space-y-1 pl-5 text-[15.5px] leading-7 text-ink-2">
+                  <li>
+                    Plans from {fromFee} a month, {usdView ? "no GST" : "incl. GST"}
+                  </li>
+                  {!usdView && entry?.effective_included_hourly_rupees != null && adhocText ? (
+                    <li>
+                      About {inr(entry.effective_included_hourly_rupees)} per included hour; pay-as-you-go is {adhocText}
+                    </li>
+                  ) : null}
+                  {usdView
+                    ? entry?.usd_overage_hourly_rate
+                      ? <li>Extra hours at {formatMoney(entry.usd_overage_hourly_rate, "USD")}</li>
+                      : null
+                    : entry?.overage_hourly_rate_rupees != null
+                      ? <li>Extra hours at {inr(entry.overage_hourly_rate_rupees)}</li>
+                      : null}
+                </ul>
               ) : null}
-              <PageByline path="/enterprise" className="mt-3 text-ink-3" />
-              <div className="mt-8 flex flex-wrap gap-3">
+              <div className="mt-7 flex flex-wrap gap-3">
                 <Link href="/signup" className="cf-btn-primary">Sign up your studio</Link>
                 <a href="#plans" className="cf-btn-secondary">See plans</a>
               </div>
+              <PageByline path="/enterprise" className="mt-4 text-ink-3" />
             </div>
-            {/* HERO IMAGE SLOT. Gemini-generated (owner, 11 Oct 2026): the whole
-                studio on one shared storage. Always labelled as generated. */}
-            <GenImage
-              src="/visuals/gen-studio-shared-storage-photo-16x9.webp"
-              alt="A design studio where every laptop connects to one shared storage"
-              width={1600}
-              height={914}
-              sizes="(max-width: 1024px) 100vw, 520px"
-              parallax
-              priority
-            />
           </div>
         </section>
+        {/* Gemini-generated scene (owner's pick, 1 Dec 2026). No badge on
+            marketing scenes (owner, 11 Oct 2026); never called a customer. */}
+        <figure className="mx-auto mt-8 w-full max-w-[1440px] overflow-hidden sm:mt-10 min-[1440px]:rounded-[32px]">
+          <Image
+            src="/visuals/gen-enterprise-studio-1344.webp"
+            alt="A busy design studio: a team at a long shared desk with monitors showing colourful 3D artwork, others reviewing work on a wall screen, prints pinned on both walls"
+            width={1344}
+            height={768}
+            sizes="(min-width: 1440px) 1440px, 100vw"
+            preload
+            className="h-[clamp(240px,42vw,600px)] w-full object-cover object-[50%_58%]"
+          />
+        </figure>
 
         {/* The four ideas */}
         <section className="cf-section px-5">
@@ -251,7 +266,10 @@ export default async function EnterpriseView({ currency }: { currency: Currency 
               </div>
               <div>
                 <h2 className="cf-section-title">Everyone works from the same files.</h2>
-                <p className="cf-section-copy mt-3">No copying drives around. Open a project, and the whole team sees the latest version.</p>
+                <ul className="cf-section-copy mt-3 list-disc space-y-1 pl-5">
+                  <li>No copying drives around</li>
+                  <li>Open a project, and the whole team sees the latest version</li>
+                </ul>
                 <GenImage
                   src="/visuals/gen-studio-shared-storage-iso-16x9.webp"
                   alt="Five desks working from one cloud storage above them"
@@ -278,9 +296,13 @@ export default async function EnterpriseView({ currency }: { currency: Currency 
                 <Link href="/signup" className="cf-btn-primary mt-6">Sign up</Link>
               </div>
             ) : (
-              <div className={`mt-10 grid grid-cols-1 items-stretch gap-6 ${GRID_BY_COUNT[plans.length] ?? GRID_FALLBACK}`}>
+              /* Each card is six rows of ONE shared grid (subgrid), so the name,
+                 price, per-hour box, figures and button of every card sit on
+                 the same lines whatever each card holds (1 Dec 2026: the
+                 quote-only plan has no per-hour box and its rows rode up). */
+              <div className={`mt-10 grid grid-cols-1 gap-x-6 gap-y-6 ${GRID_BY_COUNT[plans.length] ?? GRID_FALLBACK}`}>
                 {plans.map((raw) => (
-                  <PlanCard key={raw.name} raw={raw} adhoc={adhocNumber} storageRate={storageRateNumber} currency={currency} />
+                  <PlanCard key={raw.name} raw={raw} adhoc={adhocNumber} storageRate={storageRateNumber} currency={currency} popular={raw.name === popularName} />
                 ))}
               </div>
             )}
@@ -330,11 +352,14 @@ function PlanCard({
   adhoc,
   storageRate,
   currency,
+  popular,
 }: {
   raw: RateCardPlan;
   adhoc: number | null;
   storageRate: number | null;
   currency: Currency;
+  /** The one plan that wears "Most popular" (decided by the page). */
+  popular: boolean;
 }) {
   const usdView = currency === "USD";
   const usdFee = raw.usd_monthly_fee != null && raw.usd_monthly_fee > 0 ? raw.usd_monthly_fee : null;
@@ -368,62 +393,77 @@ function PlanCard({
     { label: "Files kept", value: raw.file_retention_days ? `${raw.file_retention_days} days` : "—" },
     { label: "Minimum term", value: raw.commitment_months ? `${raw.commitment_months} months` : "1 month" },
   ];
+  const dark = popular;
   return (
     <div
-      className={`cfh-lift relative flex min-w-0 flex-col rounded-[24px] p-7 sm:p-8 ${
-        presentation.highlight ? "bg-ink text-white" : "bg-paper-2"
+      className={`cfh-lift relative row-span-6 grid min-w-0 grid-rows-subgrid gap-y-0 rounded-[24px] p-7 sm:p-8 ${
+        dark ? "bg-ink text-white" : "bg-paper-2"
       }`}
     >
-      {/* A white tint, not a solid blue pill (27 Nov 2026): the dark card already
-          marks the plan, and blue fill is kept for buttons. 12px, up from 11. */}
-      {presentation.highlight ? (
-        <span className="absolute top-6 right-6 rounded-full bg-white/16 px-3 py-1 text-[12px] font-semibold tracking-[0.06em] text-white uppercase">
-          Most popular
-        </span>
-      ) : null}
-      <p className="font-heading text-[19px] font-medium">{raw.name}</p>
-      <p className={`mt-1 min-h-[2.5rem] text-[14px] ${presentation.highlight ? "text-white/65" : "text-ink-2"}`}>{raw.tagline ?? ""}</p>
-      <p className="mt-4 flex items-end gap-2">
+      {/* Row 1: the tag and the name. The tag has its own line above the name
+          (it sat on top of the name's last letters), in the highlight yellow:
+          the one yellow on this page. Every card keeps the line, so names align. */}
+      <div>
+        <p className="h-7">
+          {popular ? (
+            <span className="inline-flex h-6 items-center rounded-full bg-hl px-2.5 text-[12px] font-bold tracking-[0.06em] text-hl-ink uppercase">
+              Most popular
+            </span>
+          ) : null}
+        </p>
+        <p className="mt-2 font-heading text-[19px] font-medium">{raw.name}</p>
+      </div>
+      {/* Row 2 */}
+      <p className={`mt-1 text-[14px] ${dark ? "text-white/65" : "text-ink-2"}`}>{raw.tagline ?? ""}</p>
+      {/* Row 3: the price */}
+      <p className="mt-4 flex flex-wrap items-end gap-x-2">
         {quote ? (
-          <span className="font-heading text-[30px] leading-none font-medium">Price on request</span>
+          <span className="font-heading text-[26px] leading-9 font-medium">Price on request</span>
         ) : (
           <>
-            <span className="font-heading text-[36px] leading-none font-medium">
+            <span className="font-heading text-[36px] leading-none font-medium tabular-nums">
               {usdView && usdFee != null ? formatMoney(usdFee, "USD") : inr(raw.monthly_fee_rupees)}
             </span>
-            <span className={presentation.highlight ? "text-white/60" : "text-ink-3"}>/ month</span>
+            <span className={dark ? "text-white/60" : "text-ink-3"}>/ month</span>
           </>
         )}
       </p>
-      {effective != null ? (
-        <div className={`mt-4 rounded-2xl px-4 py-3 ${presentation.highlight ? "bg-white/10" : "bg-tint-blue"}`}>
-          <p className="font-heading text-[20px] leading-7 font-medium">
-            ≈ {inr(effective)} per hour{savePct != null && savePct > 0 ? ` · ${savePct}% less` : ""}
-          </p>
-          <p className={`text-[13px] ${presentation.highlight ? "text-white/70" : "text-ink-2"}`}>
-            {storageFree
-              ? `${storage} shared storage included, free`
-              : storageWorth != null
-                ? `after the ${storage} storage included (worth ${inr(storageWorth)})`
-                : `${storage} storage included`}
-            {adhoc != null ? ` · pay as you go is ${inr(adhoc)}/hr` : ""}
-          </p>
-        </div>
-      ) : null}
-      <p className="mt-2 min-h-[1.5rem]">
-        {note ? (
-          <span className={`rounded-full px-2.5 py-1 text-[11.5px] font-semibold ${presentation.highlight ? "bg-white/15" : "bg-tint-blue text-blue-ink"}`}>{note}</span>
+      {/* Row 4: what an included hour costs, or the reserved-machine note */}
+      <div>
+        {effective != null ? (
+          <div className={`mt-4 rounded-2xl px-4 py-3 ${dark ? "bg-white/10" : "bg-tint-blue"}`}>
+            <p className="font-heading text-[20px] leading-7 font-medium tabular-nums">
+              ≈ {inr(effective)} per hour{savePct != null && savePct > 0 ? ` · ${savePct}% less` : ""}
+            </p>
+            <ul className={`mt-0.5 text-[13px] leading-5 ${dark ? "text-white/70" : "text-ink-2"}`}>
+              <li>
+                {storageFree
+                  ? `${storage} shared storage included, free`
+                  : storageWorth != null
+                    ? `After the ${storage} storage included (worth ${inr(storageWorth)})`
+                    : `${storage} storage included`}
+              </li>
+              {adhoc != null ? <li>Pay as you go is {inr(adhoc)}/hr</li> : null}
+            </ul>
+          </div>
         ) : null}
-      </p>
-      <dl className={`mt-6 grow space-y-3 border-t pt-6 text-[14px] ${presentation.highlight ? "border-white/15" : "border-rule"}`}>
+        {note ? (
+          <p className="mt-3">
+            <span className={`rounded-full px-2.5 py-1 text-[11.5px] font-semibold ${dark ? "bg-white/15" : "bg-tint-blue text-blue-ink"}`}>{note}</span>
+          </p>
+        ) : null}
+      </div>
+      {/* Row 5: the figures */}
+      <dl className={`mt-6 space-y-3 border-t pt-6 text-[14px] ${dark ? "border-white/15" : "border-rule"}`}>
         {rows.map((r) => (
           <div key={r.label} className="flex items-baseline justify-between gap-3">
-            <dt className={presentation.highlight ? "text-white/65" : "text-ink-2"}>{r.label}</dt>
-            <dd className="shrink-0 font-medium">{r.value}</dd>
+            <dt className={dark ? "text-white/65" : "text-ink-2"}>{r.label}</dt>
+            <dd className="shrink-0 font-medium tabular-nums">{r.value}</dd>
           </div>
         ))}
       </dl>
-      <Link href="/signup" className={`mt-8 w-full ${presentation.highlight ? "cfh-pill-light" : "cf-btn-primary"}`}>
+      {/* Row 6 */}
+      <Link href="/signup" className={`mt-8 w-full self-end ${dark ? "cfh-pill-light" : "cf-btn-primary"}`}>
         Sign up
       </Link>
     </div>

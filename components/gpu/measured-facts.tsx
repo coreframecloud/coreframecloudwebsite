@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PointerText } from "@/components/ui/pointer-text";
 import type { MeasuredFact } from "@/lib/software-facts";
 
 /**
@@ -17,11 +18,14 @@ export function MeasuredFacts({ app, rows, className = "" }: { app: string; rows
   return (
     <section className={className}>
       <h2 className="cf-section-title">How {app} runs here: measured, not quoted.</h2>
-      <p className="cf-section-copy mt-4">
-        {measured.length
-          ? `The figures below were measured on our own workstation, with the GPU and date beside each one. Your scene and settings will differ; these are the reference runs.`
-          : `We publish only figures we have measured on our own workstation, and we have not published ${app} timings yet. Each row says so. Ask and we will run your scene, or a reference one, and send the numbers.`}
-      </p>
+      <PointerText
+        className="cf-section-copy mt-4"
+        text={
+          measured.length
+            ? `The figures below were measured on our own workstation, with the GPU and date beside each one. Your scene and settings will differ; these are the reference runs.`
+            : `We publish only figures we have measured on our own workstation, and we have not published ${app} timings yet. Each row says so. Ask and we will run your scene, or a reference one, and send the numbers.`
+        }
+      />
       <div className="mt-6 overflow-hidden rounded-cf border border-rule bg-paper-2">
         <table className="block w-full border-collapse text-sm sm:table">
           <caption className="sr-only">{app} on a Coreframe workstation: measured figures and what has not been measured yet</caption>

@@ -1,4 +1,5 @@
 import { FileSyncDiagram } from "@/components/visuals/diagrams";
+import { PointerText } from "@/components/ui/pointer-text";
 import { PageByline } from "@/components/seo/page-byline";
 import { OwnImage } from "@/components/visuals/media";
 import type { Metadata } from "next";
@@ -169,44 +170,53 @@ export default function HowToUsePage() {
             {STEPS.map((step) => (
               <li key={step.title} className="cf-card">
                 <h3 className="text-[17px] leading-6 font-semibold text-ink">{step.title}</h3>
-                <p className="cf-section-copy mt-3">{step.body}</p>
+                <PointerText text={step.body} className="cf-section-copy mt-3" />
               </li>
             ))}
           </ol>
         </section>
 
         {/* Public on purpose: a link support can paste into a WhatsApp reply. */}
+        {/* Pointers, not paragraphs (owner, 1 Dec 2026); the same statements. */}
         <Fold title="Installing on Windows.">
-          <p className="cf-section-copy mt-3">
-            Connect is code-signed by Coreframe Compute Labs Private Limited. When Windows asks
-            whether to let the installer make changes, the publisher shows as our company name.
-            Click <strong className="text-ink">Yes</strong>.
-          </p>
-          <p className="cf-section-copy mt-3">
-            To check the signature yourself, right-click the downloaded file, choose{" "}
-            <strong className="text-ink">Properties</strong>, then open the{" "}
-            <strong className="text-ink">Digital Signatures</strong> tab. It should list Coreframe
-            Compute Labs Private Limited. If it lists anyone else, or has no such tab, don&apos;t
-            run it and message us instead.
-          </p>
-          <p className="cf-section-copy mt-3">
-            On first connect, Windows asks to allow Connect&apos;s private network link and
-            firewall access. Click Yes. You only see these once.
-          </p>
+          <ul className="cf-section-copy mt-3 list-disc space-y-1.5 pl-5">
+            <li>Connect is code-signed by Coreframe Compute Labs Private Limited.</li>
+            <li>
+              When Windows asks whether to let the installer make changes, the publisher shows as our
+              company name. Click <strong className="text-ink">Yes</strong>.
+            </li>
+            <li>
+              To check the signature yourself: right-click the downloaded file, choose{" "}
+              <strong className="text-ink">Properties</strong>, then open the{" "}
+              <strong className="text-ink">Digital Signatures</strong> tab. It should list Coreframe
+              Compute Labs Private Limited.
+            </li>
+            <li>If it lists anyone else, or has no such tab, don&apos;t run it and message us instead.</li>
+            <li>
+              On first connect, Windows asks to allow Connect&apos;s private network link and firewall
+              access. Click Yes. You only see these once.
+            </li>
+          </ul>
         </Fold>
 
         <Fold title="Read this before your first session.">
-          <p className="cf-section-copy mt-3">
-            The workstation resets between sessions. Software you install, and anything left on the
-            Desktop, in Documents or on C:, is wiped when you finish, unless you choose a persistent
-            workstation (available on selected GPUs), which keeps your own Windows disk. Only drive{" "}
-            <span className="font-mono font-semibold text-ink">N:</span>, labelled Coreframe
-            Datalake, survives. Save your work there and you won&apos;t lose any of it.
-          </p>
-          <p className="cf-section-copy mt-3">
-            That reset is why every session starts on a clean, identical machine. Nothing is left
-            over from the customer before you, and nothing of yours is left for the customer after.
-          </p>
+          <ul className="cf-section-copy mt-3 list-disc space-y-1.5 pl-5">
+            <li>The workstation resets between sessions.</li>
+            <li>
+              Software you install, and anything left on the Desktop, in Documents or on C:, is wiped
+              when you finish, unless you choose a persistent workstation (available on selected
+              GPUs), which keeps your own Windows disk.
+            </li>
+            <li>
+              Only drive <span className="font-mono font-semibold text-ink">N:</span>, labelled
+              Coreframe Datalake, survives. Save your work there and you won&apos;t lose any of it.
+            </li>
+            <li>That reset is why every session starts on a clean, identical machine.</li>
+            <li>
+              Nothing is left over from the customer before you, and nothing of yours is left for the
+              customer after.
+            </li>
+          </ul>
         </Fold>
 
         <section className="mt-14">

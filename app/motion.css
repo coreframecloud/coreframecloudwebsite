@@ -236,3 +236,11 @@
 @media (prefers-reduced-motion: reduce) {
   .cf-stream { animation: none; }
 }
+
+/* The scroll cue's arrow (components/ui/scroll-cue.tsx, 1 Dec 2026): a slow
+   drift down and back, not a bounce. Still under reduced motion. */
+@keyframes cf-cue { from { transform: translateY(-2px); } to { transform: translateY(2px); } }
+.cf-cue-arrow { animation: cf-cue 1.6s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) {
+  .cf-cue-arrow { animation: none; }
+}

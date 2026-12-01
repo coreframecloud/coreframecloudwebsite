@@ -5,6 +5,7 @@ import { BYOL_RESET_NOTE } from "@/lib/software-fit";
 import type { SoftwareStartData } from "@/lib/software-start";
 import { PayBuilder } from "@/components/pricing/pay-builder";
 import { ChooseStartButton } from "@/components/software/choose-start-button";
+import { PointerText } from "@/components/ui/pointer-text";
 
 /**
  * Software landing pages: price first, ONE big action, account only at Start
@@ -68,12 +69,8 @@ export function SoftwareStartHero({
           </span>
         </p>
       ) : null}
-      {data.intro ? (
-        <p className="mt-2 text-[14.5px] leading-5 text-ink-2">
-          First top-up {data.intro}
-          {data.introGpu ? ` on the ${data.introGpu}` : ""}.
-        </p>
-      ) : null}
+      {/* "First top-up ..." sat here until 1 Dec 2026 (owner): the offer is in
+          the builder's receipt and the offers line right below the hero. */}
       {data.rec ? (
         <p className="mt-2 text-[14.5px] leading-5 text-ink-2">
           <span className="font-semibold text-ink">Recommended{appName ? ` for ${appName}` : ""}:</span> {data.rec.name},{" "}
@@ -138,13 +135,11 @@ export function SoftwareFitPanel({ data, className = "" }: { data: SoftwareStart
           )}
         </div>
       </div>
-      <p className="mt-4 text-[15px] leading-6 break-words text-ink-2">
-        {fit.licenceNote}
-        {fit.byol.length ? ` ${BYOL_RESET_NOTE}` : ""}{" "}
+      <PointerText text={`${fit.licenceNote}${fit.byol.length ? ` ${BYOL_RESET_NOTE}` : ""}`} className="mt-4 text-[15px] leading-6 break-words text-ink-2" />
+      <p className="mt-1 text-[15px] leading-6">
         <Link href="/apps" className="text-ink underline underline-offset-4">
           Everything on the machine
         </Link>
-        .
       </p>
       {data.rec ? (
         <div className="mt-6 rounded-[20px] bg-tint-blue p-5">

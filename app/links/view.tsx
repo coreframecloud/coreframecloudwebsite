@@ -21,9 +21,10 @@
  */
 
 import type { Metadata } from "next";
+import { BillingPoints } from "@/components/pricing/billing-points";
 import { COMPANY } from "@/lib/company";
 import { NODE } from "@/lib/node-spec";
-import { getRateCard, adhocRate, billingSentence, introOfferHeadline, ladderRanges, taxWords } from "@/lib/rate-card";
+import { getRateCard, adhocRate, introOfferHeadline, ladderRanges, taxWords } from "@/lib/rate-card";
 import type { Currency } from "@/lib/money";
 
 export const linksMetadata = (currency: Currency): Metadata => ({
@@ -175,7 +176,7 @@ export default async function LinksView({ currency }: { currency: Currency }) {
           </div>
 
           {/* One honest line about how billing works, from the rate card itself. */}
-          <p className="mt-7 text-sm leading-[1.6] text-ink-2">{billingSentence(card, currency)}</p>
+          <BillingPoints card={card} currency={currency} className="mt-7 text-sm leading-[1.6] text-ink-2" />
 
           <p className="mt-7 border-t border-rule pt-5 font-mono text-[11.5px] leading-none tracking-[0.16em] text-ink-3 uppercase">
             {NODE.locationShort}
