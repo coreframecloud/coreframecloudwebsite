@@ -318,7 +318,8 @@ export function WorkstationBuilder({
   const shownMoney = rolled(r.pay, shown);
   const shownGetMoney = rolled(getTotal, shownGet);
   const firstDisk = disk?.options[0] ?? null;
-  const showDisk = Boolean(disk && diskGpu);
+  // Only on a card that sells My disk (owner, 1 Dec 2026: hidden on the A4000).
+  const showDisk = diskHere;
 
   const row = "min-w-0 px-4 py-4 sm:px-5";
   const payBtnBar =
