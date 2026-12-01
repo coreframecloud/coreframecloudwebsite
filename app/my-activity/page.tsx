@@ -760,7 +760,10 @@ export default function MyActivityPage() {
             <p className="mt-2 text-[15px] leading-6 text-ink-2">
               Your wallet, sessions and invoices live behind your account.
             </p>
-            <a href="/login" className="cf-btn-primary mt-6 w-full sm:w-auto">
+            <a
+              href={typeof window !== "undefined" && window.location.search ? `/login?next=${encodeURIComponent(window.location.pathname + window.location.search + window.location.hash)}` : "/login"}
+              className="cf-btn-primary mt-6 w-full sm:w-auto"
+            >
               Sign in
             </a>
           </div>
@@ -1170,6 +1173,7 @@ export default function MyActivityPage() {
             void reloadGpuExtras();
             void refresh();
           }}
+          onTopUp={(amount) => openTopUp(amount, "add_funds", "fixed")}
         />
 
         {/* CFD jobs and Studio projects were listed here until 1 Dec 2026,

@@ -15,7 +15,7 @@ import {
   worldwidePriceFaq,
   adhocRate as adhocRateFrom,
   introOfferFor,
-  billingSentence,
+  billingPoints,
   bestOverageRate,
   bestOverageRateUsd,
   entryPlanFeeUsd,
@@ -176,11 +176,7 @@ export default async function PricingView({ currency }: { currency: Currency }) 
           currency="USD"
           adhocRate={adhocLabel}
           storage={storage}
-          billingNote={
-            rateCard?.billing_granularity === "per_minute"
-              ? billingSentence(rateCard)
-              : "Billed for the time your session actually runs."
-          }
+          billingNote={billingPoints(rateCard, "USD")}
           perMinute={perMinuteRate(rateCard, "USD")}
           example={sessionCostExample(rateCard, 20, "USD")}
           usdTopup={usd}
@@ -193,7 +189,7 @@ export default async function PricingView({ currency }: { currency: Currency }) 
         <PricingSection
           adhocRate={adhocLabel}
           storage={storage}
-          billingNote={billingSentence(rateCard)}
+          billingNote={billingPoints(rateCard)}
           bestOverage={bestOverageRate(rateCard)}
           entryPlanFee={entryPlanFee(rateCard)}
           storageRate={storageRatePerTb(rateCard)}

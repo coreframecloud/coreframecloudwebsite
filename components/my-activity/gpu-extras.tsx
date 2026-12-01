@@ -170,14 +170,38 @@ export function PassesCard({
   bookings,
   currency,
   onBought,
+  onTopUp,
 }: {
   bookings: BlockBookingsExtra | null | undefined;
   currency: string | null | undefined;
   onBought: () => void;
+  /** Opens checkout for this amount when the wallet's paid credit is short (402). */
+  onTopUp?: (amount: number) => void;
 }) {
   const [pick, setPick] = useState<Pick | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [short, setShort] = useState(false);
+  const askedRef = useRef(false);
+
+  // /pricing links here with ?pass=<profile_slug>.<pack key>: open that pass's
+  // confirmation once the offers have loaded (owner, 1 Dec 2026: the pricing
+  // cards must lead to a purchase).
+  useEffect(() => {
+    if (askedRef.current || !bookings?.offers) return;
+    const want = new URLSearchParams(window.location.search).get("pass");
+    if (!want) return;
+    askedRef.current = true;
+    const dot = want.lastIndexOf(".");
+    const slug = want.slice(0, dot);
+    const key = want.slice(dot + 1);
+    const offer = bookings.offers.find((o) => o.profile_slug === slug);
+    const pack = offer?.packs?.find((p) => p.key === key);
+    if (offer && pack) {
+      setPick({ offer, pack });
+      document.getElementById("passes")?.scrollIntoView({ block: "start" });
+    }
+  }, [bookings]);
   const [done, setDone] = useState<string | null>(null);
   const confirmRef = useRef<HTMLButtonElement>(null);
 
@@ -202,6 +226,7 @@ export function PassesCard({
     if (!pick) return;
     setBusy(true);
     setError(null);
+    setShort(false);
     try {
       const res = await apiFetch(
         `${API_BASE}/gpu-bookings`,
@@ -209,6 +234,7 @@ export function PassesCard({
       );
       const body = await readJson(res);
       if (!res.ok) {
+        setShort(res.status === 402);
         setError(errorText(body, "The pass could not be bought. Please try again."));
         return;
       }
@@ -347,6 +373,20 @@ export function PassesCard({
             ) : null}
 
             <div className="mt-6 flex flex-col gap-2 sm:flex-row-reverse">
+              {short && onTopUp ? (
+                <button
+                  type="button"
+                  className="cf-btn-primary min-h-[44px] w-full sm:w-auto"
+                  onClick={() => {
+                    const amount = pick.pack.price;
+                    setShort(false);
+                    setError(null);
+                    onTopUp(amount);
+                  }}
+                >
+                  Top up {formatMoney(pick.pack.price, cur)} first
+                </button>
+              ) : null}
               <button
                 ref={confirmRef}
                 type="button"

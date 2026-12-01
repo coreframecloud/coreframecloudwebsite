@@ -52,7 +52,7 @@ export function BlockPasses({ card, currency }: { card: RateCard | null; currenc
               </p>
               <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {o.packs.map((p) => (
-                  <li key={p.key} className="min-w-0 rounded-[16px] border border-rule bg-paper px-4 py-4">
+                  <li key={p.key} className="flex min-w-0 flex-col rounded-[16px] border border-rule bg-paper px-4 py-4">
                     <p className="flex items-center justify-between gap-2">
                       <span className="text-[13px] font-semibold tracking-[0.04em] text-ink-2 uppercase">{p.label}</span>
                       {p.discount_pct > 0 ? (
@@ -75,6 +75,14 @@ export function BlockPasses({ card, currency }: { card: RateCard | null; currenc
                         <span>{effectiveHourly(p, currency)}/hr instead of {formatMoney(o.hourly_rate, currency)}</span>
                       </li>
                     </ul>
+                    <Link
+                      href={`/my-activity?pass=${encodeURIComponent(`${o.profile_slug}.${p.key}`)}#passes`}
+                      data-cf-cta="pricing_pass_buy"
+                      aria-label={`Buy ${p.label} for ${o.profile_name}`}
+                      className="cf-btn-secondary mt-4 flex min-h-[44px] w-full items-center justify-center"
+                    >
+                      Buy {p.label.toLowerCase()}
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -90,11 +98,7 @@ export function BlockPasses({ card, currency }: { card: RateCard | null; currenc
           </ul>
         ) : null}
         <p className="mt-1 text-[14px] leading-6 text-ink-2">
-          Signed in? Passes are in{" "}
-          <Link href="/my-activity#passes" className="inline-flex min-h-[44px] items-center text-ink underline underline-offset-4">
-            My Activity
-          </Link>
-          .
+          Passes are paid from your wallet&apos;s paid credit. If it is short, you top up the difference first.
         </p>
       </div>
     </section>

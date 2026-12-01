@@ -182,6 +182,11 @@ export function WorkstationBuilder({
   const [hoursTouched, setHoursTouched] = useState(false);
   const [diskOn, setDiskOn] = useState(false);
   const [diskGb, setDiskGb] = useState<number | null>(null);
+  // One reminder per visit when someone pays on the RTX 5080 without My disk
+  // (owner, 1 Dec 2026). Neutral wording and an equal "no" (India's 2023
+  // dark-pattern guidelines: no pre-ticked paid add-ons, no confirm-shaming).
+  const [askDisk, setAskDisk] = useState(false);
+  const askedDisk = useRef(false);
   const today = useToday();
   const isClient = useIsClient();
   const payRef = useRef<HTMLButtonElement>(null);
@@ -289,8 +294,13 @@ export function WorkstationBuilder({
     setHours(h);
     setHoursTouched(true);
   };
-  const pay = () => {
+  const pay = (skipDiskAsk = false) => {
     if (r.tooBig) return;
+    if (!skipDiskAsk && diskHere && !diskActive && diskOpt && !askedDisk.current) {
+      askedDisk.current = true;
+      setAskDisk(true);
+      return;
+    }
     const res: BuilderResult = { amount: r.pay, gpuSlug: gpu.slug, hours, diskGb: diskActive && diskOpt ? diskOpt.sizeGb : null };
     if (onPay) onPay(res);
     else if (where) startGpu({ gpu: gpu.slug, amount: r.pay }, where);
@@ -333,7 +343,7 @@ export function WorkstationBuilder({
                 ) : null}
               </p>
             </div>
-            <button type="button" onClick={pay} disabled={r.tooBig} tabIndex={barOn ? 0 : -1} data-cf-cta={`${where ?? "builder"}_bar`} className={`${payBtnBar} shrink-0 px-5 text-[16px]`}>
+            <button type="button" onClick={() => pay()} disabled={r.tooBig} tabIndex={barOn ? 0 : -1} data-cf-cta={`${where ?? "builder"}_bar`} className={`${payBtnBar} shrink-0 px-5 text-[16px]`}>
               {payWord === "Pay" ? "Pay" : payWord} <span aria-hidden="true">→</span>
             </button>
           </div>
@@ -353,7 +363,7 @@ export function WorkstationBuilder({
 
       <div
         className={`grid items-start gap-4 lg:gap-6 ${
-          reel ? "lg:grid-cols-[minmax(0,1fr)_330px] xl:grid-cols-[200px_minmax(0,1fr)_330px] xl:gap-5" : "lg:grid-cols-[minmax(0,1fr)_360px]"
+          reel ? "lg:grid-cols-[minmax(0,1fr)_330px] xl:grid-cols-[250px_minmax(0,1fr)_310px] 2xl:grid-cols-[290px_minmax(0,1fr)_320px] xl:gap-5" : "lg:grid-cols-[minmax(0,1fr)_360px]"
         } ${heading ? "mt-6" : ""}`}
       >
         {reel ? (
@@ -364,6 +374,16 @@ export function WorkstationBuilder({
               where={reel.where}
               preload="metadata"
               caption="How Coreframe works, start to finish (1 min)"
+              widthClass="max-w-none"
+            />
+            {/* Owner, 1 Dec 2026: the reel beside the builder was too small to
+                read. Bigger column, plus a one-tap full-screen player. */}
+            <ExplainerVideoButton
+              video="faq"
+              currency={cur}
+              where={`${reel.where}_fullscreen`}
+              label="Watch full screen"
+              className="mt-3"
             />
           </div>
         ) : null}
@@ -393,6 +413,11 @@ export function WorkstationBuilder({
                       on ? "border-blue bg-blue-soft" : "border-rule bg-paper-2 hover:border-blue/40"
                     }`}
                   >
+                    {g.slug === "rtx-5080" ? (
+                      <span className="self-start rounded-full bg-hl px-2 py-px text-[11px] font-bold tracking-[0.02em] text-hl-ink">
+                        Recommended · best for rendering
+                      </span>
+                    ) : null}
                     <span className="flex flex-wrap items-baseline justify-between gap-x-2">
                       <span className="font-heading text-[16px] font-medium text-ink">{g.name}</span>
                       <span className="text-[16px] font-semibold tabular-nums text-ink">
@@ -634,7 +659,7 @@ export function WorkstationBuilder({
           ) : (
             <p className="text-[13px] leading-5 text-ink-2">All of it goes into your wallet.</p>
           )}
-          <button ref={payRef} type="button" onClick={pay} disabled={r.tooBig} data-cf-cta={where ?? "builder"} className={`${payBtn} w-full`}>
+          <button ref={payRef} type="button" onClick={() => pay()} disabled={r.tooBig} data-cf-cta={where ?? "builder"} className={`${payBtn} w-full`}>
             <span className="tabular-nums">
               {payWord} {m(r.pay)}
             </span>
@@ -653,6 +678,64 @@ export function WorkstationBuilder({
           </p>
         </aside>
       </div>
+
+      {askDisk && isClient && diskOpt
+        ? createPortal(
+            <div
+              className="fixed inset-0 z-[100] flex items-end justify-center bg-ink/40 backdrop-blur-sm sm:items-center sm:p-4"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="disk-ask-title"
+              onClick={() => setAskDisk(false)}
+            >
+              <div
+                className="w-full max-w-md rounded-t-[22px] bg-paper p-6 shadow-xl sm:rounded-[22px]"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <h2 id="disk-ask-title" className="font-heading text-[22px] leading-7 font-medium text-ink">
+                  Install all your apps again next time?
+                </h2>
+                <ul className="mt-3 list-disc space-y-1 pl-5 text-[15px] leading-6 text-ink-2">
+                  <li>Without My disk, every session starts on a fresh Windows</li>
+                  <li>With My disk, your apps, plugins and files are there: resume work immediately</li>
+                </ul>
+                <p className="mt-3 text-[14px] text-ink">
+                  <b>{diskOpt.sizeGb} GB</b> ·{" "}
+                  {diskOpt.firstMonth != null ? (
+                    <>
+                      <s className="text-ink-3">{m(diskOpt.price)}</s> <b>{m(diskOpt.firstMonth)}</b> first month
+                    </>
+                  ) : (
+                    <b>{m(diskOpt.price)}/month</b>
+                  )}
+                </p>
+                <div className="mt-6 flex flex-col gap-2">
+                  <button
+                    type="button"
+                    className={`${payBtn} w-full justify-center`}
+                    onClick={() => {
+                      setDiskOn(true);
+                      setAskDisk(false);
+                    }}
+                  >
+                    Sure, keep my setup
+                  </button>
+                  <button
+                    type="button"
+                    className="cf-btn-secondary min-h-[44px] w-full"
+                    onClick={() => {
+                      setAskDisk(false);
+                      pay(true);
+                    }}
+                  >
+                    I&apos;m okay setting up again each time
+                  </button>
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
 
       {/* Phones: the live total and Pay, one tap away while the receipt's Pay
           is off screen. The fixed bar is portalled to <body>: a scroll-reveal
