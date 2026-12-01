@@ -57,32 +57,19 @@ function Laptop() {
   );
 }
 
-/** A three-fan graphics card, outline only. */
+/** A three-fan graphics card in the ink style of the brand cover (1 Dec 2026), centred. */
 function Gpu() {
-  const fan = (cx: number) => (
-    <g key={cx}>
-      <circle cx={cx} cy="36" r="19" />
-      <circle cx={cx} cy="36" r="4.5" />
-      {[0, 72, 144, 216, 288].map((a) => (
-        <path key={a} d={`M${cx} 31.5 q7 -5 4 -13`} strokeWidth="1" transform={`rotate(${a} ${cx} 36)`} />
-      ))}
-    </g>
-  );
   return (
-    <svg viewBox="0 0 200 72" className="h-auto w-full max-w-[220px]" aria-hidden="true">
+    <svg viewBox="0 0 212 90" className="h-auto w-[180px] sm:w-[200px]" aria-hidden="true">
       <g {...ink}>
-        <rect x="4" y="6" width="192" height="60" rx="8" />
-        <rect x="11" y="13" width="178" height="46" rx="5" strokeWidth="1.1" />
-        {[42, 100, 158].map(fan)}
+        <path d="M14 10 H6 V72 H14" />
+        <rect x="14" y="6" width="192" height="68" rx="9" />
+        <rect x="22" y="14" width="176" height="52" rx="6" strokeWidth="1.1" />
+        <circle cx="52" cy="40" r="20" /><circle cx="52" cy="40" r="4.4" /><path d="M57.2 40.0 Q65.9 41.4 67.0 50.7" strokeWidth="1" /><path d="M56.0 43.3 Q61.8 50.0 56.6 57.8" strokeWidth="1" /><path d="M52.9 45.1 Q53.0 54.0 44.1 56.6" strokeWidth="1" /><path d="M49.4 44.5 Q43.8 51.4 35.3 47.6" strokeWidth="1" /><path d="M47.1 41.8 Q38.4 43.5 34.3 35.1" strokeWidth="1" /><path d="M47.1 38.2 Q39.4 33.9 41.6 24.8" strokeWidth="1" /><path d="M49.4 35.5 Q46.2 27.2 53.8 21.7" strokeWidth="1" /><path d="M52.9 34.9 Q55.8 26.5 65.1 27.1" strokeWidth="1" /><path d="M56.0 36.7 Q63.6 32.1 70.3 38.6" strokeWidth="1" /><circle cx="106" cy="40" r="20" /><circle cx="106" cy="40" r="4.4" /><path d="M111.2 40.0 Q119.9 41.4 121.0 50.7" strokeWidth="1" /><path d="M110.0 43.3 Q115.8 50.0 110.6 57.8" strokeWidth="1" /><path d="M106.9 45.1 Q107.0 54.0 98.1 56.6" strokeWidth="1" /><path d="M103.4 44.5 Q97.8 51.4 89.3 47.6" strokeWidth="1" /><path d="M101.1 41.8 Q92.4 43.5 88.3 35.1" strokeWidth="1" /><path d="M101.1 38.2 Q93.4 33.9 95.6 24.8" strokeWidth="1" /><path d="M103.4 35.5 Q100.2 27.2 107.8 21.7" strokeWidth="1" /><path d="M106.9 34.9 Q109.8 26.5 119.1 27.1" strokeWidth="1" /><path d="M110.0 36.7 Q117.6 32.1 124.3 38.6" strokeWidth="1" /><circle cx="160" cy="40" r="20" /><circle cx="160" cy="40" r="4.4" /><path d="M165.2 40.0 Q173.9 41.4 175.0 50.7" strokeWidth="1" /><path d="M164.0 43.3 Q169.8 50.0 164.6 57.8" strokeWidth="1" /><path d="M160.9 45.1 Q161.0 54.0 152.1 56.6" strokeWidth="1" /><path d="M157.4 44.5 Q151.8 51.4 143.3 47.6" strokeWidth="1" /><path d="M155.1 41.8 Q146.4 43.5 142.3 35.1" strokeWidth="1" /><path d="M155.1 38.2 Q147.4 33.9 149.6 24.8" strokeWidth="1" /><path d="M157.4 35.5 Q154.2 27.2 161.8 21.7" strokeWidth="1" /><path d="M160.9 34.9 Q163.8 26.5 173.1 27.1" strokeWidth="1" /><path d="M164.0 36.7 Q171.6 32.1 178.3 38.6" strokeWidth="1" />
+        <path d="M58 74 V80 H156 V74" />
+        <path d="M64 78 v5" strokeWidth="1" /><path d="M71 78 v5" strokeWidth="1" /><path d="M78 78 v5" strokeWidth="1" /><path d="M85 78 v5" strokeWidth="1" /><path d="M92 78 v5" strokeWidth="1" /><path d="M99 78 v5" strokeWidth="1" /><path d="M106 78 v5" strokeWidth="1" /><path d="M113 78 v5" strokeWidth="1" /><path d="M120 78 v5" strokeWidth="1" /><path d="M127 78 v5" strokeWidth="1" /><path d="M134 78 v5" strokeWidth="1" /><path d="M141 78 v5" strokeWidth="1" /><path d="M148 78 v5" strokeWidth="1" />
+        <path d="M168 6 V1 H190 V6" />
       </g>
-    </svg>
-  );
-}
-
-function Tick() {
-  return (
-    <svg viewBox="0 0 16 16" className="mt-[3px] h-4 w-4 flex-none" fill="none" stroke="var(--g-stream)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M3 8.5l3.2 3L13 4.5" />
     </svg>
   );
 }
@@ -125,19 +112,21 @@ export function HowGraphic({ tone = "light", className = "" }: { tone?: "light" 
           </p>
         </div>
 
-        {/* The cloud workstation */}
-        <div
-          className="w-full max-w-[340px] shrink-0 rounded-[20px] border p-4 sm:w-[300px] sm:p-5"
-          style={{ background: "var(--g-card)", borderColor: "var(--g-rule)" }}
-        >
-          <p className="font-heading text-[16px] leading-5 font-medium" style={{ color: "var(--g-ink)" }}>Your cloud workstation</p>
-          <div className="mt-3">
+        {/* The cloud workstation, mirroring the laptop: drawing, then name,
+            then three facts as quiet chips (owner, 1 Dec 2026: centred, one font). */}
+        <div className="flex w-full max-w-[360px] shrink-0 flex-col items-center text-center sm:w-[320px]">
+          <div
+            className="flex w-full justify-center rounded-[22px] border px-5 py-5"
+            style={{ background: "var(--g-card)", borderColor: "var(--g-rule)" }}
+          >
             <Gpu />
           </div>
-          <ul className="mt-3 space-y-1.5 text-[14px] leading-5" style={{ color: "var(--g-ink)" }}>
-            <li className="flex gap-2"><Tick />RTX GPU, 16–96 GB VRAM</li>
-            <li className="flex gap-2"><Tick />Windows + your software installed</li>
-            <li className="flex gap-2"><Tick />Files kept in India</li>
+          <p className="mt-3 font-heading text-[16px] leading-5 font-medium" style={{ color: "var(--g-ink)" }}>Your cloud workstation</p>
+          <p className="text-[13px] leading-5" style={{ color: "var(--g-sub)" }}>RTX GPU · 16–96 GB VRAM</p>
+          <ul className="mt-3 flex flex-wrap justify-center gap-1.5 text-[12.5px] leading-5" style={{ color: "var(--g-ink)" }}>
+            {["Windows + your apps", "Files kept in India"].map((t) => (
+              <li key={t} className="rounded-full border px-2.5 py-0.5" style={{ borderColor: "var(--g-rule)" }}>{t}</li>
+            ))}
           </ul>
         </div>
       </div>
