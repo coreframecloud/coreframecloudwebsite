@@ -1840,6 +1840,12 @@ html.cf-consent-open { overflow: hidden; }
   .cf-lb-img { animation: cf-lb-in 150ms ease; }
 }
 
+/* An account-dependent call to action before the browser knows whether the
+   visitor is signed in (components/ui/account-link.tsx, 1 Dec 2026): in the
+   HTML, taking its space, not shown. The root layout's noscript rule shows
+   it where scripts never run. */
+.cf-auth-pending { visibility: hidden; }
+
 /* Enterprise (owner, 1 Dec 2026): sharp picture, dark only behind the text,
    a long slow fade, fully bright from where the text column ends. */
 @media (min-width: 900px) {

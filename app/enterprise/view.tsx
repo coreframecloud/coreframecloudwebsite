@@ -16,7 +16,6 @@ const ENTERPRISE_HERO: HeroImage = {
   posMobile: "70% 50%",
   fade: true,
 };
-import { NODE } from "@/lib/node-spec";
 import {
   getRateCard,
   planTiers,
@@ -30,6 +29,8 @@ import {
 import { Clock, Cloud, UserRound, ReceiptText } from "lucide-react";
 import { TeamStorageDiagram } from "@/components/visuals/diagrams";
 import { FaqList } from "@/components/ui/faq-list";
+import { PlanConfigurator } from "@/components/enterprise/plan-configurator";
+import { ladderDisk, ladderLoyalty, type DiskOffer } from "@/lib/offer-ladder";
 
 const TITLE = "Team Plans: Shared GPU Hours for Studios | Coreframe";
 const KEYWORDS = [
@@ -151,6 +152,8 @@ export default async function EnterpriseView({ currency }: { currency: Currency 
     card?.gpus.find((g) => !g.quote_on_request && g.hourly_rate_rupees != null)
       ?.hourly_rate_rupees ?? null;
   const fromFee = entryPlanFee(card, currency);
+  const disk = ladderDisk(card, currency);
+  const loyalty = ladderLoyalty(card, currency);
   const storageRate = storageRatePerTb(card, currency);
 
   // The answer-first passage and the per-plan Offers (SEO review 18 Oct 2026, 3.7).
@@ -181,6 +184,8 @@ export default async function EnterpriseView({ currency }: { currency: Currency 
   const faqs = [
     { q: "How many people can use one plan?", a: "A set number of team logins per plan.\n- The number is on each plan card\n- Everyone signs in with their own account" },
     { q: "What if we use more hours than the plan includes?", a: "You keep working.\n- Extra hours are charged at the plan's lower hourly rate\n- The rate is on each plan card" },
+    { q: "Can the hours be used on any GPU?", a: "No, on the GPU you pick.\n- Each plan is bought for one GPU type\n- Other GPUs bill at the pay-as-you-go rate" },
+    { q: "How do we pay for a plan?", a: "Upfront, each month, from your team wallet.\n- The plan renews when the wallet covers the next month\n- Members' own wallets are never charged for the plan" },
     { q: "Do we need our own software licences?", a: "For paid software, yes.\n- Lumion and similar tools run on your own licence\n- D5 Render, Blender and Twinmotion come installed" },
     usdView
       ? { q: "Is there GST?", a: "No.\n- Plans billed in US dollars carry no GST (export of services)\n- The invoice is in US dollars" }
@@ -254,7 +259,7 @@ export default async function EnterpriseView({ currency }: { currency: Currency 
         <section id="plans" className="cf-section scroll-mt-24 px-5 pt-0">
           <div className="cf-wide">
             <h2 className="cf-section-title">Pick a plan.</h2>
-            <p className="cf-section-copy mt-2">Every plan runs on the same GPU workstations in {NODE.location}.</p>
+            <p className="cf-section-copy mt-2">Each plan&rsquo;s hours are for one GPU. Pick it under Configure. Paid upfront each month from your team wallet.</p>
             {plans.length === 0 ? (
               /* Figures only ever come from the rate card. If it is unreachable
                  the page says so rather than inventing numbers. */
@@ -270,7 +275,7 @@ export default async function EnterpriseView({ currency }: { currency: Currency 
                  quote-only plan has no per-hour box and its rows rode up). */
               <div className={`mt-10 grid grid-cols-1 gap-x-6 gap-y-6 ${GRID_BY_COUNT[plans.length] ?? GRID_FALLBACK}`}>
                 {plans.map((raw) => (
-                  <PlanCard key={raw.name} raw={raw} adhoc={adhocNumber} storageRate={storageRateNumber} currency={currency} popular={raw.name === popularName} />
+                  <PlanCard key={raw.name} raw={raw} adhoc={adhocNumber} storageRate={storageRateNumber} currency={currency} popular={raw.name === popularName} disk={disk} loyalty={loyalty} />
                 ))}
               </div>
             )}
@@ -310,6 +315,8 @@ function PlanCard({
   storageRate,
   currency,
   popular,
+  disk,
+  loyalty,
 }: {
   raw: RateCardPlan;
   adhoc: number | null;
@@ -317,8 +324,18 @@ function PlanCard({
   currency: Currency;
   /** The one plan that wears "Most popular" (decided by the page). */
   popular: boolean;
+  disk: DiskOffer | null;
+  loyalty: { bonusGb: number; minPaid: number } | null;
 }) {
   const usdView = currency === "USD";
+  // Per GPU class (1 Dec 2026): the card shows the cheapest class ("from"),
+  // Configure shows every class. Classes without a price in this currency are
+  // left out; an older API without classes keeps the previous card.
+  const classes = (raw.gpu_classes ?? []).filter((c) =>
+    usdView ? c.usd_monthly_fee != null && c.usd_hourly_rate != null : c.monthly_fee != null,
+  );
+  const low = classes[0] ?? null;
+  const fromWord = classes.length > 1 ? "from " : "";
   const usdFee = raw.usd_monthly_fee != null && raw.usd_monthly_fee > 0 ? raw.usd_monthly_fee : null;
   const quote = Boolean(raw.quote_on_request) || (usdView && usdFee == null);
   const presentation = PLAN_PRESENTATION[raw.name] ?? {};
@@ -345,8 +362,8 @@ function PlanCard({
   const rows = [
     { label: "Shared cloud storage", value: storage },
     { label: "Team logins", value: String(raw.named_seats) },
-    { label: "Shared hours / month", value: `${Math.round(raw.included_gpu_hours)} hrs` },
-    { label: "Extra hours", value: quote ? "On request" : extraRate ? `${extraRate} / hr` : "—" },
+    { label: low ? "Hours / month, one GPU" : "Shared hours / month", value: `${Math.round(raw.included_gpu_hours)} hrs` },
+    { label: "Extra hours", value: quote ? "On request" : low ? "Plan rate" : extraRate ? `${extraRate} / hr` : "—" },
     { label: "Files kept", value: raw.file_retention_days ? `${raw.file_retention_days} days` : "—" },
     { label: "Minimum term", value: raw.commitment_months ? `${raw.commitment_months} months` : "1 month" },
   ];
@@ -379,7 +396,12 @@ function PlanCard({
         ) : (
           <>
             <span className="font-heading text-[36px] leading-none font-medium tabular-nums">
-              {usdView && usdFee != null ? formatMoney(usdFee, "USD") : inr(raw.monthly_fee_rupees)}
+              {low ? <span className="text-[18px] font-normal">{fromWord}</span> : null}
+              {low
+                ? formatMoney(usdView ? low.usd_monthly_fee! : low.monthly_fee, currency)
+                : usdView && usdFee != null
+                  ? formatMoney(usdFee, "USD")
+                  : inr(raw.monthly_fee_rupees)}
             </span>
             <span className={dark ? "text-white/60" : "text-ink-3"}>/ month</span>
           </>
@@ -387,7 +409,26 @@ function PlanCard({
       </p>
       {/* Row 4: what an included hour costs, or the reserved-machine note */}
       <div>
-        {effective != null ? (
+        {low && !quote ? (
+          <div className={`mt-4 rounded-2xl px-4 py-3 ${dark ? "bg-white/10" : "bg-tint-blue"}`}>
+            <p className="font-heading text-[20px] leading-7 font-medium tabular-nums">
+              {fromWord}{formatMoney(usdView ? low.usd_hourly_rate! : low.hourly_rate, currency)} per hour
+            </p>
+            <ul className={`mt-0.5 text-[13px] leading-5 ${dark ? "text-white/70" : "text-ink-2"}`}>
+              <li>
+                {Math.round(low.discount_percent)}% off pay as you go
+                {(usdView ? low.usd_list_hourly : low.list_hourly) != null
+                  ? ` (${formatMoney((usdView ? low.usd_list_hourly : low.list_hourly)!, currency)}/hr)`
+                  : ""}
+              </li>
+              <li>
+                {`On the ${low.gpu_name.replace(/^NVIDIA\s+/, "").replace(/\s+\d+\s*GB$/, "")}`}
+                {classes.length > 1 ? ` · ${classes.length} GPUs to pick from` : ""}
+              </li>
+              <li>{storage} shared storage included, free</li>
+            </ul>
+          </div>
+        ) : effective != null ? (
           <div className={`mt-4 rounded-2xl px-4 py-3 ${dark ? "bg-white/10" : "bg-tint-blue"}`}>
             <p className="font-heading text-[20px] leading-7 font-medium tabular-nums">
               ≈ {inr(effective)} per hour{savePct != null && savePct > 0 ? ` · ${savePct}% less` : ""}
@@ -420,9 +461,20 @@ function PlanCard({
         ))}
       </dl>
       {/* Row 6 */}
-      <Link href="/signup" className={`mt-8 w-full self-end ${dark ? "cfh-pill-light" : "cf-btn-primary"}`}>
-        Sign up
-      </Link>
+      {low && !quote ? (
+        <PlanConfigurator
+          plan={raw}
+          currency={currency}
+          disk={disk}
+          loyalty={loyalty}
+          storageValue={usdView ? (raw.usd_storage_value ?? null) : (raw.storage_value_rupees ?? null)}
+          popular={dark}
+        />
+      ) : (
+        <Link href="/signup" className={`mt-8 w-full self-end ${dark ? "cfh-pill-light" : "cf-btn-primary"}`}>
+          Sign up
+        </Link>
+      )}
     </div>
   );
 }

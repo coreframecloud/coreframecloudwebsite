@@ -66,7 +66,7 @@ export default async function HomeView({ currency }: { currency: Currency }) {
 
   return (
     <main className="text-ink">
-      <PayrollBand location="home_hero" hero className="pt-7 sm:pt-9" />
+      <PayrollBand location="home_hero" hero currency={currency} className="pt-7 sm:pt-9" />
       {/* Explain first, then the builder (owner, 1 Dec 2026, third pass). */}
       <WhatIsCoreframe currency={currency} fromRate={adhocRate} />
       {builder ? <BuildSection data={builder} card={rateCard} fromRate={adhocRate} currency={currency} /> : null}

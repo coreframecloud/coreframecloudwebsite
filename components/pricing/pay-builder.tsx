@@ -21,11 +21,12 @@
  * their Pay goes to My Activity as before.
  */
 
-import { useEffect, useState, useSyncExternalStore, type ComponentProps } from "react";
+import { useEffect, useState, type ComponentProps } from "react";
+import { useSignedIn } from "@/lib/use-signed-in";
 import { WorkstationBuilder, type BuilderResult } from "@/components/pricing/workstation-builder";
 import BuildWorkstationPanel, { type BuilderWallet } from "@/components/wallet/build-workstation-panel";
 import TopUpDialog, { type BulkTier } from "@/components/wallet/top-up-dialog";
-import { apiFetch, cachedUser, isSignedIn } from "@/lib/session";
+import { apiFetch, cachedUser } from "@/lib/session";
 import { API_BASE } from "@/lib/api-base";
 import { useRateCard } from "@/lib/use-rate-card";
 import { introOfferFor, introOfferForAccount, publicGpus, shortGpuName, type AccountIntroOffer } from "@/lib/rate-card";
@@ -44,13 +45,12 @@ type Wallet = BuilderWallet &
     bulk_topup_tiers?: BulkTier[] | null;
   };
 
-const subscribe = (cb: () => void) => {
-  window.addEventListener("storage", cb);
-  return () => window.removeEventListener("storage", cb);
-};
-
 export function PayBuilder({ data, where, layout = {} }: { data: VisitorBuilderData; where: string; layout?: Layout }) {
-  const signedIn = useSyncExternalStore(subscribe, isSignedIn, () => false);
+  // null until the browser has read its own storage (lib/use-signed-in.ts):
+  // the label is then a plain "Pay", never "Sign up and pay" shown to someone
+  // who is signed in (owner bug, 1 Dec 2026).
+  const known = useSignedIn();
+  const signedIn = known === true;
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [failed, setFailed] = useState(false);
   const card = useRateCard(signedIn);
@@ -76,7 +76,7 @@ export function PayBuilder({ data, where, layout = {} }: { data: VisitorBuilderD
 
   // Signed out, or the account could not be read: the visitor builder.
   if (!signedIn || failed) {
-    return <WorkstationBuilder {...data} second={null} where={where} payWord="Sign up and pay" {...layout} />;
+    return <WorkstationBuilder {...data} second={null} where={where} payWord={known === null ? "Pay" : "Sign up and pay"} {...layout} />;
   }
 
   const onPay = (r: BuilderResult) => {

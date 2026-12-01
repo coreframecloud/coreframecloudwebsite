@@ -74,7 +74,7 @@ export function PricingSection({
   /** Wallet top-up terms for the USD view, from the rate card's `usd` block. */
   usdTopup?: Pick<UsdRateCard, "topup_min_first" | "topup_max" | "bulk_topup_tiers"> | null;
   /** Lowest effective rate per included plan hour, from the rate card. */
-  effectiveFrom?: { rupees: number; planName: string; storageFree?: boolean } | null;
+  effectiveFrom?: { rupees: number; planName: string; gpuName?: string; storageFree?: boolean } | null;
   /** The first-top-up offer from the rate card, or null to say nothing. */
   intro?: IntroOffer | null;
   adhocRate?: string;
@@ -160,20 +160,20 @@ export function PricingSection({
             </div>
             {usdView ? (
               bestOverage ? (
-                <Price value={bestOverage} unit="/ GPU-hour" />
+                <Price value={`from ${bestOverage}`} unit="/ GPU-hour" />
               ) : (
                 <p className="mt-4 text-sm leading-6 text-ink-2">
                   Billed in US dollars, with no GST. Ask us for the plan prices.
                 </p>
               )
             ) : effectiveFrom ? (
-              <Price value={`≈ ₹${Math.round(effectiveFrom.rupees).toLocaleString("en-IN")}`} unit="/ hour" />
+              <Price value={`from ₹${Math.round(effectiveFrom.rupees).toLocaleString("en-IN")}`} unit="/ hour" />
             ) : (
               <Price value={bestOverage} unit="/ GPU-hour" />
             )}
             {!usdView && effectiveFrom ? (
               <p className="mt-2 text-sm text-blue">
-                per included hour on {effectiveFrom.planName},{" "}
+                on {effectiveFrom.planName}{effectiveFrom.gpuName ? ` with the ${effectiveFrom.gpuName.replace(/^NVIDIA /, "")}` : ""},{" "}
                 {effectiveFrom.storageFree ? "shared storage included, free" : "plus shared storage"}
                 {/* Only while committing is actually cheaper: with a ladder whose
                     cheapest GPU is below a plan's included hour, this aside

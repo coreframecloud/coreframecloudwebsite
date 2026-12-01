@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useEffect, useRef, useSyncExternalStore, MouseEvent } from "react";
+import { useState, useEffect, useMemo, useRef, useSyncExternalStore, MouseEvent } from "react";
 import { Menu, X } from "lucide-react";
 import { CoreframeWordmarkAtlas } from "@/components/brand/coreframe-wordmark-atlas";
 import { trackEvent } from "@/lib/analytics";
@@ -18,6 +18,17 @@ import { WALLET_CHANGED_EVENT } from "@/components/wallet/wallet-events";
 // True on the client after hydration, false during SSR — without a setState
 // in an effect (react-hooks/set-state-in-effect).
 const noopSubscribe = () => () => {};
+const subscribeStorage = (cb: () => void) => {
+  window.addEventListener("storage", cb);
+  return () => window.removeEventListener("storage", cb);
+};
+function readCachedUserRaw(): string | null {
+  try {
+    return localStorage.getItem("cf_customer_user");
+  } catch {
+    return null;
+  }
+}
 function useMounted(): boolean {
   return useSyncExternalStore(noopSubscribe, () => true, () => false);
 }
@@ -206,7 +217,22 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const mounted = useMounted();
-  const [auth, setAuth] = useState<AuthState | null>(null);
+  const [fetchedAuth, setAuth] = useState<AuthState | null>(null);
+  // Signed in as far as this browser knows: the account side of the bar is
+  // drawn at once from the cached record (owner bug, 1 Dec 2026: "Sign in /
+  // Get started" stayed up until the wallet and profile requests had both
+  // answered). The requests below then fill in the wallet and the fresh role.
+  // The raw string is the store's snapshot, so it is stable between renders.
+  const userRaw = useSyncExternalStore(subscribeStorage, readCachedUserRaw, () => null);
+  const cachedAuth = useMemo<AuthState | null>(() => {
+    if (!userRaw) return null;
+    try {
+      return { token: COOKIE_SESSION, user: JSON.parse(userRaw), wallet: null };
+    } catch {
+      return null;
+    }
+  }, [userRaw]);
+  const auth = fetchedAuth ?? cachedAuth;
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -275,6 +301,9 @@ export function SiteHeader() {
         // Session ended (expired, revoked, or the refresh chain ran out)
         forgetLocalSession();
         setAuth(null);
+        // Tell every useSignedIn() on the page: a storage event does not fire
+        // in the tab that made the change.
+        window.dispatchEvent(new Event("storage"));
       });
   }, []);
 
@@ -456,6 +485,14 @@ export function SiteHeader() {
               {/* Avatar + dropdown */}
               <UserAvatar initials={initials} accountNumber={accountNumber} onSignOut={handleSignOut} />
             </>
+          ) : !mounted ? (
+            // Not known yet (server render, first paint): the signed-out pair
+            // is in the HTML for size and for no-script browsers, but hidden,
+            // so a signed-in visitor never sees "Get started" flash.
+            <span className="cf-auth-pending inline-flex items-center gap-3" aria-hidden="true">
+              <span className="text-sm font-medium">Sign in</span>
+              <span className="inline-flex min-h-10 items-center rounded-full px-5 py-2 text-sm font-semibold">Get started</span>
+            </span>
           ) : (
             <>
               <Link

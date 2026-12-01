@@ -1,4 +1,5 @@
 import { formatMoney, type Currency } from "@/lib/money";
+import { AccountLink } from "@/components/ui/account-link";
 import { PointerText } from "@/components/ui/pointer-text";
 import { StreamDiagram } from "@/components/visuals/diagrams";
 import { PageByline } from "@/components/seo/page-byline";
@@ -209,9 +210,9 @@ export default async function ArchitectsView({ currency }: { currency: Currency 
             <PageByline path="/cloud-rendering-for-architects" className="mt-4 opacity-75" />
 
             <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:gap-4">
-              <Link href="/signup" className="cf-btn-primary w-full sm:w-auto min-h-[44px]">
+              <AccountLink className="cf-btn-primary w-full sm:w-auto min-h-[44px]">
                 Get started
-              </Link>
+              </AccountLink>
               <Link href="/enterprise" className="cf-btn-secondary w-full sm:w-auto min-h-[44px]">
                 Team plans
               </Link>
@@ -304,14 +305,20 @@ export default async function ArchitectsView({ currency }: { currency: Currency 
                     {p.price}
                   </p>
                   <PointerText text={p.note} className="mt-2.5 text-sm leading-[1.62] break-words text-ink-2" />
-                  <Link
-                    href={p.href}
-                    target={p.href.startsWith("https://wa") ? "_blank" : undefined}
-                    rel={p.href.startsWith("https://wa") ? "noreferrer" : undefined}
-                    className={`mt-5 min-h-[44px] w-full ${p.highlight ? "cf-btn-primary" : "cf-btn-secondary"}`}
-                  >
-                    {p.cta}
-                  </Link>
+                  {p.href === "/signup" ? (
+                    <AccountLink className={`mt-5 min-h-[44px] w-full ${p.highlight ? "cf-btn-primary" : "cf-btn-secondary"}`}>
+                      {p.cta}
+                    </AccountLink>
+                  ) : (
+                    <Link
+                      href={p.href}
+                      target={p.href.startsWith("https://wa") ? "_blank" : undefined}
+                      rel={p.href.startsWith("https://wa") ? "noreferrer" : undefined}
+                      className={`mt-5 min-h-[44px] w-full ${p.highlight ? "cf-btn-primary" : "cf-btn-secondary"}`}
+                    >
+                      {p.cta}
+                    </Link>
+                  )}
                 </div>
               ))}
             </div>

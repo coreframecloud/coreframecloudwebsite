@@ -301,6 +301,12 @@ export default async function RootLayout({
         <link rel="alternate" type="application/rss+xml" title="Coreframe Cloud blog" href="/blog/rss.xml" />
       </head>
       <body className="bg-paper text-ink antialiased">
+        {/* Account-dependent buttons wait, hidden, for the browser to know who
+            is here (components/ui/account-link.tsx). Without scripts nobody
+            is signed in, so they are simply shown. */}
+        <noscript>
+          <style>{".cf-auth-pending{visibility:visible!important}"}</style>
+        </noscript>
         {/* The cookie prompt (10 Nov 2026; centred prompt since 26 Nov 2026).
             First in the DOM so it is the first Tab stop on every page. */}
         <ConsentBanner />

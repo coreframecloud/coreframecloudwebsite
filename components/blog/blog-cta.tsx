@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AccountLink } from "@/components/ui/account-link";
 import type { BlogContext } from "@/lib/blog/types";
 import { introMoreGpusNote, withArticle } from "@/lib/rate-card";
 
@@ -26,9 +27,9 @@ export function BlogCta({ ctx }: { ctx: BlogContext }) {
         Sign up with an email and a WhatsApp code, no ID documents. International cards work.
       </p>
       <div className="mt-6 flex flex-wrap gap-3">
-        <Link href="/signup" className="cf-btn-primary">
+        <AccountLink className="cf-btn-primary">
           Create an account
-        </Link>
+        </AccountLink>
         <Link href="/pricing" className="cf-btn-secondary">
           See pricing
         </Link>

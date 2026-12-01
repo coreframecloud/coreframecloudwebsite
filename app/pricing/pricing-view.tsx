@@ -25,6 +25,7 @@ import {
   sessionCostExample,
   commitmentIsCheaper,
   lowestPublishedHourly,
+  lowestPlanClassRate,
   planStorageIsFree,
   otherCurrencyLine,
   publicGpus,
@@ -89,9 +90,17 @@ export default async function PricingView({ currency }: { currency: Currency }) 
   const storage = storageTerms(rateCard);
   // Plans compared on what an included hour actually costs (the rate card's
   // effective_included_hourly_rupees), not the extra-hour rate.
-  const lowest = lowestPublishedHourly(rateCard);
+  // Since 1 Dec 2026 plans are priced per GPU class: "from" the lowest plan
+  // rate on any card (lowestPlanClassRate); an older API falls back to the
+  // per-included-hour figure.
+  const classFrom = lowestPlanClassRate(rateCard);
+  const lowest = classFrom ? null : lowestPublishedHourly(rateCard);
   const lowestPlan = lowest ? (rateCard?.plans ?? []).find((pl) => pl.name === lowest.planName) : undefined;
-  const effectiveFrom = lowest ? { ...lowest, storageFree: lowestPlan ? planStorageIsFree(lowestPlan) : false } : null;
+  const effectiveFrom = classFrom
+    ? { rupees: classFrom.value, planName: classFrom.planName, gpuName: classFrom.gpuName, storageFree: planStorageIsFree(classFrom.plan) }
+    : lowest
+      ? { ...lowest, storageFree: lowestPlan ? planStorageIsFree(lowestPlan) : false }
+      : null;
 
   // The structured data keeps an INR Offer (India) and a USD Offer
   // (elsewhere) for each price: invisible, and true of both copies. Every

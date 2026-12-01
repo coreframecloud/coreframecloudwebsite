@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AccountLink } from "@/components/ui/account-link";
 import { BillingPoints } from "@/components/pricing/billing-points";
 import Link from "next/link";
 import type { Currency } from "@/lib/money";
@@ -286,9 +287,9 @@ export default async function VastAlternativeView({ currency }: { currency: Curr
             <p className="mt-3 leading-7 text-ink-2">
               The project your laptop struggles with is the best test.
             </p>
-            <Link href="/signup" className="cf-btn-primary mt-6">
+            <AccountLink className="cf-btn-primary mt-6">
               Get started
-            </Link>
+            </AccountLink>
           </section>
 
           <nav className="mt-14 border-t border-rule pt-8">
