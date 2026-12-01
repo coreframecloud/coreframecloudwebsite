@@ -1,10 +1,10 @@
 import type { Currency } from "@/lib/money";
-import { BillingPoints } from "@/components/pricing/billing-points";
-import { StreamDiagram } from "@/components/visuals/diagrams";
+import { OfferLadder } from "@/components/pricing/offer-ladder";
+import { QuotesRow } from "@/components/software/quotes-row";
+import { ScrollCue } from "@/components/ui/scroll-cue";
 import { PageByline } from "@/components/seo/page-byline";
 import { ViewContent } from "@/components/analytics/view-content";
 import { PageHeroBg } from "@/components/page-hero-bg";
-import { GpuCineBand } from "@/components/gpu-cine-band";
 import { GPU_HEROES } from "@/lib/gpu-heroes";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -16,15 +16,14 @@ import { BackgroundGlow } from "@/components/home/background-glow";
 import {
   getRateCard,
   introOfferFaq,
-  adhocRateHourly,
   ladderRanges,
   pricingFaqAnswer,
 } from "@/lib/rate-card";
 import { softwareStart } from "@/lib/software-start";
-import { SoftwareFitPanel, SoftwarePickSection, SoftwareStartEnd, SoftwareStartHero } from "@/components/software/software-start";
-import { NODE, replacementCost } from "@/lib/node-spec";
+import { SoftwarePickSection, SoftwareStartHero } from "@/components/software/software-start";
+import { NODE } from "@/lib/node-spec";
 import { BANDWIDTH_SENTENCE } from "@/lib/streaming-terms";
-import { FaqList } from "@/components/ui/faq-list";
+import { FaqList, type FaqItem } from "@/components/ui/faq-list";
 
 /**
  * The D5 Render page, promoted out of the app/[slug] stub renderer.
@@ -89,11 +88,8 @@ const FIXED_SPECS: [string, string][] = [
 
 export default async function D5View({ currency }: { currency: Currency }) {
   const card = await getRateCard();
-  const usdView = currency === "USD";
   const introFaq = introOfferFaq(card, currency);
-  const hourly = adhocRateHourly(card, currency);
   const priceAnswer = pricingFaqAnswer(card, currency);
-  const machineCost = replacementCost(currency);
   const ladder = ladderRanges(card);
 
   // Price first, one action, account at Start (owner, 10-11 Nov 2026).
@@ -149,6 +145,46 @@ export default async function D5View({ currency }: { currency: Currency }) {
     })),
   };
 
+  // The questions, then what used to be two more sections as rows of the same
+  // list. The FAQPage data above carries the questions only.
+  const body = "text-[15px] leading-7 break-words text-ink-2";
+  const rows: FaqItem[] = [
+    ...faqs,
+    {
+      q: "What is the machine?",
+      a: (
+        <>
+          <dl className="divide-y divide-rule overflow-hidden rounded-cf border border-rule bg-paper-2">
+            {FIXED_SPECS.map(([k, v]) => (
+              <div key={k} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:gap-6">
+                <dt className="text-sm text-ink-2 sm:w-40 sm:shrink-0">{k}</dt>
+                <dd className="text-sm break-words text-ink">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <ul className={`mt-3 list-disc space-y-0.5 pl-5 ${body}`}>
+            <li>One GPU and one customer at a time: no shared card, no virtualised slice</li>
+            <li>VRAM: {ladder ? `${ladder.vram} here` : "16 GB or more here"}; many design laptops have 6 to 8 GB</li>
+            <li>VRAM decides whether a scene loads at full texture resolution</li>
+            <li>We publish a render time only once we have measured it on this hardware</li>
+          </ul>
+        </>
+      ),
+    },
+    {
+      q: "How does a session work?",
+      a: (
+        <ol className={`list-decimal space-y-0.5 pl-5 ${body}`}>
+          <li>Sign in and start a workstation. It comes up in about two minutes; provisioning is free, and billing starts when the stream does</li>
+          <li>Your project files are already there, on persistent storage that survives between sessions</li>
+          <li>Open D5, sign in with your own account, and work. Twinmotion, Blender and Unreal Engine are on the same desktop</li>
+          <li>Render at full resolution on the workstation. The finished image is a file you download</li>
+          <li>Close the session. Billing stops, the machine is wiped back to a clean image, and your files stay</li>
+        </ol>
+      ),
+    },
+  ];
+
   return (
     <div className="relative min-h-screen text-ink">
       <ViewContent name="D5 Render cloud workstation" category="workstation" />
@@ -183,148 +219,42 @@ export default async function D5View({ currency }: { currency: Currency }) {
             A full Windows desktop with a workstation-class GPU and D5 Render installed, streamed to your laptop and billed by the minute. Sign in with your own D5 account.
           </p>
             <PageByline path="/d5-render-cloud-workstation" className="mt-4 opacity-75" />
+            {start.builder ? <ScrollCue tone="dark" className="mt-5" /> : null}
         </div>
         </div>
       </section>
-      <section className="cf-section px-5 pb-0">
-        <div className="cf-wide grid items-center gap-8 cf-cine cf-cine--panel p-6 sm:p-10 lg:grid-cols-[0.8fr_1.2fr]">
-          <h2 className="cf-section-title">D5 runs here. You see it there.</h2>
-          <div className="min-w-0"><StreamDiagram /></div>
+      {/* 1 Dec 2026 (owner: about ten screens, "cut repeated sections hard").
+          The page now follows the software template: the builder under the
+          hero, the offers line, three customer quotes, the measured figures,
+          and ONE list of questions that also holds the machine and the session
+          steps. Gone, because another part of the page says each: the stream
+          diagram panel, the quotes carousel band, "The problem D5 users
+          actually have", "The revision that happens in the room", "What D5
+          Render costs per hour here", the fit panel, "Test it with your own
+          scene" and the second Start button. */}
+      <div className="cf-band px-5 pt-[clamp(32px,4vw,56px)]">
+        <SoftwarePickSection data={start} currency={currency} where="sw_d5" title="Pick a GPU for D5 Render." />
+      </div>
+      <div className="px-5">
+        <div className="cf-page">
+          <OfferLadder card={card} currency={currency} />
         </div>
-      </section>
-      <GpuCineBand page="d5-render-cloud-workstation" />
-      <main className="cf-gpu-page relative cf-section px-5">
-        <div className="cf-col">
-        <section className="mt-14">
-          <h2 className="cf-section-title">
-            The problem D5 users actually have.
-          </h2>
-          <ul className="mt-4 leading-8 text-ink-2 list-disc space-y-1.5 pl-5">
-            <li>D5 is a real-time renderer, which is why weak hardware hurts it so much.</li>
-            <li>You use it because you move the camera and the image resolves while you watch.</li>
-            <li>On an underpowered card that loop breaks: the viewport stutters, you stop exploring options, and a 4K still becomes something you set running and walk away from.</li>
-          </ul>
-          <ul className="mt-4 leading-8 text-ink-2 list-disc space-y-1.5 pl-5">
-            <li>The usual answer is to buy a workstation.{" "} A machine that renders comfortably costs roughly {machineCost} {currency === "USD" ? "" : " in India"}.{" "} You buy it once and it sits idle most of the week, because visualisation work comes in bursts.</li>
-            <li>You need serious hardware for the four days before a client presentation and almost none for the three weeks after it.</li>
-          </ul>
-          <p className="mt-4 leading-8 text-ink-2">
-            Renting flips that around: you have the machine for those four days and don&rsquo;t pay for the three weeks.
-          </p>
+      </div>
+      <QuotesRow page="d5-render-cloud-workstation" />
+      <main className="cf-gpu-page relative cf-band px-5">
+        <MeasuredFacts app="D5 Render" rows={SOFTWARE_FACTS["d5-render-cloud-workstation"].measured} className="cf-page min-w-0" />
+
+        <section className="cf-page mt-[clamp(28px,3.6vw,48px)]" aria-labelledby="questions">
+          <h2 id="questions" className="cf-section-title">Questions.</h2>
+          <div className="mt-5 grid items-start gap-3 lg:grid-cols-2">
+            <FaqList items={rows.slice(0, Math.ceil(rows.length / 2))} heading />
+            <FaqList items={rows.slice(Math.ceil(rows.length / 2))} heading />
+          </div>
         </section>
 
-        {/* Preinstalled vs your own licence, the recommended card, and the price-first
-            picker in place of the plain ladder (11 Nov 2026). */}
-        <SoftwareFitPanel data={start} className="mt-14" />
-        <SoftwarePickSection data={start} currency={currency} where="sw_d5" title="Pick a GPU for D5 Render." className="mt-14" />
-
-        <section className="mt-14">
-          <h2 className="cf-section-title">The machine.</h2>
-          <dl className="mt-4 divide-y divide-rule overflow-hidden rounded-cf border border-rule bg-paper-2">
-            {FIXED_SPECS.map(([k, v]) => (
-              <div key={k} className="flex flex-col gap-1 px-5 py-4 sm:flex-row sm:gap-6">
-                <dt className="text-sm text-ink-2 sm:w-52 sm:shrink-0">{k}</dt>
-                <dd className="text-sm break-words text-ink">{v}</dd>
-              </div>
-            ))}
-          </dl>
-          <ul className="mt-5 leading-8 text-ink-2 list-disc space-y-1.5 pl-5">
-            <li>Each node has one GPU and one customer at a time.</li>
-            <li>You don&rsquo;t share the card, and you don&rsquo;t get a virtualised slice of it.</li>
-            <li>The number we&rsquo;d compare is VRAM: {ladder ? `${ladder.vram} here` : "16 GB or more here"}, while many laptops and entry desktops sold for design work have 6 to 8 GB.</li>
-            <li>VRAM decides whether a scene loads at full texture resolution or has to be cut down.</li>
-            <li>We publish a render time only once we have measured it on this hardware ourselves; the table below says which ones we have.</li>
-          </ul>
-        </section>
-
-        <MeasuredFacts app="D5 Render" rows={SOFTWARE_FACTS["d5-render-cloud-workstation"].measured} className="mt-14" />
-
-        <section className="mt-14">
-          <h2 className="cf-section-title">
-            How a session works.
-          </h2>
-          <ol className="mt-6 space-y-5">
-            {[
-              "Sign in and start a workstation. It comes up in about two minutes. Provisioning is free, and billing starts when the stream does.",
-              "Your project files are already there, on persistent storage that survives between sessions. Nothing has to be copied onto the machine each time.",
-              "Open D5, sign in with your own account, and work. Twinmotion, Blender and Unreal Engine are on the same desktop if you need them.",
-              "Render at full resolution on the workstation. The finished image is a file you download. It doesn't come through the stream.",
-              "Close the session. Billing stops, the machine is wiped back to a clean image, and your files stay where they were.",
-            ].map((step, i) => (
-              <li key={i} className="flex gap-4 leading-8 text-ink-2">
-                <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-blue/30 text-sm text-blue">
-                  {i + 1}
-                </span>
-                <span>{step}</span>
-              </li>
-            ))}
-          </ol>
-          <ul className="mt-5 leading-8 text-ink-2 list-disc space-y-1.5 pl-5">
-            <li><Link href="/how-to-use" className="text-blue underline underline-offset-4"> The full setup walkthrough </Link>{" "} covers sign-up and installing Coreframe Connect.</li>
-            <li>Checking whether your own laptop is enough first?</li>
-            <li>D5&rsquo;s published minimums are in{" "} <Link href="/blog/d5-render-system-requirements-laptop" className="text-blue underline underline-offset-4"> D5 Render system requirements </Link> .</li>
-          </ul>
-        </section>
-
-        <section className="mt-14">
-          <h2 className="cf-section-title">
-            The revision that happens in the room.
-          </h2>
-          <ul className="mt-4 leading-8 text-ink-2 list-disc space-y-1.5 pl-5">
-            <li>Studios feel this most in client meetings.</li>
-            <li>A client asks for the kitchen in a different finish, and the normal answer is to go back to the office, re-render overnight and book a second meeting.</li>
-            <li>With the workstation reachable from a laptop, you can make the change where you&rsquo;re sitting and put the result on the client&rsquo;s own screen before the meeting ends.</li>
-          </ul>
-          <ul className="mt-4 leading-8 text-ink-2 list-disc space-y-1.5 pl-5">
-            <li>Two caveats.</li>
-            <li>Test the connection at the client&rsquo;s office first, or tether, because a demo that stalls in front of the client is worse than no demo.</li>
-            <li>And the high-resolution still is a file rendered on the workstation.</li>
-            <li>You won&rsquo;t see it as a live stream at that resolution.</li>
-          </ul>
-        </section>
-
-        {hourly ? (
-          <section className="mt-14">
-            <h2 className="cf-section-title">What D5 Render costs per hour here.</h2>
-            <BillingPoints
-              card={card}
-              currency={currency}
-              className="mt-4 leading-8 text-ink-2"
-              first={<><strong className="font-semibold text-ink">{hourly}</strong>, {usdView ? "in US dollars with no GST (export of services)" : "with 18% GST already included in that figure"}</>}
-            />
-            <p className="mt-4 leading-8 text-ink-2">
-              We read that price from the same rate card billing charges from,
-              so the figure on this page can&rsquo;t drift from what you&rsquo;re
-              actually charged.{" "}
-              {usdView
-                ? "An invoice in US dollars is issued on every recharge."
-                : "A GST tax invoice showing the split is issued on every recharge."}{" "}
-              <Link href="/pricing" className="text-blue underline underline-offset-4">
-                Full pricing and monthly plans
-              </Link>
-              .
-            </p>
-          </section>
-        ) : null}
-
-        <section className="mt-14">
-          <h2 className="cf-section-title">Questions.</h2>
-          <FaqList items={faqs} openFirst heading className="mt-6" />
-        </section>
-
-        <section className="mt-14 rounded-cf border border-blue/20 bg-blue/[0.05] p-6">
-          <h2 className="cf-section-title">Test it with your own scene.</h2>
-          <p className="mt-3 leading-7 text-ink-2">
-            Take the D5 project that ties up your machine all afternoon and run
-            it on ours. You&rsquo;ll learn more from that than from any number we
-            could put on this page.
-          </p>
-        </section>
-        <SoftwareStartEnd data={start} where="sw_d5" className="mt-8" />
-
-        <nav className="mt-14 border-t border-rule pt-8">
-          <p className="cf-eyebrow mb-4">Related</p>
-          <ul className="space-y-1">
+        <nav className="cf-page mt-8 border-t border-rule pt-5" aria-label="Related guides">
+          <p className="text-[12.5px] font-semibold tracking-[0.12em] text-ink-2 uppercase">Related guides</p>
+          <ul className="mt-3 flex flex-wrap gap-2">
             {[
               ["/d5-render-vs-local-gpu", "Renting a workstation vs buying one"],
               ["/cloud-rendering-for-architects", "Cloud rendering for architecture studios"],
@@ -333,19 +263,17 @@ export default async function D5View({ currency }: { currency: Currency }) {
               ["/apps", "Everything preinstalled on a workstation"],
               ["/cloud-workstation-vs-render-farm", "Cloud workstation vs render farm"],
               ["/vram-for-architectural-rendering", "Is 8 GB of VRAM enough?"],
+              ["/blog/d5-render-system-requirements-laptop", "D5 Render system requirements"],
+              ["/how-to-use", "The full setup walkthrough"],
             ].map(([href, label]) => (
-              <li key={href}>
-                <Link
-                  href={href}
-                  className="inline-flex min-h-[44px] items-center text-blue hover:underline"
-                >
-                  {label} →
+              <li key={href} className="min-w-0">
+                <Link href={href} className="inline-flex min-h-[44px] items-center rounded-full border border-rule px-4 text-[14px] break-words text-ink hover:border-ink">
+                  {label}
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
-        </div>
       </main>
     </div>
   );

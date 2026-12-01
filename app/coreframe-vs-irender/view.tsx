@@ -311,24 +311,17 @@ export default async function VsIrenderView({ currency }: { currency: Currency }
                 </span>
               )}
             </SpecBlock>
-            <p className="mt-6 text-sm text-ink-3">
-              {usdView ? (
-                <>
-                  iRender figures as listed on their site, {IRENDER_CHECKED}, in US dollars: billed{" "}
-                  {IRENDER.billing}, a minimum top-up of {formatMoney(IRENDER.minTopup, "USD")}, connection over{" "}
-                  {IRENDER.access}. Any card forex markup is on top.
-                </>
-              ) : (
-                <>
-                  iRender&apos;s offer as listed on their site, {IRENDER_CHECKED}: priced in US dollars, billed{" "}
-                  {IRENDER.billing}, a ${IRENDER.minTopup} minimum top-up, 10% off sessions of 3 hours or more,
-                  connection over {IRENDER.access}. Paid in dollars, so your card&apos;s forex markup is on top.
-                </>
-              )}{" "}
-              Our rate comes live from our
-              billing system, so this page can&apos;t quote a price we don&apos;t
-              charge.
-            </p>
+            <ul className="mt-6 list-disc space-y-1 pl-5 text-sm text-ink-3">
+              <li>
+                {usdView ? "iRender figures as listed on their site" : "iRender\u2019s offer as listed on their site"}, {IRENDER_CHECKED}
+              </li>
+              <li>Priced in US dollars, billed {IRENDER.billing}</li>
+              <li>Minimum top-up {formatMoney(IRENDER.minTopup, "USD")}</li>
+              {usdView ? null : <li>10% off sessions of 3 hours or more</li>}
+              <li>Connection over {IRENDER.access}</li>
+              <li>{usdView ? "Any card forex markup is on top" : "Paid in dollars, so your card\u2019s forex markup is on top"}</li>
+              <li>Our rate comes live from our billing system, so this page can&apos;t quote a price we don&apos;t charge</li>
+            </ul>
             {usdView ? (
               overageUsd ? (
                 <p className="mt-4 text-sm text-ink-2">
@@ -386,17 +379,15 @@ export default async function VsIrenderView({ currency }: { currency: Currency }
                 <li key={t} className="cf-card-sm text-ink-2">{t}</li>
               ))}
             </ul>
-            <p className="cf-lead mt-8">
-              {usdView ? (
-                <>In short: for one GPU at a time{maxVram ? `, up to ${maxVram} GB of VRAM` : ""}, we cost less per hour.{" "}</>
-              ) : (
-                <>
-                  In short: for one GPU at a time{maxVram ? `, up to ${maxVram} GB of VRAM` : ""}, and
-                  invoicing an Indian client, we&apos;re cheaper and the paperwork is simpler.{" "}
-                </>
-              )}If you need several GPUs in one machine, use theirs.
-              We&apos;d rather tell you that than take an hour of your money.
-            </p>
+            <ul className="mt-8 list-disc space-y-1 pl-5 text-[17px] leading-7 text-ink-2">
+              <li>
+                {usdView
+                  ? `In short: for one GPU at a time${maxVram ? `, up to ${maxVram} GB of VRAM` : ""}, we cost less per hour`
+                  : `In short: for one GPU at a time${maxVram ? `, up to ${maxVram} GB of VRAM` : ""}, and invoicing an Indian client, we\u2019re cheaper and the paperwork is simpler`}
+              </li>
+              <li>If you need several GPUs in one machine, use theirs</li>
+              <li>We&apos;d rather tell you that than take an hour of your money</li>
+            </ul>
           </div>
         </section>
 

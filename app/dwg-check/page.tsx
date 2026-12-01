@@ -101,60 +101,52 @@ const APP_SCHEMA = {
   provider: { "@id": ORG_ID },
 };
 
-const LOOKS_FOR: { t: string; body: ReactNode }[] = [
+// Short pointers (owner, 1 Dec 2026: no paragraphs where bullets work); the
+// same statements the paragraphs made.
+const LOOKS_FOR: { t: string; points: ReactNode[] }[] = [
   {
     t: "Wall positions nothing measures",
-    body: (
-      <>
-        The one worth running it for. Every axis-aligned wall face in the drawing is found, every existing dimension is
-        reduced to the interval it measures, and any gap between two faces that no dimension locates is reported. A sheet
-        holding several plans is split first, so a dimension string is never measured from one building to another, and
-        an evenly spaced run inside one overall dimension (stair treads, louvres, parking bays) counts as dimensioned,
-        because that is how a drafter gives them.
-      </>
-    ),
+    points: [
+      "The one worth running it for",
+      "Finds every axis-aligned wall face, and the interval each existing dimension measures",
+      "Reports any gap between two faces that no dimension locates",
+      "A sheet holding several plans is split first, so nothing is measured from one building to another",
+      "An evenly spaced run inside one overall dimension (stair treads, louvres, parking bays) counts as dimensioned",
+    ],
   },
   {
     t: "Dimensions that print a different number from the one they measure",
-    body: (
-      <>
-        A dimension can carry a literal text that replaces the measured value, so a drawing can read <code>9&quot;</code>{" "}
-        over geometry that measures 36.00. The override is parsed and reconciled against the geometry first (feet and
-        inches, fractions, and repeat annotations like <code>11 no.of Treads At 10.5&quot; Each</code>, which measures
-        115.50 and is correct), so only genuine disagreements are raised, with both numbers shown. It is reported as a
-        question, not a verdict: the checker does not know which number is right, only that they differ.
-      </>
-    ),
+    points: [
+      <>A dimension can carry literal text that replaces the measured value: <code>9&quot;</code> over geometry that measures 36.00</>,
+      <>The override is parsed first: feet and inches, fractions, and repeat notes like <code>11 no.of Treads At 10.5&quot; Each</code> (115.50, correct)</>,
+      "Only genuine disagreements are raised, with both numbers shown",
+      "A question, not a verdict: the checker does not know which number is right, only that they differ",
+    ],
   },
   {
     t: "Dimensions that no longer update",
-    body: (
-      <>
-        Plain text sitting on a dimension layer and reading like a measurement is usually an exploded dimension. Once
-        exploded, the number is frozen: the wall can move and the drawing keeps printing the old figure. Length scale
-        factors are reported for the same reason: they print a number the geometry does not hold.
-      </>
-    ),
+    points: [
+      "Plain text on a dimension layer that reads like a measurement is usually an exploded dimension",
+      "Once exploded, the number is frozen: the wall can move and the drawing keeps printing the old figure",
+      "Length scale factors are reported too: they print a number the geometry does not hold",
+    ],
   },
   {
     t: "Dead weight, and things you cannot see",
-    body: (
-      <>
-        Duplicate lines stacked on each other, lines with no length, empty layers, block definitions never placed,
-        dimension and text styles nothing uses. Plus geometry sitting on layers that are turned off or frozen, which
-        anyone taking quantities off the file should know is there.
-      </>
-    ),
+    points: [
+      "Duplicate lines stacked on each other, and lines with no length",
+      "Empty layers, and block definitions never placed",
+      "Dimension and text styles nothing uses",
+      "Geometry on layers that are turned off or frozen, which anyone taking quantities should know is there",
+    ],
   },
   {
     t: "Units that contradict each other",
-    body: (
-      <>
-        A drawing declares its units in one place and implies them in two others. The checker reports what the file
-        declares and whether its length formatting and hatch library agree, and says nothing at all when they do not: a
-        confidently wrong unit in a report is worse than silence.
-      </>
-    ),
+    points: [
+      "A drawing declares its units in one place and implies them in two others",
+      "Reports what the file declares, and whether its length formatting and hatch library agree",
+      "Says nothing when they do not: a confidently wrong unit in a report is worse than silence",
+    ],
   },
 ];
 
@@ -176,11 +168,12 @@ export default function DwgCheckPage() {
             <h1 className="cf-display max-w-[20ch]">
               Free DWG dimension checker: <span className="cf-hl-marker">find missing dimensions</span>
             </h1>
-            <p className="cf-lead mt-6 max-w-[62ch]">
-              Upload a DWG (AutoCAD 2000 to 2018) or a DXF of up to 95 MB and get a free list of wall positions no
-              dimension measures, dimensions whose printed value disagrees with the geometry, and dead weight you can
-              purge. The file is read and deleted, never modified, and there is nothing to sign up for.
-            </p>
+            <ul className="mt-6 max-w-[62ch] list-disc space-y-1 pl-5 text-[16px] leading-7 text-ink-2 sm:text-[17px]">
+              <li>Upload a DWG (AutoCAD 2000 to 2018) or a DXF, up to 95 MB</li>
+              <li>Get a free list: wall positions no dimension measures, dimensions whose printed value disagrees with the geometry, and dead weight you can purge</li>
+              <li>The file is read and deleted, never modified</li>
+              <li>Nothing to sign up for</li>
+            </ul>
             <PageByline path={PATH} className="mt-4 text-ink-3" />
           </div>
         </section>
@@ -199,7 +192,11 @@ export default function DwgCheckPage() {
               {LOOKS_FOR.map((x) => (
                 <div key={x.t} className="cf-card-sm">
                   <h3 className="mb-1.5 text-[16px] font-semibold text-ink">{x.t}</h3>
-                  <p>{x.body}</p>
+                  <ul className="list-disc space-y-1 pl-5">
+                    {x.points.map((pt, i) => (
+                      <li key={i}>{pt}</li>
+                    ))}
+                  </ul>
                 </div>
               ))}
             </div>

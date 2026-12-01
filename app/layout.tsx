@@ -42,11 +42,10 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ConsentBanner } from "@/components/consent/consent-banner";
 import "./globals.css";
 import { SiteHeader } from "@/components/home/site-header";
-import { BareOnLanding, FloatOffOnSignup, NoFooterOnAdPages, NoStripOnAppPages } from "@/components/layout/bare-on-landing";
+import { BareOnLanding, FloatOffOnSignup, NoFooterOnAdPages } from "@/components/layout/bare-on-landing";
 import { SiteFooter } from "@/components/home/site-footer";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { UiSounds } from "@/components/ui-sounds";
-import { IntroStrip } from "@/components/home/intro-strip";
 import { getIntroOffer, getUsdIntroOffer, hoursLabel, getRateCard, ladderRanges, planTiers } from "@/lib/rate-card";
 import { requestCurrency } from "@/lib/display-currency";
 import { gpuLadderOffers } from "@/lib/seo";
@@ -561,16 +560,10 @@ export default async function RootLayout({
           }}
         />
 
-        {/*
-          Above the header, so it is the first thing on every page — including
-          the SEO landing pages (/d5-render, /enscape-cloud-gpu) that a search
-          visitor arrives on without ever seeing the homepage. Those carry the
-          highest intent, and until now the offer was only on the front page.
-        */}
+        {/* The scrolling promo ticker that sat above the header went on
+            1 Dec 2026 (owner). The offer it carried is in the builder's
+            receipt and the offers line on every page that sells. */}
         <BareOnLanding>
-          <NoStripOnAppPages>
-            <IntroStrip currency={currency} />
-          </NoStripOnAppPages>
           <SiteHeader />
         </BareOnLanding>
         <AttributionCapture />
