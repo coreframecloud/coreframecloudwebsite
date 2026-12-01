@@ -1875,3 +1875,87 @@ html.cf-consent-open { overflow: hidden; }
 .cf-disk-dot { animation: cf-disk-dot 1.2s ease-in-out infinite; }
 @keyframes cf-disk-dot { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .cf-disk-dot { animation: none; } }
+
+/* ── The site-wide interaction layer (owner, 1 Dec 2026) ───────────────────
+   Every button and every selectable option answers the pointer, the press
+   and the keyboard, in ONE motion language: 160-180 ms, the same ease-out,
+   no bounce. It extends .cf-lift / .cf-press above to everything clickable
+   by selector, so a new button gets it without anyone remembering a class.
+
+   Unlayered on purpose (see the note on @layer components): these rules must
+   beat the transition and outline utilities written on individual buttons,
+   so the timing is the same everywhere. Selectors are wrapped in :where()
+   (no specificity), so .cf-lift and any component rule still win.
+
+   Movement uses the `translate` and `scale` properties, not `transform`, so
+   it composes with an element's own transform (centred arrows, the switch).
+   Under prefers-reduced-motion nothing moves; colour, shadow and the focus
+   ring still change. */
+:root {
+  --cf-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --cf-pop-shadow: 0 12px 26px -16px oklch(25% 0.05 262 / 0.5);
+}
+
+/* 1. One transition for every control. */
+:where(button, [role="button"], [role="radio"], [role="switch"], [role="tab"], summary,
+  a[class*="cf-btn"], a[class*="cfh-pill"], a[class*="rounded-full"], a[class*="rounded-cf"]) {
+  transition:
+    translate 180ms var(--cf-ease-out), scale 160ms var(--cf-ease-out), transform 180ms var(--cf-ease-out),
+    box-shadow 180ms var(--cf-ease-out), background-color 160ms ease, border-color 160ms ease,
+    color 160ms ease, opacity 160ms ease, filter 160ms ease, outline-color 160ms ease;
+}
+
+/* 2. Press: 3% in, on everything pressable. */
+:where(button, [role="button"], [role="radio"], [role="tab"],
+  a[class*="cf-btn"], a[class*="cfh-pill"], a[class*="rounded-full"]):where(:not(:disabled, [aria-disabled="true"])):active {
+  scale: 0.97;
+}
+
+/* 3. Hover, only where a real pointer hovers. */
+@media (hover: hover) and (pointer: fine) {
+  /* The pills: a 1px lift and a soft shadow. */
+  :where(.cf-btn-primary, .cf-btn-secondary, .cfh-pill-dark, .cfh-pill-light, .cfh-pill-ghost, .cfh-pill-hl, .cf-btn-go, .cf-btn-dl, .cf-consent-btn):hover {
+    translate: 0 -1px;
+    box-shadow: var(--cf-pop-shadow);
+  }
+  /* Selectable options (cards, chips, tabs) and picture thumbnails. */
+  :where([role="radio"], [role="tab"], button[aria-pressed], button:has(img):not(.cf-shot), a[class*="rounded-full"]:not([class*="h-11 w-11"])):where(:not(:disabled, [aria-disabled="true"])):hover {
+    translate: 0 -1px;
+    box-shadow: var(--cf-pop-shadow);
+  }
+  /* Any other button: it dims a touch, so nothing clickable sits inert. */
+  :where(button):where(:not(:disabled, [aria-disabled="true"], [role="radio"], [role="tab"], [role="switch"], [aria-pressed], .cf-lift, .cf-shot)):hover {
+    filter: brightness(0.96);
+  }
+  /* Question rows and other disclosures. */
+  :where(details > summary):hover { color: var(--color-ink); }
+  .cf-faq-row:hover { background-color: oklch(17.74% 0.0044 264.46 / 0.035); }
+  /* Text fields and selects. */
+  :where(input:not([type="range"], [type="checkbox"], [type="radio"], [type="file"]), select, textarea):where(:not(:disabled)):hover {
+    border-color: var(--color-rule-strong);
+  }
+  /* Footer and header links. */
+  .cf-footer a:not(.grid):hover { text-decoration: underline; text-decoration-color: rgb(255 255 255 / 0.5); text-underline-offset: 4px; }
+  header nav[aria-label="Main"] a:hover { text-decoration: underline; text-decoration-color: var(--color-rule-strong); text-underline-offset: 6px; }
+}
+
+/* 4. A visible focus ring on everything, keyboard only. */
+:where(a, button, summary, select, input, textarea, [role="button"], [role="radio"], [role="switch"], [role="tab"], [tabindex]):focus-visible {
+  outline: 2px solid var(--color-blue);
+  outline-offset: 2px;
+}
+:where(.bg-night, .bg-ink, .cf-footer, .cf-pagehero, .cf-cine) :where(a, button, summary, [role="button"], [role="radio"], [tabindex]):focus-visible {
+  outline-color: #fff;
+}
+
+/* 5. Selected is unmistakable even where a component only changed a border. */
+:where([role="radio"][aria-checked="true"], [role="tab"][aria-selected="true"]) {
+  box-shadow: 0 0 0 1px var(--color-blue);
+}
+
+/* 6. Nothing moves under reduced motion; colour, shadow and focus still answer. */
+@media (prefers-reduced-motion: reduce) {
+  :where(button, [role="button"], [role="radio"], [role="tab"], a[class*="cf-btn"], a[class*="cfh-pill"], a[class*="rounded-full"]):active { scale: none; }
+  :where(.cf-btn-primary, .cf-btn-secondary, .cfh-pill-dark, .cfh-pill-light, .cfh-pill-ghost, .cfh-pill-hl, .cf-btn-go, .cf-btn-dl, .cf-consent-btn,
+    [role="radio"], [role="tab"], button[aria-pressed], button:has(img):not(.cf-shot), a[class*="rounded-full"]:not([class*="h-11 w-11"])):hover { translate: none; }
+}

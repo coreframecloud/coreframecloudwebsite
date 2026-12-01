@@ -34,10 +34,12 @@ export function FaqList({
   className?: string;
 }) {
   return (
-    <div className={cn("divide-y divide-rule rounded-card border border-rule bg-paper", className)}>
+    <div className={cn("divide-y divide-rule overflow-hidden rounded-card border border-rule bg-paper", className)}>
       {items.map((f, i) => (
         <details key={f.q} open={openFirst && i === 0} className="group px-5 sm:px-6">
-          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-[16px] leading-6 font-semibold text-ink [&::-webkit-details-marker]:hidden">
+          {/* The whole row answers the pointer (.cf-faq-row, app/globals.css): the
+              negative margin lets the tint reach the card's edges. */}
+          <summary className="cf-faq-row -mx-5 flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-[16px] leading-6 font-semibold text-ink sm:-mx-6 sm:px-6 [&::-webkit-details-marker]:hidden">
             {heading ? <h3 className="min-w-0 font-semibold">{f.q}</h3> : <span className="min-w-0">{f.q}</span>}
             <span aria-hidden className="shrink-0 text-xl leading-none font-light text-ink-3 transition-transform duration-200 group-open:rotate-45">
               +
