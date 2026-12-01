@@ -376,15 +376,6 @@ export function WorkstationBuilder({
               caption="How Coreframe works, start to finish (1 min)"
               widthClass="max-w-none"
             />
-            {/* Owner, 1 Dec 2026: the reel beside the builder was too small to
-                read. Bigger column, plus a one-tap full-screen player. */}
-            <ExplainerVideoButton
-              video="faq"
-              currency={cur}
-              where={`${reel.where}_fullscreen`}
-              label="Watch full screen"
-              className="mt-3"
-            />
           </div>
         ) : null}
         <div className="min-w-0">
@@ -396,7 +387,7 @@ export function WorkstationBuilder({
               <h3 id={`${headingId}-gpu`} className="text-[15px] font-semibold text-ink">Choose your GPU</h3>
               <span className="ml-auto text-[13px] text-ink-3">Billed per minute</span>
             </div>
-            <div role="radiogroup" aria-labelledby={`${headingId}-gpu`} className="mt-3 grid grid-cols-2 gap-2">
+            <div role="radiogroup" aria-labelledby={`${headingId}-gpu`} className="mt-4 grid grid-cols-2 gap-2">
               {gpus.map((g) => {
                 const on = g.slug === gpu.slug;
                 return (
@@ -409,13 +400,13 @@ export function WorkstationBuilder({
                       pickBuilderGpu(g.slug);
                       if (diskGpu && g.slug !== diskGpu.slug) setDiskOn(false);
                     }}
-                    className={`flex min-w-0 flex-col gap-1 rounded-[14px] border-2 px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue sm:px-3.5 ${
+                    className={`relative flex min-w-0 flex-col gap-1 rounded-[14px] border-2 px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue sm:px-3.5 ${
                       on ? "border-blue bg-blue-soft" : "border-rule bg-paper-2 hover:border-blue/40"
                     }`}
                   >
                     {g.slug === "rtx-5080" ? (
-                      <span className="self-start rounded-full bg-hl px-2 py-px text-[11px] font-bold tracking-[0.02em] text-hl-ink">
-                        Recommended · best for rendering
+                      <span className="absolute -top-2.5 right-3 rounded-full bg-hl px-2 py-px text-[11px] leading-4 font-bold whitespace-nowrap text-hl-ink shadow-[0_0_0_2px_var(--color-paper,#fff)]">
+                        Recommended
                       </span>
                     ) : null}
                     <span className="flex flex-wrap items-baseline justify-between gap-x-2">
@@ -665,9 +656,21 @@ export function WorkstationBuilder({
             </span>
             <span aria-hidden="true">→</span>
           </button>
-          <button type="button" onClick={payAny} data-cf-cta={`${where ?? "builder"}_any_amount`}
-            className="self-center text-[13px] font-medium text-ink-2 underline decoration-ink-3/40 underline-offset-4 hover:text-ink">
-            {signedIn ? "Or add any amount to your wallet" : "Or sign up and add any amount"}
+          {/* A plain recharge, as visible as Pay's alternative (owner, 1 Dec 2026):
+              any amount, pick the GPU later in Connect. */}
+          <div className="flex items-center gap-2 text-[12px] text-ink-3" aria-hidden="true">
+            <span className="h-px flex-1 bg-rule" />
+            or
+            <span className="h-px flex-1 bg-rule" />
+          </div>
+          <button
+            type="button"
+            onClick={payAny}
+            data-cf-cta={`${where ?? "builder"}_any_amount`}
+            className="flex min-h-[48px] w-full flex-col items-center justify-center rounded-full border-2 border-ink/80 px-5 py-1.5 text-ink transition hover:bg-ink hover:text-paper"
+          >
+            <span className="text-[15px] font-semibold">Recharge any amount</span>
+            <span className="text-[11.5px] opacity-75">Start working, pick a GPU in the app</span>
           </button>
           <p className="text-[12px] leading-[1.45] text-ink-2">
             {cur === "USD" ? "No GST (export of services)." : "GST included."} Billed by the minute from your wallet
