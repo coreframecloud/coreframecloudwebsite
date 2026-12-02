@@ -17,8 +17,9 @@ import type { Currency } from "@/lib/money";
 const BASIS = {
   // ₹60,000 a month per designer, 176 working hours: ≈ ₹341/h; three people ≈ ₹1,023/h.
   INR: { perPersonMonth: 60000, label: "₹60,000 a month", locale: "en-IN", sym: "₹" },
-  // $4,500 a month per designer: ≈ $25.57/h; three people ≈ $76.70/h.
-  USD: { perPersonMonth: 4500, label: "$4,500 a month", locale: "en-US", sym: "$" },
+  // $10,000 a month per designer (owner, 2 Dec 2026): ≈ $56.82/h; three people ≈ $170.45/h.
+  // Shown to one decimal: whole dollars alone would move only every ~21 s.
+  USD: { perPersonMonth: 10000, label: "$10,000 a month", locale: "en-US", sym: "$" },
 } as const;
 const PEOPLE = 3;
 const HOURS_PER_MONTH = 176;
@@ -43,6 +44,9 @@ function startOfWorkday(now: Date, cur: Currency): number {
 export function PayrollCounter({ currency = "INR" }: { currency?: Currency }) {
   const b = BASIS[currency === "USD" ? "USD" : "INR"];
   const perSecond = (b.perPersonMonth / HOURS_PER_MONTH / 3600) * PEOPLE;
+  // Rupees: whole numbers. Dollars: one decimal so it keeps moving (owner, 2 Dec 2026).
+  const decimals = currency === "USD" ? 1 : 0;
+  const step = 10 ** decimals;
   const [value, setValue] = useState<number | null>(null);
   // Hover (or keyboard focus) holds the number still so it can be read (owner, 2 Dec 2026).
   const paused = useRef(false);
@@ -57,14 +61,14 @@ export function PayrollCounter({ currency = "INR" }: { currency?: Currency }) {
       if (paused.current) return;
       // Since 9:30 this morning, no cap. Whole units only (owner, 2 Dec 2026): the digits roll.
       const secs = startOfWorkday(new Date(), currency) / 1000;
-      setValue(Math.floor(secs * perSecond));
+      setValue(Math.floor(secs * perSecond * step) / step);
     };
     tick();
     const id = window.setInterval(tick, 250);
     return () => window.clearInterval(id);
-  }, [currency, perSecond]);
+  }, [currency, perSecond, step]);
 
-  const text = value == null ? null : value.toLocaleString(b.locale, { maximumFractionDigits: 0 });
+  const text = value == null ? null : value.toLocaleString(b.locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 
   return (
     <div className="mx-auto mt-6 flex max-w-[44rem] flex-col items-center">
