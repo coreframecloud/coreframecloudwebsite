@@ -491,9 +491,10 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
     title: "GPU Workstation Rental in India — per-minute RTX workstations",
     metaTitle: "Rent a GPU Workstation in India",
     absoluteTitle: "GPU on Rent in India, Workstations by the Minute | Coreframe",
-    h1: "Rent a GPU workstation in India, by the minute",
+    // 2 Dec 2026: the H1 carries the exact search "gpu on rent" (GSC: position 78, 22 for "rent gpu india").
+    h1: "GPU on rent in India, billed by the minute",
     livePrice: "answer",
-    lastUpdated: "30 November 2026",
+    lastUpdated: "2 December 2026",
     callouts: [
       {
         h2: "Running your own simulation software?",

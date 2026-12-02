@@ -77,7 +77,7 @@ export const runComfyuiFluxWithoutAPowerfulPc: BlogPost = {
       },
       {
         type: "p",
-        text: "Every card is a Windows desktop you open from your laptop in about two minutes, billed by the minute. The cards and what each one costs in your currency are on the [GPU pricing page](/pricing); how renting works is on [GPU workstation rental](/software/gpu-workstation-rental-india). The rest of this guide explains where those VRAM figures come from and how to set ComfyUI up on a rented card.",
+        text: "Every card is a Windows desktop you open from your laptop in about two minutes, billed by the minute. The cards and what each one costs in your currency are on the [GPU pricing page](/pricing); how renting works is on [GPU on rent in India](/software/gpu-workstation-rental-india). The rest of this guide explains where those VRAM figures come from and how to set ComfyUI up on a rented card.",
       },
       { type: "h2", text: "What ComfyUI needs to run" },
       {
@@ -251,7 +251,7 @@ export const runComfyuiFluxWithoutAPowerfulPc: BlogPost = {
     ];
   },
   related: [
-    { href: "/software/gpu-workstation-rental-india", label: "GPU workstation rental" },
+    { href: "/software/gpu-workstation-rental-india", label: "GPU on rent in India" },
     { href: "/software/blender-cloud-workstation", label: "Blender on a cloud GPU workstation" },
     { href: "/apps", label: "What is preinstalled" },
     { href: "/how-to-use", label: "How a session works" },

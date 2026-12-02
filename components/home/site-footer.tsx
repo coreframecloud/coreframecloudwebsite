@@ -48,6 +48,8 @@ const SOFTWARE_SHOWN = 5;
 
 /** The guides: pages that answer one search each. Anchor text says what the page is. */
 const GUIDES: { label: string; href: string }[] = [
+  // 2 Dec 2026: site-wide link with the words people search ("gpu on rent").
+  { label: "GPU on rent in India", href: "/software/gpu-workstation-rental-india" },
   { label: "Architectural visualization", href: "/architectural-visualization" },
   { label: "Cloud rendering for architects", href: "/cloud-rendering-for-architects" },
   { label: "Video and animation rendering", href: "/video-animation-rendering" },

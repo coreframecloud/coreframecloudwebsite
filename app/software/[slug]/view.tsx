@@ -209,7 +209,8 @@ function rentalFaqs(card: RateCard | null, currency: Currency): { q: string; a: 
       ]),
     },
     {
-      q: "How am I billed?",
+      // 2 Dec 2026: worded as people search it ("rent gpu india", "gpu on rent").
+      q: currency === "USD" ? "How much does it cost to rent a GPU?" : "How much does it cost to rent a GPU in India?",
       a: pts(r ? `${many ? "From " : ""}${r.rate} an hour, ${r.tax}.` : "By the minute, from your wallet.", [
         ...billingPoints(card, currency),
         "Paid from your wallet, no subscription",
