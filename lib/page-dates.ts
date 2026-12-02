@@ -23,6 +23,7 @@ export const PAGE_UPDATED: Record<string, string> = {
   "/vast-ai-alternative-windows-workstation": "2026-11-09",
   "/best-cloud-workstations-for-architects": "2026-11-09",
   "/trust": "2026-11-01",
+  "/press": "2026-12-02",
   "/video-animation-rendering": "2026-10-19",
   "/enterprise": "2026-10-18",
   "/education": "2026-12-01",

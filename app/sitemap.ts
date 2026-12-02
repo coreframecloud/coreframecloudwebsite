@@ -65,6 +65,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/vast-ai-alternative-windows-workstation`, lastModified: lm("/vast-ai-alternative-windows-workstation"), changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE}/best-cloud-workstations-for-architects`, lastModified: lm("/best-cloud-workstations-for-architects"), changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE}/trust`, lastModified: lm("/trust"), changeFrequency: "monthly", priority: 0.7 },
+    { url: `${BASE}/press`, lastModified: lm("/press"), changeFrequency: "monthly", priority: 0.4 },
     // Video and animation rendering (19 Oct 2026): After Effects, Premiere, Blender animation, walkthroughs.
     { url: `${BASE}/video-animation-rendering`, lastModified: lm("/video-animation-rendering"), changeFrequency: "monthly", priority: 0.8 },
 

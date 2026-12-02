@@ -59,6 +59,7 @@ const PAGES = new Set([
   "/enterprise",
   "/about",
   "/links",
+  "/press",
   "/compute-nodes",
   "/lumion-cloud-gpu",
   "/enscape-cloud-gpu",
