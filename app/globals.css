@@ -1959,3 +1959,20 @@ html.cf-consent-open { overflow: hidden; }
   :where(.cf-btn-primary, .cf-btn-secondary, .cfh-pill-dark, .cfh-pill-light, .cfh-pill-ghost, .cfh-pill-hl, .cf-btn-go, .cf-btn-dl, .cf-consent-btn,
     [role="radio"], [role="tab"], button[aria-pressed], button:has(img):not(.cf-shot), a[class*="rounded-full"]:not([class*="h-11 w-11"])):hover { translate: none; }
 }
+
+/* Home payroll counter (owner, 2 Dec 2026): warning light red, money going out.
+   Hover/focus pauses it; the paused state deepens the tint so the pause is felt. */
+.cf-payroll-counter { background: oklch(97.2% 0.016 25); border-color: oklch(63% 0.2 25 / 0.22); cursor: default; }
+.cf-payroll-counter[data-paused] { background: oklch(94.5% 0.03 25); border-color: oklch(63% 0.2 25 / 0.4); }
+.cf-payroll-counter:focus-visible { outline: 2px solid oklch(63% 0.2 25); outline-offset: 3px; }
+.cf-payroll-counter__label { color: oklch(50% 0.17 25); }
+.cf-payroll-counter__value { color: oklch(62.5% 0.205 25); }
+/* The payroll statement line, option D (owner, 2 Dec 2026). Falls back to ink where clip-text is unsupported. */
+.cf-pop-sunset { color: var(--color-ink); padding: 0 0.08em; }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .cf-pop-sunset {
+    background-image: linear-gradient(90deg, oklch(66% 0.2 45), oklch(58% 0.23 355) 55%, oklch(52% 0.25 295));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
+}

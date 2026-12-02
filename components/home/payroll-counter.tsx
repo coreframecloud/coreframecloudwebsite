@@ -10,7 +10,8 @@
  * counts from the start of the day, and it keeps growing while you read.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import type { Currency } from "@/lib/money";
 
 const BASIS = {
@@ -43,9 +44,17 @@ export function PayrollCounter({ currency = "INR" }: { currency?: Currency }) {
   const b = BASIS[currency === "USD" ? "USD" : "INR"];
   const perSecond = (b.perPersonMonth / HOURS_PER_MONTH / 3600) * PEOPLE;
   const [value, setValue] = useState<number | null>(null);
+  // Hover (or keyboard focus) holds the number still so it can be read (owner, 2 Dec 2026).
+  const paused = useRef(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const hold = (on: boolean) => {
+    paused.current = on;
+    setIsPaused(on);
+  };
 
   useEffect(() => {
     const tick = () => {
+      if (paused.current) return;
       // Since 9:30 this morning, no cap: it must always be visibly moving.
       const secs = startOfWorkday(new Date(), currency) / 1000;
       setValue(secs * perSecond);
@@ -58,23 +67,40 @@ export function PayrollCounter({ currency = "INR" }: { currency?: Currency }) {
   const shown =
     value == null
       ? "—"
-      : `${b.sym}${value.toLocaleString(b.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      : `−${b.sym}${value.toLocaleString(b.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
   return (
     <div className="mx-auto mt-6 flex max-w-[44rem] flex-col items-center">
-      <p className="text-[12px] font-semibold tracking-[0.14em] text-ink-3 uppercase">Payroll spent waiting on renders today</p>
-      <p
-        className="mt-1 font-heading text-[clamp(40px,6vw,64px)] leading-none font-semibold tabular-nums tracking-[-0.02em] text-ink"
-        aria-live="off"
+      {/* Warning colour, minus sign (owner, 2 Dec 2026): this is money going out. */}
+      <div
+        className="cf-payroll-counter flex flex-col items-center rounded-2xl border px-6 py-3 transition-colors sm:px-8"
+        data-paused={isPaused ? "true" : undefined}
+        onMouseEnter={() => hold(true)}
+        onMouseLeave={() => hold(false)}
+        onFocus={() => hold(true)}
+        onBlur={() => hold(false)}
+        tabIndex={0}
+        aria-label="Payroll spent waiting on renders today. Hover or focus to pause."
       >
-        {shown}
-      </p>
+        <p className="cf-payroll-counter__label text-[11px] font-semibold tracking-[0.08em] uppercase sm:text-[12px] sm:tracking-[0.14em]">
+          Payroll spent waiting on renders today{isPaused ? " · paused" : ""}
+        </p>
+        <p
+          className="cf-payroll-counter__value mt-1 font-heading text-[clamp(40px,6vw,64px)] leading-none font-semibold tabular-nums tracking-[-0.02em]"
+          aria-live="off"
+        >
+          {shown}
+        </p>
+      </div>
       <p className="mt-2 text-[12px] text-ink-3">
         Illustration: {PEOPLE} designers at {b.label}, waiting since 9:30 this morning.
       </p>
-      <p className="mt-4 text-[15px] leading-6 text-ink-2 sm:text-[16px]">
-        Want to stop it? Put the render on our GPU and deliver on time, then move on to the next paying project.
-      </p>
+      <div className="mt-5 flex flex-col items-center gap-3 sm:flex-row sm:gap-4">
+        <p className="text-[15px] leading-6 text-ink-2 sm:text-[16px]">Put the render on our GPU and deliver on time.</p>
+        <Link href="#build" className="cfh-pill-dark cf-press min-h-11 px-6 text-[15px]" data-cf-cta="payroll_stop_it">
+          Stop it &rarr;
+        </Link>
+      </div>
     </div>
   );
 }

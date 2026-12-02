@@ -59,7 +59,12 @@ export function PayrollBand({
               : "cf-lead mx-auto mt-4 max-w-[36rem]"
           }
         >
-          Three people watching a progress bar is three salaries standing still.
+          {hero ? (
+            // Pop colour (owner, 2 Dec 2026, option D): a sunset gradient so the line stands out.
+            <span className="cf-pop-sunset">Three people watching a progress bar is three salaries standing still.</span>
+          ) : (
+            "Three people watching a progress bar is three salaries standing still."
+          )}
         </p>
         {hero ? <PayrollCounter currency={currency} /> : null}
         {hero ? (
