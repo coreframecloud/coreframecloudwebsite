@@ -40,7 +40,7 @@ const plexMono = IBM_Plex_Mono({
   variable: "--font-plex-mono",
   display: "swap",
 });
-import { COMPANY_MAPS_URL, COMPANY_YOUTUBE_URL, COMPANY_INSTAGRAM_URL, COMPANY_LINKEDIN_URL, COMPANY_SAASHUB_URL } from "@/lib/company";
+import { COMPANY_MAPS_URL, COMPANY_YOUTUBE_URL, COMPANY_INSTAGRAM_URL, COMPANY_LINKEDIN_URL, COMPANY_SAASHUB_URL, COMPANY_CRUNCHBASE_URL, COMPANY_G2_URL } from "@/lib/company";
 import Script from "next/script";
 import { headers } from "next/headers";
 import { AttributionCapture } from "@/components/attribution-capture";
@@ -513,6 +513,8 @@ export default async function RootLayout({
                     COMPANY_MAPS_URL,
                     COMPANY_YOUTUBE_URL,
                     COMPANY_SAASHUB_URL,
+                    COMPANY_CRUNCHBASE_URL,
+                    COMPANY_G2_URL,
                   ],
                   contactPoint: [
                     {

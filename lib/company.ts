@@ -118,6 +118,13 @@ export const COMPANY_YOUTUBE_URL = "https://www.youtube.com/@CoreframeCloud";
 /** SaaSHub listing (live since Oct 2026; resolves 200, checked 1 Nov 2026). */
 export const COMPANY_SAASHUB_URL = "https://www.saashub.com/coreframe-cloud";
 
+/** Crunchbase company profile (created 2 Dec 2026; checked live the same day). */
+export const COMPANY_CRUNCHBASE_URL = "https://www.crunchbase.com/organization/coreframe-cloud";
+
+/** G2 product listing (submitted and approved 2 Dec 2026; checked live the same day).
+ *  G2 also cross-publishes to Capterra, GetApp and Software Advice once they verify it. */
+export const COMPANY_G2_URL = "https://www.g2.com/products/coreframe-cloud/reviews";
+
 /** Full postal address, for legal pages and invoices. */
 export const COMPANY_ADDRESS_FULL = [
   COMPANY.address.building,
