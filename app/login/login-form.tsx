@@ -1,6 +1,6 @@
 "use client";
 
-import { clearReturnPath, peekReturnPath, rememberReturnPath, safeReturnPath } from "@/lib/return-path";
+import { clearReturnPath, peekReturnPath, planReturnPath, rememberReturnPath, safeReturnPath } from "@/lib/return-path";
 import { goAfterSignIn, signOutThisSession } from "@/lib/session-cookie";
 import { SESSION_MODE_HEADERS, adoptLegacyToken, isSignedIn, rememberUser } from "@/lib/session";
 import { useState, useEffect, useRef } from "react";
@@ -353,13 +353,13 @@ export default function LoginForm({
     }
     // A new account finishes on /auth/magic or /verify, not here, so the
     // `next` it was sent with is kept for those pages (lib/return-path.ts).
-    rememberReturnPath(params.get("next"));
+    rememberReturnPath(params.get("next") ?? planReturnPath(params));
     try {
       if (isSignedIn() || localStorage.getItem("cf_customer_token")) {
         const raw = localStorage.getItem("cf_customer_user");
         const u = raw ? (JSON.parse(raw) as { email?: string }) : null;
         setSignedInAs(u?.email ?? "your account");
-        setSignedInNext(safeReturnPath(params.get("next")));
+        setSignedInNext(safeReturnPath(params.get("next")) ?? planReturnPath(params));
         // THE CODE HAS ALREADY BEEN SPENT. Coming back here after a successful
         // sign-in - Back from /verify, or the bfcache restoring this page -
         // used to show the code step with the consumed digits still in the
@@ -502,7 +502,7 @@ export default function LoginForm({
     // the response carries no token. Only the user record is kept here.
     rememberUser(data.user);
     const params = new URLSearchParams(window.location.search);
-    const next = safeReturnPath(params.get("next")) ?? peekReturnPath();
+    const next = safeReturnPath(params.get("next")) ?? planReturnPath(params) ?? peekReturnPath();
 
     // pending_approval now means only that email or mobile is unconfirmed —
     // /verify asks for exactly the step that is left (usually the WhatsApp

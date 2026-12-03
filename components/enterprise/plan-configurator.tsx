@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { cachedUser, isSignedIn } from "@/lib/session";
 import { jsonBody, teamApi } from "@/lib/team";
 import { createPortal } from "react-dom";
@@ -8,6 +8,8 @@ import { formatMoney, type Currency } from "@/lib/money";
 import { trackEvent } from "@/lib/analytics";
 import type { RateCardPlan, RateCardPlanClass } from "@/lib/rate-card";
 import type { DiskOffer } from "@/lib/offer-ladder";
+import { PlanCheckout, usePlanCheckout } from "@/components/enterprise/plan-checkout";
+import { parseCurrency } from "@/lib/money";
 
 const subscribe = (cb: () => void) => {
   window.addEventListener("storage", cb);
@@ -25,10 +27,10 @@ const subscribe = (cb: () => void) => {
  */
 export function PlanConfigurator({
   plan,
-  currency,
-  disk,
-  loyalty,
-  storageValue,
+  currency: pageCurrency,
+  disk: pageDisk,
+  loyalty: pageLoyalty,
+  storageValue: pageStorageValue,
   popular,
 }: {
   plan: RateCardPlan;
@@ -40,24 +42,59 @@ export function PlanConfigurator({
   storageValue: number | null;
   popular: boolean;
 }) {
+  const [open, setOpen] = useState(false);
+  // Signed in? From this browser's cached account (the pay-builder pattern); the
+  // action only renders inside the sheet, after a click, so there is no flash.
+  const signedIn = useSyncExternalStore(subscribe, isSignedIn, () => false);
+  const [slug, setSlug] = useState<string | null>(null);
+  // Self-serve checkout (3 Dec 2026): live from the API while the sheet is open and signed in.
+  // When it is on, the sheet shows the ACCOUNT's currency (the team wallet's), so a signed-in
+  // visitor never sees one currency in the sheet and another at checkout.
+  const { quote, refresh } = usePlanCheckout(open && signedIn, plan.code, slug ?? plan.gpu_classes?.[0]?.gpu_slug ?? null);
+  const topUpOpen = useRef(false);
+  const onTopUpOpen = useCallback((v: boolean) => {
+    topUpOpen.current = v;
+  }, []);
+  const accountCur = quote?.enabled ? parseCurrency(quote.currency) : null;
+  const currency: Currency = accountCur ?? pageCurrency;
+  // The disk offer, loyalty and storage value are the page's currency: left out if the account's differs.
+  const sameCur = currency === pageCurrency;
+  const disk = sameCur ? pageDisk : null;
+  const loyalty = sameCur ? pageLoyalty : null;
+  const storageValue = sameCur ? pageStorageValue : null;
   const usd = currency === "USD";
   const classes = useMemo(
     () => (plan.gpu_classes ?? []).filter((c) => (usd ? c.usd_monthly_fee != null && c.usd_hourly_rate != null : true)),
     [plan.gpu_classes, usd],
   );
-  const [open, setOpen] = useState(false);
-  const [slug, setSlug] = useState<string | null>(classes[0]?.gpu_slug ?? null);
   const [diskOn, setDiskOn] = useState(false);
   const [diskSize, setDiskSize] = useState<number | null>(disk?.options[0]?.sizeGb ?? null);
   const opener = useRef<HTMLButtonElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
-  // Signed in? From this browser's cached account (the pay-builder pattern); the
-  // action only renders inside the sheet, after a click, so there is no flash.
-  const signedIn = useSyncExternalStore(subscribe, isSignedIn, () => false);
   const [hasTeam, setHasTeam] = useState<boolean | null>(null);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState<string | null>(null);
   const [sendError, setSendError] = useState<string | null>(null);
+
+  // Back from /signup?plan=&gpu= (lib/return-path.ts planReturnPath): open this plan's sheet on that GPU, once.
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    if (p.get("plan") !== plan.code) return;
+    const gpu = p.get("gpu");
+    const t = setTimeout(() => {
+      if (gpu && (plan.gpu_classes ?? []).some((c) => c.gpu_slug === gpu)) setSlug(gpu);
+      setOpen(true);
+      p.delete("plan");
+      p.delete("gpu");
+      const qs = p.toString();
+      try {
+        window.history.replaceState(null, "", `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`);
+      } catch {
+        /* the sheet is open either way */
+      }
+    }, 0);
+    return () => clearTimeout(t);
+  }, [plan.code, plan.gpu_classes]);
 
   useEffect(() => {
     if (!open || !signedIn || hasTeam !== null) return;
@@ -81,7 +118,7 @@ export function PlanConfigurator({
     document.body.style.overflow = "hidden";
     closeBtn.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape" && !topUpOpen.current) setOpen(false);
     };
     window.addEventListener("keydown", onKey);
     const back = opener.current;
@@ -108,6 +145,57 @@ export function PlanConfigurator({
     [c.vram_gb ? `${c.vram_gb} GB VRAM` : null, c.vcpu ? `${c.vcpu} ${c.cpu_label ?? "vCPU"}` : null, c.ram_gb ? `${c.ram_gb} GB RAM` : null]
       .filter(Boolean)
       .join(" · ");
+  const requestUi = (
+    sent ? (
+                      <p role="status" className="mt-5 rounded-2xl bg-tint-blue px-4 py-3 text-[14px] leading-6 text-ink">
+                        {sent}
+                      </p>
+                    ) : (
+                      <>
+                        {/* Starting a plan takes the first month from the team wallet and fixes a
+                            term, so it is started by our team after a word with you: this sends
+                            the request (POST /me/team/plan-request). */}
+                        <button
+                          type="button"
+                          disabled={sending}
+                          className="cf-btn-primary mt-5 w-full !bg-hl !text-hl-ink hover:brightness-95 disabled:opacity-60"
+                          onClick={async () => {
+                            setSending(true);
+                            setSendError(null);
+                            trackEvent("enterprise_click", { location: "plan_request", plan: plan.code, gpu: chosen.gpu_slug });
+                            try {
+                              const r = await teamApi(
+                                "/me/team/plan-request",
+                                jsonBody("POST", {
+                                  plan_code: plan.code,
+                                  gpu_slug: chosen.gpu_slug,
+                                  disk_size_gb: diskOn && diskOpt ? diskOpt.sizeGb : null,
+                                }),
+                              );
+                              if (!r.ok) throw new Error(String(r.status));
+                              const j = (await r.json()) as { has_team?: boolean };
+                              setSent(
+                                j.has_team
+                                  ? "Request sent. We'll confirm the start date with you, then the first month is taken from your team wallet."
+                                  : "Request sent. We'll set up your team account with this plan and confirm the start date with you.",
+                              );
+                            } catch {
+                              setSendError("Couldn't send the request. Please try again.");
+                            } finally {
+                              setSending(false);
+                            }
+                          }}
+                        >
+                          {sending ? "Sending…" : hasTeam === false ? "Request a team with this plan" : "Request this plan"}
+                        </button>
+                        {sendError ? (
+                          <p role="alert" className="mt-2 text-[13px] text-red-700">
+                            {sendError}
+                          </p>
+                        ) : null}
+                      </>
+                    )
+  );
   const href = `/signup?plan=${encodeURIComponent(plan.code)}&gpu=${encodeURIComponent(chosen.gpu_slug)}`;
 
   return (
@@ -293,54 +381,22 @@ export function PlanConfigurator({
                       >
                         Sign up your studio
                       </a>
-                    ) : sent ? (
-                      <p role="status" className="mt-5 rounded-2xl bg-tint-blue px-4 py-3 text-[14px] leading-6 text-ink">
-                        {sent}
-                      </p>
+                    ) : quote === null ? (
+                      <button type="button" disabled className="cf-btn-primary mt-5 w-full !bg-hl !text-hl-ink opacity-60">
+                        Checking your team…
+                      </button>
+                    ) : quote.enabled && quote.can_buy !== undefined && quote.monthly_fee != null ? (
+                      <PlanCheckout
+                        key={`${plan.code}:${chosen.gpu_slug}`}
+                        quote={quote}
+                        refresh={refresh}
+                        planCode={plan.code}
+                        gpuSlug={chosen.gpu_slug}
+                        onTopUpOpen={onTopUpOpen}
+                        fallback={requestUi}
+                      />
                     ) : (
-                      <>
-                        {/* Starting a plan takes the first month from the team wallet and fixes a
-                            term, so it is started by our team after a word with you: this sends
-                            the request (POST /me/team/plan-request). */}
-                        <button
-                          type="button"
-                          disabled={sending}
-                          className="cf-btn-primary mt-5 w-full !bg-hl !text-hl-ink hover:brightness-95 disabled:opacity-60"
-                          onClick={async () => {
-                            setSending(true);
-                            setSendError(null);
-                            trackEvent("enterprise_click", { location: "plan_request", plan: plan.code, gpu: chosen.gpu_slug });
-                            try {
-                              const r = await teamApi(
-                                "/me/team/plan-request",
-                                jsonBody("POST", {
-                                  plan_code: plan.code,
-                                  gpu_slug: chosen.gpu_slug,
-                                  disk_size_gb: diskOn && diskOpt ? diskOpt.sizeGb : null,
-                                }),
-                              );
-                              if (!r.ok) throw new Error(String(r.status));
-                              const j = (await r.json()) as { has_team?: boolean };
-                              setSent(
-                                j.has_team
-                                  ? "Request sent. We'll confirm the start date with you, then the first month is taken from your team wallet."
-                                  : "Request sent. We'll set up your team account with this plan and confirm the start date with you.",
-                              );
-                            } catch {
-                              setSendError("Couldn't send the request. Please try again.");
-                            } finally {
-                              setSending(false);
-                            }
-                          }}
-                        >
-                          {sending ? "Sending…" : hasTeam === false ? "Request a team with this plan" : "Request this plan"}
-                        </button>
-                        {sendError ? (
-                          <p role="alert" className="mt-2 text-[13px] text-red-700">
-                            {sendError}
-                          </p>
-                        ) : null}
-                      </>
+                      requestUi
                     )}
                   </div>
                     {/* Perks: true facts only */}

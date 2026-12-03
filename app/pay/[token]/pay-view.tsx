@@ -19,13 +19,14 @@ export default function PayView({ token }: { token: string }) {
 
   useEffect(() => {
     const here = `/pay/${token}`;
-    if (!isSignedIn()) {
-      rememberReturnPath(here);
-      setState({ kind: "signin" });
-      return;
-    }
     let live = true;
     (async () => {
+      if (!isSignedIn()) {
+        // Set after the effect returns (react-hooks/set-state-in-effect), like every other outcome here.
+        rememberReturnPath(here);
+        if (live) setState({ kind: "signin" });
+        return;
+      }
       try {
         const res = await apiFetch(`${API}/payments/pay-token/${encodeURIComponent(token)}`);
         if (res.status === 401) {

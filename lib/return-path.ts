@@ -73,3 +73,18 @@ export function takeReturnPath(): string | null {
   clearReturnPath();
   return p;
 }
+
+/**
+ * "Sign up your studio" on a team plan (/enterprise Configure sheet) links to
+ * /signup?plan=<code>&gpu=<slug>. After sign-up (and /verify) the visitor goes
+ * back to that plan's sheet on that GPU: /enterprise?plan=..&gpu=..#plans,
+ * which opens it (components/enterprise/plan-configurator.tsx). Null unless
+ * both are plain codes.
+ */
+export function planReturnPath(params: URLSearchParams): string | null {
+  const plan = params.get("plan");
+  const gpu = params.get("gpu");
+  const ok = (v: string | null) => Boolean(v && /^[a-z0-9][a-z0-9_-]{0,63}$/i.test(v));
+  if (!ok(plan) || !ok(gpu)) return null;
+  return `/enterprise?plan=${encodeURIComponent(plan!)}&gpu=${encodeURIComponent(gpu!)}#plans`;
+}
