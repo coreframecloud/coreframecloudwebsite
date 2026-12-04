@@ -10,6 +10,12 @@
 
 type FieldError = { loc?: unknown[]; msg?: unknown };
 
+/**
+ * The one sentence the API sends (403) to a country we do not serve, and the
+ * Google callback's /login?error=region_unavailable (4 Dec 2026). Shown as is.
+ */
+export const REGION_UNAVAILABLE_TEXT = "Sorry, Coreframe isn't available in your country or region.";
+
 const FIELD_TEXT: Array<[RegExp, string]> = [
   [/email/, "Enter a full email address, like name@gmail.com."],
   [/^(code|otp|otp_code)$/, "Enter the 6-digit code from your email."],
@@ -34,6 +40,8 @@ export function apiErrorText(status: number, body: unknown): string {
     const m = (d as { message?: unknown; safe_reason?: unknown }).message
       ?? (d as { safe_reason?: unknown }).safe_reason;
     if (typeof m === "string" && m.trim()) return m.trim();
+    // {code, detail} bodies (disk, Studio): only the region refusal is shown as is here.
+    if ((d as { detail?: unknown }).detail === REGION_UNAVAILABLE_TEXT) return REGION_UNAVAILABLE_TEXT;
   }
   if (status === 400 || status === 422) return "Please check what you entered and try again.";
   if (status === 401) return "Please sign in again.";

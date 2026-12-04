@@ -362,6 +362,8 @@ export default function VerifyFlow() {
       return;
     }
     const data = (await res.json()) as VerificationStatus;
+    // 403 carries a sentence meant for the person (a country we do not serve, 4 Dec 2026).
+    if (res.status === 403) throw new Error(apiErrorText(res.status, data));
     if (!res.ok) throw new Error("Could not load your account status.");
     apply(data);
   }, [apply, authHeaders]);

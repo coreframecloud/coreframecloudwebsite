@@ -26,7 +26,7 @@ import { OtpInput } from "@/components/ui/otp-input";
 // CheckCircle went with the password tab's "signed in" state.
 import { Loader2, Mail, ArrowRight, Check, LogIn } from "lucide-react";
 import { API_BASE } from "@/lib/api-base";
-import { apiErrorText, caughtErrorText, looksLikeEmail } from "@/lib/api-error";
+import { REGION_UNAVAILABLE_TEXT, apiErrorText, caughtErrorText, looksLikeEmail } from "@/lib/api-error";
 import { suggestEmail } from "@/lib/email-typo";
 import { TERMS_REQUIRED_TEXT, TermsConsent, isTermsRequired } from "@/components/account/terms-consent";
 import { setConsent } from "@/lib/consent";
@@ -350,6 +350,9 @@ export default function LoginForm({
       setArrivalNote(
         "Google hasn't verified that email address, so we can't sign you in with it. Use the email option below instead.",
       );
+    } else if (params.get("error") === "region_unavailable") {
+      // The Google callback refused a country we do not serve (4 Dec 2026).
+      setArrivalNote(REGION_UNAVAILABLE_TEXT);
     }
     // A new account finishes on /auth/magic or /verify, not here, so the
     // `next` it was sent with is kept for those pages (lib/return-path.ts).

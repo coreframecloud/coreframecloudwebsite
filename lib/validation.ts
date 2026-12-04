@@ -33,6 +33,14 @@ export type Country = {
  * Kazakhstan). `lengths` empty means "no national rule known here": any
  * 4-14 digit national number is accepted in the browser and the server decides.
  */
+/**
+ * Countries Coreframe does not serve (owner, 4 Dec 2026; the API's
+ * services/sanctions.py refuses them at every door). Never offered in a picker:
+ * left out of the bundled table below and dropped from the API's list too.
+ * +7 stays for Kazakhstan.
+ */
+export const NOT_SERVED_COUNTRIES: ReadonlySet<string> = new Set(["IR", "KP", "CU", "SY", "RU", "BY"]);
+
 const KNOWN_LENGTHS: Record<string, number[]> = {
   "91": [10], "1": [10], "44": [10], "61": [9], "65": [8], "971": [9],
   "966": [9], "60": [9, 10], "49": [10, 11], "33": [9], "31": [9], "27": [9],
@@ -50,7 +58,7 @@ const COUNTRY_TABLE: [iso: string, name: string, dial: string][] = [
   ["AF", "Afghanistan", "93"], ["AL", "Albania", "355"], ["DZ", "Algeria", "213"],
   ["AD", "Andorra", "376"], ["AO", "Angola", "244"], ["AR", "Argentina", "54"],
   ["AM", "Armenia", "374"], ["AW", "Aruba", "297"], ["AT", "Austria", "43"],
-  ["AZ", "Azerbaijan", "994"], ["BY", "Belarus", "375"], ["BE", "Belgium", "32"],
+  ["AZ", "Azerbaijan", "994"], ["BE", "Belgium", "32"],
   ["BZ", "Belize", "501"], ["BJ", "Benin", "229"], ["BO", "Bolivia", "591"],
   ["BA", "Bosnia and Herzegovina", "387"], ["BW", "Botswana", "267"], ["BR", "Brazil", "55"],
   ["BN", "Brunei", "673"], ["BG", "Bulgaria", "359"], ["BF", "Burkina Faso", "226"],
@@ -59,7 +67,7 @@ const COUNTRY_TABLE: [iso: string, name: string, dial: string][] = [
   ["TD", "Chad", "235"], ["CL", "Chile", "56"], ["CN", "China", "86"],
   ["CO", "Colombia", "57"], ["KM", "Comoros", "269"], ["CG", "Congo", "242"],
   ["CD", "Congo (DRC)", "243"], ["CR", "Costa Rica", "506"], ["CI", "Cote d'Ivoire", "225"],
-  ["HR", "Croatia", "385"], ["CU", "Cuba", "53"], ["CY", "Cyprus", "357"],
+  ["HR", "Croatia", "385"], ["CY", "Cyprus", "357"],
   ["CZ", "Czechia", "420"], ["DK", "Denmark", "45"], ["DJ", "Djibouti", "253"],
   ["EC", "Ecuador", "593"], ["EG", "Egypt", "20"], ["SV", "El Salvador", "503"],
   ["GQ", "Equatorial Guinea", "240"], ["ER", "Eritrea", "291"], ["EE", "Estonia", "372"],
@@ -69,9 +77,9 @@ const COUNTRY_TABLE: [iso: string, name: string, dial: string][] = [
   ["GT", "Guatemala", "502"], ["GN", "Guinea", "224"], ["GW", "Guinea-Bissau", "245"],
   ["GY", "Guyana", "592"], ["HT", "Haiti", "509"], ["HN", "Honduras", "504"],
   ["HK", "Hong Kong", "852"], ["HU", "Hungary", "36"], ["IS", "Iceland", "354"],
-  ["ID", "Indonesia", "62"], ["IR", "Iran", "98"], ["IQ", "Iraq", "964"],
+  ["ID", "Indonesia", "62"], ["IQ", "Iraq", "964"],
   ["IE", "Ireland", "353"], ["IL", "Israel", "972"], ["IT", "Italy", "39"],
-  ["JP", "Japan", "81"], ["JO", "Jordan", "962"], ["RU", "Russia", "7"],
+  ["JP", "Japan", "81"], ["JO", "Jordan", "962"],
   ["KZ", "Kazakhstan", "7"], ["KE", "Kenya", "254"], ["KI", "Kiribati", "686"],
   ["XK", "Kosovo", "383"], ["KG", "Kyrgyzstan", "996"], ["LA", "Laos", "856"],
   ["LV", "Latvia", "371"], ["LB", "Lebanon", "961"], ["LS", "Lesotho", "266"],
@@ -84,7 +92,7 @@ const COUNTRY_TABLE: [iso: string, name: string, dial: string][] = [
   ["ME", "Montenegro", "382"], ["MA", "Morocco", "212"], ["MZ", "Mozambique", "258"],
   ["MM", "Myanmar", "95"], ["NA", "Namibia", "264"], ["NR", "Nauru", "674"],
   ["NI", "Nicaragua", "505"], ["NE", "Niger", "227"], ["NG", "Nigeria", "234"],
-  ["KP", "North Korea", "850"], ["MK", "North Macedonia", "389"], ["NO", "Norway", "47"],
+  ["MK", "North Macedonia", "389"], ["NO", "Norway", "47"],
   ["PK", "Pakistan", "92"], ["PW", "Palau", "680"], ["PS", "Palestine", "970"],
   ["PA", "Panama", "507"], ["PG", "Papua New Guinea", "675"], ["PY", "Paraguay", "595"],
   ["PE", "Peru", "51"], ["PH", "Philippines", "63"], ["PL", "Poland", "48"],
@@ -95,7 +103,7 @@ const COUNTRY_TABLE: [iso: string, name: string, dial: string][] = [
   ["SB", "Solomon Islands", "677"], ["SO", "Somalia", "252"], ["KR", "South Korea", "82"],
   ["SS", "South Sudan", "211"], ["ES", "Spain", "34"], ["SD", "Sudan", "249"],
   ["SR", "Suriname", "597"], ["SE", "Sweden", "46"], ["CH", "Switzerland", "41"],
-  ["SY", "Syria", "963"], ["TW", "Taiwan", "886"], ["TJ", "Tajikistan", "992"],
+  ["TW", "Taiwan", "886"], ["TJ", "Tajikistan", "992"],
   ["TZ", "Tanzania", "255"], ["TH", "Thailand", "66"], ["TL", "Timor-Leste", "670"],
   ["TG", "Togo", "228"], ["TO", "Tonga", "676"], ["TN", "Tunisia", "216"],
   ["TR", "Turkey", "90"], ["TM", "Turkmenistan", "993"], ["TV", "Tuvalu", "688"],
@@ -249,7 +257,7 @@ export function countriesFromApi(fromApi: ApiCountry[]): Country[] | null {
   const seen = new Set<string>();
   for (const c of fromApi) {
     const iso = typeof c?.iso2 === "string" ? c.iso2.toUpperCase() : "";
-    if (!/^[A-Z]{2}$/.test(iso) || !c.dial_code || seen.has(iso)) continue;
+    if (!/^[A-Z]{2}$/.test(iso) || !c.dial_code || seen.has(iso) || NOT_SERVED_COUNTRIES.has(iso)) continue;
     seen.add(iso);
     rows.push({
       iso,
