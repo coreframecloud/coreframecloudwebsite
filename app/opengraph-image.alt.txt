@@ -1,1 +1,1 @@
-Coreframe Cloud: your laptop, with a GPU workstation behind it
+Coreframe Cloud: RTX 5080 workstations. Your laptop, with a GPU behind it.
