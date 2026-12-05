@@ -21,6 +21,7 @@ import Link from "next/link";
 import { LICENCE_END_REMINDER, LICENCE_HELP_LINK_TEXT, LICENCE_HELP_PATH } from "@/lib/licence-notice";
 import { PassesPicker } from "@/components/pricing/passes-picker";
 import { confettiBurst } from "@/lib/confetti";
+import { keepLine, packSummary, type ProjectPackOffer } from "@/lib/project-pack";
 
 /**
  * My Activity: the GPU extras (gpu-product-1110, 11 Nov 2026).
@@ -68,6 +69,8 @@ export type GpuExtras = {
   licence: LicenceExtra | null;
   storage_allowance: StorageAllowance | null;
   block_bookings: BlockBookingsExtra | null;
+  /** Small project pack (5 Dec 2026): only for an account that may buy it, or has one. */
+  project_pack?: ProjectPackOffer | null;
   user_timer_enabled?: boolean;
   inapp_funding_warnings?: boolean;
 };
@@ -500,6 +503,175 @@ export function PassesCard({
           </div>
         </div>,
         document.body,
+      ) : null}
+    </section>
+  );
+}
+
+/* ── Small project pack (5 Dec 2026) ────────────────────────────────────── */
+
+export function ProjectPackCard({
+  pack,
+  onBuy,
+  onChanged,
+  onTopUp,
+}: {
+  pack: ProjectPackOffer | null | undefined;
+  /** Opens the checkout for the pack (the top-up dialog in pack mode). */
+  onBuy: (offer: ProjectPackOffer) => void;
+  onChanged: () => void;
+  /** Wallet short for "Keep your project": top up this much, then `resume`. */
+  onTopUp?: (amount: number, resume: () => void) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [short, setShort] = useState(false);
+  const [done, setDone] = useState<string | null>(null);
+  const askedRef = useRef(false);
+
+  // /pricing links here with ?pack=1: open the checkout once the offer loads.
+  useEffect(() => {
+    if (askedRef.current || !pack?.eligible || pack.mine) return;
+    if (new URLSearchParams(window.location.search).get("pack") !== "1") return;
+    askedRef.current = true;
+    document.getElementById("project-pack")?.scrollIntoView({ block: "start" });
+    onBuy(pack);
+  }, [pack, onBuy]);
+
+  if (!pack || typeof pack.price !== "number") return null;
+  const cur: Currency = parseCurrency(pack.currency) ?? "INR";
+  const mine = pack.mine ?? null;
+
+  const keep = async () => {
+    setBusy(true);
+    setError(null);
+    setShort(false);
+    try {
+      const res = await apiFetch(`${API_BASE}/customer/project-pack/keep`, jsonBody("POST", {}));
+      const body = await readJson(res);
+      if (!res.ok) {
+        setShort(res.status === 402);
+        const d = (body as { detail?: { message?: string } } | null)?.detail;
+        setError(d?.message || errorText(body, "The disk could not be kept. Please try again."));
+        return;
+      }
+      setDone("Your project is kept. The disk now renews monthly from your wallet.");
+      confettiBurst();
+      onChanged();
+    } catch {
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const keepButton = mine?.can_keep ? (
+    <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+      {short && onTopUp ? (
+        <button
+          type="button"
+          className="cf-btn-primary min-h-[44px] w-full sm:w-auto"
+          onClick={() => {
+            setShort(false);
+            setError(null);
+            onTopUp(mine.keep_price, () => void keep());
+          }}
+        >
+          Top up, then keep it
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="cf-btn-primary min-h-[44px] w-full sm:w-auto"
+          disabled={busy}
+          onClick={() => void keep()}
+          data-cf-cta="my_activity_pack_keep"
+        >
+          {busy ? "Keeping…" : `Keep your project · ${formatMoney(mine.keep_price, cur)}`}
+        </button>
+      )}
+    </div>
+  ) : null;
+
+  return (
+    <section id="project-pack" className="cf-glass scroll-mt-20 p-5 sm:p-6" aria-labelledby="project-pack-heading">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <h2 id="project-pack-heading" className="font-heading text-[22px] leading-7 font-medium text-ink">{pack.label}</h2>
+        {!mine ? <span className="text-[13px] text-ink-3">For new accounts, once</span> : null}
+      </div>
+
+      {mine ? (
+        <div className="mt-4 flex flex-col gap-3">
+          {mine.activating ? (
+            <p className="text-[14px] leading-6 text-ink-2" role="status">
+              Payment received. Your pack is being set up; this page updates in a minute or two.
+            </p>
+          ) : mine.status === "active" ? (
+            <div className="cf-glass-inset px-4 py-3">
+              <p className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[15px] text-ink">
+                <b className="font-semibold">{passHours(mine.hours_left)} left on the RTX 5080</b>
+                {mine.expires_at ? <span className="text-[14px] tabular-nums text-ink-2">until {localDateTime(mine.expires_at)}</span> : null}
+              </p>
+              <p className="mt-1 text-[14px] leading-5 text-ink-2">
+                My disk {mine.disk_gb} GB is yours until then. After that it is locked, not deleted: keep your project for{" "}
+                {keepLine(mine, cur)}.
+              </p>
+            </div>
+          ) : mine.kept ? (
+            <p className="text-[14px] leading-6 text-ink-2">
+              Your pack has ended and your project is kept: My disk renews monthly from your wallet.
+            </p>
+          ) : mine.disk_removed ? (
+            <p className="text-[14px] leading-6 text-ink-2">
+              Your pack has ended and its disk was not kept, so it has been removed. You can set up a new disk any time.
+            </p>
+          ) : (
+            <p className="rounded-cf border border-rule bg-paper px-4 py-3 text-[14px] leading-6 text-ink">
+              <b className="font-semibold">Your pack has ended and your disk is locked.</b> Nothing on it is deleted yet.
+              Keep your project{mine.keep_until ? ` before ${localDateTime(mine.keep_until)}` : ""} for {keepLine(mine, cur)},
+              or it is deleted.
+            </p>
+          )}
+          {keepButton}
+        </div>
+      ) : (
+        <div className="mt-4 grid gap-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+          <div className="min-w-0">
+            <p className="text-[15px] leading-6 text-ink">{packSummary(pack)}</p>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] leading-5 text-ink-2">
+              {pack.terms.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          </div>
+          <div className="flex flex-col items-start gap-2 md:items-end">
+            <p className="flex flex-wrap items-baseline gap-x-2">
+              <span className="font-display text-3xl font-bold tabular-nums text-ink">{formatMoney(pack.price, cur)}</span>
+              {pack.list_value && pack.list_value > pack.price ? (
+                <s className="text-[15px] tabular-nums text-ink-3">{formatMoney(pack.list_value, cur)}</s>
+              ) : null}
+            </p>
+            <button
+              type="button"
+              className="cf-btn-primary min-h-[44px] w-full md:w-auto"
+              onClick={() => onBuy(pack)}
+              data-cf-cta="my_activity_pack_buy"
+            >
+              Buy the pack · {formatMoney(pack.price, cur)}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {done ? (
+        <p className="mt-4 rounded-cf border border-blue/25 bg-blue-soft px-3 py-2 text-[13px] leading-5 break-words text-blue" role="status">
+          {done}
+        </p>
+      ) : null}
+      {error ? (
+        <p className="mt-4 rounded-cf border border-destructive/30 bg-destructive/5 px-3 py-2 text-[13px] leading-5 break-words text-destructive" role="alert">
+          {error}
+        </p>
       ) : null}
     </section>
   );

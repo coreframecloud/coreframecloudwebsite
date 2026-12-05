@@ -171,7 +171,14 @@ export default function TopUpDialog({
   forGpu,
   checkout = null,
   next = null,
+  pack = null,
 }: {
+  /**
+   * The Small project pack (5 Dec 2026): the order is the pack at its own
+   * price (purpose "project_pack"), not a free amount. No bonus, no code, no
+   * minimum: the API checks the price and that the account may buy it.
+   */
+  pack?: { price: number; label: string; summary: string } | null;
   /**
    * After a successful payment (owner, 1 Dec 2026): a short confetti burst,
    * "Payment received", then the download page after ~2 s (the button works
@@ -353,13 +360,13 @@ export default function TopUpDialog({
       const floor = Math.max(min, now);
       const fixed = { ...c, min_topup_rupees: floor, max_topup_rupees: max };
       setConfig(fixed);
-      setAmount(String(presetAmount && presetAmount >= floor && presetAmount <= max ? presetAmount : floor));
+      setAmount(String(pack ? pack.price : presetAmount && presetAmount >= floor && presetAmount <= max ? presetAmount : floor));
       return fixed;
     } catch {
       setConfig({ enabled: false, key_id: null, min_topup_rupees: 500, max_topup_rupees: 50000 });
       return null;
     }
-  }, [minTopupNow, presetAmount]);
+  }, [minTopupNow, presetAmount, pack]);
 
   useEffect(() => {
     if (!open) return;
@@ -500,9 +507,9 @@ export default function TopUpDialog({
   // press Pay and feel refused by a form that had not said anything. Text that
   // is present and unread is not a message; it is an alibi.
   const typedRupees = Number(amount);
-  const amountTooLow = !starterMode && Boolean(config) && amount.trim() !== "" &&
+  const amountTooLow = !starterMode && !pack && Boolean(config) && amount.trim() !== "" &&
     Number.isFinite(typedRupees) && typedRupees < (config?.min_topup_rupees ?? 500);
-  const amountTooHigh = !starterMode && Boolean(config) && amount.trim() !== "" &&
+  const amountTooHigh = !starterMode && !pack && Boolean(config) && amount.trim() !== "" &&
     Number.isFinite(typedRupees) && typedRupees > (config?.max_topup_rupees ?? 50000);
 
   const pay = useCallback(async () => {
@@ -513,8 +520,8 @@ export default function TopUpDialog({
 
     if (config.country_required) return setError("Choose your country first.");
 
-    const rupees = starterMode && starterOffer ? starterOffer.priceRupees : Number(amount);
-    if (!starterMode && (!Number.isFinite(rupees) || rupees < config.min_topup_rupees || rupees > config.max_topup_rupees)) {
+    const rupees = pack ? pack.price : starterMode && starterOffer ? starterOffer.priceRupees : Number(amount);
+    if (!starterMode && !pack && (!Number.isFinite(rupees) || rupees < config.min_topup_rupees || rupees > config.max_topup_rupees)) {
       return setError(
         `Enter an amount between ${formatMoney(config.min_topup_rupees, currency)} and ${formatMoney(config.max_topup_rupees, currency)}.`,
       );
@@ -546,7 +553,7 @@ export default function TopUpDialog({
           amount: rupees,
           currency,
           amount_rupees: rupees,
-          ...(starterMode ? { purpose: "studio_starter" } : {}),
+          ...(pack ? { purpose: "project_pack" } : starterMode ? { purpose: "studio_starter" } : {}),
           ...(gst.wanted && gst.ready && isIndia && !isUsd && !starterMode ? { gst_invoice: true } : {}),
           billing_address: {
             name: name.trim() || undefined,
@@ -659,7 +666,7 @@ export default function TopUpDialog({
                   location: "wallet_topup",
                 });
               }
-              setPaidFirst(Boolean(isFirstTopup) && !starterMode);
+              setPaidFirst(Boolean(isFirstTopup) && !starterMode && !pack);
               setDone({
                 credited: v.net_wallet_credit_rupees ?? rupees,
                 balance: v.wallet_balance_rupees ?? 0,
@@ -708,7 +715,7 @@ export default function TopUpDialog({
     } finally {
       setBusy(false);
     }
-  }, [amount, city, config, countryIso, currency, isFirstTopup, isIndia, isUsd, name, onCredited, onPending, pincode, presets, stateCode, user, starterMode, starterOffer, gst.wanted, gst.ready]);
+  }, [amount, city, config, countryIso, currency, isFirstTopup, isIndia, isUsd, name, onCredited, onPending, pincode, presets, stateCode, user, starterMode, starterOffer, gst.wanted, gst.ready, pack]);
 
   // "Other": a free amount typed in place of a card. The limits show while the
   // field has focus, and an out-of-range amount says so in the same slot.
@@ -901,8 +908,22 @@ export default function TopUpDialog({
 
   // The minimal step's headline: what is paid and what the wallet gets, with
   // the extra credit as the one yellow line (the builder's receipt, again).
-  const bonusNow = payingOk ? (intro ? introBonusFor(paying) : laterBonusFor(paying)) : 0;
-  const payGet = payingOk ? (
+  const bonusNow = payingOk && !pack ? (intro ? introBonusFor(paying) : laterBonusFor(paying)) : 0;
+  const payGet = pack && payingOk ? (
+    <div aria-live="polite">
+      <div className="grid grid-cols-2 gap-3">
+        <div className="min-w-0">
+          <p className="text-[13px] leading-5 text-ink-2">You pay</p>
+          <p className="font-heading text-[30px] leading-none font-semibold tracking-[-0.02em] tabular-nums text-ink">{money(paying)}</p>
+        </div>
+        <div className="min-w-0 text-right">
+          <p className="text-[13px] leading-5 text-ink-2">You get</p>
+          <p className="font-heading text-[20px] leading-6 font-semibold text-ink">{pack.label}</p>
+        </div>
+      </div>
+      <p className="mt-2 text-[13px] leading-5 text-ink-2">{pack.summary}</p>
+    </div>
+  ) : payingOk ? (
     <div aria-live="polite">
       <div className="grid grid-cols-2 gap-3">
         <div className="min-w-0">
@@ -1004,7 +1025,7 @@ export default function TopUpDialog({
           </div>
         ) : (
           <>
-            {isFirstTopup && !starterMode ? <SignupSteps current={3} gpuFlowOnly className="mb-5" /> : null}
+            {isFirstTopup && !starterMode && !pack ? <SignupSteps current={3} gpuFlowOnly className="mb-5" /> : null}
             <div className="flex items-center justify-between">
               <h2 id="cf-topup-title" className="font-heading text-[26px] leading-8 font-medium tracking-[-0.01em] text-ink">
                 {compact ? "Checkout" : "Add funds"}
@@ -1173,7 +1194,7 @@ export default function TopUpDialog({
                 )}
 
                 {/* Coupon code (5 Dec 2026): rupee accounts only. */}
-                {!isUsd && !starterMode && config?.coupon ? (
+                {pack ? null : !isUsd && !starterMode && config?.coupon ? (
                   <p className="mt-5 text-[13px] leading-5 text-ink-2">
                     <span className="font-semibold text-ink">Code {config.coupon.code} applied.</span>{" "}
                     {config.coupon.active

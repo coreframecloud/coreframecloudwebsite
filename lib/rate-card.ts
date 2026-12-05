@@ -12,6 +12,7 @@
  * cache: the API is authoritative and a session snapshots its rate at launch.
  */
 
+import type { RateCardProjectPack } from "@/lib/project-pack";
 import { API_BASE } from "@/lib/api-base";
 import { formatMoney, usdRates, type Currency, type UsdRateCard } from "@/lib/money";
 import type { RateCardBlockBookings } from "@/lib/block-bookings";
@@ -317,6 +318,8 @@ export type RateCard = {
   /** Day, week and month passes (gpu-product-1110, item 5). Sent only while
    *  the API's BLOCK_BOOKINGS_ENABLED is on; absent means no section. */
   block_bookings?: RateCardBlockBookings | null;
+  /** The Small project pack (5 Dec 2026), per currency. Absent = no section. */
+  project_pack?: RateCardProjectPack | null;
   /** The offer ladder (1 Dec 2026): My disk prices, bulk tiers, second
    *  top-up terms. Optional: absent on an older API, and the builder then
    *  hides the disk step and the ladder lines (lib/offer-ladder.ts). */

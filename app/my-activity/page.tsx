@@ -18,7 +18,8 @@ import MobileNumberCard from "@/components/account/mobile-number-card";
 import MyTeamCard from "@/components/team/my-team-card";
 import PersistentWorkstationCard from "@/components/account/persistent-workstation-card";
 import BuildWorkstationPanel from "@/components/wallet/build-workstation-panel";
-import { LicenceCard, PassesCard, StorageAllowanceCard, useGpuExtras } from "@/components/my-activity/gpu-extras";
+import { LicenceCard, PassesCard, ProjectPackCard, StorageAllowanceCard, useGpuExtras } from "@/components/my-activity/gpu-extras";
+import { packSummary, type ProjectPackOffer } from "@/lib/project-pack";
 import { apiFetch, forgetLocalSession, isSignedIn, rememberUser, sessionMarker } from "@/lib/session";
 import { trackEvent } from "@/lib/analytics";
 import {
@@ -404,6 +405,9 @@ export default function MyActivityPage() {
   // What the dialog offers after a payment instead of moving on to /download:
   // the next step here (a pass, a My disk set-up).
   const [topUpNext, setTopUpNext] = useState<TopUpNext | null>(null);
+  // Small project pack checkout (5 Dec 2026): the dialog in pack mode. One
+  // object per opening, so the dialog's config load does not repeat.
+  const [topUpPack, setTopUpPack] = useState<{ price: number; label: string; summary: string } | null>(null);
   // Build your workstation (offer ladder, 1 Dec 2026): the panel is open, and
   // the disk size chosen in it for the payment now in the dialog; once that
   // payment is credited, `diskNext` points the customer to the My disk card.
@@ -528,8 +532,22 @@ export default function MyActivityPage() {
     }
   }
 
+  const openPackCheckout = useCallback((o: ProjectPackOffer) => {
+    setTopUpPack({ price: o.price, label: o.label, summary: packSummary(o) });
+    setTopUpNext({
+      label: "Download Connect",
+      text: "Your Small project pack is being set up. It is ready in a minute or two.",
+      href: "/download",
+    });
+    setTopUpMode("fixed");
+    setTopUpPreset(o.price);
+    setTopUpOpen(true);
+    trackEvent("begin_checkout", { value: o.price, currency: cur, location: "my_activity_project_pack" });
+  }, [cur]);
+
   function closeTopUp() {
     setTopUpOpen(false);
+    setTopUpPack(null);
     setTopUpPreset(null);
     setTopUpMode(null);
     setTopUpNext(null);
@@ -971,6 +989,26 @@ export default function MyActivityPage() {
           onHasDisk={setHasDisk}
         />
 
+        {/* Small project pack (5 Dec 2026): only for an account that may buy it, or has one. */}
+        <ProjectPackCard
+          pack={gpuExtras?.project_pack}
+          onBuy={openPackCheckout}
+          onChanged={() => {
+            void reloadGpuExtras();
+            void refresh();
+          }}
+          onTopUp={(amount, resume) =>
+            openTopUp(amount, "add_funds", "fixed", {
+              label: "Keep your project",
+              text: "Your wallet is topped up. Next, keep your project.",
+              onClick: () => {
+                closeTopUp();
+                resume();
+              },
+            })
+          }
+        />
+
         {/* 3. Passes (RTX 5080, offer ladder): one GPU picker, three packs.
             Paid from the wallet, so buying one re-reads the balance too. */}
         <PassesCard
@@ -1037,6 +1075,7 @@ export default function MyActivityPage() {
           // A card chosen before sign-up: the dialog itself moves on to
           // Connect for it (forGpu), after its "Payment received" moment.
           if (chosenGpu) clearGpuChoice();
+          if (topUpPack) void reloadGpuExtras();
           // The verify response's balance is the GPU mirror, not the whole
           // wallet the card shows (wallet_total_rupees), so it is not written
           // into the card. Flip the onboarding flags now, then re-read.
@@ -1070,6 +1109,7 @@ export default function MyActivityPage() {
         studioStarter={null}
         checkout={topUpMode}
         next={topUpNext}
+        pack={topUpPack}
       />
     </main>
   );
