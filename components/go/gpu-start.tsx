@@ -123,9 +123,9 @@ export function GpuPickCards({
                 aria-checked={on}
                 disabled={x.rate == null}
                 onClick={() => choose(x.slug)}
-                className={`block w-full rounded-cf border px-4 py-3.5 text-left transition ${
+                className={`cf-lift block w-full rounded-cf border px-4 py-3.5 text-left ${
                   on ? "border-blue bg-tint-blue outline-2 outline-offset-1 outline-blue" : "border-rule bg-paper-2 hover:border-blue/40"
-                } disabled:opacity-60`}
+                } disabled:cursor-not-allowed disabled:opacity-60`}
               >
                 <span className="flex items-baseline justify-between gap-3">
                   <span className="font-heading text-[17px] font-medium text-ink">{x.name}</span>

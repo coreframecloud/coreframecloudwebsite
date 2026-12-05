@@ -11,6 +11,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { effectiveHourly, passDiskLine, passHours, windowLabel, type BlockOffer, type BlockOfferPack } from "@/lib/block-bookings";
 import { formatMoney, type Currency } from "@/lib/money";
+import { chipClass } from "@/lib/ui-states";
 
 const check = (
   <span aria-hidden="true" className="mt-[3px] grid h-[18px] w-[18px] flex-none place-items-center rounded-full bg-tint-blue text-blue-ink">
@@ -55,9 +56,7 @@ export function PassesPicker({
                   role="radio"
                   aria-checked={on}
                   onClick={() => setSlug(x.profile_slug)}
-                  className={`min-h-10 rounded-full border-2 px-4 text-[14px] font-semibold transition-[background-color,border-color,transform] duration-150 active:scale-[0.97] ${
-                    on ? "border-ink bg-ink text-paper" : "border-rule bg-paper text-ink hover:border-ink/40"
-                  }`}
+                  className={`${chipClass(on)} min-h-10 rounded-full px-4 text-[14px] font-semibold`}
                 >
                   {x.profile_name}
                 </button>
@@ -76,7 +75,7 @@ export function PassesPicker({
           return (
             <li
               key={p.key}
-              className={`flex min-w-0 flex-col rounded-[16px] border bg-paper px-4 py-4 transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_32px_-18px_rgb(20_30_70/0.35)] ${
+              className={`flex min-w-0 flex-col rounded-[16px] border bg-paper px-4 py-4 transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_32px_-18px_rgb(20_30_70/0.35)] motion-reduce:hover:translate-y-0 ${
                 top ? "border-hl-ink/40 ring-2 ring-hl" : "border-rule"
               }`}
             >

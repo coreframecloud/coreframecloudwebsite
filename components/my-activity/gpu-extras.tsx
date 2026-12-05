@@ -22,6 +22,7 @@ import { LICENCE_END_REMINDER, LICENCE_HELP_LINK_TEXT, LICENCE_HELP_PATH } from 
 import { PassesPicker } from "@/components/pricing/passes-picker";
 import { confettiBurst } from "@/lib/confetti";
 import { keepLine, packSummary, type ProjectPackOffer } from "@/lib/project-pack";
+import { chipClass } from "@/lib/ui-states";
 
 /**
  * My Activity: the GPU extras (gpu-product-1110, 11 Nov 2026).
@@ -435,7 +436,7 @@ export function PassesCard({
                             role="radio"
                             aria-checked={on}
                             onClick={() => setDiskSize(o.size_gb)}
-                            className={`cf-press min-h-9 rounded-full border px-3 text-[13px] tabular-nums ${on ? "border-ink bg-ink text-paper" : "border-rule-strong bg-paper text-ink hover:bg-paper-2"}`}
+                            className={`${chipClass(on)} min-h-9 rounded-full px-3 text-[13px] tabular-nums`}
                           >
                             {o.size_gb} GB · {formatMoney(passDiskCost(pick.pack.disk, o) ?? o.price, cur)}
                           </button>

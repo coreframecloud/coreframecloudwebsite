@@ -14,6 +14,7 @@ import {
   scaleSeconds,
   type SoftwareId,
 } from "@/lib/render-calc";
+import { chipClass } from "@/lib/ui-states";
 
 /** One public GPU from the live rate card, already priced in the page's currency. */
 export type OurGpu = {
@@ -105,9 +106,7 @@ export function RenderCalculator({ ours, currency }: { ours: OurGpu[]; currency:
                   setSoftware(s.id);
                   touched();
                 }}
-                className={`min-h-11 rounded-[12px] border px-3 py-2 text-left text-[14px] leading-tight font-medium transition ${
-                  software === s.id ? "border-ink bg-ink text-white" : "border-rule bg-paper text-ink hover:border-ink/40"
-                }`}
+                className={`${chipClass(software === s.id)} min-h-11 rounded-[12px] px-3 py-2 text-left text-[14px] leading-tight font-medium`}
               >
                 {s.label}
               </button>
@@ -153,9 +152,7 @@ export function RenderCalculator({ ours, currency }: { ours: OurGpu[]; currency:
                   setFramesRaw(String(p.n));
                   touched();
                 }}
-                className={`min-h-11 rounded-full border px-3.5 text-[13.5px] font-medium transition ${
-                  frames === p.n ? "border-ink bg-ink text-white" : "border-rule bg-paper text-ink hover:border-ink/40"
-                }`}
+                className={`${chipClass(frames === p.n)} min-h-11 rounded-full px-3.5 text-[13.5px] font-medium`}
               >
                 {p.label}
               </button>

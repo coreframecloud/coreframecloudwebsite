@@ -80,6 +80,7 @@ import Link from "next/link";
 import { GstInvoiceFields } from "@/components/wallet/gst-invoice-fields";
 import { SignupSteps } from "@/components/ui/signup-steps";
 import { confettiBurst } from "@/lib/confetti";
+import { optionCardClass } from "@/lib/ui-states";
 
 export { bulkBonusFor, type BulkTier };
 
@@ -1155,9 +1156,7 @@ export default function TopUpDialog({
                             type="button"
                             aria-pressed={selected}
                             onClick={() => { setOtherMode(false); pickAmount(p, true); }}
-                            className={`cf-lift flex min-h-16 min-w-0 flex-col items-center justify-center rounded-cf border px-1 py-2 tabular-nums ${
-                              selected ? "border-blue bg-blue-soft ring-1 ring-blue" : "border-rule bg-paper hover:border-blue/60"
-                            }`}
+                            className={`${optionCardClass(selected)} flex min-h-16 min-w-0 flex-col items-center justify-center rounded-cf px-1 py-2 tabular-nums`}
                           >
                             <span className={`text-base leading-6 font-semibold ${selected ? "text-blue-ink" : "text-ink"}`}>
                               {money(p)}
@@ -1178,7 +1177,7 @@ export default function TopUpDialog({
                         onClick={() => { setOtherMode(true); setError(""); }}
                         className={`cf-lift flex min-h-16 min-w-0 flex-col items-center justify-center rounded-cf border px-1 py-2 ${
                           presets.length % 3 === 2 ? "col-span-1" : presets.length % 3 === 1 ? "col-span-2 sm:col-span-1" : ""
-                        } ${isOther ? "border-blue bg-blue-soft ring-1 ring-blue" : "border-rule bg-paper hover:border-blue/60"}`}
+                        } ${optionCardClass(isOther)}`}
                       >
                         <span className={`text-base leading-6 font-semibold ${isOther ? "text-blue-ink" : "text-ink"}`}>Other</span>
                         <span className="mt-0.5 text-[13px] leading-5 text-ink-2">Any amount</span>

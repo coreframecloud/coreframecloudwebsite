@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { LIST_PAGE, Pager } from "@/components/ui/pager";
 import { formatMoney, type Currency } from "@/lib/money";
+import { chipClass } from "@/lib/ui-states";
 
 /**
  * ONE list of everything that moved the wallet (owner, 16 Oct 2026).
@@ -328,11 +329,7 @@ export default function ActivityList({
                 type="button"
                 onClick={() => pick(c.key)}
                 aria-pressed={filter === c.key}
-                className={`min-h-9 rounded-full border px-3 text-[13px] font-medium transition ${
-                  filter === c.key
-                    ? "border-ink bg-ink text-paper"
-                    : "border-rule-strong bg-paper text-ink-2 hover:border-ink/40 hover:text-ink"
-                }`}
+                className={`${chipClass(filter === c.key)} min-h-9 rounded-full px-3 text-[13px] font-medium`}
               >
                 {c.label}
               </button>

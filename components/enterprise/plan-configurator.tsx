@@ -10,6 +10,7 @@ import type { RateCardPlan, RateCardPlanClass } from "@/lib/rate-card";
 import type { DiskOffer } from "@/lib/offer-ladder";
 import { PlanCheckout, usePlanCheckout } from "@/components/enterprise/plan-checkout";
 import { parseCurrency } from "@/lib/money";
+import { chipClass } from "@/lib/ui-states";
 
 const subscribe = (cb: () => void) => {
   window.addEventListener("storage", cb);
@@ -313,9 +314,7 @@ export function PlanConfigurator({
                                   role="radio"
                                   aria-checked={on}
                                   onClick={() => setDiskSize(o.sizeGb)}
-                                  className={`min-h-11 rounded-full border px-4 text-[14px] font-medium tabular-nums transition ${
-                                    on ? "border-ink bg-ink text-white" : "border-rule text-ink hover:border-ink/40"
-                                  }`}
+                                  className={`${chipClass(on)} min-h-11 rounded-full px-4 text-[14px] font-medium tabular-nums`}
                                 >
                                   {o.sizeGb} GB · {m(o.price)}/mo
                                 </button>

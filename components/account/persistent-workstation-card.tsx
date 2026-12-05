@@ -7,6 +7,7 @@ import { useRateCard } from "@/lib/use-rate-card";
 import { newDiskGpuSlug } from "@/lib/offer-ladder";
 import { confettiBurst } from "@/lib/confetti";
 import { errMsg, errorText, inputCls, jsonBody, okMsg, quietBtn, readJson, shortDate, solidBtn, teamApi } from "@/lib/team";
+import { optionCardClass } from "@/lib/ui-states";
 
 /**
  * My Activity: "Persistent workstation" (owner, 22 Oct 2026). The customer's own
@@ -415,9 +416,7 @@ export default function PersistentWorkstationCard({
                           setBackup(false);
                           setConfirmSetup(false);
                         }}
-                        className={`cf-lift rounded-[14px] border bg-paper px-3 py-3 text-left ${
-                          group?.id === c.id ? "border-ink ring-1 ring-ink" : "border-rule hover:border-ink/30"
-                        }`}
+                        className={`${optionCardClass(group?.id === c.id)} rounded-[14px] px-3 py-3 text-left`}
                       >
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                           <span className="text-[15px] font-semibold text-ink">{c.title}</span>
@@ -451,10 +450,8 @@ export default function PersistentWorkstationCard({
                           setSize(o.size_gb);
                           setConfirmSetup(false);
                         }}
-                        className={`relative rounded-[14px] border bg-paper px-4 py-3 text-left ${
-                          !isOpen(o)
-                            ? "cursor-not-allowed border-rule opacity-50"
-                            : on ? "cf-lift border-ink ring-1 ring-ink" : "cf-lift border-rule hover:border-ink/30"
+                        className={`relative rounded-[14px] px-4 py-3 text-left ${
+                          !isOpen(o) ? "cursor-not-allowed border border-rule bg-paper opacity-50" : optionCardClass(on)
                         }`}
                       >
                         {on ? (

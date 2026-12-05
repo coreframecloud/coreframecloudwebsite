@@ -43,6 +43,7 @@ import {
   type SecondTopup,
   type Tier,
 } from "@/lib/offer-ladder";
+import { chipClass } from "@/lib/ui-states";
 
 export type BuilderResult = { amount: number; gpuSlug: string; hours: number; diskGb: number | null };
 
@@ -354,10 +355,7 @@ export function WorkstationBuilder({
           </div>
         </div>
   );
-  const chip = (on: boolean) =>
-    `cf-press inline-flex min-h-10 items-center rounded-full border px-3.5 text-[14px] tabular-nums ${
-      on ? "border-ink bg-ink text-white" : "border-rule-strong bg-paper text-ink hover:bg-paper-2"
-    }`;
+  const chip = (on: boolean) => `${chipClass(on)} inline-flex min-h-10 items-center rounded-full px-3.5 text-[14px] tabular-nums`;
   const payBtn =
     "flex min-h-[52px] items-center justify-between gap-3 rounded-full bg-hl px-6 text-[17px] font-bold text-hl-ink shadow-[inset_0_0_0_1px_oklch(17.74%_0.0044_264.46/0.12)] transition hover:brightness-[0.97] active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-blue disabled:opacity-50";
 

@@ -11,6 +11,7 @@ import { ChosenGpuNote } from "@/components/go/chosen-gpu-note";
 import { MacHelp, formatMacSize } from "@/components/download/mac-help";
 import { PersistentDiskTip } from "@/components/account/persistent-disk-tip";
 import { SignupSteps } from "@/components/ui/signup-steps";
+import { chipClass } from "@/lib/ui-states";
 
 const noopSubscribe = () => () => {};
 
@@ -466,9 +467,7 @@ export default function DownloadPage() {
                           role="radio"
                           aria-checked={on}
                           onClick={() => setChip(c)}
-                          className={`min-h-[44px] rounded-full border px-4 text-sm transition-colors ${
-                            on ? "border-ink bg-ink text-white" : "border-rule-strong bg-transparent text-ink"
-                          }`}
+                          className={`${chipClass(on)} min-h-[44px] rounded-full px-4 text-sm`}
                         >
                           {c === "arm64" ? "Apple silicon (M1 and later)" : "Intel"}
                         </button>
