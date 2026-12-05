@@ -122,7 +122,7 @@ export function CuratedPlansStrip({
             <Link
               href="/pricing#plans"
               data-cf-cta={`home_plan_${p.key}`}
-              className="cf-glass group flex h-full flex-col gap-3 p-4 transition-transform duration-150 hover:-translate-y-0.5 sm:p-5"
+              className="cf-glass cfh-lift group flex h-full flex-col gap-3 p-4 active:scale-[0.985] motion-reduce:transform-none focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-blue sm:p-5"
             >
               <div className="flex min-h-6 items-center justify-between gap-2">
                 <p className="text-[15.5px] leading-6 font-semibold text-ink">{p.name}</p>
@@ -179,10 +179,10 @@ export function PlansNudge({
             <a
               href={hrefFor(p)}
               data-cf-cta={`${where}_plan_${p.key}`}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-rule-strong bg-paper px-3.5 text-[13.5px] font-medium text-ink transition-colors hover:border-ink"
+              className="group/chip cf-press inline-flex min-h-9 items-center gap-1.5 rounded-full border border-rule-strong bg-paper px-3.5 text-[13.5px] font-medium text-ink transition-colors hover:bg-paper-2 hover:border-ink active:border-ink active:bg-ink active:text-white focus:border-ink focus:bg-ink focus:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
             >
               {p.name}
-              <span className="tabular-nums text-ink-2">· {p.price}</span>
+              <span className="tabular-nums text-ink-2 group-hover/chip:text-ink group-active/chip:text-white/80 group-focus/chip:text-white/80">· {p.price}</span>
             </a>
           </li>
         ))}
