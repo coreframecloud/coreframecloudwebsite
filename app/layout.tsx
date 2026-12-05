@@ -132,6 +132,23 @@ export const metadata: Metadata = {
   verification: {
     other: { "facebook-domain-verification": "tl593t712tlvnsxy8dcfr223zas7lt" },
   },
+  // Google Discover (5 Dec 2026): Discover shows a page with a large image only when the page
+  // allows large previews. A page that sets its own `robots` (noindex pages, drafts) replaces this
+  // object, which is fine: those pages are not meant for Discover anyway.
+  robots: {
+    index: true,
+    follow: true,
+    "max-image-preview": "large",
+    "max-snippet": -1,
+    "max-video-preview": -1,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   // No canonical here on purpose. A layout-level canonical of "/" is inherited
   // by every page that does not set its own, which told Google that /solutions
   // and /request-demo were copies of the homepage. Each page sets its own.
