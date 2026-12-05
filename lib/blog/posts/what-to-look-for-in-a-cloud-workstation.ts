@@ -74,7 +74,7 @@ export const whatToLookForInACloudWorkstation: BlogPost = {
     },
     {
       type: "p",
-      text: `On our ${NODE.gpu}, Unreal Engine 5.8, Twinmotion, D5 Render and Blender are installed and ready. Premiere Pro and After Effects are installed too; you sign in with your own Adobe account. Lumion needs your own licence. You are an administrator on the machine, so you can add anything else you use. More on [Unreal Engine](/software/unreal-engine-cloud-workstation), [Twinmotion](/software/twinmotion-cloud-workstation), [Blender](/software/blender-cloud-workstation) and [Premiere Pro and After Effects](/software/after-effects-premiere-cloud-workstation) on a cloud workstation.`,
+      text: `On our ${NODE.gpu}, Unreal Engine 5.8, Twinmotion, D5 Render and Blender are installed and ready. Premiere Pro and After Effects are installed on one-time sessions; you sign in with your own Adobe account. On your own disk you can install them in a few minutes. Lumion needs your own licence. You are an administrator on the machine, so you can add anything else you use. More on [Unreal Engine](/software/unreal-engine-cloud-workstation), [Twinmotion](/software/twinmotion-cloud-workstation), [Blender](/software/blender-cloud-workstation) and [Premiere Pro and After Effects](/software/after-effects-premiere-cloud-workstation) on a cloud workstation.`,
     },
 
     { type: "h2", text: "3. Where is your data, and how far is the machine from you?" },
@@ -179,7 +179,7 @@ export const whatToLookForInACloudWorkstation: BlogPost = {
       head: ["Ask this", "What a good answer looks like", "Coreframe"],
       rows: [
         ["Which GPU and how much VRAM?", "A current card, with VRAM for your largest scene", `${NODE.gpu}, ${NODE.vram}`],
-        ["Is my software installed?", "Your main tools ready on the desktop", "Unreal 5.8, Twinmotion, D5, Blender, Premiere Pro, After Effects"],
+        ["Is my software installed?", "Your main tools ready on the desktop", "Unreal 5.8, Twinmotion, D5, Blender, plus Adobe on one-time sessions"],
         ["Where is my data?", "A named country and data centre standard", "All in India, Tier III data centre"],
         ["How am I billed?", "Clear unit, no activation fee or hour cap", "Per minute from a wallet, no subscription"],
         ["Is my setup kept?", "A persistent disk option", "My disk, renewed monthly"],
@@ -202,7 +202,7 @@ export const whatToLookForInACloudWorkstation: BlogPost = {
     },
     {
       q: "Does a cloud workstation come with software installed?",
-      a: `Not always; many are blank Windows machines. Our ${NODE.gpu} comes with Unreal Engine 5.8, Twinmotion, D5 Render, Blender, Premiere Pro and After Effects installed. Lumion needs your own licence.`,
+      a: `Not always; many are blank Windows machines. Our ${NODE.gpu} comes with Unreal Engine 5.8, Twinmotion, D5 Render, Blender installed, plus Premiere Pro and After Effects on one-time sessions. Lumion needs your own licence.`,
     },
     {
       q: "Where is Coreframe's data stored?",
