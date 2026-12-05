@@ -75,7 +75,7 @@ export const videoMetadata: Metadata = {
     title: "Video and animation rendering on a GPU workstation — Coreframe Cloud",
     description: "After Effects, Premiere Pro, Blender and walkthrough exports on one rented Windows workstation.",
     url: `${SITE}${PATH}`,
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Coreframe Cloud: Windows GPU workstations, rented by the minute" }],
+    images: [{ url: "/og/home.jpg", width: 1200, height: 630, alt: "Coreframe Cloud: Windows GPU workstations, rented by the minute" }],
   },
 };
 

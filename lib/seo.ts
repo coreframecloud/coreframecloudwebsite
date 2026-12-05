@@ -50,7 +50,7 @@ export function faqPage(faqs: { q: string; a: string }[]) {
  * /software page shipped with no og:image at all.
  */
 export const OG_IMAGE = {
-  url: "/opengraph-image",
+  url: "/og/home.jpg",
   width: 1200,
   height: 630,
   alt: "Coreframe Cloud: Windows GPU workstations, rented by the minute",
