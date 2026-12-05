@@ -28,6 +28,7 @@ import { Loader2, Mail, ArrowRight, Check, LogIn } from "lucide-react";
 import { API_BASE } from "@/lib/api-base";
 import { REGION_UNAVAILABLE_TEXT, apiErrorText, caughtErrorText, looksLikeEmail } from "@/lib/api-error";
 import { suggestEmail } from "@/lib/email-typo";
+import { optionCardClass } from "@/lib/ui-states";
 import { TERMS_REQUIRED_TEXT, TermsConsent, isTermsRequired } from "@/components/account/terms-consent";
 import { setConsent } from "@/lib/consent";
 import { FORM, FormDivider, FormField, SocialButtons } from "@/components/ui/form-field";
@@ -189,11 +190,7 @@ function TypeCard({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`flex items-start gap-3 rounded-cf border px-4 py-3 text-left transition outline-none focus-visible:ring-2 focus-visible:ring-blue/30 ${
-        active
-          ? "border-blue bg-blue/[0.06] ring-2 ring-blue/15"
-          : "border-rule-strong bg-paper hover:border-ink/30"
-      }`}
+      className={`flex items-start gap-3 rounded-cf px-4 py-3 text-left ${optionCardClass(active)}`}
     >
       <span
         aria-hidden="true"
