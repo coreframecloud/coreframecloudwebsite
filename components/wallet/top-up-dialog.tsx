@@ -53,6 +53,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { trackCheckoutStarted, trackConversion, trackPaymentAttempt } from "@/lib/analytics";
 import { flush as flushWebEvents, track as trackWebEvent } from "@/lib/web-events";
 import { hoursLabel, type IntroOffer } from "@/lib/rate-card";
+import { forgetCoupon, rememberedCoupon } from "@/lib/coupon";
 import { useRateCard } from "@/lib/use-rate-card";
 import { formatMoney, parseCurrency, usdRates, type Currency } from "@/lib/money";
 import {
@@ -106,6 +107,9 @@ type PaymentsConfig = {
   /** Offer ladder (1 Dec 2026): open second-top-up offer, else null. The server credits the larger
    *  of this and the bulk bonus, never both. */
   second_topup_offer?: { percent: number; cap: number; currency: string; ends_at: string } | null;
+  /** Coupon code attached to this account (5 Dec 2026: NASA India students), else null. */
+  coupon?: { code: string; active: boolean; valid_until: string | null; first_percent: number; first_cap: number;
+             second_percent: number; second_cap: number } | null;
 };
 
 // Razorpay attaches itself to window; typed loosely because we only ever call
@@ -312,6 +316,12 @@ export default function TopUpDialog({
   }, [done]);
   // Starter mode: the order is the Rs 99 Studio starter, not a free amount.
   const [starterMode, setStarterMode] = useState(false);
+  // Coupon code (5 Dec 2026).
+  const [codeOpen, setCodeOpen] = useState(false);
+  const [codeText, setCodeText] = useState("");
+  const [codeBusy, setCodeBusy] = useState(false);
+  const [codeError, setCodeError] = useState("");
+  const codeTried = useRef(false);
   useEffect(() => {
     if (open && starterOffer) {
       setStarterMode(true);
@@ -356,13 +366,46 @@ export default function TopUpDialog({
     const token = sessionMarker();
     if (!token) return;
 
-    loadConfig();
+    loadConfig().then((c) => {
+      // A code from a link (?code=) is applied once, on a rupee account that has none yet.
+      const remembered = rememberedCoupon();
+      if (!c || codeTried.current || !remembered || c.coupon || (c.currency ?? "INR") !== "INR") return;
+      codeTried.current = true;
+      setCodeText(remembered);
+      setCodeOpen(true);
+      applyCode(remembered);
+    });
 
     fetchIndianGstStates(API).then(setStates);
     fetchCountries(API).then((list) => setCountries(withBundledCountries(list)));
 
     loadRazorpay();
   }, [open, loadConfig]);
+
+  async function applyCode(raw?: string) {
+    const code = (raw ?? codeText).trim();
+    if (!code) { setCodeError("Enter a code."); return; }
+    setCodeBusy(true);
+    setCodeError("");
+    try {
+      const r = await apiFetch(`${API}/payments/coupon`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code }),
+      });
+      if (!r.ok) {
+        const body = await r.json().catch(() => null);
+        setCodeError(body?.detail?.message || "That code could not be applied. Try again.");
+        return;
+      }
+      forgetCoupon();
+      await loadConfig();
+    } catch {
+      setCodeError("That code could not be applied. Try again.");
+    } finally {
+      setCodeBusy(false);
+    }
+  }
 
   // The sign-up country arrives with the wallet status, possibly after the
   // dialog mounted; adopt it until the customer picks one themselves.
@@ -798,7 +841,7 @@ export default function TopUpDialog({
           <b className="font-semibold text-ink">{bonusMoney(paying + ib, currency)}</b> (incl. {bonusMoney(ib, currency)} bonus credit
           {introPct ? ` (${introPct}% of your first top-up${introCap ? `, up to ${bonusMoney(introCap, currency)}` : ""})` : ""}
           {intro.validityDays ? `, use within ${intro.validityDays} days` : ""})
-          {paying === intro.price && intro.hours && intro.gpuName ? ` · about ${hoursLabel(intro.hours)} of ${intro.gpuName}` : ""}
+          {paying === intro.price && intro.hours && intro.gpuName && !config?.coupon?.active ? ` · about ${hoursLabel(intro.hours)} of ${intro.gpuName}` : ""}
           {forGpu && intro.gpuName && !intro.gpuName.includes(forGpu.name) && !forGpu.name.includes(intro.gpuName)
             ? `. The credit works on your ${forGpu.name} too, at its own hourly rate.`
             : ""}
@@ -1128,6 +1171,56 @@ export default function TopUpDialog({
                     </p>
                   </fieldset>
                 )}
+
+                {/* Coupon code (5 Dec 2026): rupee accounts only. */}
+                {!isUsd && !starterMode && config?.coupon ? (
+                  <p className="mt-5 text-[13px] leading-5 text-ink-2">
+                    <span className="font-semibold text-ink">Code {config.coupon.code} applied.</span>{" "}
+                    {config.coupon.active
+                      ? `${config.coupon.first_percent}% extra on your first recharge and ${config.coupon.second_percent}% on your second within 30 days, each up to ${money(config.coupon.first_cap)}.`
+                      : "This code has ended, so the usual bonuses apply."}
+                  </p>
+                ) : !isUsd && !starterMode && config ? (
+                  codeOpen ? (
+                    <div className="mt-5 min-w-0">
+                      <label htmlFor="cf-topup-code" className={labelCls}>Code</label>
+                      <div className="mt-2 flex gap-2">
+                        <input
+                          id="cf-topup-code"
+                          value={codeText}
+                          onChange={(e) => { setCodeText(e.target.value.toUpperCase()); setCodeError(""); }}
+                          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyCode(); } }}
+                          autoCapitalize="characters"
+                          autoComplete="off"
+                          maxLength={40}
+                          aria-invalid={Boolean(codeError)}
+                          className={`${codeError ? fieldCls.replace("border-rule", "border-destructive") : fieldCls} uppercase`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => applyCode()}
+                          disabled={codeBusy}
+                          className="h-11 shrink-0 rounded-cf border border-rule px-4 text-sm font-semibold text-ink hover:border-blue disabled:opacity-50"
+                        >
+                          {codeBusy ? "Applying…" : "Apply"}
+                        </button>
+                      </div>
+                      {codeError ? (
+                        <p className="mt-1 text-[13px] leading-5 text-destructive" role="alert">{codeError}</p>
+                      ) : (
+                        <p className={helperCls}>For new accounts, before the first recharge</p>
+                      )}
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setCodeOpen(true)}
+                      className="mt-4 inline-flex min-h-11 items-center text-sm leading-5 font-medium text-blue-ink"
+                    >
+                      Have a code?
+                    </button>
+                  )
+                ) : null}
 
                 {/* 2. Billing: country (and state in India) for the invoice. */}
                 <div className={`mt-6 grid grid-cols-1 gap-5 ${isIndia ? "sm:grid-cols-[3fr_2fr] sm:gap-x-3" : ""}`}>

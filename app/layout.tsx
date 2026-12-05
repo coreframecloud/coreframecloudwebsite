@@ -44,6 +44,7 @@ import { COMPANY_MAPS_URL, COMPANY_YOUTUBE_URL, COMPANY_INSTAGRAM_URL, COMPANY_L
 import Script from "next/script";
 import { headers } from "next/headers";
 import { AttributionCapture } from "@/components/attribution-capture";
+import CouponCatcher from "@/components/wallet/coupon-catcher";
 import { WhatsAppClickTracker } from "@/components/analytics/whatsapp-click-tracker";
 import { WebEvents } from "@/components/analytics/web-events";
 import { WhatsAppButton } from "@/components/home/whatsapp-button";
@@ -600,6 +601,7 @@ export default async function RootLayout({
         <BareOnLanding>
           <SiteHeader />
         </BareOnLanding>
+        <CouponCatcher />
         <AttributionCapture />
         <WebEvents consentDenied={consentDenied} />
         <WhatsAppClickTracker />
