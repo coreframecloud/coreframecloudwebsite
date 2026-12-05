@@ -14,9 +14,12 @@ import { runComfyuiFluxWithoutAPowerfulPc } from "./posts/run-comfyui-flux-witho
 import { davinciResolvePremiereLaptopCloudGpu } from "./posts/davinci-resolve-premiere-laptop-cloud-gpu";
 import { unrealEngineUnityLaptopCloudGpu } from "./posts/unreal-engine-unity-laptop-cloud-gpu";
 import { solidworksFusionKeyshotSystemRequirements } from "./posts/solidworks-fusion-keyshot-system-requirements";
+import { whatToLookForInACloudWorkstation } from "./posts/what-to-look-for-in-a-cloud-workstation";
 
 /** Newest first; posts with the same date keep this editorial order. */
 export const POSTS: BlogPost[] = [
+  // Published 5 Dec 2026 (owner: buyer's checklist, no competitor named).
+  whatToLookForInACloudWorkstation,
   // DRAFTS, segment batch 1 (29 Nov 2026, plans/blog-calendar-segments-20261129.md).
   // draft: true keeps them off production; the owner flips each one to publish.
   solidworksFusionKeyshotSystemRequirements,
