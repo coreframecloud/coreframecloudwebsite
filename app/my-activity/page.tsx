@@ -18,6 +18,7 @@ import MobileNumberCard from "@/components/account/mobile-number-card";
 import MyTeamCard from "@/components/team/my-team-card";
 import PersistentWorkstationCard from "@/components/account/persistent-workstation-card";
 import BuildWorkstationPanel from "@/components/wallet/build-workstation-panel";
+import { PlansNudge, curatedPlans } from "@/components/pricing/curated-plans";
 import { LicenceCard, PassesCard, ProjectPackCard, StorageAllowanceCard, useGpuExtras } from "@/components/my-activity/gpu-extras";
 import { packSummary, type ProjectPackOffer } from "@/lib/project-pack";
 import { apiFetch, forgetLocalSession, isSignedIn, rememberUser, sessionMarker } from "@/lib/session";
@@ -966,6 +967,14 @@ export default function MyActivityPage() {
                 );
               }}
               layout={{ reel: { where: "my_activity_builder" } }}
+            />
+            {/* Not sure how many hours? (owner, 5 Dec 2026): the plan cards just below. */}
+            <PlansNudge
+              plans={curatedPlans(card, cur).filter((p) => p.key !== "project_pack" || Boolean(gpuExtras?.project_pack))}
+              hrefFor={(p) => (p.key === "project_pack" ? "#project-pack" : "#passes")}
+              allHref="#passes"
+              where="my_activity_builder"
+              className="mt-4"
             />
           </section>
         ) : null}

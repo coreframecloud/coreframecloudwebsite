@@ -3,6 +3,7 @@ import { PageByline } from "@/components/seo/page-byline";
 import { PayrollBand } from "@/components/home/payroll-band";
 import { BuildSection, HomeFaq, HOME_FAQ_QUESTIONS, SoftwareLine, WhatIsCoreframe } from "@/components/home/compact/story";
 import { buildFaq } from "@/components/home/explainer-faq";
+import { CuratedPlansStrip } from "@/components/pricing/curated-plans";
 import { myDiskFaq } from "@/components/pricing/my-disk-answer";
 import type { FaqItem } from "@/components/ui/faq-list";
 import type { Currency } from "@/lib/money";
@@ -70,6 +71,8 @@ export default async function HomeView({ currency }: { currency: Currency }) {
       {/* Explain first, then the builder (owner, 1 Dec 2026, third pass). */}
       <WhatIsCoreframe currency={currency} fromRate={adhocRate} />
       {builder ? <BuildSection data={builder} card={rateCard} fromRate={adhocRate} currency={currency} /> : null}
+      {/* Still deciding? The curated plans (owner, 5 Dec 2026), linking to /pricing#plans. */}
+      <CuratedPlansStrip card={rateCard} currency={currency} />
       <HomeFaq items={faq} />
       <SoftwareLine />
       {/* Who and when (GEO check 18 Oct 2026, G-DATES / G-BYLINE). */}

@@ -7,6 +7,7 @@ import { LicenceNotice } from "@/components/licence/licence-notice";
 import { BlockPasses } from "@/components/pricing/block-passes";
 import { ProjectPackOffer } from "@/components/pricing/project-pack";
 import { OfferLadder } from "@/components/pricing/offer-ladder";
+import { PlansNudge, curatedPlans } from "@/components/pricing/curated-plans";
 import { PayBuilder } from "@/components/pricing/pay-builder";
 import { visitorBuilderData } from "@/lib/offer-ladder";
 import { PricingSection } from "@/components/home/pricing-section";
@@ -166,6 +167,8 @@ export default async function PricingView({ currency }: { currency: Currency }) 
           offers as one line, the licence line and the other-currency line. */}
       <div className="px-5 pt-2">
         <div className="cf-page">
+          {/* Not sure how many hours? (owner, 5 Dec 2026): jumps to the plans below. */}
+          <PlansNudge plans={curatedPlans(rateCard, currency)} hrefFor={() => "#plans"} allHref="#plans" where="pricing_builder" className="mb-2" />
           <OfferLadder card={rateCard} currency={currency} />
           <LicenceNotice variant="short" className="mt-1" />
           <p className="mt-1 text-[13.5px] leading-6 text-ink-2">{otherCurrencyLine(currency)}</p>
@@ -180,9 +183,11 @@ export default async function PricingView({ currency }: { currency: Currency }) 
       {/* Day, week and month passes (gpu-product-1110, item 5): only while the
           rate card carries block_bookings, in this page's currency only. */}
       {/* Small project pack (5 Dec 2026): new accounts only, this page's currency only. */}
-      <ProjectPackOffer card={rateCard} currency={currency} />
+      <div id="plans" className="scroll-mt-20">
+        <ProjectPackOffer card={rateCard} currency={currency} />
 
-      <BlockPasses card={rateCard} currency={currency} />
+        <BlockPasses card={rateCard} currency={currency} />
+      </div>
 
       {usdView ? (
         <PricingSection
