@@ -6,6 +6,7 @@
  * file only names the shapes and words a short summary from them.
  */
 
+import { diskHasAdobe } from "@/lib/disk-adobe";
 import { formatMoney, type Currency } from "@/lib/money";
 
 export type ProjectPackMine = {
@@ -38,6 +39,8 @@ export type ProjectPackOffer = {
   hours: number;
   days: number;
   disk_gb: number;
+  /** 6 Dec 2026: the pack disk is 350 GB with Adobe Premiere Pro and After Effects installed. */
+  adobe?: boolean;
   gpu_name: string;
   profile_slug: string | null;
   keep_price: number;
@@ -55,8 +58,13 @@ export type ProjectPackOffer = {
 /** The rate card's block: one offer per currency. */
 export type RateCardProjectPack = Partial<Record<Currency, ProjectPackOffer | null>>;
 
-export function packSummary(o: Pick<ProjectPackOffer, "hours" | "days" | "disk_gb" | "gpu_name">): string {
-  return `${o.hours} hours on the ${o.gpu_name} and My disk ${o.disk_gb} GB, for ${o.days} days.`;
+export function packSummary(o: Pick<ProjectPackOffer, "hours" | "days" | "disk_gb" | "gpu_name"> & { adobe?: boolean }): string {
+  return `${o.hours} hours on the ${o.gpu_name} and My disk ${o.disk_gb} GB${packAdobe(o) ? " with Adobe Premiere Pro and After Effects installed" : ""}, for ${o.days} days.`;
+}
+
+/** The pack disk carries Adobe (API flag; older replies: by size). */
+export function packAdobe(o: { disk_gb: number; adobe?: boolean }): boolean {
+  return diskHasAdobe(o.disk_gb, o.adobe);
 }
 
 export function packOfferFor(block: RateCardProjectPack | null | undefined, cur: Currency): ProjectPackOffer | null {

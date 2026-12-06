@@ -16,6 +16,8 @@ const IMG = `/blog/${SLUG}`;
  *     Render, Blender (base v5); Premiere Pro and After Effects on one-time
  *     RTX 5080 sessions (base v6, customer signs in with their own Adobe
  *     account). Lumion is bring-your-own-licence.
+ *   - 6 Dec 2026: Adobe also on 350 GB My disk (base 9022); 200 GB My disk
+ *     has no Adobe (more free space).
  *   - All infrastructure and data in India, Tier III (NODE.location). No city.
  *   - Per-minute wallet billing: ctx.billing from the rate card.
  *   - My disk (persistent Windows disk), N: drive, team plans, GST invoices.
@@ -74,7 +76,7 @@ export const whatToLookForInACloudWorkstation: BlogPost = {
     },
     {
       type: "p",
-      text: `On our ${NODE.gpu}, Unreal Engine 5.8, Twinmotion, D5 Render and Blender are installed and ready. Premiere Pro and After Effects are installed on one-time sessions; you sign in with your own Adobe account. On your own disk you can install them in a few minutes. Lumion needs your own licence. You are an administrator on the machine, so you can add anything else you use. More on [Unreal Engine](/software/unreal-engine-cloud-workstation), [Twinmotion](/software/twinmotion-cloud-workstation), [Blender](/software/blender-cloud-workstation) and [Premiere Pro and After Effects](/software/after-effects-premiere-cloud-workstation) on a cloud workstation.`,
+      text: `On our ${NODE.gpu}, Unreal Engine 5.8, Twinmotion, D5 Render and Blender are installed and ready. Premiere Pro and After Effects are installed on one-time sessions and on a 350 GB My disk; you sign in with your own Adobe account. A 200 GB My disk leaves them out for more free space, and you can install them in a few minutes. Lumion needs your own licence. You are an administrator on the machine, so you can add anything else you use. More on [Unreal Engine](/software/unreal-engine-cloud-workstation), [Twinmotion](/software/twinmotion-cloud-workstation), [Blender](/software/blender-cloud-workstation) and [Premiere Pro and After Effects](/software/after-effects-premiere-cloud-workstation) on a cloud workstation.`,
     },
 
     { type: "h2", text: "3. Where is your data, and how far is the machine from you?" },
@@ -179,7 +181,7 @@ export const whatToLookForInACloudWorkstation: BlogPost = {
       head: ["Ask this", "What a good answer looks like", "Coreframe"],
       rows: [
         ["Which GPU and how much VRAM?", "A current card, with VRAM for your largest scene", `${NODE.gpu}, ${NODE.vram}`],
-        ["Is my software installed?", "Your main tools ready on the desktop", "Unreal 5.8, Twinmotion, D5, Blender, plus Adobe on one-time sessions"],
+        ["Is my software installed?", "Your main tools ready on the desktop", "Unreal 5.8, Twinmotion, D5, Blender, plus Adobe on one-time sessions and 350 GB My disk"],
         ["Where is my data?", "A named country and data centre standard", "All in India, Tier III data centre"],
         ["How am I billed?", "Clear unit, no activation fee or hour cap", "Per minute from a wallet, no subscription"],
         ["Is my setup kept?", "A persistent disk option", "My disk, renewed monthly"],

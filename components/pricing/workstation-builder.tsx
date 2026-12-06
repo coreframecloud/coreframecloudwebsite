@@ -542,6 +542,7 @@ export function WorkstationBuilder({
                       </button>
                     );
                   })}
+                  {diskOpt?.note ? <p className="w-full pt-0.5 text-[13px] leading-5 text-ink-2">{diskOpt.note}</p> : null}
                 </div>
               ) : null}
               <details className="group mt-2 pl-[34px]">

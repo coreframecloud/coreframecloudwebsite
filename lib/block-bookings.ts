@@ -7,6 +7,7 @@
  * The API sends every number; nothing here is a typed price.
  */
 
+import { diskHasAdobe } from "@/lib/disk-adobe";
 import { formatMoney, type Currency } from "@/lib/money";
 
 export type BlockPack = {
@@ -28,13 +29,15 @@ export type BlockOfferPack = BlockPack & {
   disk?: PassDisk | null;
 };
 
-export type PassDiskOption = { size_gb: number; price: number; first_month_price?: number | null };
+export type PassDiskOption = { size_gb: number; price: number; first_month_price?: number | null; adobe?: boolean | null; size_note?: string | null };
 
 /** pack.disk (control plane 4cc69836). `note` carries "Rs"; never shown: lines are built from the numbers. */
 export type PassDisk = {
   included?: boolean | null;
   terms?: "included" | "first_month_off" | "normal" | string | null;
   size_gb?: number | null;
+  /** 6 Dec 2026: 350 GB = Adobe Premiere Pro and After Effects installed. */
+  adobe?: boolean | null;
   price?: number | null;
   first_month_price?: number | null;
   first_month_percent?: number | null;
@@ -68,12 +71,12 @@ export function passDiskCost(d: PassDisk | null | undefined, o: PassDiskOption |
 export const passDiskDiscounted = (o: PassDiskOption | null | undefined) =>
   o != null && o.first_month_price != null && o.first_month_price < o.price;
 
-/** The pack tile's one line for My disk, e.g. "My disk 200 GB included for 30 days". */
+/** The pack tile's one line for My disk, e.g. "My disk 350 GB with Adobe included for 30 days". */
 export function passDiskLine(d: PassDisk | null | undefined, cur: Currency): string | null {
   const o = passDiskOptions(d)[0];
   const cost = passDiskCost(d, o);
   if (cost == null || !d || !o) return null;
-  if (d.included) return `My disk ${o.size_gb} GB included${d.included_days ? ` for ${d.included_days} days` : ""}`;
+  if (d.included) return `My disk ${o.size_gb} GB${diskHasAdobe(o.size_gb, o.adobe ?? d.adobe) ? " with Adobe" : ""} included${d.included_days ? ` for ${d.included_days} days` : ""}`;
   if (passDiskDiscounted(o)) return `+ My disk ${formatMoney(cost, cur)} first month`;
   return `+ My disk ${formatMoney(o.price, cur)}/month`;
 }

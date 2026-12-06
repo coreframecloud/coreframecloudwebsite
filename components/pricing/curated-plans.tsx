@@ -18,13 +18,14 @@
 import Link from "next/link";
 import { formatMoney, type Currency } from "@/lib/money";
 import { rateCardOffers, windowLabel } from "@/lib/block-bookings";
-import { packOfferFor } from "@/lib/project-pack";
+import { diskHasAdobe } from "@/lib/disk-adobe";
+import { packAdobe, packOfferFor } from "@/lib/project-pack";
 import type { RateCard } from "@/lib/rate-card";
 
 export type CuratedPlan = {
   key: string;
   name: string;
-  /** "6 h + My disk 200 GB, within 4 days" */
+  /** "6 h + My disk 350 GB with Adobe, within 4 days" */
   what: string;
   price: string;
   /** "Save 15%", "New accounts" */
@@ -44,7 +45,7 @@ export function curatedPlans(card: RateCard | null, currency: Currency): Curated
     out.push({
       key: "project_pack",
       name: pack.label,
-      what: `${pack.hours} h on the ${pack.gpu_name} + My disk ${pack.disk_gb} GB, within ${pack.days} days`,
+      what: `${pack.hours} h on the ${pack.gpu_name} + My disk ${pack.disk_gb} GB${packAdobe(pack) ? " with Adobe" : ""}, within ${pack.days} days`,
       price: formatMoney(pack.price, currency),
       tag: "New accounts",
       extra: "For one short project",
@@ -59,7 +60,7 @@ export function curatedPlans(card: RateCard | null, currency: Currency): Curated
     for (const p of packs) {
       const disk = p.disk;
       const extra = disk?.included
-        ? `My disk ${disk.size_gb} GB included`
+        ? `My disk ${disk.size_gb} GB${disk.size_gb && diskHasAdobe(disk.size_gb, disk.adobe) ? " with Adobe" : ""} included`
         : disk?.terms === "first_month_off" && disk.first_month_percent
           ? `My disk first month ${disk.first_month_percent}% off`
           : null;

@@ -524,6 +524,11 @@ export function buildLlmsTxt(card: RateCard | null): string[] {
       "Houdini, Adobe Creative Cloud. Install them from your own vendor account and sign in " +
       "with your own subscription.",
   );
+  out.push(
+    "- **Adobe on the RTX 5080:** Premiere Pro, After Effects and Media Encoder are installed on " +
+      "one-time sessions and on a 350 GB My disk (sign in with your own Adobe account). A 200 GB " +
+      "My disk has no Adobe, so more of it is free space; install Adobe yourself, or pick 350 GB to have it ready.",
+  );
   out.push("");
   out.push(`Full list: ${SITE}/apps`);
   out.push("");

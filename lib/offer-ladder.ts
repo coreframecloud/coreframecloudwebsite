@@ -14,6 +14,7 @@
  * only for the first disk month and the passes.
  */
 
+import { diskSizeNote } from "@/lib/disk-adobe";
 import { formatMoney, type Currency } from "@/lib/money";
 import { rateCardOffers } from "@/lib/block-bookings";
 import {
@@ -33,6 +34,8 @@ export type LadderDiskOptionApi = {
   first_month_price?: number | null;
   currency?: string;
   available?: boolean;
+  adobe?: boolean;
+  note?: string | null;
 };
 
 export type LadderTierApi = { min?: number; min_rupees?: number; percent: number; bonus?: number; bonus_rupees?: number };
@@ -57,7 +60,8 @@ export type OfferLadderApi = {
 };
 
 /** One disk size, in the viewer's currency. `firstMonth` is null when no first-month price applies. */
-export type DiskOption = { sizeGb: number; price: number; firstMonth: number | null };
+/** note: the one line under the size (6 Dec 2026: Adobe on 350 GB, not on 200 GB). */
+export type DiskOption = { sizeGb: number; price: number; firstMonth: number | null; note: string };
 
 export type DiskOffer = {
   /** The one GPU the disk is sold on (the RTX 5080 today). */
@@ -90,11 +94,13 @@ export function diskOptions(list: LadderDiskOptionApi[] | null | undefined): Dis
       const price = num(o.price);
       const first = num(o.first_month_price);
       return price != null && price > 0 && num(o.size_gb)
-        ? { sizeGb: Number(o.size_gb), price, firstMonth: first != null && first > 0 && first < price ? first : null }
+        ? { sizeGb: Number(o.size_gb), price, firstMonth: first != null && first > 0 && first < price ? first : null, note: o.note ?? "", adobe: o.adobe }
         : null;
     })
-    .filter((o): o is DiskOption => o != null)
-    .sort((a, b) => a.sizeGb - b.sizeGb);
+    .filter((o): o is DiskOption & { adobe: boolean | undefined } => o != null)
+    .sort((a, b) => a.sizeGb - b.sizeGb)
+    .map((o, _i, all) => ({ sizeGb: o.sizeGb, price: o.price, firstMonth: o.firstMonth,
+      note: diskSizeNote(o.sizeGb, all.map((x) => x.sizeGb), o.note, o.adobe) }));
 }
 
 /** The public My disk offer in `cur`, or null (no ladder block, feature off, no sizes on sale). */

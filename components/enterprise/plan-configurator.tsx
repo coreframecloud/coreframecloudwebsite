@@ -320,6 +320,7 @@ export function PlanConfigurator({
                                 </button>
                               );
                             })}
+                            {diskOpt.note ? <p className="w-full text-[13px] leading-5 text-ink-2">{diskOpt.note}</p> : null}
                           </div>
                         ) : null}
                       </div>

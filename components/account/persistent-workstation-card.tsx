@@ -42,6 +42,9 @@ interface Option {
   // 1 Dec 2026: an account's first disk ever, first month at this price (disk only; renewals full price).
   first_month_price?: number | null;
   first_month_percent?: number | null;
+  // 6 Dec 2026: own-node sizes only; "Adobe Premiere Pro and After Effects installed." on 350 GB.
+  adobe?: boolean;
+  note?: string | null;
 }
 
 const isOpen = (o: Option) => o.available !== false;
@@ -474,6 +477,7 @@ export default function PersistentWorkstationCard({
                             {o.first_month_percent ?? 50}% off · then {formatMoney(o.price, cur)}/month
                           </div>
                         )}
+                        {isOpen(o) && o.note ? <div className="mt-1.5 text-[13px] leading-5 text-ink-2">{o.note}</div> : null}
                       </button>
                     );
                   })}

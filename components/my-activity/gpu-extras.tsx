@@ -23,6 +23,7 @@ import { PassesPicker } from "@/components/pricing/passes-picker";
 import { confettiBurst } from "@/lib/confetti";
 import { keepLine, packSummary, type ProjectPackOffer } from "@/lib/project-pack";
 import { chipClass } from "@/lib/ui-states";
+import { diskSizeNote } from "@/lib/disk-adobe";
 
 /**
  * My Activity: the GPU extras (gpu-product-1110, 11 Nov 2026).
@@ -443,6 +444,11 @@ export function PassesCard({
                         );
                       })}
                     </div>
+                  ) : null}
+                  {withDisk || pick.pack.disk.included ? (
+                    <p className="mt-2 pl-7 text-[13px] leading-5 text-ink-2">
+                      {diskSizeNote(diskOpt.size_gb, diskOpts.map((o) => o.size_gb), diskOpt.size_note, diskOpt.adobe)}
+                    </p>
                   ) : null}
                 </div>
               ) : null}

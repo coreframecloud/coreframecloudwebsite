@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { formatMoney, type Currency } from "@/lib/money";
+import { ADOBE_LINE } from "@/lib/disk-adobe";
 import { ladderDisk, visitorBuilderData } from "@/lib/offer-ladder";
 import type { RateCard } from "@/lib/rate-card";
 
@@ -42,6 +43,7 @@ export function myDiskFaq(card: RateCard | null, currency: Currency): { q: strin
     `On the ${gpu.name}`,
     "Apps, settings and files stay exactly as you left them",
     disk.options.map((o) => `${o.sizeGb} GB for ${m(o.price)} a month`).join(" or "),
+    ...disk.options.filter((o) => o.note === ADOBE_LINE).slice(0, 1).map((o) => `Adobe Premiere Pro and After Effects come installed on ${o.sizeGb} GB`),
     "Renewed monthly from your wallet",
     ...(disk.firstMonthPercent ? [`${disk.firstMonthPercent}% off the first month of your first disk`] : []),
   ];
