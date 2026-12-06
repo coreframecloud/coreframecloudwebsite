@@ -140,8 +140,3 @@ export function usdRates(card: { usd?: Partial<UsdRateCard> | null } | null | un
     currency: "USD",
   } as UsdRateCard;
 }
-
-/** "5 million" from 5000000, for the quote-fee threshold sentence. */
-export function cellsLabel(cells: number): string {
-  return cells % 1_000_000 === 0 ? `${cells / 1_000_000} million` : cells.toLocaleString("en-US");
-}

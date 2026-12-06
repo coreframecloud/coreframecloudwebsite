@@ -151,28 +151,6 @@ export function FileSyncDiagram() {
   );
 }
 
-/** Two rates as bars, filled on a loop; values come from the live rate card. */
-export function RateBars({ rows }: { rows: { label: string; value: string; ratio: number }[] }) {
-  return (
-    <div className="space-y-5" role="img" aria-label={rows.map((r) => `${r.label}: ${r.value}`).join("; ")}>
-      {rows.map((r, i) => (
-        <div key={r.label}>
-          <div className="mb-2 flex items-baseline justify-between text-[14px]">
-            <span className="text-ink-2">{r.label}</span>
-            <span className="font-heading text-[20px] font-medium text-ink">{r.value}</span>
-          </div>
-          <div className="h-3 overflow-hidden rounded-full bg-ink/[0.07]">
-            <div
-              className="h-full origin-left rounded-full bg-blue cfv-grow"
-              style={{ width: `${Math.max(8, Math.min(100, r.ratio * 100))}%`, "--cfv-delay": `${i * 0.3}s` } as V}
-            />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 /** Scene memory against two card sizes: it overflows 8 GB, fits in 16 GB. */
 export function VramDiagram() {
   return (

@@ -547,25 +547,6 @@ export function introOfferShort(o: IntroOffer): { main: string; alt: string | nu
 }
 
 /**
- * The lineup, cheapest first, priced cards only (a quote-on-request or
- * staff-only profile is never named): range "RTX A4000 to RTX 5080",
- * list "RTX A4000 16 GB, RTX 5080 16 GB",
- * from "from ₹99/hour" / "from $1.49/hour" (the visitor's currency only).
- * Null without a rate card.
- */
-export function ladderLead(card: RateCard | null, cur: Currency = "INR"): { range: string; list: string; from: string | null } | null {
-  const gpus = publicGpus(card).filter(isPricedGpu);
-  if (!gpus.length) return null;
-  const short = gpus.map((g) => shortGpuName(g.name));
-  const bare = adhocRate(card, cur);
-  return {
-    range: short.length === 1 ? short[0] : `${short[0]} to ${short[short.length - 1]}`,
-    list: gpus.map((g, i) => `${short[i]} ${g.vram_gb} GB`).join(", "),
-    from: bare ? `${short.length > 1 ? "from " : ""}${bare}/hour` : null,
-  };
-}
-
-/**
  * "NVIDIA RTX A4000 16 GB" -> "RTX A4000". The rate card names a profile
  * with its maker and memory so the ladder rows are self-contained; inside a
  * sentence that is three nouns too many (funnel audit, 22 Oct 2026: the
@@ -867,10 +848,6 @@ export function publicGpus(card: RateCard | null): RateCardGpu[] {
   return [...priced, ...onRequest];
 }
 
-/** Used only when the rate card is unreachable: the public card sizes as of
- *  15 Nov 2026 (owner: RTX A4000 and RTX 5080, both 16 GB). */
-export const VRAM_STEPS_FALLBACK = [16];
-
 /** The coming-soon cards the control plane publishes, in its order; [] without one. */
 export function comingSoonGpus(card: RateCard | null): ComingSoonGpu[] {
   const gpus = new Set((card?.gpus ?? []).map((g) => g.slug));
@@ -883,14 +860,6 @@ export function comingSoonName(g: ComingSoonGpu): string {
   return g.vram_gb > 0 ? `${short} ${g.vram_gb} GB` : short;
 }
 
-/** "RTX PRO 5000 Blackwell 48 GB coming soon" (several joined with "and"), or null. */
-export function comingSoonLine(card: RateCard | null): string | null {
-  const names = comingSoonGpus(card).map(comingSoonName);
-  if (!names.length) return null;
-  const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-  return `${list} coming soon`;
-}
-
 /** Spec chips for a coming-soon card: architecture, CUDA cores, VRAM (no CPU/RAM, no price). */
 export function comingSoonChips(g: ComingSoonGpu): string[] {
   const chips: string[] = [];
@@ -898,25 +867,6 @@ export function comingSoonChips(g: ComingSoonGpu): string[] {
   if (g.cuda_cores != null && g.cuda_cores > 0) chips.push(`${Math.round(g.cuda_cores).toLocaleString("en-US")} CUDA cores`);
   if (g.vram_gb > 0) chips.push(`${g.vram_gb} GB VRAM`);
   return chips;
-}
-
-/**
- * The distinct GPU memory sizes on the public ladder, smallest first
- * (16, 24, 48 ...): the steps of the hero's GPU-memory counter. The API
- * publishes public profiles only, so a staff-only card never shows up here.
- * Falls back to VRAM_STEPS_FALLBACK without a rate card.
- */
-export function vramSteps(card: RateCard | null): number[] {
-  const sizes = [...new Set(publicGpus(card).map((g) => g.vram_gb).filter((v) => Number.isFinite(v) && v > 0))].sort(
-    (a, b) => a - b,
-  );
-  return sizes.length ? sizes : VRAM_STEPS_FALLBACK;
-}
-
-/** "16–48 GB" (en dash), or "16 GB" with one size. */
-export function vramRangeLabel(steps: number[]): string {
-  const lo = steps[0], hi = steps[steps.length - 1];
-  return lo === hi ? `${lo} GB` : `${lo}–${hi} GB`;
 }
 
 /** The cheapest publicly priced GPU: the one "from ₹X" and the intro offer refer to. */
@@ -957,13 +907,6 @@ export function formatHourly(gpu: RateCardGpu, cur: Currency = "INR", card: Rate
   return cur === "USD" ? `${formatMoney(v, "USD")}/hr` : `₹${Math.round(v).toLocaleString("en-IN")}/hr`;
 }
 
-/** "₹229" / "$3.49" (no unit), or null. */
-export function formatHourlyBare(gpu: RateCardGpu, cur: Currency = "INR", card: RateCard | null = null): string | null {
-  const v = hourlyValue(gpu, cur, card);
-  if (v == null) return null;
-  return cur === "USD" ? formatMoney(v, "USD") : `₹${Math.round(v).toLocaleString("en-IN")}`;
-}
-
 /** "10,752 CUDA cores" style thousands grouping, locale-neutral for specs. */
 function groupThousands(n: number): string {
   return Math.round(n).toLocaleString("en-US");
@@ -988,15 +931,6 @@ export function gpuSpecChips(gpu: RateCardGpu): string[] {
 /** "Blackwell · 10,752 CUDA cores · 16 GB VRAM · 16 vCPU · 64 GB RAM". */
 export function gpuSpecLine(gpu: RateCardGpu): string {
   return gpuSpecChips(gpu).join(" · ");
-}
-
-/**
- * "RTX 5080" with one public GPU; "RTX A4000 to RTX PRO 6000" with more.
- * Names only what the card actually publishes, so the site never promises a
- * GPU that is not yet public. Null without a rate card.
- */
-export function gpuRangeLabel(card: RateCard | null): string | null {
-  return ladderRanges(card)?.gpu ?? null;
 }
 
 /**
@@ -1219,44 +1153,6 @@ export function noConnectSentence(card: RateCard | null): string {
   return n
     ? `If you don't connect within ${n} minutes of your workstation being ready, it shuts down and those ${n} minutes are charged.`
     : "";
-}
-
-/**
- * The "how much does this cost" FAQ answer, for the FAQPage JSON-LD on the SEO
- * landing pages.
- *
- * Structured data is where a stale price does the most damage — Google and the
- * answer engines quote it directly, so a wrong number outlives the page that
- * produced it. Three landing pages carried this answer with "₹399/GPU-hour,
- * charged per full hour" hardcoded, which was wrong about the price the day it
- * changed and wrong about the billing unit from the day it was written.
- *
- * Returns null when there is no live price, so the caller drops the question
- * from the FAQ entirely rather than publishing an answer with a blank in it.
- */
-/**
- * "Are prices the same worldwide?" (AEO plan A12, 6 Nov 2026).
- *
- * The plan asked for both currencies in crawler-visible text. The owner's
- * one-currency rule (18 Oct 2026, proxy.ts) forbids that in anything a visitor
- * can read, FAQ text included, so each copy quotes ONLY its own currency and
- * names the other region's rule without a figure. Crawlers get the worldwide
- * dollar figure from the /usd copy (US-based crawlers are served it) and both
- * figures from the regional Offers in the JSON-LD (lib/seo.ts regionalOffers).
- */
-export function worldwidePriceFaq(card: RateCard | null, cur: Currency = "INR"): { q: string; a: string } | null {
-  const rate = adhocRate(card, cur);
-  if (!rate) return null;
-  const from = (ladderRanges(card)?.count ?? 0) > 1 ? "from " : "";
-  const perMinute = card?.billing_granularity === "per_minute" ? ", billed per minute" : "";
-  const same = "The workstations are the same everywhere, hosted in a Tier III data centre in India.";
-  return {
-    q: "Are prices the same worldwide?",
-    a:
-      cur === "USD"
-        ? `Each billing country has one price list. Accounts billed outside India pay in US dollars, ${from}${rate} an hour with no GST (export of services)${perMinute}. Accounts billed in India pay a rupee price list with GST included. ${same}`
-        : `Each billing country has one price list. Accounts billed in India pay in rupees, ${from}${rate} an hour with GST included${perMinute}. Accounts billed outside India pay a US-dollar price list with no GST, and visitors outside India see those prices on this site. ${same}`,
-  };
 }
 
 export function pricingFaqAnswer(card: RateCard | null, cur: Currency = "INR"): string | null {

@@ -407,7 +407,6 @@ export default function LoginForm({
   // ── Email Link state ────────────────────────────────────────────────────────
   const [linkStep, setLinkStep] = useState<LinkStep>("email");
   const [linkEmail, setLinkEmail] = useState("");
-  const [linkIsNew, setLinkIsNew] = useState(false);
   const [linkName, setLinkName] = useState("");
   const [linkOrg, setLinkOrg] = useState("");
   const [linkPhone, setLinkPhone] = useState("");
@@ -560,7 +559,6 @@ export default function LoginForm({
         trackWebEvent("signup_email_submitted", { door: "link", step: "email" });
         trackSignupLead("email");
         markSignupIntent();
-        setLinkIsNew(true);
         setLinkStep("details");
         return;
       }
@@ -1118,7 +1116,7 @@ export default function LoginForm({
                 <SentCard email={linkEmail} label="sign-in link" />
                 <button
                   type="button"
-                  onClick={() => { setLinkStep("email"); setLinkIsNew(false); setError(""); }}
+                  onClick={() => { setLinkStep("email"); setError(""); }}
                   className="inline-flex min-h-11 items-center self-start text-[13px] text-ink-3 hover:text-ink-2"
                 >
                   ← Use a different email

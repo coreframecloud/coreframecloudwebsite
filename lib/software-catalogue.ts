@@ -93,15 +93,3 @@ export const BRING_YOUR_OWN_LICENCE: SoftwareItem[] = [
   { name: "Archicad", category: "CAD & BIM", note: "Graphisoft licence required.", vendorUrl: "https://graphisoft.com/downloads" },
   { name: "Adobe Creative Cloud", category: "Images & textures", note: "Install Creative Cloud and sign in with your own Adobe account.", vendorUrl: "https://creativecloud.adobe.com/apps/download/creative-cloud" },
 ];
-
-export const CATEGORIES = [
-  "3D & rendering",
-  "Rendering",
-  "CAD & BIM",
-  "CAD viewers",
-  "Free tools",
-  "Real-time",
-  "Images & textures",
-  "Utilities",
-  "System",
-] as const;

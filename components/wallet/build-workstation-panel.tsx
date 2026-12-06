@@ -131,7 +131,6 @@ export default function BuildWorkstationPanel({
       onPay={onPay}
       headingId="ma-build"
       lead="Pick a GPU and your hours, and keep your own Windows if you like. Pay opens the usual top-up with this amount."
-      signedIn
       preferGpu={ladderSlug}
       {...layout}
     />

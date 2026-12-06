@@ -105,7 +105,7 @@ export function PayBuilder({ data, where, layout = {} }: { data: VisitorBuilderD
         />
       ) : (
         // While the wallet loads: the page's own numbers, already saying "Pay".
-        <WorkstationBuilder {...data} second={null} where={where} onPay={onPay} signedIn {...layout} />
+        <WorkstationBuilder {...data} second={null} where={where} onPay={onPay} {...layout} />
       )}
       {order ? (
         <TopUpDialog

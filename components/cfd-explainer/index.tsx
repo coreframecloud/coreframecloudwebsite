@@ -126,29 +126,3 @@ export function ExplainFigure({
     </figure>
   );
 }
-
-/** One check: a figure on one side, the question and the answer on the other. */
-export function CheckRow({
-  q,
-  title,
-  figure,
-  flip = false,
-  children,
-}: {
-  q: string;
-  title: ReactNode;
-  figure: ReactNode;
-  flip?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <div className={`cfx-check${flip ? " cfx-check--flip" : ""}`}>
-      {figure}
-      <div>
-        <p className="cfx-q">{q}</p>
-        <h3 className="cfx-h3">{title}</h3>
-        {children}
-      </div>
-    </div>
-  );
-}

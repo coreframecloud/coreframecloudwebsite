@@ -45,19 +45,6 @@ export function BareOnLanding({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * The promo strip ("Get started", "First top-up ...") sells sign-up. A customer on their own job page,
- * account or Studio is already signed up, and the strip's moving links sit right above working
- * controls (UI test, 17 Oct 2026: a click meant for the quote landed on it). So no strip there.
- */
-const NO_STRIP_PREFIXES = ["/my-activity"];
-
-export function NoStripOnAppPages({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-  if (pathname && NO_STRIP_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + "/"))) return null;
-  return <>{children}</>;
-}
-
-/**
  * Drops the site footer (menus, guides, blog) on the paid-ad landing pages and,
  * since 27 Nov 2026, on /signup: each carries its own one-line legal footer.
  */

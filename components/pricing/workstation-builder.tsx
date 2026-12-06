@@ -105,7 +105,6 @@ export function WorkstationBuilder({
   headingId = "build-title",
   heading = "Build your workstation",
   lead = "Pick a GPU, choose your hours, and keep your own Windows if you like. The total updates as you go.",
-  signedIn = false,
   stickyBar = "none",
   stickyFrom = "top",
   reel = null,
@@ -132,7 +131,6 @@ export function WorkstationBuilder({
   /** null: no heading (the page or sheet has its own). */
   heading?: string | null;
   lead?: string | null;
-  signedIn?: boolean;
   /** Phones: "fixed" pins total + Pay to the window, "sticky" to the bottom of a scrolling sheet. */
   stickyBar?: "fixed" | "sticky" | "none";
   /**

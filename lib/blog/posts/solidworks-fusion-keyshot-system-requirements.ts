@@ -3,7 +3,6 @@ import { BANDWIDTH_SENTENCE } from "@/lib/streaming-terms";
 import type { BlogPost } from "../types";
 
 const SLUG = "solidworks-fusion-keyshot-system-requirements";
-const IMG = `/blog/${SLUG}`;
 
 /**
  * Segment batch 1 (29 Nov 2026, plans/gpu-user-segments-20261129.md, segment

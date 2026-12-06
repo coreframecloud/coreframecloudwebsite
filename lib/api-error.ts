@@ -53,15 +53,6 @@ export function apiErrorText(status: number, body: unknown): string {
   return `Something went wrong (error ${status}). Please try again.`;
 }
 
-/** The parsed JSON body, or null for an empty or non-JSON body (a proxy page). */
-export async function readBody(res: Response): Promise<unknown> {
-  try {
-    return await res.json();
-  } catch {
-    return null;
-  }
-}
-
 /** The text for a caught error: network failures get a plain sentence. */
 export function caughtErrorText(err: unknown, fallback: string): string {
   if (err instanceof TypeError) return "Network connection was interrupted. Check your internet and try again.";

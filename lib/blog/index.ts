@@ -88,10 +88,6 @@ export function getVisiblePost(slug: string): BlogPost | undefined {
   return visiblePosts().find((p) => p.slug === slug);
 }
 
-export function getPost(slug: string): BlogPost | undefined {
-  return POSTS.find((p) => p.slug === slug);
-}
-
 export const BLOG_AUTHOR = "Coreframe team";
 
 /** "10 October 2026", in India time. */

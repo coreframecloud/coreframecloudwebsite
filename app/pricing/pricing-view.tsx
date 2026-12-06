@@ -14,7 +14,6 @@ import { PricingSection } from "@/components/home/pricing-section";
 import { ExplainerFaq } from "@/components/home/explainer-faq";
 import {
   getRateCard,
-  worldwidePriceFaq,
   adhocRate as adhocRateFrom,
   introOfferFor,
   billingPoints,
@@ -221,7 +220,7 @@ export default async function PricingView({ currency }: { currency: Currency }) 
 
       {/* The decorative cafe photograph that closed the page went 1 Dec 2026:
           it added most of a screen between the prices and the questions. */}
-      <ExplainerFaq storage={storage} intro={intro} adhocRate={adhocLabel} currency={currency} worldwide={worldwidePriceFaq(rateCard, currency)} columns />
+      <ExplainerFaq storage={storage} intro={intro} adhocRate={adhocLabel} currency={currency} columns />
 
       <div className="cf-page px-5 pb-6">
         <PageByline path="/pricing" className="text-ink-3" />

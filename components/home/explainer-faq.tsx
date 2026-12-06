@@ -36,8 +36,6 @@ export function buildFaq(
   intro: IntroOffer | null,
   adhocRate?: string,
   currency: Currency = "INR",
-  /** Unused since 1 Dec 2026 (owner: the worldwide-price question is not required); kept for callers. */
-  _worldwide?: QA | null,
 ): QA[] {
   const usdView = currency === "USD";
   const items: QA[] = [
@@ -101,19 +99,17 @@ export function ExplainerFaq({
   intro,
   adhocRate,
   currency = "INR",
-  worldwide,
   columns = false,
 }: {
   storage: StorageTerms;
   intro: IntroOffer | null;
   adhocRate?: string;
   currency?: Currency;
-  worldwide?: QA | null;
   /** Two lists side by side from lg, at the page width (the pay pages, 1 Dec 2026):
    *  the same questions and the same JSON-LD in half the height. */
   columns?: boolean;
 }) {
-  const faq = buildFaq(storage, intro, adhocRate, currency, worldwide);
+  const faq = buildFaq(storage, intro, adhocRate, currency);
   const half = Math.ceil(faq.length / 2);
 
   return (

@@ -381,7 +381,6 @@ export default function MyActivityPage() {
   const lastRefresh = useRef(0);
   const pendingTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   // The header's wallet chip links to /my-activity#add-funds, so arriving with
   // that hash opens the dialog straight away rather than landing the customer
   // on a page and making them hunt for the button they just clicked.
@@ -707,19 +706,6 @@ export default function MyActivityPage() {
             </h1>
             <p className="mt-2 text-[15px] leading-6 text-ink-2">{blocked}</p>
           </div>
-        </div>
-      </main>
-    );
-  }
-
-  if (error) {
-    return (
-      <main className="relative min-h-screen text-ink">
-        <div className="cf-aurora" />
-        <div className="mx-auto max-w-lg px-4 py-16 sm:px-6">
-          <p className="rounded-cf border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm break-words text-destructive">
-            {error}
-          </p>
         </div>
       </main>
     );
