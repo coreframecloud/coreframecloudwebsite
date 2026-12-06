@@ -27,21 +27,24 @@ import type { Currency } from "@/lib/money";
  * Events (web_events): video_play {video, where}, video_sound, video_done.
  */
 
+/** Hosted on R2 (media.coreframecloud.com), not in public/, to keep each Vercel deploy small (6 Dec 2026). New file = new folder (v2), the objects are cached as immutable. */
+const MEDIA = "https://media.coreframecloud.com/site/video/v1";
+
 export type ExplainerId = "how" | "faq";
 
 const VIDEOS: Record<ExplainerId, { label: string; length: string; poster: string; src: (c: Currency) => string; aria: string }> = {
   how: {
     label: "How Coreframe works",
     length: "30 sec",
-    poster: "/video/how-it-works-poster.webp",
-    src: (c) => (c === "USD" ? "/video/how-it-works-usd.mp4" : "/video/how-it-works-inr.mp4"),
+    poster: `${MEDIA}/how-it-works-poster.webp`,
+    src: (c) => (c === "USD" ? `${MEDIA}/how-it-works-usd.mp4` : `${MEDIA}/how-it-works-inr.mp4`),
     aria: "How Coreframe works: a full Windows workstation in the cloud, your tools streamed to your laptop, your files kept, ready in four clicks.",
   },
   faq: {
     label: "Setup in 6 steps + quick answers",
     length: "1 min",
-    poster: "/video/faq-poster-hd.webp",
-    src: () => "/video/setup-faq-hd.mp4",
+    poster: `${MEDIA}/faq-poster-hd.webp`,
+    src: () => `${MEDIA}/setup-faq-hd.mp4`,
     aria: "Setting up Coreframe in six steps: create your account, confirm your mobile, add credit, install Coreframe Connect, press Connect, save to drive N. Then quick answers: not a render farm, what is installed, keeping your apps with a disk, privacy, internet speed.",
   },
 };

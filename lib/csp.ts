@@ -40,6 +40,7 @@ const SCRIPT_HOSTS =
 const REST = [
   `connect-src 'self' ${API_ORIGINS} https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.googletagmanager.com https://stats.g.doubleclick.net https://www.google.com https://*.clarity.ms https://c.bing.com https://va.vercel-scripts.com https://cloudflareinsights.com https://static.cloudflareinsights.com https://api.razorpay.com https://lumberjack.razorpay.com https://lumberjack-cx.razorpay.com https://www.facebook.com https://connect.facebook.net https://googleads.g.doubleclick.net https://www.googleadservices.com`,
   "img-src 'self' data: blob: https:",
+  "media-src 'self' https://media.coreframecloud.com",
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self' data: https://cdn.razorpay.com",
   "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://api.razorpay.com https://checkout.razorpay.com https://www.facebook.com https://td.doubleclick.net",
