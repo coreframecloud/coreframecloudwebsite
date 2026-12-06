@@ -82,6 +82,7 @@ import { SignupSteps } from "@/components/ui/signup-steps";
 import { confettiBurst } from "@/lib/confetti";
 import { chipClass, optionCardClass } from "@/lib/ui-states";
 import { packAdobe, packSummary, type ProjectPackOffer } from "@/lib/project-pack";
+import { PackIncluded } from "@/components/pricing/pack-included";
 import { StepTick } from "@/components/ui/step-tick";
 
 export { bulkBonusFor, type BulkTier };
@@ -1180,12 +1181,13 @@ export default function TopUpDialog({
                       Try one small job first, then top up when the work grows. Your first top-up still gets its bonus.
                     </p>
                     <div role="radiogroup" aria-labelledby="cf-topup-start" className="mt-3 grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
+                      <div className="relative min-w-0">
                       <button
                         type="button"
                         role="radio"
                         aria-checked={choosingPack}
                         onClick={() => choose("pack")}
-                        className={`${optionCardClass(choosingPack)} relative flex min-w-0 flex-col gap-1.5 rounded-cf px-4 pt-4 pb-3.5 text-left`}
+                        className={`${optionCardClass(choosingPack)} relative flex h-full w-full min-w-0 flex-col gap-1.5 rounded-cf px-4 pt-4 pb-12 text-left`}
                       >
                         <span className="absolute -top-2.5 left-4 rounded-full bg-hl px-2 py-px text-[12px] leading-4 font-bold whitespace-nowrap text-hl-ink shadow-[0_0_0_2px_var(--color-paper,#fff)]">
                           Start here
@@ -1202,6 +1204,9 @@ export default function TopUpDialog({
                           <span className="mt-1 block font-semibold text-blue-ink">One time, for new accounts</span>
                         </span>
                       </button>
+                      {/* Outside the radio (no button inside a button), drawn on the card. */}
+                      <PackIncluded offer={offer} currency={currency} className="absolute bottom-1 left-4" />
+                      </div>
                       <button
                         type="button"
                         role="radio"

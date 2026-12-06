@@ -8,7 +8,8 @@
 import Link from "next/link";
 import { formatMoney, type Currency } from "@/lib/money";
 import { keepLine, packOfferFor, packSummary } from "@/lib/project-pack";
-import { taxWords, type RateCard } from "@/lib/rate-card";
+import { publicGpus, taxWords, type RateCard } from "@/lib/rate-card";
+import { PackIncluded } from "@/components/pricing/pack-included";
 
 export function ProjectPackOffer({ card, currency }: { card: RateCard | null; currency: Currency }) {
   const o = packOfferFor(card?.project_pack, currency);
@@ -30,6 +31,12 @@ export function ProjectPackOffer({ card, currency }: { card: RateCard | null; cu
               </li>
               <li>Once per account, before your first top-up. Your first top-up after it still gets the first top-up bonus.</li>
             </ul>
+            <PackIncluded
+              offer={o}
+              currency={currency}
+              gpu={publicGpus(card).find((g) => g.slug === o.profile_slug) ?? null}
+              className="mt-2"
+            />
           </div>
           <div className="flex flex-col items-start gap-3 md:items-end">
             <p className="flex flex-wrap items-baseline gap-x-2">
