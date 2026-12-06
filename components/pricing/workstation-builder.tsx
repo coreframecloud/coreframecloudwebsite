@@ -44,31 +44,15 @@ import {
   type Tier,
 } from "@/lib/offer-ladder";
 import { chipClass } from "@/lib/ui-states";
+import { StepTick } from "@/components/ui/step-tick";
 
 export type BuilderResult = { amount: number; gpuSlug: string; hours: number; diskGb: number | null };
 
 const PRESETS = [5, 10, 25, 50, 100];
 const MAX_HOURS = 150;
 
-function Check({ className = "h-3.5 w-3.5" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
-      <path d="M3 8.5l3.2 3L13 4.5" />
-    </svg>
-  );
-}
-
 function Tick({ done }: { done: boolean }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`grid h-6 w-6 flex-none place-items-center rounded-full border-2 transition-colors duration-200 motion-reduce:transition-none ${
-        done ? "border-blue bg-blue text-white" : "border-rule-strong text-transparent"
-      }`}
-    >
-      <Check />
-    </span>
-  );
+  return <StepTick done={done} />;
 }
 
 const noSubscribeEarly = () => () => {};
