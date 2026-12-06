@@ -47,14 +47,10 @@ interface WalletData {
   bulk_topup_tiers?: BulkTier[];
   /** Offer ladder (1 Dec 2026): the open second-top-up offer, else null. */
   second_topup_offer?: { percent?: number | null; cap?: number | null; currency?: string; ends_at?: string; validity_days?: number | null } | null;
-  // The Rs 99 Studio starter (13 Oct 2026): the whole wallet, the Studio-only
-  // part of it, and whether the starter can still be bought.
+  // The whole wallet and the Studio-only part of it (13 Oct 2026).
   wallet_total_rupees?: number;
   studio_only_rupees?: number;
   studio_only_bonus_expires_at?: string | null;
-  studio_starter_available?: boolean;
-  studio_starter_price_rupees?: number;
-  studio_starter_total_rupees?: number;
   // Per-customer override, NOT_NULL DEFAULT 99. Do not display it — since rates
   // moved to the rate card it is a number nobody is billed, and showing it as
   // "₹99/hr GPU rate" next to a real ₹399 charge is how billing disputes start.
@@ -1084,7 +1080,8 @@ export default function MyActivityPage() {
           // A card chosen before sign-up: the dialog itself moves on to
           // Connect for it (forGpu), after its "Payment received" moment.
           if (chosenGpu) clearGpuChoice();
-          if (topUpPack) void reloadGpuExtras();
+          // A pack may have been bought here or chosen in the window itself.
+          void reloadGpuExtras();
           // The verify response's balance is the GPU mirror, not the whole
           // wallet the card shows (wallet_total_rupees), so it is not written
           // into the card. Flip the onboarding flags now, then re-read.
@@ -1115,7 +1112,6 @@ export default function MyActivityPage() {
         bulkTiers={wallet?.bulk_topup_tiers ?? null}
         walletCurrency={wallet?.wallet_currency ?? null}
         forGpu={chosenGpuView}
-        studioStarter={null}
         checkout={topUpMode}
         next={topUpNext}
         pack={topUpPack}

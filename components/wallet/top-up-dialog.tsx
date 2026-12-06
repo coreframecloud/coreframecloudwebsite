@@ -39,7 +39,7 @@
  * /payments/config, decides everything here -- never the visitor's IP. INR is
  * India (GST included); USD is every other billing country (no GST, export of
  * services; the address is always state 96 in the account's country, so no
- * Indian states are offered; the Studio starter is $3 -> $9; the intro offer is the dollar
+ * Indian states are offered; the intro offer is the dollar
  * one, $20 = 8 hours, owner 18 Oct 2026, only while the API publishes it and
  * reports this account can still claim it). An account
  * with no country yet (`country_required`) chooses it FIRST, which fixes the
@@ -49,7 +49,7 @@
  */
 
 import { apiFetch, sessionMarker } from "@/lib/session";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { trackCheckoutStarted, trackConversion, trackPaymentAttempt } from "@/lib/analytics";
 import { flush as flushWebEvents, track as trackWebEvent } from "@/lib/web-events";
 import { hoursLabel, type IntroOffer } from "@/lib/rate-card";
@@ -81,6 +81,7 @@ import { GstInvoiceFields } from "@/components/wallet/gst-invoice-fields";
 import { SignupSteps } from "@/components/ui/signup-steps";
 import { confettiBurst } from "@/lib/confetti";
 import { chipClass, optionCardClass } from "@/lib/ui-states";
+import { packAdobe, packSummary, type ProjectPackOffer } from "@/lib/project-pack";
 import { StepTick } from "@/components/ui/step-tick";
 
 export { bulkBonusFor, type BulkTier };
@@ -169,11 +170,10 @@ export default function TopUpDialog({
   isFirstTopup,
   bulkTiers,
   walletCurrency,
-  studioStarter,
   forGpu,
   checkout = null,
   next = null,
-  pack = null,
+  pack: packProp = null,
 }: {
   /**
    * The Small project pack (5 Dec 2026): the order is the pack at its own
@@ -229,11 +229,6 @@ export default function TopUpDialog({
    *  it differs from the account currency /payments/config reports (the
    *  customer has just chosen a country here), those tiers are stale. */
   walletCurrency?: string | null;
-  /** The Rs 99 Studio starter (13 Oct 2026): passed ONLY when the customer
-   *  came from Studio (?studio=1) and the account can still take it. Rs 99,
-   *  once per account, Rs 300 of Studio-only money; the only top-up below
-   *  the usual minimum. */
-  studioStarter?: { priceRupees: number; totalRupees: number } | null;
   /** The card chosen before sign-up (lib/gpu-start.ts, 10 Nov 2026): named
    *  here, and "Download Connect" for it once paid. */
   forGpu?: { name: string; href: string } | null;
@@ -257,13 +252,7 @@ export default function TopUpDialog({
   useEffect(() => {
     if (open && countryRequired) fetchIpCountry(API).then(setIpCountry);
   }, [open, countryRequired]);
-  // The Studio starter in the account's own currency (owner, 18 Oct 2026:
-  // dollar accounts get $3 -> $9 too). The wallet status prices it in the
-  // wallet's currency, so it is shown only while that matches the account's;
-  // a rupee starter never reaches a dollar account, or back. The intro offer
-  // follows the same rule.
-  const starterOffer =
-    studioStarter && (parseCurrency(walletCurrency) ?? "INR") === currency ? studioStarter : null;
+  // The intro offer is shown only in the account's own currency.
   const intro = introOffer && introOffer.currency === currency ? introOffer : null;
   const [states, setStates] = useState<GstState[]>([]);
   const [amount, setAmount] = useState<string>("");
@@ -312,7 +301,7 @@ export default function TopUpDialog({
     confettiBurst();
     // Only a first-time payer is taken to the download page (owner, 1 Dec
     // 2026); returning customers already have Connect and stay put.
-    if (next || !paidFirst) return;
+    if (nextStep || !paidFirst) return;
     setLeaving(true);
     const t = setTimeout(() => window.location.assign(downloadHref), 2200);
     const stop = () => clearTimeout(t);
@@ -323,21 +312,48 @@ export default function TopUpDialog({
     return stop;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per payment
   }, [done]);
-  // Starter mode: the order is the Rs 99 Studio starter, not a free amount.
-  const [starterMode, setStarterMode] = useState(false);
   // Coupon code (5 Dec 2026).
   const [codeOpen, setCodeOpen] = useState(false);
   const [codeText, setCodeText] = useState("");
   const [codeBusy, setCodeBusy] = useState(false);
   const [codeError, setCodeError] = useState("");
   const codeTried = useRef(false);
+
+  // "Start small" (owner, 6 Dec 2026): a new account that may buy the Small
+  // project pack chooses between it and a top-up at the top of the window.
+  // The offer and the eligibility are the API's (/customer/gpu-extras, the
+  // read My Activity's pack card uses). Choosing the pack switches this window
+  // into the existing pack checkout (purpose "project_pack"); nothing about
+  // the payment is new. Not shown when the amount was already chosen
+  // (checkout "fixed"), nor when the window was opened for the pack itself.
+  const [packOffer, setPackOffer] = useState<ProjectPackOffer | null>(null);
+  const [choice, setChoice] = useState<"pack" | "funds">("funds");
+  const fundsAmount = useRef("");
   useEffect(() => {
-    if (open && starterOffer) {
-      setStarterMode(true);
-      setAmount(String(starterOffer.priceRupees));
-    }
-    if (!starterOffer) setStarterMode(false);
-  }, [open, starterOffer]);
+    if (!open || packProp || checkout === "fixed" || !isFirstTopup) return;
+    let live = true;
+    apiFetch(`${API}/customer/gpu-extras`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((x: { project_pack?: ProjectPackOffer | null } | null) => {
+        if (live) setPackOffer(x?.project_pack ?? null);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [open, packProp, checkout, isFirstTopup]);
+  const offer =
+    !packProp && checkout !== "fixed" && isFirstTopup && !countryRequired && packOffer && packOffer.eligible === true &&
+    !packOffer.mine && typeof packOffer.price === "number" && packOffer.price > 0 && parseCurrency(packOffer.currency) === currency
+      ? packOffer
+      : null;
+  const choosingPack = choice === "pack" && offer != null;
+  const pack = useMemo(
+    () => packProp ?? (choosingPack && offer ? { price: offer.price, label: offer.label, summary: packSummary(offer) } : null),
+    [packProp, choosingPack, offer],
+  );
+  // After paying for the pack chosen here: the same next step My Activity gives.
+  const nextStep = next ?? (pack && !packProp ? { label: "Download Connect", text: `Your ${pack.label} is being set up. It is ready in a minute or two.`, href: "/download" } : null);
 
   const loadConfig = useCallback(async (): Promise<PaymentsConfig | null> => {
     const token = sessionMarker();
@@ -362,13 +378,13 @@ export default function TopUpDialog({
       const floor = Math.max(min, now);
       const fixed = { ...c, min_topup_rupees: floor, max_topup_rupees: max };
       setConfig(fixed);
-      setAmount(String(pack ? pack.price : presetAmount && presetAmount >= floor && presetAmount <= max ? presetAmount : floor));
+      setAmount(String(packProp ? packProp.price : presetAmount && presetAmount >= floor && presetAmount <= max ? presetAmount : floor));
       return fixed;
     } catch {
       setConfig({ enabled: false, key_id: null, min_topup_rupees: 500, max_topup_rupees: 50000 });
       return null;
     }
-  }, [minTopupNow, presetAmount, pack]);
+  }, [minTopupNow, presetAmount, packProp]);
 
   useEffect(() => {
     if (!open) return;
@@ -509,9 +525,9 @@ export default function TopUpDialog({
   // press Pay and feel refused by a form that had not said anything. Text that
   // is present and unread is not a message; it is an alibi.
   const typedRupees = Number(amount);
-  const amountTooLow = !starterMode && !pack && Boolean(config) && amount.trim() !== "" &&
+  const amountTooLow = !pack && Boolean(config) && amount.trim() !== "" &&
     Number.isFinite(typedRupees) && typedRupees < (config?.min_topup_rupees ?? 500);
-  const amountTooHigh = !starterMode && !pack && Boolean(config) && amount.trim() !== "" &&
+  const amountTooHigh = !pack && Boolean(config) && amount.trim() !== "" &&
     Number.isFinite(typedRupees) && typedRupees > (config?.max_topup_rupees ?? 50000);
 
   const pay = useCallback(async () => {
@@ -522,15 +538,15 @@ export default function TopUpDialog({
 
     if (config.country_required) return setError("Choose your country first.");
 
-    const rupees = pack ? pack.price : starterMode && starterOffer ? starterOffer.priceRupees : Number(amount);
-    if (!starterMode && !pack && (!Number.isFinite(rupees) || rupees < config.min_topup_rupees || rupees > config.max_topup_rupees)) {
+    const rupees = pack ? pack.price : Number(amount);
+    if (!pack && (!Number.isFinite(rupees) || rupees < config.min_topup_rupees || rupees > config.max_topup_rupees)) {
       return setError(
         `Enter an amount between ${formatMoney(config.min_topup_rupees, currency)} and ${formatMoney(config.max_topup_rupees, currency)}.`,
       );
     }
     if (!countryIso) return setError("Select your country.");
     if (isUsd && isIndia) return setError("Your account is billed in US dollars. Select your country outside India.");
-    if (gst.wanted && !gst.ready && isIndia && !isUsd && !starterMode) {
+    if (gst.wanted && !gst.ready && isIndia && !isUsd) {
       return setError("Finish the GSTIN and bank account checks for a GST invoice, or untick it.");
     }
     if (isIndia) {
@@ -555,8 +571,8 @@ export default function TopUpDialog({
           amount: rupees,
           currency,
           amount_rupees: rupees,
-          ...(pack ? { purpose: "project_pack" } : starterMode ? { purpose: "studio_starter" } : {}),
-          ...(gst.wanted && gst.ready && isIndia && !isUsd && !starterMode ? { gst_invoice: true } : {}),
+          ...(pack ? { purpose: "project_pack" } : {}),
+          ...(gst.wanted && gst.ready && isIndia && !isUsd ? { gst_invoice: true } : {}),
           billing_address: {
             name: name.trim() || undefined,
             city: city.trim() || undefined,
@@ -668,7 +684,7 @@ export default function TopUpDialog({
                   location: "wallet_topup",
                 });
               }
-              setPaidFirst(Boolean(isFirstTopup) && !starterMode && !pack);
+              setPaidFirst(Boolean(isFirstTopup) && !pack);
               setDone({
                 credited: v.net_wallet_credit_rupees ?? rupees,
                 balance: v.wallet_balance_rupees ?? 0,
@@ -717,21 +733,21 @@ export default function TopUpDialog({
     } finally {
       setBusy(false);
     }
-  }, [amount, city, config, countryIso, currency, isFirstTopup, isIndia, isUsd, name, onCredited, onPending, pincode, presets, stateCode, user, starterMode, starterOffer, gst.wanted, gst.ready, pack]);
+  }, [amount, city, config, countryIso, currency, isFirstTopup, isIndia, isUsd, name, onCredited, onPending, pincode, presets, stateCode, user, gst.wanted, gst.ready, pack]);
 
   // "Other": a free amount typed in place of a card. The limits show while the
   // field has focus, and an out-of-range amount says so in the same slot.
   const [otherMode, setOtherMode] = useState(false);
   const [amountFocused, setAmountFocused] = useState(false);
-  const isOther = !starterMode && (otherMode || (amount !== "" && !presets.includes(Number(amount))));
+  const isOther = (otherMode || (amount !== "" && !presets.includes(Number(amount))));
   // Country search: a text field over the country list. While typing, the
   // typed text shows; an exact name selects that country; leaving the field
   // puts back the selected country's name.
   const [countryText, setCountryText] = useState<string | null>(null);
   // The minimal step shows the amount as fixed only while it IS the amount
   // that was asked for (loadConfig replaces an out-of-range one with the floor).
-  const compact = checkout != null && !starterMode;
-  const fixedAmount = compact && checkout === "fixed" && presetAmount != null && Number(amount) === presetAmount;
+  const compact = checkout != null || choosingPack;
+  const fixedAmount = choosingPack || (compact && checkout === "fixed" && presetAmount != null && Number(amount) === presetAmount);
 
   // The builder's bar (6 Dec 2026): while the receipt's Pay is off screen,
   // the total and Pay ride along at the bottom of the dialog.
@@ -743,7 +759,7 @@ export default function TopUpDialog({
     const io = new IntersectionObserver(([e]) => setPayInView(e.isIntersecting), { threshold: 0.6 });
     io.observe(el);
     return () => io.disconnect();
-  }, [open, config, done, countryRequired, starterMode]);
+  }, [open, config, done, countryRequired, choosingPack]);
 
   if (!open) return null;
 
@@ -861,7 +877,7 @@ export default function TopUpDialog({
   const paying = Number(amount);
   const payingOk = Number.isFinite(paying) && paying > 0 && !amountTooLow && !amountTooHigh;
   const detail: string =
-    payingOk && intro && !starterMode && !pack && introBonusFor(paying) > 0
+    payingOk && intro && !pack && introBonusFor(paying) > 0
       ? [
           introPct && introCap ? `Bonus up to ${bonusMoney(introCap, currency)}` : "",
           paying === intro.price && intro.hours && intro.gpuName && !config?.coupon?.active ? `About ${hoursLabel(intro.hours)} of ${intro.gpuName}` : "",
@@ -914,22 +930,8 @@ export default function TopUpDialog({
 
   // The minimal step's headline: what is paid and what the wallet gets, with
   // the extra credit as the one yellow line (the builder's receipt, again).
-  const bonusNow = payingOk && !pack && !starterMode ? (intro ? introBonusFor(paying) : laterBonusFor(paying)) : 0;
-  const payGet = starterMode && starterOffer ? (
-    <div aria-live="polite">
-      <div className="grid grid-cols-2 gap-3">
-        <div className="min-w-0">
-          <p className="text-[13px] leading-5 text-ink-2">You pay</p>
-          <p className="font-heading text-[30px] leading-none font-semibold tracking-[-0.02em] tabular-nums text-ink">{money(starterOffer.priceRupees)}</p>
-        </div>
-        <div className="min-w-0 text-right">
-          <p className="text-[13px] leading-5 text-ink-2">You get</p>
-          <p className="font-heading text-[30px] leading-none font-semibold tracking-[-0.02em] tabular-nums text-blue-ink">{money(starterOffer.totalRupees)}</p>
-        </div>
-      </div>
-      <p className="mt-2 text-[13px] leading-5 text-ink-2">Studio renders, once per account.</p>
-    </div>
-  ) : pack && payingOk ? (
+  const bonusNow = payingOk && !pack ? (intro ? introBonusFor(paying) : laterBonusFor(paying)) : 0;
+  const payGet = pack && payingOk ? (
     <div aria-live="polite">
       <div className="grid grid-cols-2 gap-3">
         <div className="min-w-0">
@@ -983,10 +985,10 @@ export default function TopUpDialog({
 
   // The builder's step rows (6 Dec 2026). Only the screen changed: every
   // control below calls the same handlers as before.
-  const showAmount = Boolean(starterOffer) || compact || !starterMode;
-  const showCode = !pack && !isUsd && !starterMode && Boolean(config);
+  const showAmount = !choosingPack;
+  const showCode = !pack && !isUsd && Boolean(config);
   const stepNo = { amount: 1, code: showAmount ? 2 : 1, billing: (showAmount ? 1 : 0) + (showCode ? 1 : 0) + 1 };
-  const amountDone = starterMode || payingOk;
+  const amountDone = payingOk;
   const billingDone = Boolean(countryIso) && (!isIndia || Boolean(stateCode));
   const sectionCls = "min-w-0 px-4 py-4 sm:px-5";
   const stepHead = (n: number, isDone: boolean, title: string, id: string, aside?: string) => (
@@ -996,7 +998,19 @@ export default function TopUpDialog({
       {aside ? <span className="ml-auto text-right text-[13px] leading-5 text-ink-3">{aside}</span> : null}
     </div>
   );
-  const payDisabled = busy || !config || amountTooLow || amountTooHigh || (gst.wanted && !gst.ready && isIndia && !isUsd && !starterMode);
+  // Pack or top-up: the amount moves with the choice and comes back unchanged.
+  const choose = (c: "pack" | "funds") => {
+    if (c === choice || !offer) return;
+    if (c === "pack") {
+      fundsAmount.current = amount;
+      setAmount(String(offer.price));
+    } else {
+      setAmount(fundsAmount.current || String(config?.min_topup_rupees ?? ""));
+    }
+    setChoice(c);
+    setError("");
+  };
+  const payDisabled = busy || !config || amountTooLow || amountTooHigh || (gst.wanted && !gst.ready && isIndia && !isUsd);
   const barOn = !payInView && Boolean(config?.enabled) && !countryRequired && !done;
   const payBtn =
     "flex min-h-[52px] items-center justify-between gap-3 rounded-full bg-hl px-6 text-[17px] font-bold text-hl-ink shadow-[inset_0_0_0_1px_oklch(17.74%_0.0044_264.46/0.12)] transition hover:brightness-[0.97] active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-blue disabled:opacity-50";
@@ -1031,13 +1045,13 @@ export default function TopUpDialog({
               New balance {money(done.balance)}. The invoice is in My Activity.
             </p>
 
-            {next ? (
+            {nextStep ? (
               <>
-                {next.text ? <p className="mt-5 text-[15px] leading-6 font-medium text-ink">{next.text}</p> : null}
-                {next.href ? (
-                  <a href={next.href} onClick={next.onClick} className="cf-btn-primary mt-5 w-full">{next.label}</a>
+                {nextStep.text ? <p className="mt-5 text-[15px] leading-6 font-medium text-ink">{nextStep.text}</p> : null}
+                {nextStep.href ? (
+                  <a href={nextStep.href} onClick={nextStep.onClick} className="cf-btn-primary mt-5 w-full">{nextStep.label}</a>
                 ) : (
-                  <button type="button" onClick={next.onClick ?? onClose} className="cf-btn-primary mt-5 w-full">{next.label}</button>
+                  <button type="button" onClick={nextStep.onClick ?? onClose} className="cf-btn-primary mt-5 w-full">{nextStep.label}</button>
                 )}
                 <button type="button" onClick={onClose} className="mt-2 inline-flex min-h-11 items-center justify-center px-4 text-[14px] font-medium text-ink-2 hover:text-ink">
                   Close
@@ -1065,10 +1079,10 @@ export default function TopUpDialog({
           </div>
         ) : (
           <>
-            {isFirstTopup && !starterMode && !pack ? <SignupSteps current={3} gpuFlowOnly className="mb-5" /> : null}
+            {isFirstTopup && !packProp ? <SignupSteps current={3} gpuFlowOnly className="mb-5" /> : null}
             <div className="flex items-center justify-between">
               <h2 id="cf-topup-title" className="font-heading text-[26px] leading-8 font-medium tracking-[-0.01em] text-ink">
-                {compact ? "Checkout" : "Add funds"}
+                {checkout != null ? "Checkout" : "Add funds"}
               </h2>
               <button
                 onClick={onClose}
@@ -1080,7 +1094,7 @@ export default function TopUpDialog({
             </div>
             {forGpu ? (
               <p className="mt-1 text-[14px] leading-5 text-ink-2">
-                {compact ? `For your ${forGpu.name} workstation.` : `For your ${forGpu.name} workstation. You pay first, then download Connect and start it.`}
+                {checkout != null ? `For your ${forGpu.name} workstation.` : `For your ${forGpu.name} workstation. You pay first, then download Connect and start it.`}
               </p>
             ) : null}
 
@@ -1148,6 +1162,61 @@ export default function TopUpDialog({
                   <p className="mt-2 text-sm leading-6 text-ink-2">Your account is billed in US dollars.</p>
                 )}
 
+                {/* Start small or add funds (owner, 6 Dec 2026): two option
+                    cards; every number on the pack card is the API's. */}
+                {offer ? (
+                  <section className="mt-5 min-w-0" aria-labelledby="cf-topup-start">
+                    <h3 id="cf-topup-start" className="font-heading text-[19px] leading-7 font-medium text-ink">Starting a small project?</h3>
+                    <p className="mt-1 text-[14px] leading-5 text-ink-2">
+                      Try one small job first, then top up when the work grows. Your first top-up still gets its bonus.
+                    </p>
+                    <div role="radiogroup" aria-labelledby="cf-topup-start" className="mt-3 grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={choosingPack}
+                        onClick={() => choose("pack")}
+                        className={`${optionCardClass(choosingPack)} relative flex min-w-0 flex-col gap-1.5 rounded-cf px-4 pt-4 pb-3.5 text-left`}
+                      >
+                        <span className="absolute -top-2.5 left-4 rounded-full bg-hl px-2 py-px text-[12px] leading-4 font-bold whitespace-nowrap text-hl-ink shadow-[0_0_0_2px_var(--color-paper,#fff)]">
+                          Start here
+                        </span>
+                        <span className="flex items-baseline justify-between gap-3">
+                          <span className={`font-heading text-[17px] leading-6 font-semibold ${choosingPack ? "text-blue-ink" : "text-ink"}`}>Start small</span>
+                          <span className="font-heading text-[20px] leading-6 font-semibold tabular-nums text-ink">{money(offer.price)}</span>
+                        </span>
+                        <span className="text-[13px] leading-[18px] text-ink-2">
+                          <span className="block">{offer.hours} hours on the {offer.gpu_name} within {offer.days} days</span>
+                          <span className="block">
+                            My disk {offer.disk_gb} GB{packAdobe(offer) ? " with Adobe Premiere Pro and After Effects installed" : ""}
+                          </span>
+                          <span className="mt-1 block font-semibold text-blue-ink">One time, for new accounts</span>
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={!choosingPack}
+                        onClick={() => choose("funds")}
+                        className={`${optionCardClass(!choosingPack)} relative flex min-w-0 flex-col gap-1.5 rounded-cf px-4 pt-4 pb-3.5 text-left`}
+                      >
+                        <span className="flex items-baseline justify-between gap-3">
+                          <span className={`font-heading text-[17px] leading-6 font-semibold ${!choosingPack ? "text-blue-ink" : "text-ink"}`}>Add funds</span>
+                          {config ? (
+                            <span className="text-[14px] leading-6 tabular-nums text-ink-2">from {money(config.min_topup_rupees)}</span>
+                          ) : null}
+                        </span>
+                        <span className="text-[13px] leading-[18px] text-ink-2">
+                          <span className="block">Any amount, billed per minute on any GPU</span>
+                          {intro && introPct ? (
+                            <span className="mt-1 block font-semibold text-blue-ink">{introPct}% extra on your first top-up</span>
+                          ) : null}
+                        </span>
+                      </button>
+                    </div>
+                  </section>
+                ) : null}
+
                 {/* The builder's look (owner, 6 Dec 2026): the steps as rows of
                     one card, each with its ring that fills once it is done. */}
                 <div className="mt-5 min-w-0 divide-y divide-rule rounded-[20px] border border-rule bg-paper">
@@ -1158,28 +1227,6 @@ export default function TopUpDialog({
                         ? stepHead(stepNo.amount, amountDone, pack ? pack.label : "Amount", "cf-topup-step-amount", money(paying))
                         : stepHead(stepNo.amount, amountDone, "Amount", "cf-topup-step-amount", isUsd ? "No GST" : "GST included")}
 
-                      {starterOffer && (
-                        <div className={`mt-4 rounded-cf border px-4 py-3 ${starterMode ? "border-blue bg-blue-soft ring-1 ring-blue" : "border-rule"}`}>
-                          <p className="text-sm leading-5 font-semibold text-ink">
-                            {money(starterOffer.priceRupees)} gets {money(starterOffer.totalRupees)} of Studio renders
-                          </p>
-                          <p className="mt-1 text-[13px] leading-5 text-ink-2">
-                            Once per account. Studio only; {money(starterOffer.totalRupees - starterOffer.priceRupees)} of it
-                            lasts 30 days.
-                          </p>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setStarterMode(!starterMode);
-                              setAmount(starterMode ? "" : String(starterOffer.priceRupees));
-                            }}
-                            className="mt-2 min-h-11 text-[13px] font-semibold text-blue underline underline-offset-2"
-                          >
-                            {starterMode ? "Top up a different amount" : `Choose the ${money(starterOffer.priceRupees)} starter`}
-                          </button>
-                        </div>
-                      )}
-
                       {compact ? (
                         // The minimal step: no preset cards. A fixed amount is shown
                         // in the receipt, not asked for; "any amount" is one field.
@@ -1189,7 +1236,7 @@ export default function TopUpDialog({
                             {amountInput(true)}
                           </div>
                         )
-                      ) : !starterMode && (
+                      ) : (
                         <fieldset className="mt-4 min-w-0">
                           <legend className="sr-only">Amount</legend>
                           <div className="grid grid-cols-3 gap-2 pt-2 sm:grid-cols-5">
@@ -1215,7 +1262,7 @@ export default function TopUpDialog({
                                   <span className={`font-heading text-[17px] leading-6 font-semibold ${selected ? "text-blue-ink" : "text-ink"}`}>
                                     {money(p)}
                                   </span>
-                                  <span className={`mt-0.5 text-[12.5px] leading-5 whitespace-nowrap ${note ? "font-semibold text-blue-ink" : "text-ink-2"}`}>
+                                  <span className={`mt-0.5 text-[13px] leading-5 whitespace-nowrap ${note ? "font-semibold text-blue-ink" : "text-ink-2"}`}>
                                     {note || " "}
                                   </span>
                                 </button>
@@ -1230,7 +1277,7 @@ export default function TopUpDialog({
                               } ${optionCardClass(isOther)}`}
                             >
                               <span className={`font-heading text-[17px] leading-6 font-semibold ${isOther ? "text-blue-ink" : "text-ink"}`}>Other</span>
-                              <span className="mt-0.5 text-[12.5px] leading-5 text-ink-2">Any amount</span>
+                              <span className="mt-0.5 text-[13px] leading-5 text-ink-2">Any amount</span>
                             </button>
                           </div>
 
@@ -1333,11 +1380,11 @@ export default function TopUpDialog({
                     {/* Funnel review, 3 Nov 2026: only country and (in India) state
                         are needed for the invoice's tax, so the rest is optional
                         and folded away. */}
-                    {config?.enabled && isIndia && !isUsd && !starterMode ? (
+                    {config?.enabled && isIndia && !isUsd ? (
                       <GstInvoiceFields fieldCls={fieldCls} labelCls={labelCls} helperCls={helperCls} onChange={onGstChange} />
                     ) : null}
 
-                    <details className={`group mt-4 ${gst.wanted && isIndia && !isUsd && !starterMode ? "hidden" : ""}`}>
+                    <details className={`group mt-4 ${gst.wanted && isIndia && !isUsd ? "hidden" : ""}`}>
                       <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm leading-5 font-medium text-blue-ink [&::-webkit-details-marker]:hidden">
                         <span aria-hidden="true" className="inline-block transition-transform group-open:rotate-90 motion-reduce:transition-none">›</span>
                         Add name and address <span className="font-normal text-ink-2">(optional)</span>
@@ -1383,21 +1430,21 @@ export default function TopUpDialog({
                   className="mt-4 flex min-w-0 flex-col gap-3 rounded-[20px] border border-rule bg-paper p-4 shadow-[0_18px_48px_-16px_rgb(20_30_70/0.16)] sm:p-5"
                   aria-label="Your order"
                 >
-                  <p className="text-[12px] font-semibold tracking-[0.08em] text-ink-2 uppercase">Your order</p>
+                  <p className="text-[13px] font-semibold tracking-[0.08em] text-ink-2 uppercase">Your order</p>
                   {payGet}
-                  {detail ? <p className="-mt-1 text-[12.5px] leading-[18px] text-ink-2">{detail}</p> : null}
+                  {detail ? <p className="-mt-1 text-[13px] leading-[18px] text-ink-2">{detail}</p> : null}
                   {errorInReceipt}
                   <button
                     ref={payRef}
                     onClick={pay}
                     disabled={payDisabled}
-                    data-cf-cta={compact ? "checkout_pay" : undefined}
+                    data-cf-cta={checkout != null ? "checkout_pay" : undefined}
                     className={`${payBtn} mt-1 w-full`}
                   >
                     <span className="tabular-nums">{busy ? "Opening payment…" : `Pay ${money(Number(amount || 0) || 0)}`}</span>
                     {!busy ? <span aria-hidden="true">→</span> : null}
                   </button>
-                  <p className="text-center text-[12.5px] leading-5 text-ink-2">{trustLine}</p>
+                  <p className="text-center text-[13px] leading-5 text-ink-2">{trustLine}</p>
                 </div>
 
                 {/* While the receipt's Pay is off screen: the total and Pay. */}
@@ -1405,11 +1452,11 @@ export default function TopUpDialog({
                   <div className="sticky bottom-0 z-10 -mx-5 mt-4 border-t border-rule bg-paper/95 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-4">
                     <div className="flex items-center gap-3">
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[12px] leading-4 text-ink-2">{pack ? pack.label : "You pay"}</p>
+                        <p className="truncate text-[13px] leading-4 text-ink-2">{pack ? pack.label : "You pay"}</p>
                         <p className="flex flex-wrap items-baseline gap-x-2 tabular-nums">
                           <span className="font-heading text-[22px] leading-7 font-semibold text-ink">{money(Number(amount || 0) || 0)}</span>
                           {bonusNow > 0 ? (
-                            <span className="rounded-[5px] bg-hl px-1.5 text-[12.5px] leading-5 font-bold text-hl-ink">
+                            <span className="rounded-[5px] bg-hl px-1.5 text-[13px] leading-5 font-bold text-hl-ink">
                               get {bonusMoney(paying + bonusNow, currency)}
                             </span>
                           ) : null}
