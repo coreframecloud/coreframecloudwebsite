@@ -25,7 +25,7 @@ import { keepLine, packAdobe, type ProjectPackOffer } from "@/lib/project-pack";
 import { useRateCard } from "@/lib/use-rate-card";
 import type { Currency } from "@/lib/money";
 
-const BASE_APPS = ["Blender", "Unreal Engine", "Epic Games Launcher", "Twinmotion", "D5 Render", "Visual Studio 2022 C++ tools"];
+const BASE_APPS = ["Blender", "Unreal Engine 5.8", "Epic Games Launcher", "Twinmotion", "D5 Render", "Visual Studio 2022 C++ tools"];
 const ADOBE_APPS = ["Adobe Premiere Pro", "Adobe After Effects", "Adobe Media Encoder", "Adobe Creative Cloud app"];
 
 const noSubscribe = () => () => {};
@@ -33,7 +33,7 @@ function useIsClient(): boolean {
   return useSyncExternalStore(noSubscribe, () => true, () => false);
 }
 
-type PackFacts = Pick<ProjectPackOffer, "hours" | "days" | "disk_gb" | "gpu_name" | "profile_slug" | "keep_price" | "monthly_price"> & {
+type PackFacts = Pick<ProjectPackOffer, "hours" | "days" | "disk_gb" | "gpu_name" | "profile_slug" | "keep_price" | "monthly_price" | "keep_days"> & {
   adobe?: boolean;
 };
 
@@ -157,7 +157,7 @@ export function PackIncluded({
                   "Paid apps and plugins run on your own licences and accounts, the same as on your own PC.",
                   "A few plugin licences tied to one machine may ask you to activate them again. iLok Cloud licences avoid this.",
                   "USB devices plugged into your laptop, such as licence dongles, do not reach the workstation.",
-                  `When the ${offer.days} days end, the disk is locked, not deleted. Keep your project for ${keepLine(offer, currency)}.`,
+                  `When the ${offer.days} days end, your disk is kept for ${offer.keep_days} more days. Keep your project for ${keepLine(offer, currency)}, or it is removed after that.`,
                 ].map((t) => (
                   <li key={t} className="flex gap-2">
                     <span className="mt-[7px] h-1.5 w-1.5 flex-none rounded-full bg-blue" aria-hidden="true" />

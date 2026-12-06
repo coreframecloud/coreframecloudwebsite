@@ -1253,7 +1253,7 @@ export default function TopUpDialog({
                       ) : (
                         <fieldset className="mt-4 min-w-0">
                           <legend className="sr-only">Amount</legend>
-                          <div className="grid grid-cols-3 gap-2 pt-2 sm:grid-cols-5">
+                          <div className="grid grid-cols-3 gap-x-2 gap-y-4 pt-2 sm:grid-cols-5">
                             {presets.map((p) => {
                               const selected = !isOther && amount === String(p);
                               const note = cardNote(p);
