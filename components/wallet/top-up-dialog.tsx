@@ -834,8 +834,6 @@ export default function TopUpDialog({
   // What each card adds. On a first top-up the intro offer takes the place of
   // the bulk bonus at every amount (they never stack; topup_bonus on the API):
   // the intro card shows its hours, the others the intro's GPU credit.
-  const sortedTiers = [...(tiers ?? [])].sort((a, b) => tierMin(a) - tierMin(b));
-  const bestTierMin = sortedTiers.length ? tierMin(sortedTiers[sortedTiers.length - 1]) : null;
   // Owner, 22 Nov 2026: the intro bonus is a fixed credit (Rs 800 / $8), the same on every
   // card from the intro price up, so every card says "+Rs 800 credit". The GPU's long name
   // never goes on a card: it overflowed the narrow card on phones.
@@ -861,6 +859,17 @@ export default function TopUpDialog({
     const sec = second ? Math.min(Math.round(p * second.percent) / 100, second.cap) : 0;
     return Math.max(bulk, sec);
   };
+  // "Recommended" (owner, 6 Dec 2026): the smallest amount card that reaches
+  // the largest bonus this account can get right now, from the same numbers
+  // the cards show (first top-up: the intro or code percent with its cap;
+  // later: the larger of the bulk tier and the second-top-up offer). No bonus
+  // on any card, no chip.
+  const recommendedAmount = (() => {
+    const bonusOf = (p: number) => (intro ? introBonusFor(p) : laterBonusFor(p));
+    const best = Math.max(0, ...presets.map(bonusOf));
+    if (best <= 0) return null;
+    return presets.find((p) => bonusOf(p) >= best - 0.005) ?? null;
+  })();
   const cardNote = (p: number): string => {
     if (intro) {
       const b = introBonusFor(p);
@@ -1082,7 +1091,7 @@ export default function TopUpDialog({
             {isFirstTopup && !packProp ? <SignupSteps current={3} gpuFlowOnly className="mb-5" /> : null}
             <div className="flex items-center justify-between">
               <h2 id="cf-topup-title" className="font-heading text-[26px] leading-8 font-medium tracking-[-0.01em] text-ink">
-                {checkout != null ? "Checkout" : "Add funds"}
+                {offer ? "Get started" : checkout != null ? "Checkout" : "Add funds"}
               </h2>
               <button
                 onClick={onClose}
@@ -1166,7 +1175,7 @@ export default function TopUpDialog({
                     cards; every number on the pack card is the API's. */}
                 {offer ? (
                   <section className="mt-5 min-w-0" aria-labelledby="cf-topup-start">
-                    <h3 id="cf-topup-start" className="font-heading text-[19px] leading-7 font-medium text-ink">Starting a small project?</h3>
+                    <h3 id="cf-topup-start" className="font-heading text-[19px] leading-7 font-medium text-ink">Start small, then go big</h3>
                     <p className="mt-1 text-[14px] leading-5 text-ink-2">
                       Try one small job first, then top up when the work grows. Your first top-up still gets its bonus.
                     </p>
@@ -1243,9 +1252,9 @@ export default function TopUpDialog({
                             {presets.map((p) => {
                               const selected = !isOther && amount === String(p);
                               const note = cardNote(p);
-                              // The view's one recommended card: the intro card on a
-                              // first top-up, otherwise the best-value tier.
-                              const recommended = intro ? p === intro.price : p === bestTierMin;
+                              // The one recommended card (owner, 6 Dec 2026): the smallest
+                              // amount that reaches the largest bonus on offer.
+                              const recommended = p === recommendedAmount;
                               return (
                                 <button
                                   key={p}
