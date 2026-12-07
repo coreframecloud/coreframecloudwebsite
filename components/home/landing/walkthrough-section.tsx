@@ -20,7 +20,7 @@ export function walkthroughVideoObject(youtubeId: string) {
     description:
       "A full Coreframe session, uncut: sign in, pick a workstation, upload a scene, render it, pull the result back down and close the machine. Recorded on an RTX 5080 workstation.",
     thumbnailUrl: [`https://i.ytimg.com/vi/${youtubeId}/maxresdefault.jpg`],
-    uploadDate: "2026-10-11",
+    uploadDate: "2026-10-11T00:00:00+05:30",
     duration: "PT4M39S",
     embedUrl: `https://www.youtube.com/embed/${youtubeId}`,
     publisher: {
