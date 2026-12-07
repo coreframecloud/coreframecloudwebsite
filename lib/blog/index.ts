@@ -15,9 +15,17 @@ import { davinciResolvePremiereLaptopCloudGpu } from "./posts/davinci-resolve-pr
 import { unrealEngineUnityLaptopCloudGpu } from "./posts/unreal-engine-unity-laptop-cloud-gpu";
 import { solidworksFusionKeyshotSystemRequirements } from "./posts/solidworks-fusion-keyshot-system-requirements";
 import { whatToLookForInACloudWorkstation } from "./posts/what-to-look-for-in-a-cloud-workstation";
+import { afterEffectsSystemRequirements } from "./posts/after-effects-system-requirements";
+import { premiereProSystemRequirements } from "./posts/premiere-pro-system-requirements";
+import { davinciResolveSystemRequirements } from "./posts/davinci-resolve-system-requirements";
 
 /** Newest first; posts with the same date keep this editorial order. */
 export const POSTS: BlogPost[] = [
+  // DRAFTS, video segment (7 Dec 2026): system-requirements posts from Adobe's
+  // and Blackmagic's own pages. draft: true until the owner approves each one.
+  afterEffectsSystemRequirements,
+  premiereProSystemRequirements,
+  davinciResolveSystemRequirements,
   // Published 5 Dec 2026 (owner: buyer's checklist, no competitor named).
   whatToLookForInACloudWorkstation,
   // DRAFTS, segment batch 1 (29 Nov 2026, plans/blog-calendar-segments-20261129.md).
