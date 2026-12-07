@@ -45,8 +45,9 @@ const SLUG = "after-effects-system-requirements";
  * signs in with their own Adobe account (we never supply the licence). NOT
  * claimed for any other card. Files persist on the N: drive; billed per
  * minute. The 5080's price comes from the live rate card (ctx.gpus); the
- * sentence is dropped if the card is not on it. NOTE: lib/software-facts.ts
- * still says preinstalled: false for this page's software (flagged to owner).
+ * sentence is dropped if the card is not on it.
+ * Owner 7 Dec: preinstalled on the 250 GB RTX 5080 image (one-time sessions);
+ * the 200 GB My disk image has no Adobe.
  */
 const CHECKED = "7 December 2026";
 const AE_URL =
@@ -218,7 +219,7 @@ export const afterEffectsSystemRequirements: BlogPost = {
       g
         ? {
             q: "Can I use After Effects on a cloud workstation?",
-            a: `Yes. On Coreframe's ${NODE.gpu} workstations, After Effects, Premiere Pro and Media Encoder are preinstalled and you sign in with your own Adobe account. It costs ${g.hourly} ${ctx.taxIncl}, billed per minute, and your files stay on the N: drive between sessions.`,
+            a: `Yes. On Coreframe's ${NODE.gpu} workstations, After Effects, Premiere Pro and Media Encoder come preinstalled in a one-time session, and you sign in with your own Adobe account. On a 200 GB My disk you install them once and they stay. It costs ${g.hourly} ${ctx.taxIncl}, billed per minute, and your files stay on the N: drive between sessions.`,
           }
         : null,
     ];

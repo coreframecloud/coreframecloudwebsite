@@ -50,6 +50,8 @@ export type SoftwareFacts = {
   vendorUrl?: string;
   /** True when it is on the image already (lib/software-catalogue.ts PREINSTALLED). */
   preinstalled: boolean;
+  /** Optional caveat shown after the "already on the machine" line, e.g. which images carry it. */
+  preinstalledNote?: string;
   /** The page's path. */
   href: string;
   measured: MeasuredFact[];
@@ -217,7 +219,10 @@ export const SOFTWARE_FACTS: Record<string, SoftwareFacts> = {
     app: "After Effects and Premiere Pro",
     short: "After Effects / Premiere",
     vendorUrl: "https://www.adobe.com/products/aftereffects.html",
-    preinstalled: false,
+    // Owner 7 Dec 2026: on the RTX 5080 250 GB image (one-time sessions); not on the
+    // 200 GB My disk image or the A4000. Customer signs in with their own Adobe account.
+    preinstalled: true,
+    preinstalledNote: "on RTX 5080 one-time sessions; sign in with your own Adobe account",
     href: "/software/after-effects-premiere-cloud-workstation",
     measured: VIDEO_ROWS,
   },

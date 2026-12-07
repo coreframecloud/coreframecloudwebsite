@@ -229,7 +229,7 @@ export const premiereProSystemRequirements: BlogPost = {
       g
         ? {
             q: "Can I edit in Premiere Pro on a cloud workstation?",
-            a: `Yes. On Coreframe's ${NODE.gpu} workstations, Premiere Pro, After Effects and Media Encoder are preinstalled and you sign in with your own Adobe account. It costs ${g.hourly} ${ctx.taxIncl}, billed per minute, and your footage stays on the N: drive between sessions.`,
+            a: `Yes. On Coreframe's ${NODE.gpu} workstations, Premiere Pro, After Effects and Media Encoder come preinstalled in a one-time session, and you sign in with your own Adobe account. On a 200 GB My disk you install them once and they stay. It costs ${g.hourly} ${ctx.taxIncl}, billed per minute, and your footage stays on the N: drive between sessions.`,
           }
         : null,
     ];

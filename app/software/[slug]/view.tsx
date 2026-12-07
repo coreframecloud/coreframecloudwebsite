@@ -434,7 +434,7 @@ export default async function SoftwareView({ slug, currency }: { slug: string; c
               <ul className="list-disc space-y-0.5 pl-5">
                 <li>
                   {facts?.preinstalled
-                    ? `${appName} is already on the machine: no paid minutes go on installing it`
+                    ? `${appName} is already on the machine${facts.preinstalledNote ? ` (${facts.preinstalledNote})` : ""}: no paid minutes go on installing it`
                     : `You sign in to ${appName} with your own licence; the price is for the machine`}
                 </li>
                 <li>
