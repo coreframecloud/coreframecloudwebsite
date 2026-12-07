@@ -22,6 +22,8 @@ import { BANDWIDTH_SENTENCE } from "@/lib/streaming-terms";
 import type { Currency } from "@/lib/money";
 import { FaqList } from "@/components/ui/faq-list";
 import { plainAnswer } from "@/lib/faq-text";
+import { formatMoney } from "@/lib/money";
+import type { ProjectPackOffer } from "@/lib/project-pack";
 
 type QA = { q: string; a: string };
 
@@ -36,6 +38,8 @@ export function buildFaq(
   intro: IntroOffer | null,
   adhocRate?: string,
   currency: Currency = "INR",
+  pack: ProjectPackOffer | null = null,
+  storageRate?: string,
 ): QA[] {
   const usdView = currency === "USD";
   const items: QA[] = [
@@ -67,6 +71,15 @@ export function buildFaq(
       q: "How am I charged?",
       a: `${adhocRate ? `From ${adhocRate}/hr, billed per minute.` : "Billed per minute of use."}\n- ${usdView ? "No GST (export of services)" : "GST included"}\n- Paid from your prepaid wallet\n- No subscription, nothing charged automatically`,
     },
+    // Real customer questions (owner, 7 Dec 2026): files in and out, and what a dropped connection costs.
+    {
+      q: "How do I move files between my PC and the workstation?",
+      a: `With the Files page in the Coreframe Connect app.\n- Uploads go to your Coreframe drive, N: inside every workstation\n- Download from the same page\n- No size limit per file; big files resume if your connection drops\n- ${storage.paidGb} GB included${storageRate ? `, more at ${storageRate} per TB a month` : ""}`,
+    },
+    {
+      q: "Does billing stop if my connection drops or I close the app?",
+      a: "No. The session keeps running until you end it.\n- Reconnect and carry on where you were\n- Press End session in Connect when you finish\n- Or turn on \"end when I close the stream\" in Connect",
+    },
     {
       q: "Do I need Aadhaar or ID documents?",
       a: "No.\n- Email, a WhatsApp code to your mobile, and a payment\n- Any country code works",
@@ -91,6 +104,28 @@ export function buildFaq(
     });
   }
 
+  // Small project pack questions (owner, 7 Dec 2026, from a real customer), only while the pack is on sale
+  // in this currency; every number comes from the rate card's pack block.
+  if (pack) {
+    const m = (v: number) => formatMoney(v, currency);
+    items.push(
+      {
+        q: `What happens to my disk when the Small project pack ends?`,
+        a: `It locks after ${pack.days} days; it is not deleted then.\n- Your files stay, but the disk can't start\n- No charge and no automatic renewal\n- Keep it within ${pack.keep_days} days: ${m(pack.keep_price)} for the first month, then ${m(pack.monthly_price)} a month\n- Not kept within ${pack.keep_days} days, it is removed\n- Emails before the end, at the lock and before removal`,
+      },
+      {
+        q: "Are the pack hours used by the minute?",
+        a: `Yes. Only the minutes you are in a session come off your ${pack.hours} hours.\n- Unused minutes stay until the ${pack.days} days are up\n- After that, unused time expires`,
+      },
+    );
+    if (intro) {
+      items.push({
+        q: "Can I buy the Small project pack and still get the first top-up offer?",
+        a: "Yes, you get both.\n- The pack does not count as your first top-up\n- Your first top-up after it still gets the new-customer offer",
+      });
+    }
+  }
+
   return items;
 }
 
@@ -100,16 +135,22 @@ export function ExplainerFaq({
   adhocRate,
   currency = "INR",
   columns = false,
+  pack = null,
+  storageRate,
 }: {
   storage: StorageTerms;
   intro: IntroOffer | null;
   adhocRate?: string;
   currency?: Currency;
+  /** The Small project pack on sale in this currency (adds its questions), else null. */
+  pack?: ProjectPackOffer | null;
+  /** Extra drive storage per TB a month, formatted ("₹999"). */
+  storageRate?: string;
   /** Two lists side by side from lg, at the page width (the pay pages, 1 Dec 2026):
    *  the same questions and the same JSON-LD in half the height. */
   columns?: boolean;
 }) {
-  const faq = buildFaq(storage, intro, adhocRate, currency);
+  const faq = buildFaq(storage, intro, adhocRate, currency, pack, storageRate);
   const half = Math.ceil(faq.length / 2);
 
   return (

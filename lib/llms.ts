@@ -17,6 +17,7 @@
  * ephemeral, GST is included, sessions need a paid top-up first.
  */
 
+import { packOfferFor, packSummary } from "@/lib/project-pack";
 import {
   getIntroOffer,
   getUsdIntroOffer,
@@ -53,7 +54,7 @@ export const SITE = "https://www.coreframecloud.com";
  * tells an answer engine nothing. Bump it whenever the text below changes.
  * Prices are not covered by it; they are read live from the rate card.
  */
-export const LLMS_LAST_UPDATED = "23 November 2026";
+export const LLMS_LAST_UPDATED = "7 December 2026";
 
 function money(n: number | null | undefined): string | null {
   if (n == null) return null;
@@ -548,6 +549,39 @@ export function buildLlmsTxt(card: RateCard | null): string[] {
       "customer's work can reach you, which matters when your projects are under NDA. Keep " +
       "anything you want to reuse on the NAS drive, which persists.",
   );
+  out.push("");
+  // Real customer questions (owner, 7 Dec 2026).
+  out.push(
+    "- **How do I move files between my PC and the workstation?** With the Files page in the Coreframe Connect app. " +
+      "Uploads go to the customer's Coreframe drive, which appears as N: inside every workstation, and downloads come " +
+      "from the same page. There is no size limit per file; large files upload in parts and resume after a dropped " +
+      "connection. The limit is the space on the drive.",
+  );
+  out.push(
+    "- **Does billing stop if my connection drops or I close the app?** No. A session keeps running, and billing per " +
+      "minute, until the customer ends it in Connect or the credit runs out; they can reconnect and carry on. Connect " +
+      "has an option to end the session automatically when the stream is closed.",
+  );
+  {
+    const lines: string[] = [];
+    for (const cur of ["INR", "USD"] as const) {
+      const o = packOfferFor(card?.project_pack, cur);
+      if (!o) continue;
+      const m = (v: number) => formatMoney(v, cur);
+      lines.push(`${cur === "INR" ? "In India" : "Outside India"}: ${m(o.price)} for ${packSummary(o)} ` +
+        `Keeping the disk after it costs ${m(o.keep_price)} for the first month, then ${m(o.monthly_price)} a month.`);
+    }
+    const o = packOfferFor(card?.project_pack, "INR") ?? packOfferFor(card?.project_pack, "USD");
+    if (o) {
+      out.push(
+        "- **What is the Small project pack?** One purchase for new accounts. " + lines.join(" ") +
+          ` Pack hours are used by the minute; unused minutes stay until the ${o.days} days are up, then expire. ` +
+          `When the pack ends the disk locks (files kept, no charge, no automatic renewal); kept within ${o.keep_days} days it ` +
+          `becomes a monthly disk, otherwise it is removed. The pack does not count as the first top-up, so the ` +
+          "first top-up after it still gets the new-customer offer.",
+      );
+    }
+  }
   out.push("");
 
   // A free, unauthenticated tool is exactly the kind of thing an answer engine

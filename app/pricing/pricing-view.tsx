@@ -6,6 +6,7 @@ import { ORG_ID, SITE, breadcrumbList, gpuLadderOffers } from "@/lib/seo";
 import { LicenceNotice } from "@/components/licence/licence-notice";
 import { BlockPasses } from "@/components/pricing/block-passes";
 import { ProjectPackOffer } from "@/components/pricing/project-pack";
+import { packOfferFor } from "@/lib/project-pack";
 import { OfferLadder } from "@/components/pricing/offer-ladder";
 import { PlansNudge, curatedPlans } from "@/components/pricing/curated-plans";
 import { PayBuilder } from "@/components/pricing/pay-builder";
@@ -220,7 +221,15 @@ export default async function PricingView({ currency }: { currency: Currency }) 
 
       {/* The decorative cafe photograph that closed the page went 1 Dec 2026:
           it added most of a screen between the prices and the questions. */}
-      <ExplainerFaq storage={storage} intro={intro} adhocRate={adhocLabel} currency={currency} columns />
+      <ExplainerFaq
+        storage={storage}
+        intro={intro}
+        adhocRate={adhocLabel}
+        currency={currency}
+        pack={packOfferFor(rateCard?.project_pack, currency)}
+        storageRate={storageRatePerTb(rateCard, currency) ?? undefined}
+        columns
+      />
 
       <div className="cf-page px-5 pb-6">
         <PageByline path="/pricing" className="text-ink-3" />
