@@ -200,6 +200,13 @@ export const d5RenderSystemRequirementsLaptop: BlogPost = {
           type: "p",
           text: "It's billed per minute while the desktop is streaming. More on the setup is on [D5 Render on a cloud RTX 5080](/d5-render-cloud-workstation), and current rates on the [pricing page](/pricing).",
         },
+
+    // 7 Dec 2026: these posts take most of the site's impressions but brought no signups in
+    // 60 days; /software/gpu-workstation-rental-india converts best. India visitors only (₹ page).
+    ctx.currency === "INR" && {
+      type: "p",
+      text: "Comparing options in India? [GPU workstation rental in India](/software/gpu-workstation-rental-india) lists every card, the hourly rates in rupees and what each session includes.",
+    },
   ],
   faqs: (ctx) => [
     {
