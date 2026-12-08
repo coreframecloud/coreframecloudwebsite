@@ -27,6 +27,12 @@ const SLUG_OK = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
 export type GpuChoice = { gpu: string; amount: number | null };
 
+/** A My disk size chosen in a builder (GB), carried to the payment step. */
+function cleanDisk(v: unknown): number | null {
+  const n = Number(v);
+  return Number.isInteger(n) && n > 0 && n <= 10_000 ? n : null;
+}
+
 export function cleanSlug(v: string | null | undefined): string | null {
   return v && SLUG_OK.test(v) ? v : null;
 }
@@ -37,9 +43,10 @@ function cleanAmount(v: unknown): number | null {
 }
 
 /** The payment step, pre-filled. */
-export function paymentPath(c: GpuChoice): string {
+export function paymentPath(c: GpuChoice & { disk?: number | null }): string {
   const amount = cleanAmount(c.amount);
-  return `/my-activity?topup=1&gpu=${encodeURIComponent(c.gpu)}${amount ? `&amount=${amount}` : ""}`;
+  const disk = cleanDisk(c.disk);
+  return `/my-activity?topup=1&gpu=${encodeURIComponent(c.gpu)}${amount ? `&amount=${amount}` : ""}${disk ? `&disk=${disk}` : ""}`;
 }
 
 /** After payment: Connect, with the card shown. */
@@ -86,14 +93,14 @@ export function clearGpuChoice(): void {
  * "Start" on a card: signed in, straight to the payment step; signed out,
  * sign-up (email + WhatsApp), which comes back to the payment step.
  */
-export function startGpu(c: GpuChoice, where: string): void {
+export function startGpu(c: GpuChoice & { disk?: number | null }, where: string): void {
   const gpu = cleanSlug(c.gpu);
   if (!gpu) return;
   const choice = { gpu, amount: cleanAmount(c.amount) };
   saveGpuChoice(choice);
   trackWebEvent("session_launch_click", { gpu, where });
   flushWebEvents();
-  const pay = paymentPath(choice);
+  const pay = paymentPath({ ...choice, disk: c.disk });
   if (isSignedIn()) {
     window.location.assign(pay);
     return;

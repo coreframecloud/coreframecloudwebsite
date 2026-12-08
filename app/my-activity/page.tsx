@@ -578,6 +578,12 @@ export default function MyActivityPage() {
         // page): a GPU was chosen, so this is the minimal checkout step, with
         // the amount fixed when one came along and one amount field when not.
         if (params.get("topup") === "1" && cleanSlug(params.get("gpu"))) setTopUpMode(hasPreset ? "fixed" : "any");
+        // &disk= from a public page's builder (8 Dec 2026): My disk was in the
+        // order, so after payment point to the My disk card, as on this page.
+        const diskParam = Number(params.get("disk"));
+        if (params.get("topup") === "1" && Number.isInteger(diskParam) && diskParam > 0 && diskParam <= 10_000) {
+          builderDisk.current = diskParam;
+        }
         setTopUpOpen(true);
       }
       const gpuParam = cleanSlug(params.get("gpu"));
@@ -589,8 +595,8 @@ export default function MyActivityPage() {
       }
       // One-shot: drop the trigger from the address so a reload, a bookmark or the
       // Back button never reopens the recharge sheet after the customer has paid.
-      if (params.has("topup") || params.has("amount") || params.has("studio") || params.has("gpu") || window.location.hash === "#add-funds") {
-        ["topup", "amount", "studio", "gpu"].forEach((k) => params.delete(k));
+      if (params.has("topup") || params.has("amount") || params.has("studio") || params.has("gpu") || params.has("disk") || window.location.hash === "#add-funds") {
+        ["topup", "amount", "studio", "gpu", "disk"].forEach((k) => params.delete(k));
         const q = params.toString();
         window.history.replaceState(window.history.state, "", window.location.pathname + (q ? `?${q}` : ""));
       }

@@ -11,27 +11,28 @@
  *   Signed in (lib/session.ts isSignedIn, the site's usual check): the
  *   account's own numbers, as in My Activity (wallet status: intro offer,
  *   second top-up, bulk tiers, the account's currency; first-disk price from
- *   /me/persistent-workstation), and "Pay ₹X" opens the EXISTING top-up
- *   dialog (components/wallet/top-up-dialog.tsx) on this page, preselected
- *   with the amount. Nothing about payments is decided here. If the order
- *   had My disk in it, closing the dialog after a paid top-up goes to the My
- *   disk card in My Activity, where the disk is set up from the wallet.
+ *   /me/persistent-workstation), and "Pay ₹X" goes to the payment step in
+ *   My Activity (/my-activity?topup=1&gpu=..&amount=..&disk=..), where the
+ *   top-up dialog opens preselected. Nothing about payments is decided here.
  *
- * A team member's wallet is the organisation's, topped up by its admin:
- * their Pay goes to My Activity as before.
+ * WHY PAYMENT IS NOT ON THIS PAGE (8 Dec 2026, owner: "balance both security
+ * and functionality"). Public pages are prerendered with the lighter CSP
+ * ('unsafe-inline', lib/page-policy.ts); My Activity keeps the strict nonce
+ * policy. Razorpay checkout therefore only ever opens on a strict page. The
+ * cost is one page load between Pay and the payment sheet.
  */
 
 import { useEffect, useState, type ComponentProps } from "react";
 import { useSignedIn } from "@/lib/use-signed-in";
 import { WorkstationBuilder, type BuilderResult } from "@/components/pricing/workstation-builder";
 import BuildWorkstationPanel, { type BuilderWallet } from "@/components/wallet/build-workstation-panel";
-import TopUpDialog, { type BulkTier } from "@/components/wallet/top-up-dialog";
-import { apiFetch, cachedUser } from "@/lib/session";
+import type { BulkTier } from "@/components/wallet/top-up-dialog";
+import { apiFetch } from "@/lib/session";
 import { API_BASE } from "@/lib/api-base";
 import { useRateCard } from "@/lib/use-rate-card";
-import { introOfferFor, introOfferForAccount, publicGpus, shortGpuName, type AccountIntroOffer } from "@/lib/rate-card";
+import { introOfferFor, introOfferForAccount, type AccountIntroOffer } from "@/lib/rate-card";
 import { parseCurrency } from "@/lib/money";
-import { downloadPath, startGpu } from "@/lib/gpu-start";
+import { startGpu } from "@/lib/gpu-start";
 import type { VisitorBuilderData } from "@/lib/offer-ladder";
 
 type Layout = Partial<
@@ -54,9 +55,6 @@ export function PayBuilder({ data, where, layout = {} }: { data: VisitorBuilderD
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [failed, setFailed] = useState(false);
   const card = useRateCard(signedIn);
-  const [order, setOrder] = useState<BuilderResult | null>(null);
-  const [paid, setPaid] = useState(false);
-  const member = signedIn && cachedUser()?.customer_type === "b2b";
 
   useEffect(() => {
     if (!signedIn) return;
@@ -79,18 +77,13 @@ export function PayBuilder({ data, where, layout = {} }: { data: VisitorBuilderD
     return <WorkstationBuilder {...data} second={null} where={where} payWord={known === null ? "Pay" : "Sign up and pay"} {...layout} />;
   }
 
+  // Signed in (team members too): the payment step on My Activity, a strict page.
   const onPay = (r: BuilderResult) => {
-    if (member) {
-      startGpu({ gpu: r.gpuSlug, amount: r.amount }, where);
-      return;
-    }
-    setPaid(false);
-    setOrder(r);
+    startGpu({ gpu: r.gpuSlug, amount: r.amount > 0 ? r.amount : null, disk: r.diskGb }, where);
   };
 
   const cur = parseCurrency(wallet?.wallet_currency) ?? data.currency;
   const introOffer = wallet && card ? introOfferForAccount(introOfferFor(card, cur), wallet) : null;
-  const gpu = order ? publicGpus(card).find((g) => g.slug === order.gpuSlug) : null;
 
   return (
     <>
@@ -107,29 +100,6 @@ export function PayBuilder({ data, where, layout = {} }: { data: VisitorBuilderD
         // While the wallet loads: the page's own numbers, already saying "Pay".
         <WorkstationBuilder {...data} second={null} where={where} onPay={onPay} {...layout} />
       )}
-      {order ? (
-        <TopUpDialog
-          open
-          onClose={() => {
-            const disk = order.diskGb;
-            setOrder(null);
-            if (paid && disk) window.location.assign("/my-activity#my-disk");
-          }}
-          onCredited={() => setPaid(true)}
-          onPending={() => setPaid(true)}
-          user={(cachedUser() as { full_name?: string; email?: string; id?: string } | null) ?? null}
-          minTopupNow={wallet?.min_topup_rupees_now ?? null}
-          introOffer={wallet?.intro_offer_available ? introOffer : null}
-          isFirstTopup={wallet?.intro_offer_available === true}
-          presetAmount={order.amount > 0 ? order.amount : null}
-          checkout={order.amount > 0 ? "fixed" : "any"}
-          defaultCountry={wallet?.country_code ?? null}
-          bulkTiers={wallet?.bulk_topup_tiers ?? null}
-          walletCurrency={wallet?.wallet_currency ?? null}
-          forGpu={gpu ? { name: shortGpuName(gpu.name), href: downloadPath(gpu.slug) } : null}
-          next={order.diskGb ? { label: "Set up My disk", text: `Next, set up your ${order.diskGb} GB My disk in My Activity.`, href: "/my-activity#my-disk" } : null}
-        />
-      ) : null}
     </>
   );
 }
