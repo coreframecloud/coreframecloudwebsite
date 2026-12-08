@@ -42,7 +42,10 @@ function MagicLinkVerifier() {
   const [token] = useState<string | null>(() => takeLinkToken());
   // Rendered on the server without a token: decide only once in the browser.
   const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
-  const [fetchStatus, setStatus] = useState<"loading" | "success" | "error">("loading");
+  const [fetchStatus, setStatus] = useState<"loading" | "confirm" | "success" | "error">("loading");
+  // Security scan 8 Dec 2026 (F2, login CSRF): an emailed link is redeemed only after the
+  // person confirms the account it signs into. Google's 60-second handoff goes straight on.
+  const [account, setAccount] = useState<string>("");
   const [fetchError, setErrorMsg] = useState("");
   const missing = mounted && !token;
   const status = missing ? "error" : fetchStatus;
@@ -57,18 +60,15 @@ function MagicLinkVerifier() {
   // way. An error screen arriving just before the welcome email is the tell.
   const attempted = useRef<string | null>(null);
 
-  useEffect(() => {
-    if (!token) return;
-    if (attempted.current === token) return;
-    attempted.current = token;
-
+  function redeem(tok: string) {
+    setStatus("loading");
     fetch(`${API}/auth/verify-magic-link`, {
       method: "POST",
       // Keep the HttpOnly cf_session cookie this sets on control (the CFD job
       // page signs in with nothing else). Google sign-in also ends here.
       credentials: "include",
       headers: { "Content-Type": "application/json", ...SESSION_MODE_HEADERS },
-      body: JSON.stringify({ token }),
+      body: JSON.stringify({ token: tok }),
     })
       .then((res) => res.json().catch(() => null).then((data) => ({ ok: res.ok, status: res.status, data })))
       .then(({ ok, status, data }) => {
@@ -100,6 +100,33 @@ function MagicLinkVerifier() {
         setErrorMsg("Something went wrong. Please try again.");
         setStatus("error");
       });
+  }
+
+  useEffect(() => {
+    if (!token) return;
+    if (attempted.current === token) return;
+    attempted.current = token;
+
+    fetch(`${API}/auth/magic-link-preview`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token }),
+    })
+      .then((res) => res.json().catch(() => null).then((data) => ({ ok: res.ok, status: res.status, data })))
+      .then(({ ok, status, data }) => {
+        if (ok && data?.google) {
+          redeem(token);
+          return;
+        }
+        if (!ok && status === 400) {
+          setErrorMsg(typeof data?.detail === "string" ? data.detail : "Invalid or expired link. Please request a new one.");
+          setStatus("error");
+          return;
+        }
+        setAccount(ok && typeof data?.email === "string" ? data.email : "");
+        setStatus("confirm");
+      })
+      .catch(() => setStatus("confirm"));
   }, [token]);
 
   return (
@@ -122,6 +149,25 @@ function MagicLinkVerifier() {
               <Loader2 className="mx-auto mb-4 h-10 w-10 animate-spin text-blue" />
               <p className="font-semibold text-ink">Signing you in…</p>
               <p className="mt-1 text-sm text-ink-2">Verifying your sign-in link.</p>
+            </>
+          )}
+
+          {status === "confirm" && token && (
+            <>
+              <p className="font-semibold text-ink">Sign in to Coreframe Cloud</p>
+              <p className="mt-2 text-sm break-words text-ink-2">
+                {account ? <>This link signs you in as <span className="font-semibold text-ink">{account}</span>.</> : "This link signs you in to the account it was sent to."}
+              </p>
+              <button
+                type="button"
+                onClick={() => redeem(token)}
+                className="cf-btn-primary mt-5 min-h-11 w-full"
+              >
+                Continue
+              </button>
+              <a href="/login" className="mt-3 inline-block text-sm text-ink-2 underline">
+                Not your account? Request your own link
+              </a>
             </>
           )}
 

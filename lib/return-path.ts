@@ -24,8 +24,20 @@ const TTL_MS = 6 * 60 * 60 * 1000;
  */
 export function safeReturnPath(path: string | null | undefined): string | null {
   if (!path || typeof path !== "string") return null;
-  if (!path.startsWith("/") || path.startsWith("//") || path.startsWith("/\\")) return null;
   if (path.length > 300) return null;
+  // Security scan 8 Dec 2026 (F1): browsers strip tab/CR/LF from a URL before parsing it, so
+  // "/\t/evil.example" became "//evil.example". Reject any control character, whitespace or
+  // backslash anywhere, then make sure the parsed URL stays on this origin.
+  if (/[\u0000-\u001F\u007F\s\\]/.test(path)) return null;
+  if (!path.startsWith("/") || path.startsWith("//")) return null;
+  try {
+    const base = "https://www.coreframecloud.com";
+    const u = new URL(path, base);
+    if (u.origin !== base) return null;
+    path = u.pathname + u.search + u.hash;
+  } catch {
+    return null;
+  }
   // The CFD page moved from /cfd-intake to /cfd (13 Oct 2026). Sign-in links
   // and remembered paths from before the move still say /cfd-intake: accept
   // them, but store and return the new path so nobody bounces off the redirect.

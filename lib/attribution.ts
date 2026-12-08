@@ -358,6 +358,9 @@ const SIGNUP_KEYS = [
  * the server, and reading it while rendering would make the server and
  * client markup disagree.
  */
+/** Most the attribution may add to the /auth/google URL (scan 8 Dec 2026, F4). */
+const ATTR_URL_BUDGET = 2048;
+
 export function googleSignInUrl(api: string, useCase?: string): string {
   // The optional sign-up use case (29 Nov 2026) rides as `u`; the API signs it
   // into the OAuth state and drops anything it does not know.
@@ -378,7 +381,18 @@ export function googleSignInUrl(api: string, useCase?: string): string {
       if (Object.keys(lt).length) slim.last_touch = lt;
     }
     if (Object.keys(slim).length === 0) return base;
-    return `${api}/auth/google?a=${encodeURIComponent(JSON.stringify(slim))}${u ? `&${u}` : ""}`;
+    // Security scan 8 Dec 2026 (F4): a crafted landing link could store ~255 multibyte
+    // characters per field, inflating this URL past 16 KB so Google sign-in failed for that
+    // browser. Drop a last touch that repeats the first, and never send more than 2 KB.
+    if (slim.last_touch && SIGNUP_KEYS.every((k) => (slim.last_touch as Record<string, string>)[k] === undefined
+        || (slim.last_touch as Record<string, string>)[k] === slim[k])) delete slim.last_touch;
+    let enc = encodeURIComponent(JSON.stringify(slim));
+    if (enc.length > ATTR_URL_BUDGET) {
+      delete slim.last_touch;
+      enc = encodeURIComponent(JSON.stringify(slim));
+    }
+    if (enc.length > ATTR_URL_BUDGET) return base;
+    return `${api}/auth/google?a=${enc}${u ? `&${u}` : ""}`;
   } catch {
     return base;
   }
