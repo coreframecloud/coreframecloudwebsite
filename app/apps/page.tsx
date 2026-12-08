@@ -62,7 +62,7 @@ const faqs = [
   },
   {
     q: "Does software I install stay on the workstation for next time?",
-    a: "Not on an hourly session. Every session starts from an identical clean image, so nothing from the previous customer, or from your own last session, is left on the machine. A persistent workstation (available on selected GPUs) keeps your own Windows disk, with your installed software, between sessions. Your project files are kept separately on your project drive, which always persists.",
+    a: "Not on an hourly session. Every session starts from an identical clean image, so nothing from the previous customer, or from your own last session, is left on the machine. A persistent workstation (available on selected GPUs) keeps your own Windows disk, with your installed software, between sessions. Your project files are kept separately on your project drive, for 30 days after your last paid top-up (or 10 days after a pass, pack or plan ends, if later).",
   },
 ];
 

@@ -182,7 +182,7 @@ export default async function ComputeNodesView({ currency }: { currency: Currenc
                   </li>
                   <li>
                     <span className="font-medium text-ink">
-                      {storage.paidGb} GB of storage included, kept until 30 days after your last top-up.
+                      {storage.paidGb} GB of storage included, kept until 30 days after your last paid top-up.
                     </span>{" "}
                     Session scratch is wiped when the session ends. Pull your outputs down first, or
                     put the project on persistent NAS storage.

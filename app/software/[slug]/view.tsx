@@ -224,7 +224,7 @@ function rentalFaqs(card: RateCard | null, currency: Currency): { q: string; a: 
       q: "Where do my files live, and do they stay?",
       a: pts("On your own drive, in India.", [
         `${st.paidGb} GB on a paid account`,
-        `Kept until ${st.retentionDays} days after your last top-up`,
+        `Kept until ${st.retentionDays} days after your last paid top-up`,
         scratch ? `A ${scratch} GB scratch drive each session, cleared when it ends` : null,
         "Save to your drive, not to the desktop",
       ]),

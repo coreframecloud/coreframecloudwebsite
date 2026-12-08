@@ -115,7 +115,7 @@ interface WalletData {
    *  of one, else the same as wallet_currency. The balance is in it. */
   billing_currency?: string | null;
   /** File retention (1 Dec 2026): the sentence to show, e.g. "Your files are
-   *  kept until 31 Dec. Any top-up extends it."; null when nothing is true to say. */
+   *  kept until 31 Dec. Any paid top-up extends it."; null when nothing is true to say. */
   files_kept_until?: string | null;
   files_kept_text?: string | null;
 }
@@ -145,7 +145,7 @@ function FilesCard({ wallet }: { wallet: WalletData | null }) {
   const frac = quotaGb > 0 ? Math.min(1, used / (quotaGb * 1024 ** 3)) : 0;
   const kept =
     wallet.files_kept_text ||
-    "Kept until 30 days after your last top-up (10 days after a package ends). Any top-up extends it.";
+    "Kept until 30 days after your last paid top-up (10 days after a package ends). Any paid top-up extends it.";
 
   // No free storage (owner, 1 Dec 2026): an unpaid account has no drive yet, so
   // no ring, no quota and no "where to save" pointers - one line only.

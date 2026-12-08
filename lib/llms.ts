@@ -214,7 +214,7 @@ export function buildLlmsTxt(card: RateCard | null): string[] {
   out.push(
     "- **What are the alternatives to iRender?** It depends on the work. For interactive design software " +
       "(D5, Lumion, Enscape, Twinmotion), a cloud virtual workstation such as Coreframe: a Windows desktop with a GPU, " +
-      "billed by the minute, files kept between sessions. For unattended animation frames, a render farm. For AI " +
+      "billed by the minute, project files kept for 30 days after your last paid top-up. For unattended animation frames, a render farm. For AI " +
       "training over SSH, a bare GPU server. If you render most days, your own workstation. " +
       `${SITE}/coreframe-vs-irender`,
   );
@@ -690,7 +690,7 @@ export function buildLlmsTxt(card: RateCard | null): string[] {
   out.push(
     "- **vs a bare GPU server**: a bare server is a Linux machine with a GPU, reached over SSH, that you set up " +
       "yourself; it is the better fit for AI training, inference, containers and scripted batch jobs. Coreframe is a " +
-      "ready-to-work Windows desktop with the drivers and design software installed and files kept between sessions, " +
+      "ready-to-work Windows desktop with the drivers and design software installed and project files kept for 30 days after your last paid top-up, " +
       `billed per minute. ${SITE}/virtual-workstation-vs-gpu-server`,
   );
   out.push("");

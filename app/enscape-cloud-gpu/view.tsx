@@ -216,7 +216,7 @@ export default async function EnscapeView({ currency }: { currency: Currency }) 
             <PricingCards
               card={card}
               currency={currency}
-              adhocNote={`${storage.paidGb} GB of persistent storage included, kept until 30 days after your last top-up. Session scratch is cleared when the session ends.`}
+              adhocNote={`${storage.paidGb} GB of persistent storage included, kept until 30 days after your last paid top-up. Session scratch is cleared when the session ends.`}
             />
             <div className="cf-note mt-8">
               <ul className="cf-section-copy list-disc space-y-1.5 pl-5">
