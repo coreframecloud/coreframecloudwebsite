@@ -184,7 +184,7 @@ export const metadata: Metadata = {
       "Ready-to-work cloud virtual workstations in four clicks: Windows, a GPU and design software, billed per minute. Tier III data centre in India; customers worldwide.",
   },
   other: {
-    "contact:email": "admin@coreframecloud.com",
+    "contact:email": "support@coreframecloud.com",
   },
 };
 
@@ -473,7 +473,7 @@ export default async function RootLayout({
                   slogan: "Ready-to-work cloud virtual workstations",
                   currenciesAccepted: "INR, USD",
                   telephone: "+916366889488",
-                  email: "admin@coreframecloud.com",
+                  email: "support@coreframecloud.com",
                   address: {
                     "@type": "PostalAddress",
                     streetAddress:
@@ -538,7 +538,7 @@ export default async function RootLayout({
                     {
                       "@type": "ContactPoint",
                       contactType: "sales",
-                      email: "admin@coreframecloud.com",
+                      email: "sales@coreframecloud.com",
                       telephone: "+916366889488",
                       areaServed: "Worldwide",
                       availableLanguage: ["en", "hi", "te", "kn"],

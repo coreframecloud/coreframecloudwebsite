@@ -147,7 +147,8 @@ export function WorkstationBuilder({
    * compact "Watch how it works" tile that opens it on smaller screens, so a
    * phone never autoplays a minute of video above the builder.
    */
-  reel?: { where: string } | null;
+  /** large: the 400 px reel of the home page, for a page whose container widens to 1400 px at 2xl (/pricing). */
+  reel?: { where: string; large?: boolean } | null;
   /** The default GPU while the disk offer is still loading (My Activity). */
   preferGpu?: string | null;
   /** The card selected first, before the disk GPU (a software page's recommended card). */
@@ -348,17 +349,23 @@ export function WorkstationBuilder({
 
       <div
         className={`grid items-start gap-4 lg:gap-6 ${
-          reel ? "lg:grid-cols-[minmax(0,1fr)_330px] xl:grid-cols-[250px_minmax(0,1fr)_310px] 2xl:grid-cols-[290px_minmax(0,1fr)_320px] xl:gap-5" : "lg:grid-cols-[minmax(0,1fr)_360px]"
+          reel
+            ? reel.large
+              ? "lg:grid-cols-[minmax(0,1fr)_330px] xl:grid-cols-[280px_minmax(0,1fr)_310px] 2xl:grid-cols-[400px_minmax(0,1fr)_330px] xl:gap-5"
+              : "lg:grid-cols-[minmax(0,1fr)_330px] xl:grid-cols-[250px_minmax(0,1fr)_310px] 2xl:grid-cols-[290px_minmax(0,1fr)_320px] xl:gap-5" : "lg:grid-cols-[minmax(0,1fr)_360px]"
         } ${heading ? "mt-6" : ""}`}
       >
         {reel ? (
           <div className="hidden min-w-0 xl:sticky xl:top-24 xl:block">
+            {/* 8 Dec 2026 (owner): the 1-minute setup reel read soft and small
+                here; the home page's 30-second reel, at the home size (400 px
+                from 1536 px), is the one that looks right. */}
             <ExplainerVideo
-              video="faq"
+              video="how"
               currency={cur}
               where={reel.where}
               preload="metadata"
-              caption="How Coreframe works, start to finish (1 min)"
+              caption="How Coreframe works (30 sec)"
               widthClass="max-w-none"
             />
           </div>
@@ -560,10 +567,10 @@ export function WorkstationBuilder({
         </div>
         {reel ? (
           <ExplainerVideoButton
-            video="faq"
+            video="how"
             currency={cur}
             where={`${reel.where}_tile`}
-            label="Watch how it works (1 min)"
+            label="Watch how it works (30 sec)"
             className="mt-3 xl:hidden"
           />
         ) : null}

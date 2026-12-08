@@ -86,6 +86,7 @@ export function BonusLadder({
   amount,
   onPick,
   dimmed = false,
+  compact = false,
 }: {
   tiers: BulkTier[];
   currency: Currency;
@@ -94,6 +95,8 @@ export function BonusLadder({
   onPick?: (min: number) => void;
   /** True while the intro offer takes the first top-up instead. */
   dimmed?: boolean;
+  /** No coin art, one short tile per tier (My Activity's wallet tile, 8 Dec 2026). */
+  compact?: boolean;
 }) {
   const list = sortTiers(tiers);
   if (!list.length) return null;
@@ -107,21 +110,25 @@ export function BonusLadder({
         const active = i === reached;
         const body = (
           <>
-            <CoinStack level={Math.min(i + 1, 4)} active={active || (reached < 0 && i === best)} />
-            <span className="mt-1.5 block text-[12px] leading-4 tabular-nums text-ink-2">
+            {compact ? null : <CoinStack level={Math.min(i + 1, 4)} active={active || (reached < 0 && i === best)} />}
+            <span className={`${compact ? "" : "mt-1.5 "}block text-[12px] leading-4 tabular-nums text-ink-2`}>
               {formatMoney(tierMin(t), currency)}
             </span>
-            <span className="mt-1 block font-display text-[17px] leading-6 font-bold whitespace-nowrap tabular-nums text-ink min-[400px]:text-[19px] sm:text-[24px] sm:leading-7">
+            <span
+              className={`mt-1 block font-display text-[17px] leading-6 font-bold whitespace-nowrap tabular-nums text-ink min-[400px]:text-[19px] ${
+                compact ? "sm:text-[19px]" : "sm:text-[24px] sm:leading-7"
+              }`}
+            >
               {i === best ? (
                 <span className="rounded-[5px] bg-hl px-0.5 sm:px-1">+{bonusMoney(tierBonus(t), currency)}</span>
               ) : (
                 <>+{bonusMoney(tierBonus(t), currency)}</>
               )}
             </span>
-            <span className="mt-1 block text-[12px] leading-4 text-ink-2">{t.percent}% extra</span>
+            <span className={`${compact ? "mt-0.5" : "mt-1"} block text-[12px] leading-4 text-ink-2`}>{t.percent}% extra</span>
           </>
         );
-        const cls = `block w-full min-w-0 rounded-cf border px-1 pt-2.5 pb-2.5 text-center transition-colors ${
+        const cls = `block w-full min-w-0 rounded-cf border px-1 ${compact ? "py-2" : "pt-2.5 pb-2.5"} text-center transition-colors ${
           active ? "border-blue bg-blue-soft" : "border-rule bg-paper"
         }`;
         return onPick ? (

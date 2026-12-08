@@ -299,9 +299,9 @@ export function PassesCard({
   };
 
   return (
-    <section id="passes" className="cf-glass scroll-mt-20 p-5 sm:p-6" aria-labelledby="passes-heading">
+    <section id="passes" className="cf-glass min-w-0 scroll-mt-20 p-4 sm:p-5" aria-labelledby="passes-heading">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 id="passes-heading" className="font-heading text-[22px] leading-7 font-medium text-ink">Passes</h2>
+        <h2 id="passes-heading" className="font-heading text-[20px] leading-7 font-medium text-ink">Passes</h2>
         {offers.length ? <span className="text-[13px] text-ink-3">Hours up front, at a lower rate</span> : null}
       </div>
 
@@ -335,7 +335,7 @@ export function PassesCard({
       ) : null}
 
       {offers.length ? (
-        <div className="mt-5">
+        <div className="mt-3">
           <PassesPicker
             key={prefer ?? "default"}
             offers={offers}
@@ -354,7 +354,7 @@ export function PassesCard({
       ) : null}
 
       {terms.length ? (
-        <details className="group mt-4">
+        <details className="group mt-2">
           <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-1.5 text-[13px] font-medium text-ink-2 underline decoration-rule-strong underline-offset-4 hover:text-ink [&::-webkit-details-marker]:hidden">
             Pass terms
             <span aria-hidden="true" className="transition-transform group-open:rotate-90 motion-reduce:transition-none">›</span>
@@ -608,14 +608,18 @@ export function ProjectPackCard({
   ) : null;
 
   return (
-    <section id="project-pack" className="cf-glass scroll-mt-20 p-5 sm:p-6" aria-labelledby="project-pack-heading">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 id="project-pack-heading" className="font-heading text-[22px] leading-7 font-medium text-ink">{pack.label}</h2>
-        {!mine ? <span className="text-[13px] text-ink-3">For new accounts, once</span> : null}
+    <section id="project-pack" className="cf-glass flex min-w-0 scroll-mt-20 flex-col p-4 sm:p-5" aria-labelledby="project-pack-heading">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <h2 id="project-pack-heading" className="font-heading text-[20px] leading-7 font-medium text-ink">{pack.label}</h2>
+        {!mine ? (
+          <span className="inline-flex h-6 items-center rounded-full border border-rule bg-paper px-2.5 text-[12px] font-semibold text-ink-2">
+            New accounts, once
+          </span>
+        ) : null}
       </div>
 
       {mine ? (
-        <div className="mt-4 flex flex-col gap-3">
+        <div className="mt-3 flex flex-col gap-3">
           {mine.activating ? (
             <p className="text-[14px] leading-6 text-ink-2" role="status">
               Payment received. Your pack is being set up; this page updates in a minute or two.
@@ -649,50 +653,56 @@ export function ProjectPackCard({
           {keepButton}
         </div>
       ) : (
-        <div className="mt-4 grid gap-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
-          <div className="min-w-0">
-            {cards.length > 1 ? (
-              <div role="radiogroup" aria-label="GPU for the pack hours" className="mb-3 flex flex-wrap gap-2">
-                {cards.map((c) => {
-                  const on = c.profile_slug === onCard.profile_slug;
-                  return (
-                    <button
-                      key={c.profile_slug}
-                      type="button"
-                      role="radio"
-                      aria-checked={on}
-                      onClick={() => setCardSlug(c.profile_slug)}
-                      className={`${chipClass(on)} min-h-10 rounded-full px-4 text-[14px] font-semibold tabular-nums`}
-                    >
-                      {c.gpu_name} · {c.hours} h
-                    </button>
-                  );
-                })}
-              </div>
-            ) : null}
-            <p className="text-[15px] leading-6 text-ink">{packSummary(onCard)}</p>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] leading-5 text-ink-2">
+        // A tile (8 Dec 2026): card chips, one line, the price and Buy; the
+        // full terms fold under "What's included" so the tile stays short.
+        <div className="mt-3 flex flex-1 flex-col">
+          {cards.length > 1 ? (
+            <div role="radiogroup" aria-label="GPU for the pack hours" className="flex flex-wrap gap-2">
+              {cards.map((c) => {
+                const on = c.profile_slug === onCard.profile_slug;
+                return (
+                  <button
+                    key={c.profile_slug}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    onClick={() => setCardSlug(c.profile_slug)}
+                    className={`${chipClass(on)} min-h-10 rounded-full px-3 text-[13.5px] font-semibold whitespace-nowrap tabular-nums`}
+                  >
+                    {c.gpu_name} · {c.hours} h
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
+          <p className="mt-3 text-[14.5px] leading-6 text-ink">{packSummary(onCard)}</p>
+          <div className="mt-3">
+            <p className="flex flex-wrap items-baseline gap-x-2">
+              {onCard.list_value && onCard.list_value > pack.price ? (
+                <s className="text-[14px] tabular-nums text-ink-3">{formatMoney(onCard.list_value, cur)}</s>
+              ) : null}
+              <span className="text-[24px] leading-none font-semibold tabular-nums text-ink">{formatMoney(pack.price, cur)}</span>
+            </p>
+            <button
+              type="button"
+              className="mt-3 flex min-h-[46px] w-full items-center justify-center rounded-full bg-ink text-[15px] font-semibold text-white transition-[filter,transform] duration-150 hover:brightness-110 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+              onClick={() => onBuy(onCard)}
+              data-cf-cta="my_activity_pack_buy"
+            >
+              Buy the pack
+            </button>
+          </div>
+          <details className="group mt-2">
+            <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-1.5 text-[13px] font-medium text-ink-2 underline decoration-rule-strong underline-offset-4 hover:text-ink [&::-webkit-details-marker]:hidden">
+              What&rsquo;s included
+              <span aria-hidden="true" className="transition-transform group-open:rotate-90 motion-reduce:transition-none">›</span>
+            </summary>
+            <ul className="mt-1 list-disc space-y-1 pl-5 text-[13px] leading-5 text-ink-2">
               {onCard.terms.map((t) => (
                 <li key={t}>{t}</li>
               ))}
             </ul>
-          </div>
-          <div className="flex flex-col items-start gap-2 md:items-end">
-            <p className="flex flex-wrap items-baseline gap-x-2">
-              <span className="font-display text-3xl font-bold tabular-nums text-ink">{formatMoney(pack.price, cur)}</span>
-              {onCard.list_value && onCard.list_value > pack.price ? (
-                <s className="text-[15px] tabular-nums text-ink-3">{formatMoney(onCard.list_value, cur)}</s>
-              ) : null}
-            </p>
-            <button
-              type="button"
-              className="cf-btn-primary min-h-[44px] w-full md:w-auto"
-              onClick={() => onBuy(onCard)}
-              data-cf-cta="my_activity_pack_buy"
-            >
-              Buy the pack · {formatMoney(pack.price, cur)}
-            </button>
-          </div>
+          </details>
         </div>
       )}
 

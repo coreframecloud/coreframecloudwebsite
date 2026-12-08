@@ -17,7 +17,7 @@ export function ProjectPackOffer({ card, currency }: { card: RateCard | null; cu
   // Cheapest card first (owner, 8 Dec 2026): its hours set the "worth" shown next to the price.
   const first = packOnCard(o);
   return (
-    <section className="cf-band px-5" data-cf-section="project-pack" aria-labelledby="project-pack-title">
+    <section id="project-pack" className="cf-band scroll-mt-20 px-5" data-cf-section="project-pack" aria-labelledby="project-pack-title">
       <div className="cf-page">
         <div className="cf-glass grid gap-6 p-5 sm:p-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
           <div className="min-w-0">

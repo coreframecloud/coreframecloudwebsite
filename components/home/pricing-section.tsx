@@ -37,10 +37,10 @@ function Price({ value, unit }: { value?: string | null; unit: string }) {
       <p className="mt-4 text-sm leading-6 text-ink-2">
         Live pricing is briefly unavailable. Email{" "}
         <a
-          href="mailto:admin@coreframecloud.com"
+          href="mailto:sales@coreframecloud.com"
           className="text-blue underline underline-offset-4"
         >
-          admin@coreframecloud.com
+          sales@coreframecloud.com
         </a>{" "}
         and we will send the current rate card.
       </p>

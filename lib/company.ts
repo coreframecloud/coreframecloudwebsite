@@ -35,9 +35,11 @@ export const COMPANY = {
     country: "India",
   },
 
-  email: "admin@coreframecloud.com",
+  email: "support@coreframecloud.com",
   // Customer support (owner, 26 Oct 2026): the /support page and store listings.
-  supportEmail: "hello@coreframecloud.com",
+  supportEmail: "support@coreframecloud.com",
+  /** Sales enquiries (owner, 8 Dec 2026). */
+  salesEmail: "sales@coreframecloud.com",
   phone: "+91 6366889488",
   whatsapp: "https://wa.me/916366889488",
 } as const;

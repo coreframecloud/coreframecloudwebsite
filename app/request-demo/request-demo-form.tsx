@@ -131,11 +131,11 @@ Selected GPU: ${gpu || "Not selected"}`;
         <div className="rounded-cf border border-rule bg-paper-2 p-5 sm:p-6">
           <p className="cf-eyebrow">Email</p>
           <div className="mt-2 text-xl font-semibold break-words text-ink">
-            admin@coreframecloud.com
+            sales@coreframecloud.com
           </div>
           {/* A styled link, not a <Button> inside <a>: the outline variant's
               white background and hover fill blanked this out on phones. */}
-          <a href="mailto:admin@coreframecloud.com" className="cf-btn-secondary mt-5 min-h-11 w-full sm:w-auto">
+          <a href="mailto:sales@coreframecloud.com" className="cf-btn-secondary mt-5 min-h-11 w-full sm:w-auto">
             <Mail className="mr-2 h-4 w-4" />
             Email us
           </a>

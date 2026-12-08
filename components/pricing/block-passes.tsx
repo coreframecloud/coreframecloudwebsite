@@ -35,7 +35,7 @@ export function BlockPasses({ card, currency }: { card: RateCard | null; currenc
   const title = `Passes from ${formatMoney(low, currency)}${atLow.length ? `: ${atLow.join(" or ")}` : ""}.`;
 
   return (
-    <section className="cf-band px-5" data-cf-section="passes" aria-labelledby="passes-title">
+    <section id="passes" className="cf-band scroll-mt-20 px-5" data-cf-section="passes" aria-labelledby="passes-title">
       <div className="cf-page">
         <h2 id="passes-title" className="cf-section-title">{title}</h2>
         <p className="mt-1 text-[14px] leading-6 text-ink-2">Hours paid up front at a lower hourly price. Prices {taxWords(currency)}.</p>

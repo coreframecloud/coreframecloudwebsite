@@ -65,7 +65,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Can I get the drawing back with the missing dimensions added?",
-    a: "Not from this page. Adding them would be a separate paid service, and it is not open. This check is free while we find out how common the problem actually is. If you want it, email hello@coreframecloud.com and we will come back to you if it opens.",
+    a: "Not from this page. Adding them would be a separate paid service, and it is not open. This check is free while we find out how common the problem actually is. If you want it, email support@coreframecloud.com and we will come back to you if it opens.",
   },
 ];
 
@@ -227,8 +227,8 @@ export default function DwgCheckPage() {
 
             <p className="mt-4 text-[15px] text-ink-2">
               Questions about adding dimensions:{" "}
-              <a href="mailto:hello@coreframecloud.com?subject=DWG%20dimension%20check" className="text-blue underline underline-offset-2">
-                hello@coreframecloud.com
+              <a href="mailto:support@coreframecloud.com?subject=DWG%20dimension%20check" className="text-blue underline underline-offset-2">
+                support@coreframecloud.com
               </a>
               .
             </p>

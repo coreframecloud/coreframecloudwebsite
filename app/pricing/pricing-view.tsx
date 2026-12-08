@@ -3,12 +3,11 @@ import type { Metadata } from "next";
 import { ViewContent } from "@/components/analytics/view-content";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ORG_ID, SITE, breadcrumbList, gpuLadderOffers } from "@/lib/seo";
-import { LicenceNotice } from "@/components/licence/licence-notice";
 import { BlockPasses } from "@/components/pricing/block-passes";
 import { ProjectPackOffer } from "@/components/pricing/project-pack";
 import { packOfferFor } from "@/lib/project-pack";
 import { OfferLadder } from "@/components/pricing/offer-ladder";
-import { PlansNudge, curatedPlans } from "@/components/pricing/curated-plans";
+import { CuratedPlansStrip, Scribble } from "@/components/pricing/curated-plans";
 import { PayBuilder } from "@/components/pricing/pay-builder";
 import { visitorBuilderData } from "@/lib/offer-ladder";
 import { PricingSection } from "@/components/home/pricing-section";
@@ -29,7 +28,6 @@ import {
   lowestPublishedHourly,
   lowestPlanClassRate,
   planStorageIsFree,
-  otherCurrencyLine,
   publicGpus,
 } from "@/lib/rate-card";
 import { storageTerms } from "@/lib/storage-terms";
@@ -133,7 +131,7 @@ export default async function PricingView({ currency }: { currency: Currency }) 
           Pay below the fold. Pay is the sign-up CTA (sign-up, then the payment
           step with this amount, lib/gpu-start.ts). */}
       <section className="px-5 pt-6 sm:pt-7" data-cf-section="hero">
-        <div className="mx-auto w-full max-w-[1180px]">
+        <div className="mx-auto w-full max-w-[1180px] 2xl:max-w-[1400px]">
           <h1 className="font-heading text-[26px] leading-[1.15] font-medium tracking-[-0.015em] text-ink sm:text-[34px]">
             Build your workstation
           </h1>
@@ -146,14 +144,14 @@ export default async function PricingView({ currency }: { currency: Currency }) 
 
       {builderData ? (
         <section id="build" className="scroll-mt-24 px-5 pt-4" data-cf-section="builder" aria-label="Build your workstation">
-          <div className="mx-auto w-full max-w-[1180px]">
+          <div className="mx-auto w-full max-w-[1180px] 2xl:max-w-[1400px]">
             {/* Signed in, Pay opens the top-up dialog here; signed out, it is
                 the sign-up CTA. Bala's workflow reel sits on the left from
                 1280 px (owner, 1 Dec 2026). */}
             <PayBuilder
               data={builderData}
               where="pricing_builder"
-              layout={{ heading: null, stickyBar: "fixed", reel: { where: "pricing_builder" } }}
+              layout={{ heading: null, stickyBar: "fixed", reel: { where: "pricing_builder", large: true } }}
             />
           </div>
         </section>
@@ -165,15 +163,32 @@ export default async function PricingView({ currency }: { currency: Currency }) 
           after the builder are redundant"): each card's VRAM, RAM, CPU and
           system disk are on the builder's own GPU choice. What is left is the
           offers as one line, the licence line and the other-currency line. */}
-      <div className="px-5 pt-2">
-        <div className="cf-page">
-          {/* Not sure how many hours? (owner, 5 Dec 2026): jumps to the plans below. */}
-          <PlansNudge plans={curatedPlans(rateCard, currency)} hrefFor={() => "#plans"} allHref="#plans" where="pricing_builder" className="mb-2" />
+      {/* 8 Dec 2026 (owner): the licence box and the other-currency line went
+          ("this section must not exist"; no INR/USD wording). The grey "Not sure
+          how many hours?" bar became the dark plans band below, with arrows
+          into the tiles, so the plans are the next thing after the builder. */}
+      <div className="px-5 pt-3">
+        <div className="mx-auto flex w-full max-w-[1180px] flex-wrap items-end justify-between gap-x-6 gap-y-2 2xl:max-w-[1400px]">
           <OfferLadder card={rateCard} currency={currency} />
-          <LicenceNotice variant="short" className="mt-1" />
-          <p className="mt-1 text-[13.5px] leading-6 text-ink-2">{otherCurrencyLine(currency)}</p>
+          {/* A hand-drawn pointer from the builder down into the plans (owner, 8 Dec 2026). */}
+          <a href="#plans-band" className="group hidden items-end gap-1 text-ink lg:flex" data-cf-cta="pricing_plans_arrow">
+            <span className="mb-6 -rotate-2 font-heading text-[19px] font-medium">
+              Not sure how many hours? <span className="cf-hl-marker">Save with a plan</span>
+            </span>
+            <Scribble down className="h-[84px] w-[64px] text-blue transition-transform group-hover:translate-y-1" />
+          </a>
         </div>
       </div>
+
+      <CuratedPlansStrip
+        card={rateCard}
+        currency={currency}
+        where="pricing"
+        hrefFor={(p) => (p.key === "project_pack" ? "#project-pack" : "#passes")}
+        allHref={null}
+        wrapClass="mx-auto w-full max-w-[1180px] px-5 2xl:max-w-[1400px]"
+        className="mt-6! sm:mt-8!"
+      />
 
       {/* "Pay for the minutes you use" (a session meter and two rate bars) sat
           here until 1 Dec 2026. Per-minute billing is already said in the page

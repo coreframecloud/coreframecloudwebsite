@@ -173,7 +173,7 @@ export default function PrivacyPolicyPage() {
             <p><strong className="text-ink">Opting out.</strong> Any of these stops all future events and removes you from the next customer-list upload:</p>
             <ul className="list-disc space-y-1.5 pl-6">
               <li>choose &ldquo;Only essential&rdquo; under &ldquo;Cookie settings&rdquo; at the bottom of any page while signed in;</li>
-              <li>write to <Link href="mailto:admin@coreframecloud.com" className="text-blue hover:underline">admin@coreframecloud.com</Link>;</li>
+              <li>write to <Link href="mailto:support@coreframecloud.com" className="text-blue hover:underline">support@coreframecloud.com</Link>;</li>
               <li>message us on <Link href="https://wa.me/916366889488" target="_blank" rel="noreferrer" className="text-blue hover:underline">WhatsApp</Link>.</li>
             </ul>
             <p>Opting out does not affect your account or your service. You can also control how Meta uses this information in your Facebook or Instagram settings, under &ldquo;Ad preferences&rdquo; and &ldquo;Activity off Meta technologies&rdquo;.</p>
@@ -190,7 +190,7 @@ export default function PrivacyPolicyPage() {
               <li>Have a grievance about your data handled by our Grievance Officer (section 12)</li>
               <li>Object to, or withdraw consent for, advertising measurement at any time (section 7B), without any effect on your service.</li>
             </ul>
-            <p>To exercise any of these rights, email us at <Link href="mailto:admin@coreframecloud.com" className="text-blue hover:underline">admin@coreframecloud.com</Link>.</p>
+            <p>To exercise any of these rights, email us at <Link href="mailto:support@coreframecloud.com" className="text-blue hover:underline">support@coreframecloud.com</Link>.</p>
             <p>For deletion, see <Link href="/data-deletion" className="text-blue hover:underline">how to delete your data</Link>.</p>
           </Section>
 
@@ -216,7 +216,7 @@ export default function PrivacyPolicyPage() {
               GSTIN: {COMPANY.gstin}
             </p>
             <p>
-              <Link href="mailto:admin@coreframecloud.com" className="text-blue hover:underline">admin@coreframecloud.com</Link>
+              <Link href="mailto:support@coreframecloud.com" className="text-blue hover:underline">support@coreframecloud.com</Link>
               {" · "}
               <Link href="https://wa.me/916366889488" target="_blank" rel="noreferrer" className="text-blue hover:underline">WhatsApp +91 63668 89488</Link>
             </p>

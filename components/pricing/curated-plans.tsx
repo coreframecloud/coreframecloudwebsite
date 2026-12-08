@@ -5,8 +5,9 @@
  * the Small project pack (new accounts) and the passes on the cheapest card. Nothing here
  * is a typed price; a missing block removes its card.
  *
- *   CuratedPlansStrip  the home page section under the builder, linking to
- *                      /pricing#plans (no competing primary CTA).
+ *   CuratedPlansStrip  the dark "Still deciding?" band: home page (links to
+ *                      /pricing) and under the /pricing builder (same-page
+ *                      jumps to the buy cards).
  *   PlansNudge         one line of chips under a builder: "Not sure how many
  *                      hours?". Where the chips go is the caller's choice
  *                      (same-page #plans on /pricing, the buy cards on
@@ -87,65 +88,150 @@ function Tag({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Home page: "Still deciding?" with the plans as four quiet cards. */
+/** A hand-drawn arrow that draws itself as it scrolls into view (CSS only, see .cf-scribble). */
+export function Scribble({ className = "", down = false }: { className?: string; down?: boolean }) {
+  if (down) {
+    return (
+      <svg viewBox="0 0 90 120" fill="none" aria-hidden className={`cf-scribble ${className}`}>
+        <path pathLength={1} d="M8 8c34-2 56 18 44 38-9 15-30 4-20-10 12-16 40-2 38 34-1 16-6 30-12 40" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+        <path pathLength={1} d="M44 98l14 14 12-18" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 170 96" fill="none" aria-hidden className={`cf-scribble ${className}`}>
+      <path
+        pathLength={1}
+        d="M6 14c28-10 70-12 96 6 22 15 14 40-6 38-18-2-14-28 8-30 24-2 44 18 52 52"
+        stroke="currentColor"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path pathLength={1} d="M142 70l14 12 6-18" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/**
+ * "Still deciding?" as a dark band so it stands out from the white page
+ * (owner, 8 Dec 2026: "must be contrast color so people look at it"), with
+ * hand-drawn arrows that lead the eye into the plan tiles ("free flowing
+ * arrows to direct users"). Used on the home page and right under the
+ * builder on /pricing, where each tile jumps to its buy card.
+ */
 export function CuratedPlansStrip({
   card,
   currency,
+  where = "home",
+  hrefFor = (p) => (p.key === "project_pack" ? "/pricing#project-pack" : "/pricing#passes"),
+  allHref = "/pricing#plans",
+  wrapClass = "cfh-wrap",
   className = "",
 }: {
   card: RateCard | null;
   currency: Currency;
+  where?: string;
+  hrefFor?: (p: CuratedPlan) => string;
+  allHref?: string | null;
+  wrapClass?: string;
   className?: string;
 }) {
   const plans = curatedPlans(card, currency);
   if (!plans.length) return null;
+  const best = Math.max(0, ...plans.map((p) => Number(/(\d+)%/.exec(p.tag ?? "")?.[1] ?? 0)));
+  const top = plans.reduce<CuratedPlan | null>((a, p) => {
+    const n = Number(/(\d+)%/.exec(p.tag ?? "")?.[1] ?? 0);
+    return n && n === best && !a ? p : a;
+  }, null);
+  const titleId = `${where}-plans-title`;
   return (
-    <section className={`cfh-wrap scroll-mt-20 pt-9 sm:pt-12 ${className}`} aria-labelledby="home-plans-title" data-cf-section="curated-plans">
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-        <div className="min-w-0">
-          <h2 id="home-plans-title" className="font-heading text-[22px] leading-7 font-medium tracking-[-0.01em] text-ink sm:text-[26px] sm:leading-8">
-            Still deciding? Take a ready-made plan.
-          </h2>
-          <p className="mt-1 text-[14px] leading-6 text-ink-2 sm:text-[15px]">
-            Hours paid up front for less, with My disk where it helps. {currency === "USD" ? "No GST." : "GST included."}
-          </p>
-        </div>
-        <Link
-          href="/pricing#plans"
-          data-cf-cta="home_plans_all"
-          className="text-[14.5px] font-medium text-ink underline decoration-rule-strong underline-offset-4 hover:decoration-ink"
-        >
-          Compare all plans
-        </Link>
-      </div>
-      <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
-        {plans.map((p) => (
-          <li key={p.key} className="min-w-0">
+    <section
+      className={`relative isolate mt-10 scroll-mt-20 overflow-hidden bg-night py-12 text-white sm:mt-14 sm:py-16 ${className}`}
+      id={`${where === "home" ? "home" : "plans"}-band`}
+      aria-labelledby={titleId}
+      data-cf-section="curated-plans"
+    >
+      {/* A soft blue glow so the band reads as a stage, not a slab. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_80%_at_15%_0%,rgb(45_127_249/0.35),transparent_70%),radial-gradient(40%_60%_at_95%_100%,rgb(255_212_59/0.14),transparent_70%)]"
+      />
+      <div className={wrapClass}>
+        <div className="relative flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+          <div className="min-w-0 max-w-[52rem]">
+            <h2 id={titleId} className="font-heading text-[26px] leading-[1.15] font-medium tracking-[-0.015em] text-white sm:text-[36px]">
+              Still deciding? Take a <span className="cf-hl-underline">ready-made plan</span>.
+            </h2>
+            <p className="mt-2 text-[15px] leading-6 text-white/75 sm:text-[16px]">
+              Hours paid up front for less, with My disk where it helps. {currency === "USD" ? "No GST." : "GST included."}
+            </p>
+          </div>
+          {allHref ? (
             <Link
-              href="/pricing#plans"
-              data-cf-cta={`home_plan_${p.key}`}
-              className="cf-glass cfh-lift group flex h-full flex-col gap-3 p-4 active:scale-[0.985] motion-reduce:transform-none focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-blue sm:p-5"
+              href={allHref}
+              data-cf-cta={`${where}_plans_all`}
+              className="text-[14.5px] font-medium text-white underline decoration-white/40 underline-offset-4 hover:decoration-white"
             >
-              <div className="flex min-h-6 items-center justify-between gap-2">
-                <p className="text-[15.5px] leading-6 font-semibold text-ink">{p.name}</p>
-                {p.tag ? <Tag>{p.tag}</Tag> : null}
-              </div>
-              <p className="text-[14px] leading-6 text-ink-2">{p.what}</p>
-              <div className="mt-auto flex items-baseline justify-between gap-2 border-t border-rule pt-3">
-                <span className="font-display text-[22px] leading-7 font-bold tabular-nums text-ink">{p.price}</span>
-                {p.extra ? <span className="text-right text-[12.5px] leading-5 text-ink-2">{p.extra}</span> : null}
-              </div>
+              Compare all plans
             </Link>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-3 text-[13.5px] leading-6 text-ink-2">
-        Running a studio or a class?{" "}
-        <Link href="/pricing#pricing" className="font-medium text-ink underline decoration-rule-strong underline-offset-4">
-          See team plans
-        </Link>
-        .
-      </p>
+          ) : null}
+        </div>
+
+        {/* The arrows: one from the heading into the tiles, one to the best saving. */}
+        <div className="relative mt-3 hidden h-[72px] lg:block" aria-hidden>
+          <Scribble className="absolute left-[2%] top-0 h-[84px] w-[150px] text-hl" />
+          {best ? (
+            <div className="absolute right-[6%] top-0 flex items-start gap-2 text-hl">
+              <span className="mt-1 -rotate-3 font-heading text-[18px] font-medium">Save up to {best}%</span>
+              <Scribble className="h-[78px] w-[120px] -scale-x-100 rotate-6" />
+            </div>
+          ) : null}
+        </div>
+
+        <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:mt-1 lg:grid-cols-4 lg:gap-4">
+          {plans.map((p) => {
+            const star = top?.key === p.key;
+            return (
+              <li key={p.key} className="min-w-0">
+                <Link
+                  href={hrefFor(p)}
+                  data-cf-cta={`${where}_plan_${p.key}`}
+                  className={`cfh-lift group flex h-full flex-col gap-3 rounded-[20px] bg-white p-4 text-ink shadow-[0_18px_40px_-18px_rgb(0_0_0/0.6)] active:scale-[0.985] motion-reduce:transform-none focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-hl sm:p-5 ${
+                    star ? "ring-[3px] ring-hl" : ""
+                  }`}
+                >
+                  <div className="flex min-h-6 items-center justify-between gap-2">
+                    <p className="text-[16px] leading-6 font-semibold text-ink">{p.name}</p>
+                    {p.tag ? <Tag>{p.tag}</Tag> : null}
+                  </div>
+                  <p className="text-[14px] leading-6 text-ink-2">{p.what}</p>
+                  <div className="mt-auto border-t border-rule pt-3">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="font-display text-[24px] leading-7 font-bold tabular-nums text-ink">{p.price}</span>
+                      <span
+                        className={`inline-flex min-h-9 items-center gap-1 rounded-full px-3.5 text-[13.5px] font-semibold transition ${
+                          star ? "bg-hl text-hl-ink" : "bg-ink text-white group-hover:bg-ink/85"
+                        }`}
+                      >
+                        See plan <span aria-hidden className="transition-transform group-hover:translate-x-0.5">&rarr;</span>
+                      </span>
+                    </div>
+                    <p className="mt-1.5 min-h-5 text-[12.5px] leading-5 text-ink-2">{p.extra ?? ""}</p>
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="mt-4 text-[13.5px] leading-6 text-white/70">
+          Running a studio or a class?{" "}
+          <Link href="/pricing#pricing" className="font-medium text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">
+            See team plans
+          </Link>
+          .
+        </p>
+      </div>
     </section>
   );
 }

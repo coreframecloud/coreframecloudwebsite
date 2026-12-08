@@ -127,7 +127,7 @@ export default async function WorkstationVsServerView({ currency }: { currency: 
         "Coreframe Cloud, a cloud virtual workstation provider, rents ready-to-work cloud virtual workstations: a full Windows desktop with a dedicated NVIDIA RTX GPU and design software installed, streamed to your own PC through the Coreframe Connect app. " +
         (hourly
           ? usdView
-            ? `For accounts outside India prices start at ${hourly} with no GST, billed per minute, and international cards are accepted. `
+            ? `Prices start at ${hourly} with no GST, billed per minute, and international cards are accepted. `
             : `Prices start at ${hourly} including GST, billed per minute from a prepaid wallet, with a GST invoice on every top-up. `
           : "Billing is per minute; live prices are on the pricing page. ") +
         "The workstations are hosted in a Tier III data centre in India, and all infrastructure and data stay in India.",

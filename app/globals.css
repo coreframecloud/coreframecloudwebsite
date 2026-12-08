@@ -1998,3 +1998,18 @@ html.cf-consent-open { overflow: hidden; }
   .cf-stop-btn:hover svg { transform: translateX(3px); }
 }
 .cf-stop-btn:focus-visible { outline: 2px solid oklch(53% 0.23 355); outline-offset: 3px; }
+
+/* Hand-drawn arrows (owner, 8 Dec 2026: "free flowing arrows to direct users").
+   Static where scroll-driven animation is missing or motion is reduced. */
+.cf-scribble path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .cf-scribble path {
+      stroke-dashoffset: 1;
+      animation: cf-scribble-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 40%;
+    }
+  }
+}
+@keyframes cf-scribble-draw { to { stroke-dashoffset: 0; } }

@@ -41,7 +41,7 @@ export default function DataDeletionPage() {
 
           <Section title="How">
             <ul className="list-disc space-y-1.5 pl-6">
-              <li>Email <Link href="mailto:admin@coreframecloud.com?subject=Delete%20my%20data" className="text-blue hover:underline">admin@coreframecloud.com</Link> from the address on your account, with the subject &ldquo;Delete my data&rdquo;.</li>
+              <li>Email <Link href="mailto:support@coreframecloud.com?subject=Delete%20my%20data" className="text-blue hover:underline">support@coreframecloud.com</Link> from the address on your account, with the subject &ldquo;Delete my data&rdquo;.</li>
               <li>Or message us on WhatsApp at <Link href="https://wa.me/916366889488" target="_blank" rel="noreferrer" className="text-blue hover:underline">+91 63668 89488</Link> from your verified number.</li>
             </ul>
             <p>We confirm the request within two business days.</p>

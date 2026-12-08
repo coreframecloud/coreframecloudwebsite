@@ -70,7 +70,7 @@ export default function PressView({ currency }: { currency: Currency }) {
                 ))}
               </ul>
               <div className="mt-8 flex flex-wrap gap-3">
-                <a href={`mailto:${COMPANY.email}?subject=Press%20enquiry`} className="cf-btn-primary" data-cf-cta="press_contact_hero">
+                <a href={`mailto:${COMPANY.salesEmail}?subject=Press%20enquiry`} className="cf-btn-primary" data-cf-cta="press_contact_hero">
                   Contact our founder
                 </a>
                 <a href="#facts" className="cf-btn-secondary">Company facts</a>

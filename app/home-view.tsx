@@ -24,7 +24,7 @@ export const homeMetadata: Metadata = {
   description:
     "Ready-to-work cloud virtual workstations: Windows, an RTX GPU and your design software preinstalled, billed per minute. Tier III data centre, data in India.",
   alternates: { canonical: "/" },
-  other: { "contact:email": "admin@coreframecloud.com" },
+  other: { "contact:email": "support@coreframecloud.com" },
 };
 
 /**

@@ -70,8 +70,8 @@ export function GpuLadder({
     return (
       <p className="text-sm leading-6 text-ink-2">
         Live GPU prices are briefly unavailable. Email{" "}
-        <a href="mailto:admin@coreframecloud.com" className="text-blue underline underline-offset-4">
-          admin@coreframecloud.com
+        <a href="mailto:sales@coreframecloud.com" className="text-blue underline underline-offset-4">
+          sales@coreframecloud.com
         </a>{" "}
         and we will send the current rate card.
       </p>

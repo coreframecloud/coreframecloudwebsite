@@ -151,8 +151,8 @@ function FilesCard({ wallet }: { wallet: WalletData | null }) {
   // no ring, no quota and no "where to save" pointers - one line only.
   if (wallet.storage_starts_on_topup) {
     return (
-      <section id="where-work-is-saved" className="cf-glass scroll-mt-24 p-5 sm:p-6" aria-labelledby="files-heading" data-cf-section="files">
-        <h2 id="files-heading" className="font-heading text-[22px] leading-7 font-medium text-ink">Your files</h2>
+      <section id="where-work-is-saved" className="cf-glass scroll-mt-24 p-4 sm:p-5" aria-labelledby="files-heading" data-cf-section="files">
+        <h2 id="files-heading" className="font-heading text-[20px] leading-7 font-medium text-ink">Your files</h2>
         <p className="mt-3 text-[14px] leading-6 text-ink" data-cf-storage="starts-on-topup">
           {wallet.storage_paid_cap_gb || 50} GB of storage starts with your first top-up.
         </p>
@@ -161,18 +161,18 @@ function FilesCard({ wallet }: { wallet: WalletData | null }) {
   }
 
   return (
-    <section id="where-work-is-saved" className="cf-glass scroll-mt-24 p-5 sm:p-6" aria-labelledby="files-heading" data-cf-section="files">
+    <section id="where-work-is-saved" className="cf-glass scroll-mt-24 p-4 sm:p-5" aria-labelledby="files-heading" data-cf-section="files">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 id="files-heading" className="font-heading text-[22px] leading-7 font-medium text-ink">Your files</h2>
+        <h2 id="files-heading" className="font-heading text-[20px] leading-7 font-medium text-ink">Your files</h2>
         <span className="text-[13px] text-ink-3">
           <span className="font-mono font-semibold text-ink">N:</span> Coreframe Datalake
         </span>
       </div>
 
       {/* Ring instead of a bar (owner, 1 Dec 2026: easier to read at a glance). */}
-      <div className="mt-4 flex items-center gap-5">
+      <div className="mt-3 flex items-center gap-4">
         {quotaGb ? (
-          <svg viewBox="0 0 64 64" className="h-24 w-24 flex-none -rotate-90" role="img" aria-label={`${Math.round(frac * 100)}% of ${quotaGb} GB used`}>
+          <svg viewBox="0 0 64 64" className="h-20 w-20 flex-none -rotate-90" role="img" aria-label={`${Math.round(frac * 100)}% of ${quotaGb} GB used`}>
             <circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" strokeWidth="8" className="text-ink/10" />
             <circle
               cx="32"
@@ -241,20 +241,20 @@ function FilesCard({ wallet }: { wallet: WalletData | null }) {
         </div>
       )}
 
-      {/* Where to save, as three short pointers. */}
-      <ul className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-3">
+      {/* Where to save, as three short pointers (one line each, 8 Dec 2026). */}
+      <ul className="mt-3 space-y-1.5">
         {[
           { k: "Kept", c: "text-[#1f6f66]", t: <>Everything under <span className="font-mono text-ink">N:\</span>, every session.</> },
           { k: "Erased", c: "text-destructive", t: <>Desktop, Downloads and <span className="font-mono text-ink">C:\</span>, unless you have My disk.</> },
           { k: "Tip", c: "text-blue", t: <>Keep the whole project folder on N:, textures included.</> },
         ].map((x) => (
-          <li key={x.k} className="cf-glass-inset px-4 py-3">
-            <p className={`text-[12px] font-semibold tracking-[0.08em] uppercase ${x.c}`}>{x.k}</p>
-            <p className="mt-1 text-[13.5px] leading-5 text-ink-2">{x.t}</p>
+          <li key={x.k} className="flex gap-2 text-[13.5px] leading-5 text-ink-2">
+            <span className={`w-14 flex-none text-[12px] leading-5 font-semibold tracking-[0.08em] uppercase ${x.c}`}>{x.k}</span>
+            <span className="min-w-0">{x.t}</span>
           </li>
         ))}
       </ul>
-      <a href="/how-to-use#saving-your-work" className="mt-3 inline-flex min-h-11 items-center text-[14px] font-medium text-blue underline-offset-4 hover:underline">
+      <a href="/how-to-use#saving-your-work" className="mt-1 inline-flex min-h-11 items-center text-[14px] font-medium text-blue underline-offset-4 hover:underline">
         Saving your work: the guide
       </a>
     </section>
@@ -759,9 +759,6 @@ export default function MyActivityPage() {
       ? wallet.second_topup_offer
       : null;
   const tiers = retail && !wallet?.intro_offer_available && !unpaidRetail ? wallet?.bulk_topup_tiers ?? [] : [];
-  // The session / month tiles fill the shorter column: under the wallet when it
-  // has no bonus ladder (new or team-less short wallet), else under Connect.
-  const tilesLeft = retail && tiers.length === 0;
   const lastTopup =
     payments
       .filter((p) => String(p.status).toLowerCase() === "paid" || p.paid_at)
@@ -771,28 +768,28 @@ export default function MyActivityPage() {
   return (
     <main className="relative min-h-screen text-ink">
       <div className="cf-aurora" />
-      <div className="mx-auto max-w-5xl space-y-5 px-4 py-10 sm:space-y-6 sm:px-6 sm:py-14">
+      <div className="mx-auto max-w-[1240px] space-y-4 px-4 pt-5 pb-8 sm:px-6 sm:pt-6 sm:pb-10">
 
         {/* Header */}
-        <header className="min-w-0">
-          <p className="text-[13px] font-semibold tracking-[0.1em] text-ink-2 uppercase">My activity</p>
-          <h1 className="mt-1 font-heading text-[clamp(28px,3.6vw,40px)] leading-[1.15] font-medium tracking-[-0.015em] break-words text-ink">
+        <header className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">
+          <h1 className="font-heading text-[clamp(24px,2.6vw,30px)] leading-[1.15] font-medium tracking-[-0.015em] break-words text-ink">
             {user?.full_name ? `Hi, ${user.full_name.split(" ")[0]}.` : "Your account."}
           </h1>
+          <p className="text-[13px] font-semibold tracking-[0.1em] text-ink-3 uppercase">My activity</p>
         </header>
 
-        {/* 1. First screen (owner, 1 Dec 2026: no empty boxes). Left: the wallet
-            and what to do with it; right: Launch in Connect with the connection
-            check folded in. The session / month tiles go under whichever column
-            is shorter, and the last block of each column grows so both end
-            together. */}
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-6">
-          <div className="flex min-w-0 flex-col gap-5 lg:gap-6">
-          <section id="add-funds" className={`cf-glass scroll-mt-24 flex flex-col p-5 sm:p-6 ${tilesLeft || !retail ? "" : "flex-1"}`} aria-labelledby="wallet-heading" data-cf-section="wallet">
+        {/* 1. First screen (owner, 1 Dec 2026: no empty boxes; 8 Dec 2026: simple
+            tiles, less white space, buying in the first screen). Three tiles in
+            a row: the wallet, Launch in Connect with the connection check folded
+            in, and the session / month glance. The passes and the pack follow
+            straight after, before My disk and everything else. */}
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,0.72fr)]">
+          <div className="flex min-w-0 flex-col gap-4">
+          <section id="add-funds" className={`cf-glass scroll-mt-24 flex flex-col p-4 sm:p-5 ${retail ? "flex-1" : ""}`} aria-labelledby="wallet-heading" data-cf-section="wallet">
             <h2 id="wallet-heading" className="text-[13px] font-semibold tracking-[0.08em] text-ink-2 uppercase">
               {orgAdmin ? "Organisation wallet" : retail ? "Wallet" : "Team wallet"}
             </h2>
-            <p className="mt-2 font-display text-[clamp(36px,4.4vw,46px)] leading-none font-bold tracking-[-0.01em] tabular-nums text-ink">
+            <p className="mt-1.5 font-display text-[clamp(32px,3.2vw,40px)] leading-none font-bold tracking-[-0.01em] tabular-nums text-ink">
               {balanceText}
             </p>
             <ul className="mt-3 space-y-1 text-[13.5px] leading-5 tabular-nums text-ink-2">
@@ -844,7 +841,7 @@ export default function MyActivityPage() {
               </p>
             ) : null}
 
-            <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+            <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
               {retail ? (
                 <>
                   <button type="button" onClick={() => openTopUp(null, unpaidRetail ? "first_topup" : "add_funds")} className="cf-btn-primary w-full sm:w-auto" data-cf-cta="my_activity_add_funds">
@@ -867,40 +864,32 @@ export default function MyActivityPage() {
             </div>
 
             {tiers.length > 0 ? (
-              <div className="mt-auto pt-5">
-              <div className="border-t border-rule pt-4">
-                <p className="mb-3 text-[14px] font-semibold text-ink">Top up more, get more</p>
-                <BonusLadder tiers={tiers} currency={cur} onPick={(v) => openTopUp(v, "add_funds")} />
-                <p className="mt-2 text-[12.5px] leading-5 text-ink-3">
-                  Extra credit for GPU time{second ? `; the larger of this and your ${second.percent}% applies` : ""}.
-                </p>
-              </div>
+              <div className="mt-auto pt-4">
+                <p className="mb-1.5 text-[13.5px] font-semibold text-ink">Top up more, get more GPU credit</p>
+                <BonusLadder tiers={tiers} currency={cur} onPick={(v) => openTopUp(v, "add_funds")} compact />
+                {second ? (
+                  <p className="mt-1.5 text-[12.5px] leading-5 text-ink-3">The larger of this and your {second.percent}% applies.</p>
+                ) : null}
               </div>
             ) : null}
             {retail ? (
-              <p className={`${tiers.length > 0 ? "mt-3" : "mt-auto pt-4"} text-[12.5px] leading-5 text-ink-3`}>
+              <p className={`${tiers.length > 0 ? "mt-1.5" : "mt-auto pt-4"} text-[12.5px] leading-5 text-ink-3`}>
                 {cur === "USD" ? "Card, in US dollars · no GST · invoice with every top-up" : "Card, UPI or netbanking · GST invoice with every top-up"}
               </p>
             ) : null}
           </section>
           {/* A team member: who pays sits right under the wallet it explains. */}
           {retail ? null : <div className="flex flex-1 flex-col [&>*]:flex-1">{teamCard}</div>}
-          {tilesLeft ? (
-          <div className={`grid grid-cols-2 gap-3 sm:gap-5 lg:gap-6 [&>*]:h-full flex-1`}>
-            <NowTile sessions={glance} currency={cur} />
-            <MonthTile sessions={glance} currency={cur} />
-          </div>
-          ) : null}
           </div>
 
-          <div className="flex min-w-0 flex-col gap-5 lg:gap-6">
-          <section className={`cf-glass flex flex-col p-5 sm:p-6 ${tilesLeft ? "flex-1" : ""}`} aria-labelledby="launch-heading" data-cf-section="launch">
-            <h2 id="launch-heading" className="font-heading text-[22px] leading-7 font-medium text-ink">Launch in Connect</h2>
-            <p className="mt-2 text-[14.5px] leading-6 text-ink-2">
-              Your workstation opens in the Coreframe Connect app. Install it once, sign in, launch.
+          <section className="cf-glass flex min-w-0 flex-col p-4 sm:p-5" aria-labelledby="launch-heading" data-cf-section="launch">
+            <h2 id="launch-heading" className="font-heading text-[20px] leading-7 font-medium text-ink">Launch in Connect</h2>
+            <p className="mt-1 text-[14px] leading-6 text-ink-2">
+              Install the Coreframe Connect app once, sign in, launch.{" "}
+              <a href="/how-to-use" className="font-medium whitespace-nowrap text-blue underline-offset-4 hover:underline">How it works</a>
             </p>
-            <TutorialThumb className="mt-4" />
-            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <TutorialThumb className="mt-3" />
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
               <Link href="/download" className="cf-btn-dl w-full gap-2 px-6 sm:w-auto" data-cf-cta="my_activity_download">
                 <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true">
                   <path d="M10 2a1 1 0 0 1 1 1v8.586l2.293-2.293a1 1 0 1 1 1.414 1.414l-4 4a1 1 0 0 1-1.414 0l-4-4a1 1 0 1 1 1.414-1.414L9 11.586V3a1 1 0 0 1 1-1Z" />
@@ -908,19 +897,65 @@ export default function MyActivityPage() {
                 </svg>
                 Download Coreframe Connect
               </Link>
-              <a href="/how-to-use" className="inline-flex min-h-11 items-center text-sm font-medium text-blue underline-offset-4 hover:underline">How it works</a>
             </div>
             {/* The connection check, folded in (owner, 1 Dec 2026: no tall second card). */}
-            <div className="min-h-5 flex-1" aria-hidden="true" />
+            <div className="min-h-3 flex-1" aria-hidden="true" />
             <ConnectionCheck inIndia={(wallet?.country_code ?? "IN").toUpperCase() === "IN"} embedded />
           </section>
-          {tilesLeft ? null : (
-          <div className={`grid grid-cols-2 gap-3 sm:gap-5 lg:gap-6 [&>*]:h-full flex-1`}>
+
+          <div className="grid min-w-0 grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-1 [&>*]:h-full">
             <NowTile sessions={glance} currency={cur} />
             <MonthTile sessions={glance} currency={cur} />
           </div>
-          )}
-          </div>
+        </div>
+
+        {/* 2. Buy (owner, 8 Dec 2026: "the packs are shoved down, who will
+            scroll down and buy?"): the Small project pack and the passes as
+            one row of tiles, straight under the wallet. An only child (no
+            pack for this account) spans the row. */}
+        <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,2.75fr)] [&>*:only-child]:col-span-full">
+        {/* Small project pack (5 Dec 2026): only for an account that may buy it, or has one. */}
+        <ProjectPackCard
+          pack={gpuExtras?.project_pack}
+          onBuy={openPackCheckout}
+          onChanged={() => {
+            void reloadGpuExtras();
+            void refresh();
+          }}
+          onTopUp={(amount, resume) =>
+            openTopUp(amount, "add_funds", "fixed", {
+              label: "Keep your project",
+              text: "Your wallet is topped up. Next, keep your project.",
+              onClick: () => {
+                closeTopUp();
+                resume();
+              },
+            })
+          }
+        />
+
+        {/* Passes (offer ladder): one GPU picker, three packs. Paid from the
+            wallet, so buying one re-reads the balance too. */}
+        <PassesCard
+          hasDisk={hasDisk}
+          bookings={gpuExtras?.block_bookings}
+          currency={gpuExtras?.currency}
+          onBought={() => {
+            void reloadGpuExtras();
+            void refresh();
+          }}
+          onTopUp={(amount, resume) =>
+            openTopUp(amount, "add_funds", "fixed", {
+              label: "Buy the pass",
+              text: "Your wallet is topped up. Next, buy the pass.",
+              onClick: () => {
+                closeTopUp();
+                resume();
+              },
+            })
+          }
+        />
+
         </div>
 
         {builderOpen && retail ? (
@@ -969,7 +1004,7 @@ export default function MyActivityPage() {
           </div>
         ) : null}
 
-        {/* 2. My disk: the customer's own Windows. Paid from the wallet, so a
+        {/* 3. My disk: the customer's own Windows. Paid from the wallet, so a
             change here re-reads the balance and the ledger. Renders nothing
             while the API has the feature switched off. */}
         <PersistentWorkstationCard
@@ -980,55 +1015,12 @@ export default function MyActivityPage() {
           onHasDisk={setHasDisk}
         />
 
-        {/* Small project pack (5 Dec 2026): only for an account that may buy it, or has one. */}
-        <ProjectPackCard
-          pack={gpuExtras?.project_pack}
-          onBuy={openPackCheckout}
-          onChanged={() => {
-            void reloadGpuExtras();
-            void refresh();
-          }}
-          onTopUp={(amount, resume) =>
-            openTopUp(amount, "add_funds", "fixed", {
-              label: "Keep your project",
-              text: "Your wallet is topped up. Next, keep your project.",
-              onClick: () => {
-                closeTopUp();
-                resume();
-              },
-            })
-          }
-        />
 
-        {/* 3. Passes (RTX 5080, offer ladder): one GPU picker, three packs.
-            Paid from the wallet, so buying one re-reads the balance too. */}
-        <PassesCard
-          hasDisk={hasDisk}
-          bookings={gpuExtras?.block_bookings}
-          currency={gpuExtras?.currency}
-          onBought={() => {
-            void reloadGpuExtras();
-            void refresh();
-          }}
-          onTopUp={(amount, resume) =>
-            openTopUp(amount, "add_funds", "fixed", {
-              label: "Buy the pass",
-              text: "Your wallet is topped up. Next, buy the pass.",
-              onClick: () => {
-                closeTopUp();
-                resume();
-              },
-            })
-          }
-        />
-
-        {/* 4. Usage: the files on N:, the working disk allowance. */}
-        <FilesCard wallet={wallet} />
-        <StorageAllowanceCard allowance={gpuExtras?.storage_allowance} />
-
-        {/* 5. Activity and invoices: ONE list (owner, 16 Oct 2026); see
-            activity-list.tsx. */}
-        <div id="activity" className="scroll-mt-24">
+        {/* 4. Activity and invoices: ONE list (owner, 16 Oct 2026; see
+            activity-list.tsx), with the files on N:, the working disk allowance
+            and the licence note beside it. */}
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+        <div id="activity" className="min-w-0 scroll-mt-24">
           <ActivityList
             ledger={ledger}
             sessions={sessions}
@@ -1042,16 +1034,22 @@ export default function MyActivityPage() {
           />
         </div>
 
-        {/* 6. Account: team (here for a retail account; a team member sees it
-            under the wallet, since it says who pays), mobile, sign-in security. */}
-        {retail ? teamCard : null}
-        <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-2 lg:gap-6">
+        <div className="flex min-w-0 flex-col gap-4">
+          <FilesCard wallet={wallet} />
+          <StorageAllowanceCard allowance={gpuExtras?.storage_allowance} />
+          {/* Software and licences: reference text, small (owner, 1 Dec 2026). */}
+          <LicenceCard licence={gpuExtras?.licence} />
+        </div>
+        </div>
+
+        {/* 5. Account, last: team (here for a retail account; a team member
+            sees it under the wallet, since it says who pays), mobile, sign-in
+            security, side by side. */}
+        <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
+          {retail ? teamCard : null}
           <MobileNumberCard />
           <SignInSecurity />
         </div>
-
-        {/* Software and licences: reference text, last and small (owner, 1 Dec 2026). */}
-        <LicenceCard licence={gpuExtras?.licence} />
       </div>
 
       <TopUpDialog
