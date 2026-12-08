@@ -75,13 +75,13 @@ const parts: Part[] = [
     title: "4. Wallet, prices and payment",
     blocks: [
       "Our Services are prepaid. You add money to your Coreframe wallet and the Services draw from it. Nothing is charged to your card automatically, and there is no subscription running in the background (apart from a monthly plan your organisation has signed up to).",
-      "Current prices, minimum and maximum top-ups, bonus credit on larger top-ups and any new-customer offer are shown on our [pricing page](/pricing) and in the app at the time you pay. We may change prices for the future; a change never affects money already in your wallet, a CFD quote already accepted or a session already running.",
+      "Current prices, minimum and maximum top-ups, bonus credit on larger top-ups and any new-customer offer are shown on our [pricing page](/pricing) and in the app at the time you pay. We may change prices for the future; a change never affects money already in your wallet or a session already running.",
       {
         list: [
           "Rupee prices include 18% GST unless they are marked \"+ GST\". US dollar prices carry no GST, because services billed outside India are an export of services.",
           "We issue a tax invoice for every top-up at the moment you pay (an invoice in US dollars for USD accounts). The top-up itself is the supply, which is why wallet money is not refundable on request. See the [Refund Policy](/refund-policy).",
           "Wallet credit is valid for one year from purchase. Your oldest credit is spent first.",
-          "Promotional credit (bonus credit and any new-customer offer) is not cash, has no cash value, cannot be refunded or transferred, and may have a shorter validity and limits on what it can be spent on. These are stated with the offer. For example, the new-customer offer is for GPU workstation time only and is one per customer, and promotional credit cannot pay for CFD.",
+          "Promotional credit (bonus credit and any new-customer offer) is not cash, has no cash value, cannot be refunded or transferred, and may have a shorter validity and limits on what it can be spent on. These are stated with the offer. For example, the new-customer offer is for GPU workstation time only and is one per customer.",
           "Payments are processed by our payment partner. We do not store your full card number.",
           "Your wallet never goes below zero. If your balance cannot cover a charge, the Service that needs it will not start, or will stop.",
         ],
@@ -215,7 +215,7 @@ const parts: Part[] = [
         list: [
           "we are not liable for any indirect, incidental, special or consequential loss, or for loss of profit, revenue, business, contracts, goodwill or data, or for the cost of replacement services;",
           "we are not liable for loss caused by engineering, design, construction or business decisions made using our results, reports or images;",
-          "our total liability to you for all claims arising from the Services is limited to the amount you paid us for the Services in the three months before the event giving rise to the claim; and for a claim about a particular CFD job or Studio order, to the fees you paid for that job or order (for a CFD job, including its pre-processing fee).",
+          "our total liability to you for all claims arising from the Services is limited to the amount you paid us for the Services in the three months before the event giving rise to the claim.",
         ],
       },
       "These limits do not apply to liability that cannot be limited by law, such as liability for fraud or for death or personal injury caused by negligence.",
