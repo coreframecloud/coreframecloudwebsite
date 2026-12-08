@@ -21,7 +21,7 @@ import Link from "next/link";
 import { LICENCE_END_REMINDER, LICENCE_HELP_LINK_TEXT, LICENCE_HELP_PATH } from "@/lib/licence-notice";
 import { PassesPicker } from "@/components/pricing/passes-picker";
 import { confettiBurst } from "@/lib/confetti";
-import { keepLine, packSummary, type ProjectPackOffer } from "@/lib/project-pack";
+import { keepLine, packCards, packOnCard, packSummary, type ProjectPackOffer } from "@/lib/project-pack";
 import { chipClass } from "@/lib/ui-states";
 import { diskSizeNote } from "@/lib/disk-adobe";
 
@@ -534,20 +534,27 @@ export function ProjectPackCard({
   const [error, setError] = useState<string | null>(null);
   const [short, setShort] = useState(false);
   const [done, setDone] = useState<string | null>(null);
+  // The card for the pack's hours (owner, 8 Dec 2026): the cheapest first (the API's order).
+  const [cardSlug, setCardSlug] = useState<string | null>(null);
   const askedRef = useRef(false);
 
-  // /pricing links here with ?pack=1: open the checkout once the offer loads.
+  // /pricing links here with ?pack=1 (and &card=<slug>): open the checkout once the offer loads.
   useEffect(() => {
     if (askedRef.current || !pack?.eligible || pack.mine) return;
-    if (new URLSearchParams(window.location.search).get("pack") !== "1") return;
+    const q = new URLSearchParams(window.location.search);
+    if (q.get("pack") !== "1") return;
     askedRef.current = true;
+    const want = q.get("card");
+    if (want) setCardSlug(want);
     document.getElementById("project-pack")?.scrollIntoView({ block: "start" });
-    onBuy(pack);
+    onBuy(packOnCard(pack, want));
   }, [pack, onBuy]);
 
   if (!pack || typeof pack.price !== "number") return null;
   const cur: Currency = parseCurrency(pack.currency) ?? "INR";
   const mine = pack.mine ?? null;
+  const cards = packCards(pack);
+  const onCard = packOnCard(pack, cardSlug);
 
   const keep = async () => {
     setBusy(true);
@@ -616,7 +623,7 @@ export function ProjectPackCard({
           ) : mine.status === "active" ? (
             <div className="cf-glass-inset px-4 py-3">
               <p className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[15px] text-ink">
-                <b className="font-semibold">{passHours(mine.hours_left)} left on the RTX 5080</b>
+                <b className="font-semibold">{passHours(mine.hours_left)} left on the {mine.gpu_name || "RTX 5080"}</b>
                 {mine.expires_at ? <span className="text-[14px] tabular-nums text-ink-2">until {localDateTime(mine.expires_at)}</span> : null}
               </p>
               <p className="mt-1 text-[14px] leading-5 text-ink-2">
@@ -644,9 +651,28 @@ export function ProjectPackCard({
       ) : (
         <div className="mt-4 grid gap-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
           <div className="min-w-0">
-            <p className="text-[15px] leading-6 text-ink">{packSummary(pack)}</p>
+            {cards.length > 1 ? (
+              <div role="radiogroup" aria-label="GPU for the pack hours" className="mb-3 flex flex-wrap gap-2">
+                {cards.map((c) => {
+                  const on = c.profile_slug === onCard.profile_slug;
+                  return (
+                    <button
+                      key={c.profile_slug}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      onClick={() => setCardSlug(c.profile_slug)}
+                      className={`${chipClass(on)} min-h-10 rounded-full px-4 text-[14px] font-semibold tabular-nums`}
+                    >
+                      {c.gpu_name} · {c.hours} h
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null}
+            <p className="text-[15px] leading-6 text-ink">{packSummary(onCard)}</p>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] leading-5 text-ink-2">
-              {pack.terms.map((t) => (
+              {onCard.terms.map((t) => (
                 <li key={t}>{t}</li>
               ))}
             </ul>
@@ -654,14 +680,14 @@ export function ProjectPackCard({
           <div className="flex flex-col items-start gap-2 md:items-end">
             <p className="flex flex-wrap items-baseline gap-x-2">
               <span className="font-display text-3xl font-bold tabular-nums text-ink">{formatMoney(pack.price, cur)}</span>
-              {pack.list_value && pack.list_value > pack.price ? (
-                <s className="text-[15px] tabular-nums text-ink-3">{formatMoney(pack.list_value, cur)}</s>
+              {onCard.list_value && onCard.list_value > pack.price ? (
+                <s className="text-[15px] tabular-nums text-ink-3">{formatMoney(onCard.list_value, cur)}</s>
               ) : null}
             </p>
             <button
               type="button"
               className="cf-btn-primary min-h-[44px] w-full md:w-auto"
-              onClick={() => onBuy(pack)}
+              onClick={() => onBuy(onCard)}
               data-cf-cta="my_activity_pack_buy"
             >
               Buy the pack · {formatMoney(pack.price, cur)}

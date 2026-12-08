@@ -403,7 +403,7 @@ export default function MyActivityPage() {
   const [topUpNext, setTopUpNext] = useState<TopUpNext | null>(null);
   // Small project pack checkout (5 Dec 2026): the dialog in pack mode. One
   // object per opening, so the dialog's config load does not repeat.
-  const [topUpPack, setTopUpPack] = useState<{ price: number; label: string; summary: string } | null>(null);
+  const [topUpPack, setTopUpPack] = useState<{ price: number; label: string; summary: string; profile_slug?: string | null } | null>(null);
   // Build your workstation (offer ladder, 1 Dec 2026): the panel is open, and
   // the disk size chosen in it for the payment now in the dialog; once that
   // payment is credited, `diskNext` points the customer to the My disk card.
@@ -529,7 +529,7 @@ export default function MyActivityPage() {
   }
 
   const openPackCheckout = useCallback((o: ProjectPackOffer) => {
-    setTopUpPack({ price: o.price, label: o.label, summary: packSummary(o) });
+    setTopUpPack({ price: o.price, label: o.label, summary: packSummary(o), profile_slug: o.profile_slug });
     setTopUpNext({
       label: "Download Connect",
       text: "Your Small project pack is being set up. It is ready in a minute or two.",

@@ -2,7 +2,7 @@
  * Curated plans, surfaced where people decide (owner, 5 Dec 2026: "we never
  * mention our plans on the home page or the builder; they are hidden on the
  * pricing page"). The plans are the ones the rate card already publishes:
- * the Small project pack (new accounts) and the RTX 5080 passes. Nothing here
+ * the Small project pack (new accounts) and the passes on the cheapest card. Nothing here
  * is a typed price; a missing block removes its card.
  *
  *   CuratedPlansStrip  the home page section under the builder, linking to
@@ -19,7 +19,7 @@ import Link from "next/link";
 import { formatMoney, type Currency } from "@/lib/money";
 import { rateCardOffers, windowLabel } from "@/lib/block-bookings";
 import { diskHasAdobe } from "@/lib/disk-adobe";
-import { packAdobe, packOfferFor } from "@/lib/project-pack";
+import { packAdobe, packHoursLine, packOfferFor } from "@/lib/project-pack";
 import type { RateCard } from "@/lib/rate-card";
 
 export type CuratedPlan = {
@@ -45,7 +45,7 @@ export function curatedPlans(card: RateCard | null, currency: Currency): Curated
     out.push({
       key: "project_pack",
       name: pack.label,
-      what: `${pack.hours} h on the ${pack.gpu_name} + My disk ${pack.disk_gb} GB${packAdobe(pack) ? " with Adobe" : ""}, within ${pack.days} days`,
+      what: `${packHoursLine(pack, true)} + My disk ${pack.disk_gb} GB${packAdobe(pack) ? " with Adobe" : ""}, within ${pack.days} days`,
       price: formatMoney(pack.price, currency),
       tag: "New accounts",
       extra: "For one short project",
@@ -53,7 +53,8 @@ export function curatedPlans(card: RateCard | null, currency: Currency): Curated
     });
   }
   const offers = rateCardOffers(card?.block_bookings, currency);
-  const offer = offers.find((o) => o.profile_slug === "rtx-5080") ?? offers[0];
+  // The cheapest card first (owner, 8 Dec 2026: the RTX 5070, same prices, more hours).
+  const offer = offers[0];
   if (offer) {
     const gpu = offer.profile_name.replace(/^NVIDIA\s+/, "").replace(/\s+\d+\s*GB$/, "");
     const packs = [...offer.packs].sort((a, b) => PASS_ORDER.indexOf(a.key) - PASS_ORDER.indexOf(b.key));

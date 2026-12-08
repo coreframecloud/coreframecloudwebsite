@@ -7,13 +7,15 @@
 
 import Link from "next/link";
 import { formatMoney, type Currency } from "@/lib/money";
-import { keepLine, packOfferFor, packSummary } from "@/lib/project-pack";
+import { keepLine, packOfferFor, packOnCard, packSummary } from "@/lib/project-pack";
 import { publicGpus, taxWords, type RateCard } from "@/lib/rate-card";
 import { PackIncluded } from "@/components/pricing/pack-included";
 
 export function ProjectPackOffer({ card, currency }: { card: RateCard | null; currency: Currency }) {
   const o = packOfferFor(card?.project_pack, currency);
   if (!o) return null;
+  // Cheapest card first (owner, 8 Dec 2026): its hours set the "worth" shown next to the price.
+  const first = packOnCard(o);
   return (
     <section className="cf-band px-5" data-cf-section="project-pack" aria-labelledby="project-pack-title">
       <div className="cf-page">
@@ -34,15 +36,15 @@ export function ProjectPackOffer({ card, currency }: { card: RateCard | null; cu
             <PackIncluded
               offer={o}
               currency={currency}
-              gpu={publicGpus(card).find((g) => g.slug === o.profile_slug) ?? null}
+              gpu={publicGpus(card).find((g) => g.slug === first.profile_slug) ?? publicGpus(card).find((g) => g.slug === o.profile_slug) ?? null}
               className="mt-2"
             />
           </div>
           <div className="flex flex-col items-start gap-3 md:items-end">
             <p className="flex flex-wrap items-baseline gap-x-2">
               <span className="font-display text-4xl font-bold tabular-nums text-ink">{formatMoney(o.price, currency)}</span>
-              {o.list_value && o.list_value > o.price ? (
-                <s className="text-[15px] tabular-nums text-ink-3">{formatMoney(o.list_value, currency)}</s>
+              {first.list_value && first.list_value > o.price ? (
+                <s className="text-[15px] tabular-nums text-ink-3">{formatMoney(first.list_value, currency)}</s>
               ) : null}
             </p>
             <p className="text-[13px] leading-5 text-ink-2">One payment, {taxWords(currency)}.</p>

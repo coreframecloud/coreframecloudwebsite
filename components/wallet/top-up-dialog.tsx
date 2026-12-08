@@ -81,7 +81,7 @@ import { GstInvoiceFields } from "@/components/wallet/gst-invoice-fields";
 import { SignupSteps } from "@/components/ui/signup-steps";
 import { confettiBurst } from "@/lib/confetti";
 import { chipClass, optionCardClass } from "@/lib/ui-states";
-import { packAdobe, packSummary, type ProjectPackOffer } from "@/lib/project-pack";
+import { packAdobe, packCards, packHoursLine, packOnCard, packSummary, type ProjectPackOffer } from "@/lib/project-pack";
 import { PackIncluded } from "@/components/pricing/pack-included";
 import { StepTick } from "@/components/ui/step-tick";
 
@@ -181,7 +181,7 @@ export default function TopUpDialog({
    * price (purpose "project_pack"), not a free amount. No bonus, no code, no
    * minimum: the API checks the price and that the account may buy it.
    */
-  pack?: { price: number; label: string; summary: string } | null;
+  pack?: { price: number; label: string; summary: string; profile_slug?: string | null } | null;
   /**
    * After a successful payment (owner, 1 Dec 2026): a short confetti burst,
    * "Payment received", then the download page after ~2 s (the button works
@@ -349,10 +349,14 @@ export default function TopUpDialog({
       ? packOffer
       : null;
   const choosingPack = choice === "pack" && offer != null;
-  const pack = useMemo(
-    () => packProp ?? (choosingPack && offer ? { price: offer.price, label: offer.label, summary: packSummary(offer) } : null),
-    [packProp, choosingPack, offer],
-  );
+  // The card for the pack's hours (owner, 8 Dec 2026): the cheapest first, as the API lists them.
+  const [packSlug, setPackSlug] = useState<string | null>(null);
+  const pack = useMemo(() => {
+    if (packProp) return packProp;
+    if (!choosingPack || !offer) return null;
+    const o = packOnCard(offer, packSlug);
+    return { price: o.price, label: o.label, summary: packSummary(o), profile_slug: o.profile_slug };
+  }, [packProp, choosingPack, offer, packSlug]);
   // After paying for the pack chosen here: the same next step My Activity gives.
   const nextStep = next ?? (pack && !packProp ? { label: "Download Connect", text: `Your ${pack.label} is being set up. It is ready in a minute or two.`, href: "/download" } : null);
 
@@ -572,7 +576,7 @@ export default function TopUpDialog({
           amount: rupees,
           currency,
           amount_rupees: rupees,
-          ...(pack ? { purpose: "project_pack" } : {}),
+          ...(pack ? { purpose: "project_pack", ...(pack.profile_slug ? { profile_slug: pack.profile_slug } : {}) } : {}),
           ...(gst.wanted && gst.ready && isIndia && !isUsd ? { gst_invoice: true } : {}),
           billing_address: {
             name: name.trim() || undefined,
@@ -1197,7 +1201,7 @@ export default function TopUpDialog({
                           <span className="font-heading text-[20px] leading-6 font-semibold tabular-nums text-ink">{money(offer.price)}</span>
                         </span>
                         <span className="text-[13px] leading-[18px] text-ink-2">
-                          <span className="block">{offer.hours} hours on the {offer.gpu_name} within {offer.days} days</span>
+                          <span className="block">{packHoursLine(offer)} within {offer.days} days</span>
                           <span className="block">
                             My disk {offer.disk_gb} GB{packAdobe(offer) ? " with Adobe Premiere Pro and After Effects installed" : ""}
                           </span>
@@ -1228,6 +1232,25 @@ export default function TopUpDialog({
                         </span>
                       </button>
                     </div>
+                    {choosingPack && packCards(offer).length > 1 ? (
+                      <div role="radiogroup" aria-label="GPU for the pack hours" className="mt-3 flex flex-wrap gap-2">
+                        {packCards(offer).map((c) => {
+                          const on = c.profile_slug === packOnCard(offer, packSlug).profile_slug;
+                          return (
+                            <button
+                              key={c.profile_slug}
+                              type="button"
+                              role="radio"
+                              aria-checked={on}
+                              onClick={() => setPackSlug(c.profile_slug)}
+                              className={`${chipClass(on)} min-h-10 rounded-full px-4 text-[14px] font-semibold tabular-nums`}
+                            >
+                              {c.gpu_name} · {c.hours} h
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : null}
                   </section>
                 ) : null}
 
