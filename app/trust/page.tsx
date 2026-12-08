@@ -136,7 +136,7 @@ export default function TrustPage() {
                 ["Registered office", COMPANY_ADDRESS_FULL],
                 ["Hosting", NODE.locationShort],
                 ["Customers", "Worldwide"],
-                ["Contact", `${COMPANY.email} · ${COMPANY.phone}`],
+                ["Contact", `${COMPANY.email} · WhatsApp ${COMPANY.phone}`],
               ].map(([k, v]) => (
                 <div key={k} className="flex flex-col gap-1 px-5 py-4 sm:flex-row sm:gap-6">
                   <dt className="shrink-0 text-sm text-ink-2 sm:w-44">{k}</dt>

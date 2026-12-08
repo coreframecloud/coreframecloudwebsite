@@ -86,7 +86,7 @@ const COMPANY = [
   ["Office", COMPANY_VISITING_ADDRESS_LINE],
   ["Data centre", "Tier III data centre, India"],
   ["Customer data", "All infrastructure and customer data stay in India"],
-  ["Contact", "support@coreframecloud.com · +91 63668 89488"],
+  ["Contact", "support@coreframecloud.com · WhatsApp +91 86603 29019"],
 ];
 
 /**

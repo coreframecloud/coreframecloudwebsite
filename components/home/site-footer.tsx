@@ -7,8 +7,7 @@ import {
   InstagramIcon,
   LinkedInIcon,
   MapPinIcon,
-  PhoneIcon,
-} from "@/components/brand/contact-icons";
+  } from "@/components/brand/contact-icons";
 import {
   COMPANY,
   COMPANY_ADDRESS_LINE,
@@ -76,7 +75,6 @@ function Group({ title, children, className = "" }: { title: string; children: R
 }
 
 export function SiteFooter({ currency = "INR" }: { currency?: Currency }) {
-  const tel = `tel:${COMPANY.phone.replace(/\s+/g, "")}`;
   const software = SOFTWARE_DIRECTORY.slice(0, SOFTWARE_SHOWN);
   const moreSoftware = SOFTWARE_DIRECTORY.slice(SOFTWARE_SHOWN);
   return (
@@ -103,9 +101,6 @@ export function SiteFooter({ currency = "INR" }: { currency?: Currency }) {
               <a href={`mailto:${COMPANY.email}`} className={icon} aria-label={`Email ${COMPANY.email}`} title={COMPANY.email}>
                 <MailIcon className="h-[18px] w-[18px]" />
               </a>
-              <a href={tel} className={icon} aria-label={`Call ${COMPANY.phone}`} title={`Call ${COMPANY.phone}`}>
-                <PhoneIcon className="h-[18px] w-[18px]" />
-              </a>
               <a href={COMPANY.whatsapp} target="_blank" rel="noreferrer" className={icon} aria-label={`WhatsApp ${COMPANY.phone}`} title={`WhatsApp ${COMPANY.phone}`}>
                 <WhatsAppIcon className="h-[18px] w-[18px]" />
               </a>
@@ -125,7 +120,7 @@ export function SiteFooter({ currency = "INR" }: { currency?: Currency }) {
             <p className="mt-1 text-[13.5px] leading-6 text-ink-2">
               <a href={`mailto:${COMPANY.email}`} className="text-ink-2 transition hover:text-ink">{COMPANY.email}</a>
               <span aria-hidden> · </span>
-              <a href={tel} className="text-ink-2 whitespace-nowrap transition hover:text-ink">{COMPANY.phone}</a>
+              <a href={COMPANY.whatsapp} target="_blank" rel="noreferrer" className="text-ink-2 whitespace-nowrap transition hover:text-ink">WhatsApp {COMPANY.phone}</a>
             </p>
           </div>
 

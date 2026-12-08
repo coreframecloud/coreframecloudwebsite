@@ -174,7 +174,7 @@ export default function PrivacyPolicyPage() {
             <ul className="list-disc space-y-1.5 pl-6">
               <li>choose &ldquo;Only essential&rdquo; under &ldquo;Cookie settings&rdquo; at the bottom of any page while signed in;</li>
               <li>write to <Link href="mailto:support@coreframecloud.com" className="text-blue hover:underline">support@coreframecloud.com</Link>;</li>
-              <li>message us on <Link href="https://wa.me/916366889488" target="_blank" rel="noreferrer" className="text-blue hover:underline">WhatsApp</Link>.</li>
+              <li>message us on <Link href="https://wa.me/918660329019" target="_blank" rel="noreferrer" className="text-blue hover:underline">WhatsApp</Link>.</li>
             </ul>
             <p>Opting out does not affect your account or your service. You can also control how Meta uses this information in your Facebook or Instagram settings, under &ldquo;Ad preferences&rdquo; and &ldquo;Activity off Meta technologies&rdquo;.</p>
           </Section>
@@ -218,7 +218,7 @@ export default function PrivacyPolicyPage() {
             <p>
               <Link href="mailto:support@coreframecloud.com" className="text-blue hover:underline">support@coreframecloud.com</Link>
               {" · "}
-              <Link href="https://wa.me/916366889488" target="_blank" rel="noreferrer" className="text-blue hover:underline">WhatsApp +91 63668 89488</Link>
+              <Link href="https://wa.me/918660329019" target="_blank" rel="noreferrer" className="text-blue hover:underline">WhatsApp +91 86603 29019</Link>
             </p>
             <p>This policy forms part of our <Link href="/terms-of-service" className="text-blue hover:underline">Terms of Service</Link>.</p>
           </Section>

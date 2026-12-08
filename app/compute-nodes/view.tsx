@@ -24,7 +24,7 @@ export const computeNodesMetadata = (currency: Currency): Metadata => ({
 });
 
 const whatsapp = (message: string) =>
-  `https://wa.me/916366889488?text=${encodeURIComponent(message)}`;
+  `https://wa.me/918660329019?text=${encodeURIComponent(message)}`;
 
 /**
  * The GPU, VRAM, CPU and RAM rows are the ladder from the live rate card

@@ -110,7 +110,7 @@ const workflow = [
 const PLAN_HIGHLIGHT = new Set(["Medium Team", "Medium Firm"]);
 
 const planWhatsapp = (plan: string) =>
-  `https://wa.me/916366889488?text=${encodeURIComponent(
+  `https://wa.me/918660329019?text=${encodeURIComponent(
     `Hi Coreframe, I'd like to discuss the ${plan} plan for my architecture studio.`
   )}`;
 

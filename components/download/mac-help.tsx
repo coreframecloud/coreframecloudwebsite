@@ -18,7 +18,7 @@ export function formatMacSize(bytes: number | null | undefined): string | null {
   return `${(bytes / 1_000_000).toFixed(1)} MB`;
 }
 
-const WHATSAPP_DISPLAY = "+91 63668 89488";
+const WHATSAPP_DISPLAY = "+91 86603 29019";
 const SUPPORT_EMAIL = "support@coreframecloud.com";
 
 export function MacHelp({ sizes, className = "" }: { sizes: MacHelpSizes; className?: string }) {

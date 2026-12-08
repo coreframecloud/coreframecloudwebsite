@@ -750,7 +750,7 @@ export function buildLlmsTxt(card: RateCard | null): string[] {
   out.push("## Contact");
   out.push("");
   out.push(`- Email: ${COMPANY.email}`);
-  out.push(`- WhatsApp or phone: ${COMPANY.phone} (${COMPANY.whatsapp})`);
+  out.push(`- WhatsApp: ${COMPANY.phone} (${COMPANY.whatsapp})`);
   out.push(`- Office: ${COMPANY_VISITING_ADDRESS_LINE}`);
   out.push(`- Contact form, monthly plans or a demo: ${SITE}/request-demo`);
   out.push("");

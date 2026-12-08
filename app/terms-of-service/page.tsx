@@ -403,7 +403,7 @@ export default function TermsOfServicePage() {
                 <br />
                 WhatsApp:{" "}
                 <Link href={COMPANY.whatsapp} target="_blank" rel="noreferrer" className="text-blue hover:underline">
-                  +91 63668 89488
+                  +91 86603 29019
                 </Link>
               </p>
               <p className="text-sm leading-6 text-ink-2">

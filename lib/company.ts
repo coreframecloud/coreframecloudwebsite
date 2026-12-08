@@ -40,8 +40,9 @@ export const COMPANY = {
   supportEmail: "support@coreframecloud.com",
   /** Sales enquiries (owner, 8 Dec 2026). */
   salesEmail: "sales@coreframecloud.com",
-  phone: "+91 6366889488",
-  whatsapp: "https://wa.me/916366889488",
+  /** WhatsApp only (8 Dec 2026: 6366 retired); the number answers in the admin support inbox, no voice calls. */
+  phone: "+91 86603 29019",
+  whatsapp: "https://wa.me/918660329019",
 } as const;
 
 /** One-line address for footers and compact contexts. */

@@ -32,7 +32,7 @@ Mobile: ${mobile}
 Workload: ${workload}
 Selected GPU: ${gpu || "Not selected"}`;
 
-    const url = `https://wa.me/916366889488?text=${encodeURIComponent(message)}`;
+    const url = `https://wa.me/918660329019?text=${encodeURIComponent(message)}`;
     trackWhatsAppLead("request_demo");
     window.open(url, "_blank");
   };
@@ -118,7 +118,7 @@ Selected GPU: ${gpu || "Not selected"}`;
             Send the scene and the deadline.
           </div>
           <a
-            href="https://wa.me/916366889488?text=Hi%20Coreframe%20Cloud%2C%20I%27d%20like%20to%20talk%20about%20a%20monthly%20plan%20or%20a%20demo."
+            href="https://wa.me/918660329019?text=Hi%20Coreframe%20Cloud%2C%20I%27d%20like%20to%20talk%20about%20a%20monthly%20plan%20or%20a%20demo."
             target="_blank"
             rel="noreferrer"
             className="cf-btn-secondary mt-5 min-h-11 w-full sm:w-auto"

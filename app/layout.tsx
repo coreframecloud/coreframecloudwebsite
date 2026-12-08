@@ -472,7 +472,6 @@ export default async function RootLayout({
                     "Coreframe Cloud provides ready-to-work cloud virtual workstations worldwide: a Windows desktop with an NVIDIA RTX GPU and design software preinstalled, streamed through the Coreframe Connect app and billed per minute. Workstations are hosted in a Tier III data centre in India, and all customer data stays in India.",
                   slogan: "Ready-to-work cloud virtual workstations",
                   currenciesAccepted: "INR, USD",
-                  telephone: "+916366889488",
                   email: "support@coreframecloud.com",
                   address: {
                     "@type": "PostalAddress",
@@ -539,8 +538,7 @@ export default async function RootLayout({
                       "@type": "ContactPoint",
                       contactType: "sales",
                       email: "sales@coreframecloud.com",
-                      telephone: "+916366889488",
-                      areaServed: "Worldwide",
+                          areaServed: "Worldwide",
                       availableLanguage: ["en", "hi", "te", "kn"],
                     },
                     {
