@@ -22,8 +22,14 @@ const API = API_BASE;
  */
 const noopSubscribe = () => () => {};
 
+// Read once per page load and kept here: the address bar is cleaned on the first read, so a
+// component that React mounts again (a Suspense retry after hydration) must not read it twice
+// and find nothing (seen live 8 Dec 2026: "Missing sign-in token" with a valid link).
+let capturedToken: string | null | undefined;
+
 function takeLinkToken(): string | null {
   if (typeof window === "undefined") return null;
+  if (capturedToken !== undefined) return capturedToken;
   const fromHash = new URLSearchParams(window.location.hash.slice(1)).get("t");
   const fromQuery = new URLSearchParams(window.location.search).get("t");
   const token = fromHash || fromQuery;
@@ -34,6 +40,7 @@ function takeLinkToken(): string | null {
       /* the token is still read; only the cleanup failed */
     }
   }
+  capturedToken = token;
   return token;
 }
 
