@@ -32,7 +32,14 @@ const GENERIC_SENT =
  * Accept / Decline. Reads GET /me/team; renders nothing on an API that
  * predates it.
  */
-export default function MyTeamCard({ onTeamChanged }: { onTeamChanged?: (team: MyTeam | null) => void }) {
+export default function MyTeamCard({
+  onTeamChanged,
+  compact = false,
+}: {
+  onTeamChanged?: (team: MyTeam | null) => void;
+  /** My Activity's account row (owner, 8 Dec 2026: a dashboard, small cards). */
+  compact?: boolean;
+}) {
   const id = useId();
   const [team, setTeam] = useState<MyTeam | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -295,14 +302,19 @@ export default function MyTeamCard({ onTeamChanged }: { onTeamChanged?: (team: M
 
   // ── No team: connect ──────────────────────────────────────────────────────
   return (
-    <section className="cf-glass p-5 sm:p-6" aria-labelledby={`${id}-h`}>
-      <h2 id={`${id}-h`} className="font-heading text-[22px] leading-7 font-medium text-ink">Connect with your team</h2>
-      <p className="mt-2 text-[14.5px] leading-6 text-ink-2">
+    <section className={compact ? "cf-glass px-5 py-4" : "cf-glass p-5 sm:p-6"} aria-labelledby={`${id}-h`}>
+      <h2
+        id={`${id}-h`}
+        className={compact ? "text-[14px] font-semibold text-ink" : "font-heading text-[22px] leading-7 font-medium text-ink"}
+      >
+        Connect with your team
+      </h2>
+      <p className={compact ? "mt-1 text-[13px] leading-5 text-ink-2" : "mt-2 text-[14.5px] leading-6 text-ink-2"}>
         Your company&rsquo;s Coreframe admin approves, then the company pays and you share its project drive.
       </p>
       {/* Form spacing system: subtitle -> field 24px, label -> input 8px,
           field -> button 24px on a phone (side by side from sm up). */}
-      <form onSubmit={sendRequest} className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-end sm:gap-3">
+      <form onSubmit={sendRequest} className={`${compact ? "mt-3" : "mt-6"} flex flex-col gap-6 sm:flex-row sm:items-end sm:gap-3`}>
         <FormField
           className="flex-1"
           htmlFor={`${id}-admin`}

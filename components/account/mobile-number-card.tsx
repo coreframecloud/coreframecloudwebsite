@@ -65,7 +65,7 @@ const inputCls =
 const errorBox =
   "rounded-cf border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm leading-6 break-words text-destructive";
 const btnPrimary = "cf-btn-primary min-h-10 px-5 text-[13px] disabled:opacity-60";
-const btnQuiet = "cf-btn-secondary min-h-11 px-5 text-[13px] disabled:opacity-60";
+const btnQuiet = "cf-btn-secondary min-h-10 px-4 text-[13px] disabled:opacity-60";
 const linkBtn = "inline-flex min-h-11 items-center text-[13px] text-ink-3 hover:text-ink-2 disabled:opacity-60";
 
 export default function MobileNumberCard() {
@@ -161,17 +161,17 @@ export default function MobileNumberCard() {
   const capped = info.changes_left <= 0;
 
   return (
-    <section className="cf-glass flex h-full flex-col p-5" aria-labelledby="mobile-number">
-      <h2 id="mobile-number" className="font-heading text-[22px] leading-7 font-medium text-ink self-start">
+    <section className="cf-glass flex h-full flex-col px-5 py-4" aria-labelledby="mobile-number">
+      <h2 id="mobile-number" className="text-[14px] font-semibold text-ink self-start">
         Mobile number
       </h2>
-      <p className="mt-3 font-display text-lg leading-6 font-semibold tabular-nums text-ink">
+      <p className="mt-2 text-[15px] leading-6 font-semibold tabular-nums text-ink">
         <span className="whitespace-nowrap">{info.phone_number_masked ?? "Not added"}</span>
         {info.phone_number_masked && info.mobile_verified ? (
           <span className="ml-2 align-[2px] text-xs font-medium text-blue">Verified</span>
         ) : null}
       </p>
-      <p className="mt-1 text-sm leading-6 text-ink-2">Sign-in codes and account notices go here.</p>
+      <p className="mt-0.5 text-[13px] leading-5 text-ink-2">Sign-in codes and account notices go here.</p>
 
       {step === "done" ? (
         <p className="mt-2 text-sm leading-6 text-ink-2">
@@ -187,7 +187,7 @@ export default function MobileNumberCard() {
             change it again, contact support@coreframecloud.com.
           </p>
         ) : (
-          <button type="button" onClick={() => setStep("enter")} className={`mt-4 self-start ${btnQuiet}`}>
+          <button type="button" onClick={() => setStep("enter")} className={`mt-3 self-start ${btnQuiet}`}>
             Change mobile number
           </button>
         )

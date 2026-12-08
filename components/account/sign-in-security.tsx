@@ -33,24 +33,24 @@ export default function SignInSecurity() {
   }
 
   return (
-    <section className="cf-glass flex h-full flex-col p-5" aria-labelledby="sign-in-security">
-      <h2 id="sign-in-security" className="font-heading text-[22px] leading-7 font-medium text-ink self-start">
+    <section className="cf-glass flex h-full flex-col px-5 py-4" aria-labelledby="sign-in-security">
+      <h2 id="sign-in-security" className="text-[14px] font-semibold text-ink self-start">
         Sign-in and security
       </h2>
-      <p className="mt-3 font-display text-lg leading-6 font-semibold text-ink">Lost a device?</p>
-      <p className="mt-1 text-sm leading-6 text-ink-2">
-        End every session at once: this browser, other browsers and Coreframe Connect.
+      <p className="mt-2 text-[13px] leading-5 text-ink-2">
+        <span className="font-medium text-ink">Lost a device?</span> End every session at once: this browser, other
+        browsers and Coreframe Connect.
       </p>
       {!confirming ? (
         <button
           type="button"
           onClick={() => setConfirming(true)}
-          className="cf-btn-secondary mt-4 min-h-11 self-start px-5 text-[13px]"
+          className="cf-btn-secondary mt-3 min-h-10 self-start px-4 text-[13px]"
         >
           Sign out of all devices
         </button>
       ) : (
-        <div className="mt-4 flex flex-wrap items-center gap-3">
+        <div className="mt-3 flex flex-wrap items-center gap-3">
           <p className="text-sm text-ink-2">
             A running GPU session in Connect will be signed out too. Continue?
           </p>

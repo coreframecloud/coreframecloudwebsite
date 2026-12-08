@@ -735,6 +735,7 @@ export default function MyActivityPage() {
   // pays, so it refreshes.
   const teamCard = (
         <MyTeamCard
+          compact={retail}
           onTeamChanged={(t) => {
             // The cached account says which wallet layout to show; a team
             // joined here makes this a company (b2b) account with that role.
@@ -1026,18 +1027,31 @@ export default function MyActivityPage() {
             activity-list.tsx), with the files on N:, the working disk allowance
             and the licence note beside it. */}
         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-        <div id="activity" className="min-w-0 scroll-mt-24">
-          <ActivityList
-            ledger={ledger}
-            sessions={sessions}
-            payments={payments}
-            pooled={ledgerPooled}
-            currency={cur}
-            moreOnServer={ledgerMore}
-            loadingMore={loadingMore}
-            onLoadMore={loadMoreLedger}
-            onOpenInvoice={openInvoice}
-          />
+        <div className="flex min-w-0 flex-col gap-4">
+          <div id="activity" className="min-w-0 scroll-mt-24">
+            <ActivityList
+              ledger={ledger}
+              sessions={sessions}
+              payments={payments}
+              pooled={ledgerPooled}
+              currency={cur}
+              moreOnServer={ledgerMore}
+              loadingMore={loadingMore}
+              onLoadMore={loadMoreLedger}
+              onOpenInvoice={openInvoice}
+            />
+          </div>
+
+          {/* 5. Account, under the activity so the page reads as one
+              dashboard with no empty space beside the side column (owner,
+              8 Dec 2026): team (for a retail account; a team member sees it
+              under the wallet, since it says who pays), then mobile and
+              sign-in security side by side, all small. */}
+          {retail ? teamCard : null}
+          <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2">
+            <MobileNumberCard />
+            <SignInSecurity />
+          </div>
         </div>
 
         <div className="flex min-w-0 flex-col gap-4">
@@ -1046,15 +1060,6 @@ export default function MyActivityPage() {
           {/* Software and licences: reference text, small (owner, 1 Dec 2026). */}
           <LicenceCard licence={gpuExtras?.licence} />
         </div>
-        </div>
-
-        {/* 5. Account, last: team (here for a retail account; a team member
-            sees it under the wallet, since it says who pays), mobile, sign-in
-            security, side by side. */}
-        <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
-          {retail ? teamCard : null}
-          <MobileNumberCard />
-          <SignInSecurity />
         </div>
       </div>
 
