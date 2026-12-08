@@ -1,10 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { newNonce, pageCsp } from "@/lib/csp";
-import { CURRENCY_HEADER, currencyForCountry, parseCurrency } from "@/lib/money";
+import { newNonce, pageCsp, staticPageCsp } from "@/lib/csp";
+import { currencyForCountry, parseCurrency } from "@/lib/money";
+import { countryCookieHeader, planPage } from "@/lib/page-policy";
 import { usdTargetPath } from "@/lib/usd-path";
-
-/** Request header carrying CF-IPCountry to the root layout (see proxy()). */
-export const COUNTRY_HEADER = "x-cf-country";
 
 /**
  * Visitor currency — DISPLAY ONLY (owner, 15 Oct 2026).
@@ -27,23 +25,30 @@ export const COUNTRY_HEADER = "x-cf-country";
  * regional pricing; its TEXT fields (descriptions, FAQ and HowTo text) follow
  * the page's currency, as they must match what is visible.
  *
- * WHY A REWRITE, NOT headers() IN THE PAGE. Each priced page in PAGES is
- * rendered from a view component twice: the public route in rupees and
- * app/usd/<route> in dollars. This proxy rewrites a USD visitor to the
- * /usd copy; the URL in the browser stays the public one, and so does the
- * canonical. (Since the nonce CSP of 17 Oct every page renders per request
- * anyway, but the pages themselves stay free of request APIs.) Cloudflare does
- * not cache these HTML responses (cf-cache-status: DYNAMIC), so one URL
- * serving two variants is safe; if a Cloudflare "cache everything" rule is
- * ever added for them, it must key on the country. (A `Vary: CF-IPCountry`
- * header was tried and dropped: Next's renderer writes its own Vary on these
- * pages and replaces anything set here or in next.config.ts headers().)
+ * WHY A REWRITE, NOT headers() IN THE PAGE. Each priced page is rendered
+ * from a view component twice: the public route in rupees and
+ * app/usd/<route> in dollars (lib/page-policy.ts lists them). This proxy
+ * rewrites a USD visitor to the /usd copy; the URL in the browser stays the
+ * public one, and so does the canonical. Both copies are prerendered (8 Dec
+ * 2026), and Vercel caches each under its own path. Cloudflare does not cache
+ * these HTML responses (cf-cache-status: DYNAMIC), so one URL serving two
+ * variants is safe; if a Cloudflare "cache everything" rule is ever added for
+ * them, it must key on the country. (A `Vary: CF-IPCountry` header was tried
+ * and dropped: Next's renderer writes its own Vary on these pages and
+ * replaces anything set here or in next.config.ts headers().)
  *
- * THE SITE CHROME (the intro-offer strip, the footer's tax line, the
- * layout's structured-data text) is in the root layout, which both copies
- * share, so it cannot be split by route. The proxy hands it the same
- * decision as the request header `x-cf-currency` (lib/display-currency.ts),
- * on every page, always overwritten so a client cannot set it.
+ * THE SITE CHROME (the footer's tax line, the layout's structured-data text)
+ * is in the root layout, which both copies share. Since 8 Dec 2026 it no
+ * longer asks the request (that made every page dynamic): it reads the route
+ * instead (components/layout/page-currency.tsx: the root layout's child
+ * segment is "usd" on a dollar copy). So EVERY page a visitor can land on has
+ * a /usd copy, a plain re-export where the body has no price (legal pages,
+ * help, account pages), and a dollar visitor is rewritten to it.
+ *
+ * PREFETCHES GO THROUGH HERE TOO (8 Dec 2026). The matcher used to skip
+ * next/link prefetches. With prerendered pages a prefetch carries the whole
+ * page, so a skipped one would hand a dollar visitor the rupee copy on the
+ * next click.
  *
  * SEO: Googlebot and most crawlers crawl from the US and so index the dollar
  * copy. Accepted by the owner; do not work around it with visible dual prices.
@@ -53,60 +58,32 @@ export const COUNTRY_HEADER = "x-cf-country";
  * paths never become pages of their own (and they are not in the sitemap).
  */
 
-const PAGES = new Set([
-  "/",
-  "/pricing",
-  "/enterprise",
-  "/about",
-  "/links",
-  "/press",
-  "/compute-nodes",
-  "/lumion-cloud-gpu",
-  "/enscape-cloud-gpu",
-  "/d5-render-cloud-workstation",
-  "/d5-render-vs-local-gpu",
-  "/coreframe-vs-irender",
-  "/vram-for-architectural-rendering",
-  "/cloud-rendering-for-architects",
-  "/architectural-visualization",
-  "/cloud-workstation-vs-render-farm",
-  "/virtual-workstation-vs-gpu-server",
-  // AEO plan 1 Nov 2026 (A6): both quote the live "from" rate.
-  "/vast-ai-alternative-windows-workstation",
-  "/best-cloud-workstations-for-architects",
-  "/video-animation-rendering",
-  // The sign-up page quotes the intro offer and the hourly rate (18 Oct 2026).
-  "/signup",
-  // The paid landing pages (owner, 20 Oct 2026): one price, in the visitor's currency.
-  "/go/gpu",
-  // The free render-time calculator (28 Oct 2026): the one /tools page Next
-  // serves itself; every other /tools path is the control plane's IFC checker.
-  "/tools/render-time",
-  // Content quick wins (11 Nov 2026): quotes both cards' live rates.
-  "/rtx-a4000-vs-rtx-a5000",
-  // The college page (1 Dec 2026): its app screens show the wallet and limits.
-  "/education",
-]);
-
-/** Dynamic routes with a /usd copy: exactly one segment after the prefix, so
- *  a nested file route (/blog/<slug>/opengraph-image) is never rewritten. */
-const PAGE_PATTERNS = [/^\/software\/[^/]+$/, /^\/blog\/[^/]+$/];
-
-function hasUsdCopy(pathname: string): boolean {
-  return PAGES.has(pathname) || PAGE_PATTERNS.some((re) => re.test(pathname));
-}
-
 /**
- * EVERY PAGE GETS A NONCE CSP (security review 17 Oct 2026, #3; lib/csp.ts).
- * The nonce goes on the request (Next reads it from the CSP request header and
- * stamps its own inline scripts; app/layout.tsx reads x-nonce for the tags)
- * and the policy on the response. A response without our CSP would be one
- * where an injected inline script runs, so every exit path below carries it.
+ * STRICT OR STATIC (8 Dec 2026, owner's "middle way"; lib/page-policy.ts).
+ *
+ * Strict pages (sign-up, sign-in, account, payment, download) get a fresh
+ * nonce per request: it goes on the request's CSP header, from which Next
+ * reads it and stamps its own scripts while rendering the page dynamically,
+ * and the policy goes on the response (lib/csp.ts pageCsp).
+ *
+ * Every other page is prerendered and gets the fixed policy (staticPageCsp)
+ * on the response. Any CSP / x-nonce header the client sent is dropped from
+ * the request, so a render can never pick up a nonce someone else chose.
+ *
+ * A response without our CSP would be one where an injected inline script
+ * runs, so every exit path below carries one.
  */
-function withCsp(request: NextRequest): { headers: Headers; csp: string } {
+function cspFor(request: NextRequest, strict: boolean): { headers: Headers; csp: string } {
+  const headers = new Headers(request.headers);
+  headers.delete("x-nonce");
+  headers.delete("content-security-policy");
+  // Request headers nothing reads since 8 Dec 2026; dropped so a client
+  // cannot hand a stale meaning to anything that might read them again.
+  headers.delete("x-cf-currency");
+  headers.delete("x-cf-country");
+  if (!strict) return { headers, csp: staticPageCsp() };
   const nonce = newNonce();
   const csp = pageCsp(nonce);
-  const headers = new Headers(request.headers);
   headers.set("x-nonce", nonce);
   headers.set("Content-Security-Policy", csp);
   return { headers, csp };
@@ -114,6 +91,7 @@ function withCsp(request: NextRequest): { headers: Headers; csp: string } {
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const secure = request.nextUrl.protocol === "https:";
 
   if (pathname === "/usd" || pathname.startsWith("/usd/")) {
     const target = request.nextUrl.clone();
@@ -122,27 +100,29 @@ export function proxy(request: NextRequest) {
     // "//evil.example" that a browser would treat as another host.
     target.pathname = usdTargetPath(pathname);
     target.searchParams.set("currency", "USD");
-    return NextResponse.redirect(target, 307);
+    const redirect = NextResponse.redirect(target, 307);
+    redirect.headers.set("Content-Security-Policy", staticPageCsp());
+    return redirect;
   }
 
-  const { headers, csp } = withCsp(request);
-  let response: NextResponse;
+  const country = request.headers.get("cf-ipcountry");
   const currency =
-    parseCurrency(request.nextUrl.searchParams.get("currency")) ??
-    currencyForCountry(request.headers.get("cf-ipcountry"));
-  headers.set(CURRENCY_HEADER, currency);
-  // The visitor's country (Cloudflare), always overwritten so a client cannot
-  // set it. The root layout turns it into the funnel beacon's consent flag
-  // (components/analytics/web-events.tsx): EEA/UK/CH get no visitor cookie.
-  headers.set(COUNTRY_HEADER, (request.headers.get("cf-ipcountry") || "").trim().toUpperCase().slice(0, 2));
-  if (currency === "USD" && hasUsdCopy(pathname)) {
+    parseCurrency(request.nextUrl.searchParams.get("currency")) ?? currencyForCountry(country);
+  const plan = planPage(pathname, currency);
+  const { headers, csp } = cspFor(request, plan.strict);
+  let response: NextResponse;
+  if (plan.rewriteTo) {
     const target = request.nextUrl.clone();
-    target.pathname = pathname === "/" ? "/usd" : `/usd${pathname}`;
+    target.pathname = plan.rewriteTo;
     response = NextResponse.rewrite(target, { request: { headers } });
   } else {
     response = NextResponse.next({ request: { headers } });
   }
   response.headers.set("Content-Security-Policy", csp);
+  // The visitor's country for the consent defaults (lib/page-policy.ts
+  // COUNTRY_COOKIE), always overwritten. Static pages cannot read the request,
+  // so the browser reads this before any tag starts.
+  response.headers.append("Set-Cookie", countryCookieHeader(country ?? "", secure));
   return response;
 }
 
@@ -153,17 +133,13 @@ export const config = {
      * (rewritten from the control plane, its own policy in next.config.ts),
      * the shared IFC report (/r/, also rewritten) and the control-plane files
      * under /tools/ -- but /tools itself is a page here since 6 Nov 2026 and
-     * MUST match, or Next's scripts run without a nonce --, (so must the
+     * MUST match, so it carries a CSP --, (so must the
      * render-time calculator, /tools/render-time), and anything with a file
      * extension (robots.txt, sitemap.xml, images, fonts).
      */
     {
       source:
         "/((?!api/|_next/static|_next/image|studio|tools/(?!render-time)|r/|favicon\\.ico|.*\\.[a-zA-Z0-9]+$).*)",
-      missing: [
-        { type: "header", key: "next-router-prefetch" },
-        { type: "header", key: "purpose", value: "prefetch" },
-      ],
     },
   ],
 };

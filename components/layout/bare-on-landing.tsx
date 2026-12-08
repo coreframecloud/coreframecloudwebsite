@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { publicPath } from "@/lib/page-policy";
 
 /**
  * The paid-ad landing pages (owner, 20 Oct 2026: "send ad traffic to a page
@@ -39,7 +40,8 @@ const AD_LANDING_PATHS = new Set(["/go/gpu"]);
 const BARE = new Set(["/signup", ...AD_LANDING_PATHS]);
 
 export function BareOnLanding({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+  // publicPath: the same answer while a /usd copy is prerendered and in the browser.
+  const pathname = publicPath(usePathname());
   if (pathname && BARE.has(pathname)) return null;
   return <>{children}</>;
 }
@@ -49,14 +51,16 @@ export function BareOnLanding({ children }: { children: React.ReactNode }) {
  * since 27 Nov 2026, on /signup: each carries its own one-line legal footer.
  */
 export function NoFooterOnAdPages({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+  // publicPath: the same answer while a /usd copy is prerendered and in the browser.
+  const pathname = publicPath(usePathname());
   if (pathname && (AD_LANDING_PATHS.has(pathname) || pathname === "/signup")) return null;
   return <>{children}</>;
 }
 
 /** The floating WhatsApp button: hidden on /signup only (owner 20 Oct 2026: keep it everywhere else, ad pages too). */
 export function FloatOffOnSignup({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+  // publicPath: the same answer while a /usd copy is prerendered and in the browser.
+  const pathname = publicPath(usePathname());
   if (pathname === "/signup") return null;
   return <>{children}</>;
 }

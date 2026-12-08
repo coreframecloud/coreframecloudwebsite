@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { publicPath } from "@/lib/page-policy";
 import { useState, useEffect, useMemo, useRef, useSyncExternalStore, MouseEvent } from "react";
 import { Menu, X } from "lucide-react";
 import { CoreframeWordmarkAtlas } from "@/components/brand/coreframe-wordmark-atlas";
@@ -215,7 +216,9 @@ function UserAvatar({ initials, accountNumber, onSignOut }: { initials: string; 
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
-  const pathname = usePathname();
+  // publicPath: "/usd/pricing" while a dollar copy is prerendered, "/pricing"
+  // in the browser; both must read as "/pricing" (8 Dec 2026).
+  const pathname = publicPath(usePathname());
   const mounted = useMounted();
   const [fetchedAuth, setAuth] = useState<AuthState | null>(null);
   // Signed in as far as this browser knows: the account side of the bar is

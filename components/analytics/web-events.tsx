@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { mirrorPageView, remirrorPageView, trackRoutePageView } from "@/lib/analytics";
 import { readIntroVariant } from "@/lib/attribution";
 import { onConsentChange } from "@/lib/consent";
+import { countryFromCookie, isConsentDeniedCountry } from "@/lib/page-policy";
 import { isLanding, isSignupHref, newEventId } from "@/lib/meta-ids";
 import { flush, init, markSignupIntent, track } from "@/lib/web-events";
 
@@ -20,16 +21,24 @@ import { flush, init, markSignupIntent, track } from "@/lib/web-events";
  *
  * Renders nothing. The browser's own location is used for paths (never
  * usePathname's value, which is the /usd rewrite on a dollar visitor); the
- * hook only tells us the route changed. `consentDenied` comes from the
- * layout (Cloudflare's country on the request): no visitor cookie there.
+ * hook only tells us the route changed. The consent region (EEA, UK, CH: no
+ * visitor cookie there) comes from Cloudflare's country, which proxy.ts puts
+ * in the cf_country cookie on every page (8 Dec 2026: the layout can no
+ * longer read the request).
  */
-export function WebEvents({ consentDenied }: { consentDenied: boolean }) {
+export function WebEvents() {
   const pathname = usePathname();
   const prev = useRef<string | null>(null);
 
   useEffect(() => {
-    init(consentDenied);
-  }, [consentDenied]);
+    let denied = false;
+    try {
+      denied = isConsentDeniedCountry(countryFromCookie(document.cookie));
+    } catch {
+      /* cookies blocked: nothing can be stored anyway */
+    }
+    init(denied);
+  }, []);
 
   // Accept given after the first page view: that PageView's server copy was
   // dropped with the anonymous batch, so queue it again (the server keeps one

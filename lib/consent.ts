@@ -1,5 +1,7 @@
 "use client";
 
+import { countryFromCookie, isConsentNoticeCountry } from "@/lib/page-policy";
+
 /**
  * The visitor's analytics choice (owner decision 10 Nov 2026: a consent
  * banner, then first-party attribution; no fingerprinting).
@@ -11,7 +13,7 @@
  * tag, no cf_vid, nothing stored about where the visitor came from.
  *
  * Changing the choice fires a `cf-consent` window event (detail = the choice);
- * the tag loader in app/layout.tsx, the beacon (lib/web-events.ts) and the
+ * the tag loader (components/analytics/consented-tags.tsx), the beacon (lib/web-events.ts) and the
  * attribution capture (lib/attribution.ts) listen for it. `openConsentSettings`
  * reopens the banner (the footer's "Cookie settings").
  *
@@ -22,9 +24,11 @@ export type ConsentChoice = "granted" | "denied";
 /** What the cookie can hold: a choice, or "notice" (owner decision 26 Nov 2026):
  *  visitors in India get the tags ON by default, with notice in the privacy
  *  policy and an opt-out under "Cookie settings", until the DPDP Act's consent
- *  provisions take effect. app/layout.tsx marks those pages with
- *  <html data-cf-consent-default="notice">; the first read writes the cookie, so
- *  the API sees it too and the records keep "on by default" apart from Accept. */
+ *  provisions take effect. The visitor's country comes from the cf_country
+ *  cookie proxy.ts sets on every page (8 Dec 2026: the pages are prerendered,
+ *  so the server HTML cannot carry it); the first read writes the consent
+ *  cookie, so the API sees it too and the records keep "on by default" apart
+ *  from Accept. */
 export type ConsentState = ConsentChoice | "notice";
 
 export const CONSENT_COOKIE = "cf_consent";
@@ -52,8 +56,8 @@ export function readConsent(): ConsentState | null {
     const hit = document.cookie.split("; ").find((c) => c.startsWith(`${CONSENT_COOKIE}=`));
     const v = hit ? hit.slice(CONSENT_COOKIE.length + 1) : "";
     if (v === "granted" || v === "denied" || v === "notice") return v;
-    // No choice yet: the India default, when this page carries it.
-    if (document.documentElement.dataset.cfConsentDefault === "notice") {
+    // No choice yet: the India default, when the visitor is in India.
+    if (isConsentNoticeCountry(countryFromCookie(document.cookie))) {
       try {
         writeCookie("notice");
       } catch {

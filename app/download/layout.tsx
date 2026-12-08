@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumbList } from "@/lib/seo";
+import { connection } from "next/server";
 
 /**
  * /download is a client component, so its metadata lives here. Until 10 Oct
@@ -40,7 +41,12 @@ const connectApp = {
   },
 };
 
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default async function Layout({ children }: { children: React.ReactNode }) {
+  // A strict page (lib/page-policy.ts): rendered per request so Next can put
+  // this request's CSP nonce on its scripts. Never prerender it: static HTML
+  // has no nonce and the strict CSP would block it.
+  await connection();
+
   return (
     <>
       <JsonLd data={connectApp} />

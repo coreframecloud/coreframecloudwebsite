@@ -20,7 +20,7 @@ import {
 import { visiblePosts } from "@/lib/blog";
 import { OFFERINGS, STUDIO_NOTICE } from "@/lib/offerings";
 import { SOFTWARE_DIRECTORY } from "@/lib/software-facts";
-import type { Currency } from "@/lib/money";
+import { FooterTaxNote } from "@/components/layout/page-currency";
 import { CookieSettingsLink } from "@/components/consent/consent-banner";
 import { PreferredSourceFooterLink } from "@/components/seo/preferred-source";
 
@@ -35,7 +35,8 @@ import { PreferredSourceFooterLink } from "@/components/seo/preferred-source";
  * old columns linked is still a plain <a> in the server HTML, inside a native
  * <details> (the site's rule since 31 Oct 2026: collapse, never display:none).
  *
- * `currency`: the visitor's display currency (proxy.ts via the layout).
+ * The tax line follows the page's currency, read from the route
+ * (components/layout/page-currency.tsx; 8 Dec 2026).
  */
 
 const link = "flex min-h-11 items-center text-[13.5px] text-ink-2 transition hover:text-ink lg:min-h-8";
@@ -74,7 +75,7 @@ function Group({ title, children, className = "" }: { title: string; children: R
   );
 }
 
-export function SiteFooter({ currency = "INR" }: { currency?: Currency }) {
+export function SiteFooter() {
   const software = SOFTWARE_DIRECTORY.slice(0, SOFTWARE_SHOWN);
   const moreSoftware = SOFTWARE_DIRECTORY.slice(SOFTWARE_SHOWN);
   return (
@@ -192,7 +193,7 @@ export function SiteFooter({ currency = "INR" }: { currency?: Currency }) {
               © {new Date().getFullYear()} {COMPANY.displayName} · CIN {COMPANY.cin} · GSTIN {COMPANY.gstin}
             </p>
             <p>
-              Registered office: {COMPANY_ADDRESS_LINE} · {currency === "USD" ? "Prices in US dollars, no GST" : "All prices include GST"}
+              Registered office: {COMPANY_ADDRESS_LINE} · <FooterTaxNote />
             </p>
           </div>
           <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-5 text-[12.5px] lg:max-w-[27rem] lg:shrink-0 lg:justify-end">

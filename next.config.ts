@@ -6,10 +6,10 @@ import { STUDIO_CSP } from "./lib/csp";
 // for what counts as valid) adds its own origin for staging / local testing.
 // Unset -> exactly the production policy, unchanged.
 // The Content-Security-Policy lives in lib/csp.ts (security review 17 Oct
-// 2026): pages rendered by Next get it per request, with a nonce, from
-// proxy.ts; the pages Vercel rewrites from the control plane (Studio and
-// shared IFC reports) get STUDIO_CSP below. Neither allows
-// inline scripts.
+// 2026): pages rendered by Next get it from proxy.ts (since 8 Dec 2026 a
+// per-request nonce on the strict pages only, a fixed policy on prerendered
+// pages; lib/page-policy.ts); the pages Vercel rewrites from the control plane
+// (Studio and shared IFC reports) get STUDIO_CSP below, with no inline scripts.
 const securityHeaders = [
   {
     // Two years, and tell browsers to use HTTPS before the first request is

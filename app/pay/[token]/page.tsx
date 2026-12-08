@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import PayView from "./pay-view";
+import { connection } from "next/server";
 
 /**
  * /pay/<token> - the "Retry payment" / "Pay now" link in the checkout follow-up
@@ -19,6 +20,11 @@ export const metadata: Metadata = {
 };
 
 export default async function Page({ params }: { params: Promise<{ token: string }> }) {
+  // A strict page (lib/page-policy.ts): rendered per request so Next can put
+  // this request's CSP nonce on its scripts. Never prerender it: static HTML
+  // has no nonce and the strict CSP would block it.
+  await connection();
+
   const { token } = await params;
   if (!/^[A-Za-z0-9_.-]{10,200}$/.test(token)) notFound();
   return <PayView token={token} />;

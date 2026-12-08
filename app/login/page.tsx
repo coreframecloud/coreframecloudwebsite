@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LoginForm from "./login-form";
+import { connection } from "next/server";
 
 export const metadata: Metadata = {
   title: "Sign In",
@@ -9,7 +10,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  // A strict page (lib/page-policy.ts): rendered per request so Next can put
+  // this request's CSP nonce on its scripts. Never prerender it: static HTML
+  // has no nonce and the strict CSP would block it.
+  await connection();
+
   return (
     <div className="relative min-h-screen text-ink">
       <div className="cf-aurora" />
