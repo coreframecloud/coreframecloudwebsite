@@ -1,6 +1,7 @@
 "use client";
 
 import { takeReturnPath } from "@/lib/return-path";
+import { takeLinkToken } from "@/lib/link-token";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { CheckCircle, XCircle, Loader2 } from "lucide-react";
@@ -21,28 +22,6 @@ const API = API_BASE;
  * not stay in the address bar or history, or reach an analytics tool.
  */
 const noopSubscribe = () => () => {};
-
-// Read once per page load and kept here: the address bar is cleaned on the first read, so a
-// component that React mounts again (a Suspense retry after hydration) must not read it twice
-// and find nothing (seen live 8 Dec 2026: "Missing sign-in token" with a valid link).
-let capturedToken: string | null | undefined;
-
-function takeLinkToken(): string | null {
-  if (typeof window === "undefined") return null;
-  if (capturedToken !== undefined) return capturedToken;
-  const fromHash = new URLSearchParams(window.location.hash.slice(1)).get("t");
-  const fromQuery = new URLSearchParams(window.location.search).get("t");
-  const token = fromHash || fromQuery;
-  if (token) {
-    try {
-      window.history.replaceState(null, "", "/auth/magic");
-    } catch {
-      /* the token is still read; only the cleanup failed */
-    }
-  }
-  capturedToken = token;
-  return token;
-}
 
 function MagicLinkVerifier() {
   // Read once, on the client, before anything else on the page runs.
@@ -92,7 +71,14 @@ function MagicLinkVerifier() {
         // THE sign-up conversion. verify-magic-link is the call that creates
         // the account for a new email; this fires only when this browser asked
         // for that new account (or the API says is_new_user), once per account.
-        trackSignupIfNew(data, "magic_link");
+        // The API says exactly whether this link created the account. /signup now sends an
+        // existing customer a sign-in link too (scan 8 Dec F3), so its "pending sign-up"
+        // marker must not count that as a new sign-up.
+        if (data?.is_new_user === false) {
+          try { localStorage.removeItem("cf_pending_signup"); } catch { /* storage blocked */ }
+        } else {
+          trackSignupIfNew(data, "magic_link");
+        }
         setStatus("success");
         // pending_approval now means only that the email or mobile is not
         // confirmed yet — /verify asks for that one step, then on to add funds.

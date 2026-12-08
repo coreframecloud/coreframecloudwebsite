@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { hasConsent } from "@/lib/consent";
+import { takeLinkToken } from "@/lib/link-token";
 
 /**
  * Third-party tags: Google (GA4 + Ads), Meta pixel, Microsoft Clarity.
@@ -71,6 +72,10 @@ type TagWindow = Window & {
 function boot(): void {
   const w = window as TagWindow;
   const d = document;
+  // Security review 8 Dec 2026: /auth/magic carries a one-time sign-in token in its address,
+  // and the Meta pixel sent the full address (token included) to Facebook before the page
+  // could strip it. Take the token off the address bar BEFORE any tag can read it.
+  takeLinkToken();
   if (w.__cfTagsBooted) return;
   w.__cfTagsBooted = true;
 

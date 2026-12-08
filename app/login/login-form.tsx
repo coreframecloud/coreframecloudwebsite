@@ -545,7 +545,16 @@ export default function LoginForm({
     setError("");
     if (!linkEmail.trim()) return setError("Enter your email address.");
     if (!looksLikeEmail(linkEmail)) return setError("Enter a full email address, like name@gmail.com.");
-    if (isStart) markSignupIntent();
+    if (isStart) {
+      // Security scan 8 Dec 2026 (F3): the API no longer says whether an address has an
+      // account, so /signup asks for the details straight away. If the address already has
+      // an account, the API ignores them and sends a sign-in link instead.
+      markSignupIntent();
+      trackWebEvent("signup_email_submitted", { door: "link", step: "email" });
+      trackSignupLead("email");
+      setLinkStep("details");
+      return;
+    }
     setLinkLoading(true);
     try {
       const res = await fetch(`${API}/auth/request-magic-link`, {
@@ -1114,6 +1123,14 @@ export default function LoginForm({
             {linkStep === "sent" && (
               <div className="grid gap-4">
                 <SentCard email={linkEmail} label="sign-in link" />
+                {!isStart && (
+                  <p className="text-sm text-ink-2">
+                    No email after a few minutes? You may not have an account yet.{" "}
+                    <a href="/signup" className="font-medium text-blue underline underline-offset-2">
+                      Create an account
+                    </a>
+                  </p>
+                )}
                 <button
                   type="button"
                   onClick={() => { setLinkStep("email"); setError(""); }}
