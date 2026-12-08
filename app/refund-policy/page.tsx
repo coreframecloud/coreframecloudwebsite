@@ -18,17 +18,17 @@ import { COMPANY, COMPANY_ADDRESS_FULL } from "@/lib/company";
 export const metadata: Metadata = {
   title: "Refund Policy",
   description:
-    "Coreframe Cloud refund policy for workstations, CFD and Studio. Wallet credits are non-refundable; failures on our side come back automatically.",
+    "Coreframe Cloud refund policy for GPU workstations. Wallet credits are non-refundable; failures on our side come back automatically.",
   alternates: {
     canonical: "/refund-policy",
   },
 };
 
 /**
- * 18 Oct 2026: extended from workstation-only to every service, in step with
- * the Terms of Service (/terms-of-service). The CFD and Studio rules below are
- * what the control plane does (cfd_billing / cfd_pricing settle-and-release;
- * Studio refunds only when our side failed). Keep the two pages consistent.
+ * 18 Oct 2026: extended to every service, in step with the Terms of Service
+ * (/terms-of-service). 8 Dec 2026: CFD and Studio sections removed; those
+ * services are retired and only test accounts used them. Keep the two pages
+ * consistent.
  */
 const policySections: { title: string; body: string }[] = [
   {
@@ -44,27 +44,12 @@ const policySections: { title: string; body: string }[] = [
   {
     title: "Promotional credit",
     body:
-      "Bonus credit on larger top-ups and any new-customer offer are promotional. They have no cash value, are never refunded or transferred, and are spent according to the rules stated with the offer, which can include a shorter validity and limits on what they can be spent on. For example, the new-customer offer is for GPU workstation time only and must be used within 30 days, and promotional credit cannot pay for CFD.",
+      "Bonus credit on larger top-ups and any new-customer offer are promotional. They have no cash value, are never refunded or transferred, and are spent according to the rules stated with the offer, which can include a shorter validity and limits on what they can be spent on. For example, the new-customer offer is for GPU workstation time only and must be used within 30 days.",
   },
   {
     title: "GPU workstations",
     body:
       "Session time and storage you have used are non-refundable. Sessions are billed per minute from when you connect; preparing the workstation is never charged. If you don't connect within 10 minutes of your workstation being ready, it shuts down and those 10 minutes are charged. If a connection fails on our side, nothing is charged. If a workstation fails through a fault on our side, we credit the affected session time back to your wallet. Where an outage is significant we may issue additional service credit at our discretion.",
-  },
-  {
-    title: "CFD: pre-processing / mesh check",
-    body:
-      "If your case is rejected as out of scope before meshing, nothing is charged. The pre-processing fee is refunded to your wallet if pre-processing fails because of a problem on our side, or if you cancel before the mesh is delivered. It is not refunded once the mesh and quote have been delivered, or if meshing fails because of the geometry you supplied. The fee is a separate charge and is not deducted from the run.",
-  },
-  {
-    title: "CFD: runs",
-    body:
-      "When you accept a quote, the full quoted amount is held from your wallet. When the run ends, you are charged for what it used under the rules on your quote, never more than the quote, and the rest is released to your wallet straight away. You can cancel until the run starts and the whole hold is released. If a run fails, diverges or cannot start because of a problem on our side, the whole hold is released. Normal delivery is within 24 hours of payment, or the run is free: if we miss it because of a problem on our side, the run charge is returned to your wallet in full (time spent waiting for you, such as for corrected geometry, does not count).",
-  },
-  {
-    title: "Studio",
-    body:
-      "A paid Studio action (an extra preview, an edit, a 2K or 4K download, or a ray-traced render) is charged when it starts. If it fails because of a problem on our side, the charge comes back to your wallet automatically. An image you do not like is not a failure. If you think something went wrong, tell us.",
   },
   {
     title: "Duplicate and failed payments",
@@ -79,7 +64,7 @@ const policySections: { title: string; body: string }[] = [
   {
     title: "Refunds go to your wallet",
     body:
-      "Unless this page says otherwise, refunds for service failures, CFD holds and Studio failures are credited to your Coreframe wallet, not paid out in cash. Service credits are added to your wallet balance.",
+      "Unless this page says otherwise, refunds for service failures are credited to your Coreframe wallet, not paid out in cash. Service credits are added to your wallet balance.",
   },
   {
     title: "Chargebacks",
@@ -105,7 +90,7 @@ export default function RefundPolicyPage() {
               Refund Policy
             </h1>
             <p className="mt-4 cf-eyebrow">
-              Last Updated: 18 October 2026
+              Last Updated: 8 December 2026
             </p>
       </div>
     </section>
@@ -120,9 +105,8 @@ export default function RefundPolicyPage() {
             <span className="font-semibold">In short:</span>{" "}
             money you add to your wallet is not refundable, because we issue a tax invoice
             the moment you recharge, and it is valid for one year from purchase. Your oldest
-            credit is always spent first. When something fails on our side (a workstation,
-            a CFD run, a Studio image) the charge comes back to your wallet, and a CFD run
-            we deliver late is free. Duplicate charges and payment failures are always
+            credit is always spent first. When a workstation fails on our side, the affected
+            time comes back to your wallet. Duplicate charges and payment failures are always
             refunded in full.
           </p>
         </div>

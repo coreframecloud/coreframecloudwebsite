@@ -25,7 +25,7 @@ export default function PrivacyPolicyPage() {
       <div className="cf-wide">
             <div className="text-sm font-semibold uppercase tracking-widest text-blue">Legal</div>
             <h1 className="cf-display mt-3">Privacy Policy</h1>
-            <p className="mt-2 text-sm text-ink-3">Last Updated: 26 November 2026 · Effective: 24 November 2026 for accounts created on or after that date; 9 December 2026 for existing accounts</p>
+            <p className="mt-2 text-sm text-ink-3">Last Updated: 8 December 2026 · Effective: 24 November 2026 for accounts created on or after that date; 9 December 2026 for existing accounts</p>
       </div>
     </section>
     <main className="relative min-h-screen border-b border-rule text-ink">
@@ -34,11 +34,12 @@ export default function PrivacyPolicyPage() {
       <div className="relative mx-auto max-w-3xl px-6 py-20 sm:py-28">
         <div className="mt-10 space-y-10 text-base leading-8 text-ink-2">
 
-          {/* 18 Oct 2026: rewritten with the Terms of Service to cover every service
-              (workstations, CFD, Studio, free tools), the WhatsApp-verified mobile,
-              CERT-In records, the DPDP Act 2023 and a grievance officer. Retention
-              wording matches the terms: content is kept until the customer deletes
-              it or closes the account. Never name infrastructure or AI vendors here;
+          {/* 18 Oct 2026: rewritten with the Terms of Service to cover every service,
+              the WhatsApp-verified mobile, CERT-In records, the DPDP Act 2023 and a
+              grievance officer. 8 Dec 2026: CFD, Studio and the IFC checker retired
+              (only test accounts used them) and removed; retention wording matches
+              Terms of Service section 9 (30 days without a paid top-up, 10 days
+              after a dated pass/pack/plan, My disk while paid). Never name infrastructure or AI vendors here;
               Razorpay, Resend, Google and WhatsApp are named because customers deal
               with them directly. */}
           <Section title="Our commitment">
@@ -47,7 +48,7 @@ export default function PrivacyPolicyPage() {
               <li>We collect only information necessary to deliver our services.</li>
               <li>We do not use your data for purposes beyond what is stated here.</li>
               <li>We do not sell or share your data with third parties for their marketing.</li>
-              <li>We do not use your files to train AI models unless you choose to let us.</li>
+              <li>We do not use your files to train AI models.</li>
               <li>We retain data only as long as stated here or required by law.</li>
             </ul>
           </Section>
@@ -60,9 +61,7 @@ export default function PrivacyPolicyPage() {
               <li>Payment information (processed by Razorpay; we never store raw card numbers) and your wallet, top-up and invoice history</li>
               <li>GPU session records: start and end times, minutes used, the workstation used and the IP address you connected from</li>
               <li>Device identifiers (for desktop client authentication)</li>
-              <li><strong className="text-ink">CFD:</strong> the geometry (STL) and case details you submit, and the meshes, results, reports and case files we produce</li>
-              <li><strong className="text-ink">Studio:</strong> the floor plans (DXF), reference images and prompts you upload or type, and the images we generate for you</li>
-              <li><strong className="text-ink">Free tools:</strong> the file you upload is read and then deleted; if you create a share link, we keep the report (not the file) and any email you give for 90 days</li>
+              <li><strong className="text-ink">Free DWG dimension checker:</strong> the file you upload is read and then deleted; if you create a share link, we keep the report (not the file) and any email you give for 90 days</li>
               <li>Records of the choices you make, such as WhatsApp marketing consent, with the time and IP address</li>
               <li>The pixel identifiers Meta&rsquo;s advertising cookies set in your browser (<code>_fbp</code>, <code>_fbc</code>), the IP address and browser details of the request that created your account, and where your first visit came from (see section 7A). We keep these only if your browser chose &ldquo;Accept&rdquo;, or under the terms you accepted at sign-up (section 7B).</li>
             </ul>
@@ -71,20 +70,20 @@ export default function PrivacyPolicyPage() {
 
           <Section title="2. How we use your information">
             <ul className="list-disc space-y-1.5 pl-6">
-              <li>Providing our services: running your GPU workstation sessions, CFD jobs and Studio images, and showing your results in your account</li>
+              <li>Providing our services: running your GPU workstation sessions, keeping your project drive and My disk, and managing your passes and packs</li>
               <li>Billing, invoicing (GST-compliant), wallet management and checking your billing country</li>
-              <li>Sending transactional messages by email and WhatsApp (sign-in codes, OTPs, quotes, results, session alerts, low balance warnings)</li>
+              <li>Sending transactional messages by email and WhatsApp (sign-in codes, OTPs, session alerts, low balance warnings)</li>
               <li>Meeting legal obligations, including CERT-In record keeping and tax law</li>
               <li>Responding to support requests</li>
               <li>Improving our platform and detecting fraud and abuse</li>
               <li>Measuring and improving our advertising. We tell advertising platforms (Meta) when an ad led to a sign-up, a payment or a first session, so the platforms show our ads to people likely to need our service and stop showing them to existing customers (section 7B).</li>
               <li>Estimating, at sign-up, how valuable a new account is likely to be to us over its first 60 days. We use only your email domain type (company or personal), your country and currency, how you reached our website and the page you landed on. The estimate is a number sent to Meta for ad optimisation and kept on your account. It never changes your price, your access, or any decision about you.</li>
             </ul>
-            <p>We do not use your files, drawings or results to train or improve AI models, unless you opt in for a particular file (for example, the optional &ldquo;let Coreframe learn from this file&rdquo; box in Studio). Where you opt in, the file is used internally only.</p>
+            <p>We do not use your files, drawings or results to train or improve AI models.</p>
           </Section>
 
           <Section title="3. Email and WhatsApp communications">
-            <p>We send transactional messages about your account and jobs by email and WhatsApp. After you create an account, wherever you are, we may send you one WhatsApp message about finishing your set-up (for example, verifying your mobile or making your first top-up). These are service messages about the account you just opened. They are not advertising, and they stop once the step is done. To stop them, change your WhatsApp settings in your account or message our support WhatsApp. Marketing messages on WhatsApp (for example Studio tips and offers) are sent only if you tick the optional box, and you can turn them off at any time in your account or from the link in the message. We do not send unsolicited marketing email without your consent.</p>
+            <p>We send transactional messages about your account and jobs by email and WhatsApp. After you create an account, wherever you are, we may send you one WhatsApp message about finishing your set-up (for example, verifying your mobile or making your first top-up). These are service messages about the account you just opened. They are not advertising, and they stop once the step is done. To stop them, change your WhatsApp settings in your account or message our support WhatsApp. Marketing messages on WhatsApp (for example tips and offers) are sent only if you tick the optional box, and you can turn them off at any time in your account or from the link in the message. We do not send unsolicited marketing email without your consent.</p>
           </Section>
 
           <Section title="4. Data sharing">
@@ -96,8 +95,6 @@ export default function PrivacyPolicyPage() {
               <li><strong className="text-ink">Google</strong>: if you use &ldquo;Sign in with Google&rdquo;, your Google profile email and name are shared with us via OAuth</li>
               <li><strong className="text-ink">Meta Platforms</strong> (Facebook, Instagram): advertising measurement and audiences, as described in section 7B (<Link href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noreferrer" className="text-blue hover:underline">Meta Privacy Policy</Link>). Meta receives one-way encoded (hashed) contact details, not your files, drawings, results or payment card details.</li>
               <li><strong className="text-ink">YouTube</strong>: we publish our own videos to our YouTube channel through the YouTube API Services, and read aggregate statistics (views, watch time, subscriber counts) for that channel only. We do not collect, store or use any data about YouTube viewers or your YouTube account through these services. YouTube&rsquo;s use of data is governed by the <Link href="https://www.youtube.com/t/terms" target="_blank" rel="noreferrer" className="text-blue hover:underline">YouTube Terms of Service</Link> and the <Link href="https://policies.google.com/privacy" target="_blank" rel="noreferrer" className="text-blue hover:underline">Google Privacy Policy</Link></li>
-              <li><strong className="text-ink">Computing infrastructure providers</strong>: the machines that run CFD jobs. Each job runs on a machine started for it alone and deleted when the job ends</li>
-              <li><strong className="text-ink">An outside AI service</strong>: for Studio Plus and Pro ray-traced renders only, the plan, prompt and any reference image needed to make that image. All other Studio images are made on our own machines</li>
               <li>Government or regulatory authorities, if legally required</li>
             </ul>
           </Section>
@@ -107,17 +104,18 @@ export default function PrivacyPolicyPage() {
           </Section>
 
           <Section title="6. Data security">
-            <p>We use TLS 1.2+ encryption for all data in transit. Sensitive credentials and tokens are stored encrypted at rest. Your CFD jobs and Studio projects open only when you are signed in to your account. GPU workstations are wiped and restored to a clean image after every session, unless you choose a persistent workstation, whose disk is kept for you alone until you remove it. In the event of a personal data breach, we will notify affected users and the Data Protection Board of India as the DPDP Act requires, and in any case tell affected users within 72 hours of our becoming aware of the incident.</p>
+            <p>We use TLS 1.2+ encryption for all data in transit. Sensitive credentials and tokens are stored encrypted at rest. GPU workstations are wiped and restored to a clean image after every session, unless you choose a persistent workstation, whose disk is kept for you alone until you remove it. In the event of a personal data breach, we will notify affected users and the Data Protection Board of India as the DPDP Act requires, and in any case tell affected users within 72 hours of our becoming aware of the incident.</p>
           </Section>
 
           <Section title="7. Data retention">
             <ul className="list-disc space-y-1.5 pl-6">
               <li>Account data is kept while your account is active.</li>
-              <li>Your content (workstation project files, CFD uploads and results, Studio projects) is kept in your account until you delete it or close your account. We do not delete it on a timer. You can delete a Studio project yourself; for anything else, ask us.</li>
+              <li>Files on your project drive are kept until 30 days pass without a paid top-up; any paid top-up restarts the 30 days. If you bought a pass, pack or plan with an end date, they are kept until 10 days after it ends, if that is later.</li>
+              <li>My disk is a separate monthly subscription and is kept while it is paid.</li>
               <li>If you ask us to delete your data or close your account, we delete your personal data and content within 30 days of the request, except what the law requires us to keep.</li>
               <li>Tax invoices and billing records are kept for as long as GST and tax law require.</li>
               <li>Records of who used our compute services, when and from where (session logs and the subscriber details CERT-In requires) are kept for the periods set by the CERT-In directions: logs for at least 180 days, and subscriber records for five years after your account ends.</li>
-              <li>Files uploaded to our free tools are deleted as soon as they are read; shared reports are kept for 90 days.</li>
+              <li>Files uploaded to the free DWG dimension checker are deleted as soon as they are read; shared reports are kept for 90 days.</li>
               <li>Advertising events sent to Meta: our copy is kept for 30 days, then only a sent-record for 13 months (section 7B).</li>
               <li>Daily anonymous visit and step counts: 13 months.</li>
             </ul>
@@ -136,7 +134,7 @@ export default function PrivacyPolicyPage() {
             <ul className="list-disc space-y-1.5 pl-6">
               <li>A random visitor ID in a first-party cookie (<code>cf_vid</code>, 13 months). It is not derived from you or your device.</li>
               <li>Where your visit came from: the campaign tags in the link you followed (utm parameters and the ad click IDs set by Google, Meta, Microsoft or LinkedIn), the website that referred you, the page you landed on and when. Your browser keeps this record; we receive it with your page views and, if you sign up, with your sign-up.</li>
-              <li>The pages you view (the page address only) and the steps you take towards using a service: starting a sign-up, verifying, topping up, launching a workstation, uploading a CFD model or starting a Studio job.</li>
+              <li>The pages you view (the page address only) and the steps you take towards using a service: starting a sign-up, verifying, topping up or launching a workstation.</li>
               <li>If you sign up or sign in, we link the visitor ID to your account, so we can tell which ads and pages lead to customers.</li>
               <li>Google Analytics and Google Ads (Google), the Meta Pixel (Meta) and Microsoft Clarity load on our pages. They set their own cookies and receive information about your visit under their own privacy policies. Clarity records how our pages are used (clicks, scrolling) so we can find problems.</li>
               <li>The Meta Pixel sends Meta the pages you view and the steps you take, each with a random event number. Our servers send Meta the same steps with the same number, so Meta counts each step once even when an ad blocker stopped the pixel.</li>
@@ -199,7 +197,7 @@ export default function PrivacyPolicyPage() {
           </Section>
 
           <Section title="10. Customer data responsibility">
-            <p>We keep your files until 30 days after your last top-up (or 10 days after a package ends), and we email you before they are deleted, but no storage is immune to failure. Please keep your own backups of important project files and results. Anything saved only on a workstation, outside your persistent drive, is wiped at the end of the session.</p>
+            <p>We keep your files for the periods in section 7, and we email you before they are deleted, but no storage is immune to failure. Please keep your own backups of important project files and results. Anything saved only on a workstation, outside your persistent drive, is wiped at the end of the session.</p>
           </Section>
 
           <Section title="11. Changes to this policy">
