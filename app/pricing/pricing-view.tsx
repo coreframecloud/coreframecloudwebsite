@@ -175,7 +175,7 @@ export default async function PricingView({ currency }: { currency: Currency }) 
             <span className="mb-6 -rotate-2 font-heading text-[19px] font-medium">
               Not sure how many hours? <span className="cf-hl-marker">Save with a plan</span>
             </span>
-            <Scribble down className="h-[84px] w-[64px] text-blue transition-transform group-hover:translate-y-1" />
+            <Scribble down className="cf-scribble-now h-[84px] w-[64px] text-blue transition-transform group-hover:translate-y-1" />
           </a>
         </div>
       </div>
