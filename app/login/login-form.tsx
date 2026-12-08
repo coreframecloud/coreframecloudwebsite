@@ -921,7 +921,7 @@ export default function LoginForm({
               <form onSubmit={handleLinkDetailsSubmit} className={FORM.stack}>
                 <div className={FORM.fields}>
                 <div className="cf-glass-inset border-l-2 border-l-blue px-4 py-3 text-sm leading-6 text-ink-2">
-                  No account found for <strong className="break-all font-medium text-ink">{linkEmail}</strong>. Fill in your details below and we&apos;ll create one.
+                  Fill in your details and we&apos;ll create an account for <strong className="break-all font-medium text-ink">{linkEmail}</strong>. If it already has one, we&apos;ll email you a sign-in link instead.
                 </div>
 
                 <Field label="What kind of account is this?">
