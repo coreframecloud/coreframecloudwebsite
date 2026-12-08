@@ -1,7 +1,7 @@
 "use client";
 
 import { takeReturnPath } from "@/lib/return-path";
-import { takeLinkToken } from "@/lib/link-token";
+import { forgetLinkRequest, requestedHere, takeLinkToken } from "@/lib/link-token";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { CheckCircle, XCircle, Loader2 } from "lucide-react";
@@ -107,7 +107,9 @@ function MagicLinkVerifier() {
     })
       .then((res) => res.json().catch(() => null).then((data) => ({ ok: res.ok, status: res.status, data })))
       .then(({ ok, status, data }) => {
-        if (ok && data?.google) {
+        // Google's own hand-off, or a link this browser asked for: nothing to confirm.
+        if (ok && (data?.google || (typeof data?.email === "string" && requestedHere(data.email)))) {
+          forgetLinkRequest();
           redeem(token);
           return;
         }

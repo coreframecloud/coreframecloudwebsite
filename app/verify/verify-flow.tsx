@@ -41,6 +41,7 @@
  * the scoped one with a 403 — the loop reported on 26 Sep.
  */
 
+import { rememberLinkRequest } from "@/lib/link-token";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { OtpInput } from "@/components/ui/otp-input";
@@ -540,6 +541,7 @@ export default function VerifyFlow() {
         const data = await res.json().catch(() => ({}));
         throw new Error(apiErrorText(res.status, data));
       }
+      rememberLinkRequest(email);
       setEmailResent(true);
     } catch (err: unknown) {
       setError(caughtErrorText(err, "Could not send the link. Try again."));

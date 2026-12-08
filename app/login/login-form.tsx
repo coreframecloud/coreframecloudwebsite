@@ -1,5 +1,6 @@
 "use client";
 
+import { rememberLinkRequest } from "@/lib/link-token";
 import { clearReturnPath, peekReturnPath, planReturnPath, rememberReturnPath, safeReturnPath } from "@/lib/return-path";
 import { goAfterSignIn, signOutThisSession } from "@/lib/session-cookie";
 import { SESSION_MODE_HEADERS, adoptLegacyToken, isSignedIn, rememberUser } from "@/lib/session";
@@ -572,6 +573,7 @@ export default function LoginForm({
         return;
       }
       if (!res.ok) throw new Error(apiErrorText(res.status, data));
+      rememberLinkRequest(linkEmail);
       setLinkStep("sent");
     } catch (err: unknown) {
       setError(caughtErrorText(err, "Something went wrong."));
@@ -648,6 +650,7 @@ export default function LoginForm({
       // NOT a conversion yet: no account exists until the link is redeemed.
       // This only lets /auth/magic recognise that redemption as a new signup.
       markPendingSignup(linkEmail);
+      rememberLinkRequest(linkEmail);
       trackWebEvent("signup_email_submitted", toUseCaseKey(useCase)
         ? { door: "link", step: "details", use_case: useCase }
         : { door: "link", step: "details" });
