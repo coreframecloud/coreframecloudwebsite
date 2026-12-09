@@ -38,6 +38,14 @@ export function safeReturnPath(path: string | null | undefined): string | null {
   } catch {
     return null;
   }
+  // Security scan 9 Dec 2026 (F1): the parser removes dot segments, so "/.//evil.example" and
+  // "/x/..//evil.example" normalise to "//evil.example". Check the normalised path again.
+  if (!path.startsWith("/") || path.startsWith("//") || /[\u0000-\u001F\u007F\s\\]/.test(path)) return null;
+  try {
+    if (new URL(path, "https://www.coreframecloud.com").origin !== "https://www.coreframecloud.com") return null;
+  } catch {
+    return null;
+  }
   // The CFD page moved from /cfd-intake to /cfd (13 Oct 2026). Sign-in links
   // and remembered paths from before the move still say /cfd-intake: accept
   // them, but store and return the new path so nobody bounces off the redirect.

@@ -26,3 +26,10 @@ test("tab, newline, backslash or another origin never makes a return path (scan 
   assert.equal(safeReturnPath("/cfd-intake/jobs/7"), "/cfd/jobs/7");
   assert.equal(safeReturnPath("/enterprise?plan=a&gpu=b#plans"), "/enterprise?plan=a&gpu=b#plans");
 });
+
+test("dot segments never normalise into another origin (scan 9 Dec F1)", () => {
+  for (const bad of ["/.//evil.example", "/x/..//evil.example", "/%2e//evil.example", "/a/b/../..//evil.example/x"]) {
+    assert.equal(safeReturnPath(bad), null, JSON.stringify(bad));
+  }
+  assert.equal(safeReturnPath("/a/../cfd"), "/cfd");
+});
