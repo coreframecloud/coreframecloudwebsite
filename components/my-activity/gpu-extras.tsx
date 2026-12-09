@@ -29,7 +29,7 @@ import { diskSizeNote } from "@/lib/disk-adobe";
  * My Activity: the GPU extras (gpu-product-1110, 11 Nov 2026).
  *
  * One read of GET /customer/gpu-extras feeds three optional cards: the licence
- * statement (item 3), the working disk allowance (item 1) and the day, week and
+ * statement (item 3), the day, week and
  * month passes (item 5). Each card renders only when the API returns its
  * section (each is behind its own API flag). A failed, 404 or malformed read
  * renders nothing at all, so the page is exactly as it was before.
@@ -132,45 +132,6 @@ export function LicenceCard({ licence }: { licence: LicenceExtra | null | undefi
       <Link href={licence.help_url || LICENCE_HELP_PATH} className="mt-1 inline-flex min-h-9 items-center text-[13px] text-blue underline underline-offset-4">
         {LICENCE_HELP_LINK_TEXT}
       </Link>
-    </section>
-  );
-}
-
-/* ── Working disk allowance ──────────────────────────────────────────────── */
-
-export function StorageAllowanceCard({ allowance }: { allowance: StorageAllowance | null | undefined }) {
-  if (!allowance || typeof allowance.paid_total !== "number") return null;
-  const cur: Currency = parseCurrency(allowance.currency) ?? "INR";
-  const basis =
-    allowance.basis === "trailing" && allowance.window_days > 0
-      ? `in the last ${allowance.window_days} days`
-      : "so far";
-  const next = allowance.next_tier;
-  return (
-    <section className="cf-glass p-5 sm:p-6" aria-labelledby="allowance-heading">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 id="allowance-heading" className="font-heading text-[22px] leading-7 font-medium text-ink">Working disk allowance</h2>
-        {allowance.tier ? (
-          <span className="text-[13px] font-semibold text-ink-2">{allowance.tier.name}</span>
-        ) : null}
-      </div>
-      <p className="mt-3 font-display text-2xl leading-tight font-bold text-ink">
-        {allowance.tier
-          ? `+${allowance.tier.extra_working_disk_gb} GB on the W: working disk`
-          : "Standard working disk"}
-      </p>
-      <p className="mt-2 text-[14px] leading-6 text-ink-2">
-        Top-ups paid {basis}: <span className="font-semibold text-ink tabular-nums">{formatMoney(allowance.paid_total, cur)}</span>
-      </p>
-      {next ? (
-        <p className="mt-1 text-[14px] leading-6 text-ink-2">
-          {formatMoney(next.remaining, cur)} more in top-ups reaches {next.name}: +{next.extra_working_disk_gb} GB.
-        </p>
-      ) : null}
-      {allowance.note ? <p className="mt-3 text-[13px] leading-5 text-ink-3">{allowance.note}</p> : null}
-      {allowance.applies_to ? (
-        <p className="mt-1 text-[13px] leading-5 text-ink-3">On {allowance.applies_to}.</p>
-      ) : null}
     </section>
   );
 }
@@ -311,14 +272,14 @@ export function PassesCard({
             const used = b.hours > 0 ? Math.min(1, Math.max(0, (b.hours - b.hours_left) / b.hours)) : 0;
             return (
               <li key={b.id} className="cf-glass-inset px-4 py-3">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                  <span className="text-[15px] text-ink">
-                    <b className="font-semibold">{b.label}</b> · {b.profile_name.replace(/^NVIDIA\s+/, "")}
+                {/* Owner 9 Dec 2026: the hours in big type, the rest small beside them. */}
+                <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-ink">
+                  <b className="font-display text-[32px] leading-none font-bold tabular-nums">{passHours(b.hours_left)}</b>
+                  <span className="text-[14px] text-ink-2">
+                    left from your {b.label} · {b.profile_name.replace(/^NVIDIA\s+(GeForce\s+)?/, "")}
+                    <span className="tabular-nums"> · until {localDateTime(b.expires_at)}</span>
                   </span>
-                  <span className="text-[14px] tabular-nums text-ink-2">
-                    <b className="font-semibold text-ink">{passHours(b.hours_left)} left</b> · until {localDateTime(b.expires_at)}
-                  </span>
-                </div>
+                </p>
                 <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-ink/10" aria-hidden="true">
                   <div className="h-full rounded-full bg-blue" style={{ width: `${Math.max(2, (1 - used) * 100)}%` }} />
                 </div>
@@ -626,9 +587,13 @@ export function ProjectPackCard({
             </p>
           ) : mine.status === "active" ? (
             <div className="cf-glass-inset px-4 py-3">
-              <p className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[15px] text-ink">
-                <b className="font-semibold">{passHours(mine.hours_left)} left on the {mine.gpu_name || "RTX 5080"}</b>
-                {mine.expires_at ? <span className="text-[14px] tabular-nums text-ink-2">until {localDateTime(mine.expires_at)}</span> : null}
+              {/* Owner 9 Dec 2026: the hours in big type, the rest small beside them. */}
+              <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-ink">
+                <b className="font-display text-[32px] leading-none font-bold tabular-nums">{passHours(mine.hours_left)}</b>
+                <span className="text-[14px] text-ink-2">
+                  left from your session pack on the {mine.gpu_name || "RTX 5080"}
+                  {mine.expires_at ? <span className="tabular-nums"> · until {localDateTime(mine.expires_at)}</span> : null}
+                </span>
               </p>
               <p className="mt-1 text-[14px] leading-5 text-ink-2">
                 My disk {mine.disk_gb} GB is yours until then. After that it is locked, not deleted: keep your project for{" "}

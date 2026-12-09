@@ -19,7 +19,7 @@ import MyTeamCard from "@/components/team/my-team-card";
 import PersistentWorkstationCard from "@/components/account/persistent-workstation-card";
 import BuildWorkstationPanel from "@/components/wallet/build-workstation-panel";
 import { PlansNudge, curatedPlans } from "@/components/pricing/curated-plans";
-import { LicenceCard, PassesCard, ProjectPackCard, StorageAllowanceCard, useGpuExtras } from "@/components/my-activity/gpu-extras";
+import { LicenceCard, PassesCard, ProjectPackCard, useGpuExtras } from "@/components/my-activity/gpu-extras";
 import { packSummary, type ProjectPackOffer } from "@/lib/project-pack";
 import { apiFetch, forgetLocalSession, isSignedIn, rememberUser, sessionMarker } from "@/lib/session";
 import { trackEvent } from "@/lib/analytics";
@@ -416,7 +416,7 @@ export default function MyActivityPage() {
   const [chosenGpu, setChosenGpu] = useState<string | null>(null);
   const [blocked, setBlocked] = useState<string | null>(null);
   const card = useRateCard();
-  // GPU extras (gpu-product-1110): licence statement, working disk allowance,
+  // GPU extras (gpu-product-1110): licence statement,
   // passes. null (nothing rendered) unless the API sends them.
   const { extras: gpuExtras, reload: reloadGpuExtras } = useGpuExtras(Boolean(token));
   const chosenGpuView = (() => {
@@ -1024,8 +1024,7 @@ export default function MyActivityPage() {
 
 
         {/* 4. Activity and invoices: ONE list (owner, 16 Oct 2026; see
-            activity-list.tsx), with the files on N:, the working disk allowance
-            and the licence note beside it. */}
+            activity-list.tsx), with the files on N: and the licence note beside it. */}
         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-4">
           <div id="activity" className="min-w-0 scroll-mt-24">
@@ -1056,7 +1055,6 @@ export default function MyActivityPage() {
 
         <div className="flex min-w-0 flex-col gap-4">
           <FilesCard wallet={wallet} />
-          <StorageAllowanceCard allowance={gpuExtras?.storage_allowance} />
           {/* Software and licences: reference text, small (owner, 1 Dec 2026). */}
           <LicenceCard licence={gpuExtras?.licence} />
         </div>
