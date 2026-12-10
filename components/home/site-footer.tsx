@@ -16,6 +16,7 @@ import {
   COMPANY_INSTAGRAM_URL,
   COMPANY_INSTAGRAM_HANDLE,
   COMPANY_LINKEDIN_URL,
+  COMPANY_REVIEW_LINKS,
 } from "@/lib/company";
 import { visiblePosts } from "@/lib/blog";
 import { OFFERINGS, STUDIO_NOTICE } from "@/lib/offerings";
@@ -151,6 +152,10 @@ export function SiteFooter() {
               {visiblePosts().length ? <Link href="/blog" className={link}>Blog</Link> : null}
               <Link href="/support" className={link}>Support</Link>
               <Link href="/request-demo" className={link}>Book a demo</Link>
+              {/* Public review links (owner, 10 Dec 2026). */}
+              {COMPANY_REVIEW_LINKS.map((r) => (
+                <a key={r.href} href={r.href} target="_blank" rel="noopener" className={link}>{r.label}</a>
+              ))}
             </Group>
 
             {/* The application pages people ask for most; the rest are one

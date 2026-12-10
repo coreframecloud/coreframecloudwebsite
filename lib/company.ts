@@ -138,3 +138,9 @@ export const COMPANY_ADDRESS_FULL = [
   `${COMPANY.address.state} ${COMPANY.address.pincode}`,
   COMPANY.address.country,
 ].join(", ");
+
+/** Where customers can leave a public review (owner, 10 Dec 2026). Honest reviews only, no rewards. */
+export const COMPANY_REVIEW_LINKS: { label: string; href: string }[] = [
+  { label: "Review us on Google", href: "https://g.page/r/CSiBTtb7K6LNEAI/review" },
+  { label: "Review us on SaaSHub", href: "https://www.saashub.com/coreframe-cloud" },
+];
