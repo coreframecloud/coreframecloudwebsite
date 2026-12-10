@@ -3,7 +3,7 @@ import { BackgroundGlow } from "@/components/home/background-glow";
 import { MailIcon } from "@/components/brand/contact-icons";
 import { TicketForm } from "@/components/support/ticket-form";
 import { FORM } from "@/components/ui/form-field";
-import { COMPANY } from "@/lib/company";
+import { COMPANY, COMPANY_REVIEW_LINKS } from "@/lib/company";
 
 /**
  * Support (owner, 26 Oct 2026, simple as it is; 8 Dec 2026: a ticket form,
@@ -66,6 +66,20 @@ export default function SupportPage() {
                 Team plans, colleges, quotes and invoices for your company.
               </span>
             </a>
+            {/* Public review links (owner, 10 Dec 2026). Honest reviews, no rewards. */}
+            <section className="rounded-cf border border-rule bg-paper-2 px-6 py-6" aria-labelledby="review-title">
+              <h2 id="review-title" className="text-[15px] font-semibold text-ink">Leave a review</h2>
+              <p className="mt-2 text-[14px] leading-6 text-ink-2">
+                Good or bad, an honest review helps others decide if Coreframe is right for them.
+              </p>
+              <div className="mt-2 flex flex-col">
+                {COMPANY_REVIEW_LINKS.map((r) => (
+                  <a key={r.href} href={r.href} target="_blank" rel="noopener" className="flex min-h-11 items-center text-[17px] text-blue transition hover:underline">
+                    {r.label}
+                  </a>
+                ))}
+              </div>
+            </section>
           </div>
         </div>
       </main>
