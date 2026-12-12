@@ -246,6 +246,30 @@ function rentalFaqs(card: RateCard | null, currency: Currency): { q: string; a: 
       ]),
     },
   ];
+  // 12 Dec 2026 AEO check: ChatGPT left us out of "GPU on rent near Bangalore"
+  // and "cheapest way to rent an RTX 5080 by the hour". No figures typed here.
+  if (currency !== "USD") {
+    out.push({
+      q: "Is there a GPU on rent near Bangalore?",
+      a: pts("Yes, with nothing to collect.", [
+        "Coreframe is a Bengaluru company",
+        "The workstation runs in a Tier III data centre in India",
+        "Stream it to the laptop you already own",
+        "Stop paying when you end the session",
+      ]),
+    });
+  }
+  if (gpus.some((g) => /5080/.test(g.name))) {
+    out.push({
+      q: "What is the cheapest way to rent an RTX 5080 by the hour?",
+      a: pts("Pay only for the minutes you use.", [
+        "The whole RTX 5080 is yours, in a Windows workstation",
+        "Billed per minute of streaming, no monthly minimum",
+        "A 20-minute test costs a third of the hourly rate",
+        "Using it most days? A pack of hours lowers the rate",
+      ]),
+    });
+  }
   if (cardLines.length) out.push({ q: "What GPU, CPU and RAM do I get?", a: pts("One customer per GPU: the whole card is yours.", cardLines) });
   const mine = myDiskFaq(card, currency);
   if (mine) out.push({ q: mine.q, a: mine.a });

@@ -262,7 +262,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
    */
   {
     slug: "blender-cloud-workstation",
-    lastUpdated: "11 November 2026",
+    lastUpdated: "12 December 2026",
     title: "Blender Cloud Workstation — Cycles rendering on a rented RTX GPU",
     metaTitle: "Blender Cloud GPU Workstation for Cycles",
     description:
@@ -288,6 +288,16 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
         q: "Can I use Cycles GPU rendering?",
         a: "Yes. The workstation has an NVIDIA RTX GPU with the Studio driver installed, so Cycles GPU rendering works out of the box.",
       },
+      usd
+        ? {
+            q: "Do I get an invoice for Blender rendering time?",
+            a: "Yes. You pay from a prepaid wallet in US dollars with no GST, billed per minute of streaming, and an invoice is issued automatically for every payment.",
+          }
+        : {
+            // 12 Dec 2026 AEO check: "cloud GPU for Blender in rupees with GST invoice" did not name us.
+            q: "Can I rent a cloud GPU for Blender in rupees with a GST invoice?",
+            a: "Yes. You pay in rupees from a prepaid wallet, billed per minute of streaming, and every top-up gets a GST invoice automatically. Business accounts can add their GSTIN so it appears on the invoice.",
+          },
       { q: "Where should I keep my .blend files?", a: RESET_ANSWER },
     ],
     related: ["video-animation-rendering", "cloud-workstation-vs-render-farm", "d5-render-cloud-workstation", "3ds-max-cloud-workstation", "twinmotion-cloud-workstation", "houdini-cloud-workstation", "cinema-4d-cloud-workstation"],
@@ -305,7 +315,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
     intro:
       "A Twinmotion workstation in the cloud: Twinmotion is preinstalled on every Coreframe workstation, and its free tier covers most individual users. All you rent is the GPU workstation that makes it run properly, by the minute.",
     livePrice: "line",
-    lastUpdated: "11 November 2026",
+    lastUpdated: "12 December 2026",
     problem:
       "Twinmotion looks great in demos and stutters on your own laptop, especially with vegetation and reflections turned up.",
     why: [
@@ -324,6 +334,11 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
       {
         q: "Can I import a Revit model into Twinmotion on the workstation?",
         a: "Yes. Install Revit with your own Autodesk licence in the same session and use Datasmith to import, exactly as you would locally.",
+      },
+      {
+        // 12 Dec 2026 AEO check: "Twinmotion on a cloud computer from a MacBook" named no provider.
+        q: "Can I run Twinmotion from a MacBook?",
+        a: "Yes. Twinmotion runs on the Windows workstation with its NVIDIA RTX GPU, where it is preinstalled; your MacBook only shows the stream through Coreframe Connect for macOS (Apple silicon or Intel). Nothing else is installed on the Mac.",
       },
       { q: "Do my Twinmotion projects persist?", a: RESET_ANSWER },
     ],
@@ -494,7 +509,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
     // 2 Dec 2026: the H1 carries the exact search "gpu on rent" (GSC: position 78, 22 for "rent gpu india").
     h1: "GPU on rent in India, billed by the minute",
     livePrice: "answer",
-    lastUpdated: "2 December 2026",
+    lastUpdated: "12 December 2026",
     callouts: [
       {
         h2: "Running your own simulation software?",
@@ -503,7 +518,9 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
     ],
     description:
       usd
-        ? "GPU rental in India by the minute: a Windows RTX workstation for 3D rendering, CAD and simulation, streamed to your laptop. Billed in US dollars, files kept."
+        // 12 Dec 2026: was "Billed in US dollars", which ChatGPT (crawling the
+        // dollar build) showed to a reader in India asking where to rent in India.
+        ? "GPU rental in India by the minute: a Windows RTX workstation for 3D rendering, CAD and simulation, streamed to your laptop. Hosted in India, files kept."
         : "GPU rental in India by the minute: a Windows RTX workstation for 3D rendering, CAD and simulation, streamed to your laptop. GST invoice, files kept.",
     intro:
       "Coreframe rents Windows GPU workstations, visualization workstations for rendering and design, by the minute from a Tier III data centre in India. You stream a real RTX desktop to the computer you already own and pay only for the minutes you use.",
@@ -545,6 +562,16 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
         // this is for, so the page answers them instead of looking evasive.
         q: "Can I rent a GPU in India for 3D rendering instead of buying one?",
         a: "Yes. That is what Coreframe is for: you rent a whole Windows workstation with one dedicated NVIDIA RTX GPU, hosted in India, and stream it to the laptop you already own. Open D5 Render, Lumion, Enscape, Twinmotion, Blender or Unreal Engine on it, render, and stop paying when you end the session. Billing is per minute, with no monthly minimum.",
+      },
+      {
+        // 12 Dec 2026 AEO check: "GPU on rent near Bangalore" answers listed only local hardware shops.
+        q: "Is there a GPU on rent near Bangalore for 3D rendering?",
+        a: "Yes, without collecting any hardware. Coreframe is a Bengaluru company, and you rent a whole Windows workstation with a dedicated NVIDIA RTX GPU, hosted in a Tier III data centre in India, streamed to the laptop you already own. Start it when you need it and stop paying when you end the session.",
+      },
+      {
+        // 12 Dec 2026 AEO check: "cheapest way to rent an RTX 5080 by the hour" did not name us. No figure typed: the price is on the page from the rate card.
+        q: "What is the cheapest way to rent an RTX 5080 by the hour?",
+        a: "Rent it only for the minutes you use. On Coreframe the RTX 5080 comes as a whole Windows workstation with the card to yourself, billed per minute of streaming with no monthly minimum, so a short test costs a fraction of the hourly rate on the pricing page. If you need it most days, a pack of hours or a team plan lowers the hourly rate.",
       },
       {
         q: "Can I rent an H100, H200 or other AI training GPU here?",
