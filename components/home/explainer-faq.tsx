@@ -57,7 +57,7 @@ export function buildFaq(
     },
     {
       q: "Where do my files live, and who can see them?",
-      a: `On your own drive, in India.\n- ${storage.paidGb} GB included\n- Kept until 30 days after your last paid top-up\n- The workstation itself is wiped after every session`,
+      a: `On your own drive, in India. Only your account can open it.\n- ${storage.paidGb} GB included\n- Kept until 30 days after your last paid top-up\n- The workstation itself is wiped after every session\n- How we keep it private: coreframecloud.com/trust`,
     },
     {
       q: "Where is my data hosted?",

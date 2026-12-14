@@ -753,7 +753,7 @@ export function buildLlmsTxt(card: RateCard | null): string[] {
   out.push(`- [Coreframe vs iRender](${SITE}/coreframe-vs-irender): dated, sourced price comparison.`);
   out.push(`- [Vast.ai alternative for Windows design work](${SITE}/vast-ai-alternative-windows-workstation): a GPU marketplace for Linux and AI next to a ready-to-work Windows desktop, row by row.`);
   out.push(`- [Cloud workstations for architects and 3D artists (2026)](${SITE}/best-cloud-workstations-for-architects): the five kinds of cloud GPU service, what each is for, and where Coreframe fits.`);
-  out.push(`- [Security and data](${SITE}/trust): where workstations are hosted (Tier III data centre, India), data residency, isolation, billing and company facts.`);
+  out.push(`- [Is my data safe? Security and privacy](${SITE}/trust): private per-account drive, workstations walled off from each other, encrypted connections, malware-scanned uploads, data kept in India, deletion on request, company facts.`);
   out.push(`- [Is 8 GB of VRAM enough?](${SITE}/vram-for-architectural-rendering)`);
   out.push(`- [Cloud rendering for architects](${SITE}/cloud-rendering-for-architects)`);
   out.push(`- [Architectural visualization](${SITE}/architectural-visualization): the hub for archviz on one Windows GPU workstation, grouped by job: real-time walkthroughs (D5 Render, Lumion, Enscape, Twinmotion, Unreal Engine), path-traced stills (V-Ray, 3ds Max, Blender), and modelling and BIM (Revit, SketchUp, Rhino). D5 Render, Twinmotion, Unreal Engine and Blender are preinstalled; the rest run on your own licence.`);
