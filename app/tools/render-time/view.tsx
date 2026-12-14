@@ -4,7 +4,8 @@ import Link from "next/link";
 import { GpuPickCards } from "@/components/go/gpu-start";
 import { startGpus } from "@/lib/gpu-start-server";
 import { RenderCalculator, type OurGpu } from "@/components/tools/render-calculator";
-import { breadcrumbList, OG_IMAGE, SITE } from "@/lib/seo";
+import { breadcrumbList, faqPage, OG_IMAGE, SITE } from "@/lib/seo";
+import { FaqList } from "@/components/ui/faq-list";
 import type { Currency } from "@/lib/money";
 import { formatMoney } from "@/lib/money";
 import { getRateCard, hourlyValue, isPricedGpu, publicGpus, shortGpuName, taxWords } from "@/lib/rate-card";
@@ -34,12 +35,38 @@ import { ANCHOR, BENCH_SOURCE, SETUP_MINUTES, ourGpuScore } from "@/lib/render-c
 
 const PATH = "/tools/render-time";
 
+// Questions people search before using the calculator (SEO week 11 Dec 2026:
+// "render time calculator", "how long does rendering take"). Plain facts only;
+// the measured figure comes from ANCHOR so it can never drift from the tool.
+function renderFaqs(): { q: string; a: string }[] {
+  const mm = Math.floor(ANCHOR.seconds / 60);
+  const ss = Math.round(ANCHOR.seconds % 60);
+  return [
+    {
+      q: "How long does rendering take?",
+      a: `It depends on the scene, samples, resolution and GPU. As a measured example, the ${ANCHOR.scene} at ${ANCHOR.resolution} took ${mm} min ${ss} s per frame on our ${ANCHOR.gpu}. A still image on a fast GPU usually takes seconds to a few minutes; an animation multiplies that by every frame, which is why a 30-second walkthrough can take hours. Enter your own numbers above for an estimate.`,
+    },
+    {
+      q: "How does this render time calculator work?",
+      a: "It takes the relative speed of each GPU from Blender Open Data median scores and anchors it to a render we timed ourselves. Pick your GPU, frame count and time per frame, and it scales the job to every workstation GPU we rent, with the cost at the live per-minute price.",
+    },
+    {
+      q: "Is the render time calculator free?",
+      a: "Yes. It runs in your browser and needs no sign-up.",
+    },
+    {
+      q: "How can I make my render faster?",
+      a: "Use a faster GPU with enough VRAM for the scene, lower the samples and use the denoiser, and test at a lower resolution before the final render. A scene that does not fit in VRAM will not render on the GPU at all, so check memory before speed.",
+    },
+  ];
+}
+
 export function renderTimeMetadata(): Metadata {
   // No price in the metadata, so it is the same for both currency copies.
   return {
-    title: { absolute: "Render time calculator: your GPU vs a faster workstation | Coreframe" },
+    title: { absolute: "Render Time Calculator: How Long Will My Render Take? | Coreframe" },
     description:
-      "Estimate how long a Blender, Unreal, Twinmotion, D5 or V-Ray GPU render could take on your GPU and on workstation GPUs, with the cost. Assumptions shown. No sign-up.",
+      "Free render time calculator. Pick your GPU, frames and renderer (Blender, D5, Twinmotion, Unreal, V-Ray) and see how long it takes, and what it costs on an RTX 5080. No sign-up.",
     alternates: { canonical: PATH },
     openGraph: {
       images: [OG_IMAGE],
@@ -69,6 +96,7 @@ export default async function RenderTimeView({ currency }: { currency: Currency 
   return (
     <div className="relative min-h-screen text-ink">
       <JsonLd data={breadcrumbList([{ name: "Render time calculator", path: PATH }])} />
+      <JsonLd data={faqPage(renderFaqs())} />
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -89,7 +117,7 @@ export default async function RenderTimeView({ currency }: { currency: Currency 
       <main className="relative px-4 sm:px-5">
         <section className="cf-col pt-8 pb-6 sm:pt-14">
           <p className="cf-eyebrow mb-4">Free tool</p>
-          <h1 className="cf-display">How long will your render take?</h1>
+          <h1 className="cf-display">Render time calculator: how long will your render take?</h1>
           <p className="cf-lead mt-4">
             Pick your GPU and your frames. See an estimate for yours and for our workstation GPUs, with the cost
             {lowest != null ? ` (from ${formatMoney(lowest, currency)}/hr, ${taxWords(currency)})` : ""}. Every
@@ -102,6 +130,23 @@ export default async function RenderTimeView({ currency }: { currency: Currency 
           {!ours.length ? (
             <p className="mt-4 text-[14px] text-ink-2">Workstation prices couldn&apos;t be loaded just now. Your own estimate above still works.</p>
           ) : null}
+          {pick.defaultSlug && pick.gpus.length ? (
+            <p className="mt-4 text-[14px] leading-6 text-ink-2" data-cf-cta="render-calc-quiet">
+              Want the real number?{" "}
+              <a href="#start" className="text-blue underline underline-offset-2">
+                Run this render on an RTX 5080
+              </a>
+              , billed per minute.
+            </p>
+          ) : null}
+        </section>
+
+        <section className="cf-col border-t border-rule py-8" data-cf-section="faq">
+          <h2 className="font-heading text-[20px] leading-tight font-medium text-ink">How long does rendering take?</h2>
+          <p className="mt-2 mb-4 text-[14px] leading-6 text-ink-2">
+            Common questions about render times and this calculator.
+          </p>
+          <FaqList items={renderFaqs()} openFirst />
         </section>
 
         <section className="cf-col border-t border-rule py-8" data-cf-section="method">
@@ -138,7 +183,7 @@ export default async function RenderTimeView({ currency }: { currency: Currency 
         </section>
 
         {pick.defaultSlug && pick.gpus.length ? (
-          <section className="cf-col border-t border-rule pt-8 pb-16" data-cf-section="start">
+          <section id="start" className="cf-col border-t border-rule pt-8 pb-16 scroll-mt-20" data-cf-section="start">
             <h2 className="font-heading text-[22px] leading-tight font-medium text-ink">Run the real thing on a workstation</h2>
             <p className="mt-2 mb-5 text-[15px] leading-6 text-ink-2">
               Pick a card and its price. Your own render is the only number that counts, and it is billed per minute.

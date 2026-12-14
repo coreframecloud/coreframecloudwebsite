@@ -71,9 +71,13 @@ export const d5RenderSystemRequirementsLaptop: BlogPost = {
     "d5 system requirements",
     "d5 pc requirements",
     "d5 lite system requirements",
+    "d5 render system requirements",
+    "d5 render requirements",
+    "d5 render minimum system requirements",
+    "d5 compatibility",
   ],
   datePublished: "2026-10-19",
-  dateModified: "2026-11-30",
+  dateModified: "2026-12-14",
   draft: false,
   eyebrow: "Guide · Hardware",
   hero: {
@@ -87,7 +91,7 @@ export const d5RenderSystemRequirementsLaptop: BlogPost = {
   answer: () =>
     `D5 Render needs Windows 10 (version 1809 or later) and a dedicated, ray-tracing-capable graphics card. D5's own minimum is an NVIDIA GTX 1060 6GB, an AMD Radeon RX 6000-series card or an Intel Arc A3, and it does not run on integrated graphics. So a laptop can run D5 only if it has a dedicated GPU at that level and D5 is set to use it. D5 doesn't publish an installer size, but it recommends a workspace drive with at least 40 GB free. If your laptop falls short, you can run D5 on a remote workstation and stream it to the laptop instead.`,
   body: (ctx) => [
-    { type: "h2", text: "D5 Render system requirements for a PC or laptop" },
+    { type: "h2", text: "D5 Render system requirements 2026: minimum and recommended" },
     {
       type: "p",
       text: `These are D5's own figures, from its website, as we read them on ${CHECKED}. D5 updates them as new versions ship, so check [D5's requirements page](https://www.d5render.com/specs) before you buy anything.`,
@@ -111,6 +115,10 @@ export const d5RenderSystemRequirementsLaptop: BlogPost = {
     {
       type: "note",
       text: "D5's pages don't all say the same thing. The AMD minimum is RX 6000 XT on [the requirements page](https://www.d5render.com/specs) and RX 6400 in [the help centre](https://docs.d5render.com/user-guide/hardware/system-requirements-for-d5-render); the recommended NVIDIA card is an RTX 2060 in [the Quick Start guide](https://docs.d5render.com/getting-started/quick-start) and an RTX 3060 (Ti) in [D5's requirements article](https://www.d5render.com/posts/system-requirements-for-d5-render). We've quoted each with its source rather than pick one.",
+    },
+    {
+      type: "note",
+      text: "Short of these D5 Render requirements? You can [run D5 Render on a cloud RTX 5080](/d5-render-cloud-workstation) from the laptop you have, billed per minute.",
     },
     {
       type: "p",
@@ -205,6 +213,14 @@ export const d5RenderSystemRequirementsLaptop: BlogPost = {
     {
       q: "Can I run D5 Render on a laptop with integrated graphics?",
       a: "No. D5 supports discrete graphics cards only, not integrated graphics. A laptop needs a dedicated GPU at or above D5's minimum: an NVIDIA GTX 1060 6GB, an AMD Radeon RX 6000-series card or an Intel Arc A3.",
+    },
+    {
+      q: "What are the D5 Render minimum system requirements?",
+      a: `As published by D5 on ${CHECKED}: Windows 10 v1809 or later and a dedicated graphics card with DirectX 12 hardware ray tracing, at least an NVIDIA GTX 1060 6GB, an AMD Radeon RX 6000-series card or an Intel Arc A3. Integrated graphics are not supported. D5 publishes no minimum for RAM or VRAM, but recommends 32 GB of RAM and 40 GB free on the workspace drive.`,
+    },
+    {
+      q: "How do I check D5 Render compatibility on my PC?",
+      a: "D5 tests the device when it starts and refuses to run on integrated graphics. A laptop with both an integrated chip and a dedicated card can fail that test if Windows hands D5 the integrated one, so set the dedicated card as the high-performance GPU for D5 in Windows' graphics settings. To see what you have, open Task Manager, go to Performance and read the GPU name and Dedicated GPU memory.",
     },
     {
       q: "What is the minimum GPU for D5 Render?",

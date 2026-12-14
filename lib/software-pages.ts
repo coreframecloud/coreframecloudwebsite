@@ -98,7 +98,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
     title: "Revit Cloud Workstation — run Revit on a rented RTX GPU",
     metaTitle: "Revit Cloud Workstation, rented RTX GPU",
     teamPlansLink: true,
-    lastUpdated: "11 November 2026",
+    lastUpdated: "14 December 2026",
     description:
       "Run Autodesk Revit on a Windows GPU workstation in India, billed per minute. Bring your Autodesk licence, open large models, and render without buying hardware.",
     intro:
@@ -124,6 +124,10 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
       {
         q: "Will my Revit files be there next time?",
         a: RESET_ANSWER,
+      },
+      {
+        q: "Is there a cloud workstation for BIM?",
+        a: "Yes. A Coreframe workstation is a full Windows desktop, so BIM tools such as Revit, Archicad and AutoCAD install and run as they do on a local PC, with your own licence. Large coordinated models get a dedicated RTX GPU and workstation RAM, and Enscape, Twinmotion or D5 Render can run on the same desktop for the visuals. You pay per minute, for the weeks a project needs it.",
       },
       {
         q: "How much does it cost to run Revit on Coreframe?",
@@ -309,13 +313,14 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
     metaTitle: "Twinmotion Cloud Workstation, by the minute",
     // 19 Oct 2026: "twinmotion workstation" (29 impressions, no clicks) leads
     // the <title>. Was "Twinmotion Cloud Workstation, RTX 5080 | Coreframe Cloud".
-    absoluteTitle: "Twinmotion Cloud Workstation, by the Minute | Coreframe",
+    // 14 Dec 2026: "twinmotion workstation" fell from 13.2 to 19.3; the phrase leads again.
+    absoluteTitle: "Twinmotion Workstation in the Cloud, by the Minute | Coreframe",
     description:
       "Rent a Twinmotion workstation by the minute: a workstation-class RTX GPU with Twinmotion preinstalled, streamed to your own computer.",
     intro:
       "A Twinmotion workstation in the cloud: Twinmotion is preinstalled on every Coreframe workstation, and its free tier covers most individual users. All you rent is the GPU workstation that makes it run properly, by the minute.",
     livePrice: "line",
-    lastUpdated: "12 December 2026",
+    lastUpdated: "14 December 2026",
     problem:
       "Twinmotion looks great in demos and stutters on your own laptop, especially with vegetation and reflections turned up.",
     why: [
@@ -340,7 +345,21 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
         q: "Can I run Twinmotion from a MacBook?",
         a: "Yes. Twinmotion runs on the Windows workstation with its NVIDIA RTX GPU, where it is preinstalled; your MacBook only shows the stream through Coreframe Connect for macOS (Apple silicon or Intel). Nothing else is installed on the Mac.",
       },
+      {
+        q: "What workstation do I need for Twinmotion?",
+        a: "A Windows machine with a dedicated graphics card, and as much video memory as your scenes need: vegetation, high-resolution textures and large imported models all have to fit in VRAM. Twinmotion's path tracer also needs a card with hardware ray tracing. Every Coreframe workstation has a dedicated NVIDIA RTX GPU with ray tracing and Twinmotion already installed.",
+      },
       { q: "Do my Twinmotion projects persist?", a: RESET_ANSWER },
+    ],
+    sections: [
+      {
+        h2: "A Twinmotion workstation: what actually matters",
+        body: [
+          "Video memory first. Twinmotion keeps the whole scene on the graphics card, so a project with dense vegetation, 4K textures or a full Revit model runs out of VRAM long before it runs out of speed. When it does, the viewport stutters or the scene won't load.",
+          "Ray tracing second. Twinmotion's path tracer, the mode that gives the most realistic stills and videos, needs a GPU with hardware ray tracing. A laptop with integrated graphics can open small scenes but can't use it.",
+          "A Coreframe workstation covers both: a dedicated NVIDIA RTX card with ray tracing, a full Windows desktop, Twinmotion preinstalled and project files kept between sessions, billed by the minute.",
+        ],
+      },
     ],
     related: ["architectural-visualization", "unreal-engine-cloud-workstation", "blender-cloud-workstation", "revit-cloud-workstation", "archicad-cloud-workstation", "vray-cloud-rendering"],
   },
@@ -748,10 +767,11 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
 
   {
     slug: "autocad-cloud-workstation",
-    title: "AutoCAD Cloud Workstation — AutoCAD on a rented Windows PC",
+    title: "AutoCAD Cloud Workstation: AutoCAD on a rented Windows PC",
     metaTitle: "AutoCAD Cloud Workstation by the minute",
-    absoluteTitle: "AutoCAD Cloud Workstation, Windows by the Minute | Coreframe",
-    lastUpdated: "11 November 2026",
+    // 14 Dec 2026: new search "cloud workstation for autocad" (position 3.2 here).
+    absoluteTitle: "Cloud Workstation for AutoCAD, by the Minute | Coreframe",
+    lastUpdated: "14 December 2026",
     description:
       "Run Autodesk AutoCAD on a rented Windows GPU workstation, streamed to the laptop you own and billed per minute. Bring your Autodesk licence.",
     intro:
@@ -769,6 +789,10 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
       {
         q: "Can I run AutoCAD on a cloud workstation?",
         a: `Yes. A Coreframe workstation is a full Windows desktop (${NODE.os}), so the Windows version of AutoCAD installs and runs as it does on a local PC. You install it from your own Autodesk account and reach the desktop through the Coreframe Connect app.`,
+      },
+      {
+        q: "What is a good cloud workstation for AutoCAD?",
+        a: "One that runs the full Windows version of AutoCAD with its add-ins, keeps your drawings between sessions and bills only the hours you use. A Coreframe workstation is a full Windows desktop with a dedicated RTX GPU, streamed to your laptop and billed per minute, and the same machine can render the model in Twinmotion or D5 Render, which are already installed.",
       },
       {
         q: "Can I run AutoCAD on a low-end laptop?",

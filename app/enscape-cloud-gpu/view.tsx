@@ -21,9 +21,9 @@ import { FaqList } from "@/components/ui/faq-list";
 export function enscapeMetadata(currency: Currency): Metadata {
   const usdView = currency === "USD";
   return {
-  title: "Enscape GPU Workstation, by the minute",
+  title: "Enscape Workstation in the Cloud, by the Minute",
   description:
-    `Run Enscape on a GPU workstation in India, with Revit, SketchUp or Rhino on the same desktop. Billed per minute, ${usdView ? "in US dollars, no GST" : "GST included"}. Your own licence.`,
+    `An Enscape workstation in the cloud: Enscape with Revit, SketchUp or Rhino on one desktop with a dedicated RTX GPU, streamed to your laptop. Billed per minute, ${usdView ? "in US dollars, no GST" : "GST included"}. Your own licence.`,
   keywords: [
     "Enscape cloud GPU India",
     "Enscape cloud rendering India",
@@ -32,6 +32,7 @@ export function enscapeMetadata(currency: Currency): Metadata {
     "Enscape RTX cloud India",
     "Enscape Revit cloud GPU",
     "Enscape SketchUp cloud",
+    "Enscape workstation",
   ],
   alternates: { canonical: "/enscape-cloud-gpu" },
   };
@@ -89,6 +90,10 @@ export default async function EnscapeView({ currency }: { currency: Currency }) 
     {
       q: "What is in the workstation?",
       a: `${ladderPhrase(card) ? `${ladderPhrase(card)!.charAt(0).toUpperCase()}${ladderPhrase(card)!.slice(1)}` : "A dedicated NVIDIA RTX GPU"}, with ${NODE.disk}, running ${NODE.os} in ${NODE.location}. The GPUs on offer and their prices are on the pricing page. One customer per node. Nobody shares the card, and it isn't sliced into a virtual GPU.`,
+    },
+    {
+      q: "What workstation does Enscape need?",
+      a: "Chaos publishes Enscape's requirements as a graphics card with at least 4 GB of VRAM and Vulkan 1.2 support, 8 GB recommended and 12 GB for VR, on Windows 10 or later. Complex scenes want as much video memory as possible. Our Enscape system requirements guide has the full list and how to check your own laptop.",
     },
     {
       q: "Do I need my own Enscape licence?",
@@ -151,7 +156,7 @@ export default async function EnscapeView({ currency }: { currency: Currency }) 
               what you want from a real-time renderer.
             </p>
 
-            <LastUpdated date="11 November 2026" path="/enscape-cloud-gpu" className="mt-6" />
+            <LastUpdated date="14 December 2026" path="/enscape-cloud-gpu" className="mt-6" />
           </div>
         </div>
         </section>
@@ -199,13 +204,21 @@ export default async function EnscapeView({ currency }: { currency: Currency }) 
 
         <section className="cf-section px-5 pt-0">
           <div className="cf-wide">
-            <h2 className="cf-section-title">The machine.</h2>
+            <h2 className="cf-section-title">The Enscape workstation.</h2>
             <SpecTable rows={FIXED_SPECS} caption="The Enscape workstation: hardware and access" />
             <SpecTable rows={vramCompare(vram)} caption="VRAM compared" showCaption />
             <ul className="cf-section-copy mt-5 list-disc space-y-1.5 pl-5">
               <li>Each node has one GPU and one customer at a time.</li>
               <li>The number to compare is VRAM: {vram}, against the 6 to 8 GB in most laptops sold for design work.</li>
               <li>VRAM decides whether a scene loads at full texture resolution or has to be cut down.</li>
+              <li>
+                Compare it with{" "}
+                <Link href="/blog/enscape-system-requirements" className="text-blue underline underline-offset-2">
+                  Enscape&rsquo;s system requirements
+                </Link>
+                , or estimate a job with the{" "}
+                <Link href="/tools/render-time" className="text-blue underline underline-offset-2">render time calculator</Link>.
+              </li>
             </ul>
           </div>
         </section>

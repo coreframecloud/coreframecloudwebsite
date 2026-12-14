@@ -95,7 +95,7 @@ export function vsIrenderMetadata(currency: Currency): Metadata {
   // 23 Nov 2026 (week report): 1,056 impressions at 0.2 %, position 2.9.
   // Most "irender" searches look for iRender itself, so the title says this
   // is an independent comparison and names the alternative in one line.
-  title: { absolute: "iRender Alternative 2026: iRender vs Coreframe Prices" },
+  title: { absolute: "iRender Alternative (2026): Prices Compared Side by Side" },
   // One currency per visitor (owner, 18 Oct 2026): the rupee snippet quotes no
   // iRender price (no live exchange rate since 11 Nov 2026); the dollar copy
   // quotes it as listed.
@@ -103,8 +103,8 @@ export function vsIrenderMetadata(currency: Currency): Metadata {
   // alternatives" (80 impressions, 3.8) is the search, so the snippet opens with it.
   description: usdView
     ? `iRender lists an RTX 4090 at ${formatMoney(IRENDER.gpu4090.list, "USD")}/hr and an RTX 5090 at ${formatMoney(IRENDER.gpu5090.list, "USD")}/hr, billed per second. ` +
-      "Coreframe's per-minute workstations compared, and where iRender wins."
-    : "iRender rents RTX 4090 and 5090 machines by the second in US dollars. How that compares with a per-minute workstation in rupees, and where iRender wins.",
+      "Coreframe is a ready Windows workstation billed per minute. Both price lists side by side, and where iRender wins."
+    : "iRender bills RTX 4090 and 5090 machines per second in US dollars. Coreframe is a ready Windows workstation billed per minute in rupees, GST included. Side by side, and where iRender wins.",
   keywords: [
     "Coreframe vs iRender",
     "iRender alternative",

@@ -94,9 +94,11 @@ export const lumionSystemRequirements: BlogPost = {
     "lumion 12 system requirements",
     "lumion 11 system requirements",
     "lumion 10 system requirements",
+    "lumion requirements",
+    "lumion system requirements official 2026",
   ],
   datePublished: "2026-11-11",
-  dateModified: "2026-11-30",
+  dateModified: "2026-12-14",
   draft: false,
   eyebrow: "Guide · Hardware",
   hero: {
@@ -109,7 +111,7 @@ export const lumionSystemRequirements: BlogPost = {
   answer: () =>
     `Lumion Pro needs Windows 10 (version 2004 or later) or Windows 11 (24H2 or later), an internet connection and a dedicated graphics card: integrated graphics won't do. Lumion's minimum is a card with 6 GB of video memory (VRAM) and a G3DMark score of 8,000, with 16 GB of RAM, and it says that tier suits simple projects only. For complex projects it recommends 10 GB of VRAM, a G3DMark of 14,000 and 32 GB of RAM; for ultra-complex ones, 16 GB of VRAM, 22,000 and 64 GB. The full install takes about 115 GB of disk.`,
   body: (ctx) => [
-    { type: "h2", text: "Lumion system requirements for a PC or laptop" },
+    { type: "h2", text: "Lumion system requirements 2026 (official): PC or laptop" },
     {
       type: "p",
       text: `These are Lumion's own figures for Lumion Pro, from [its system requirements page](${REQ_URL}), as we read them on ${CHECKED}. Lumion updates them with new versions, so check the page before you buy hardware.`,
@@ -133,6 +135,10 @@ export const lumionSystemRequirements: BlogPost = {
     {
       type: "note",
       text: `G3DMark is PassMark's graphics benchmark score; Lumion uses it instead of naming every card. Its example cards are a GTX 1060 or RX 580 for the minimum, an RTX 3060, RTX 2000 Ada or RX 6700 XT for recommended, and an RTX 3090, RTX A6000 or RX 6800 XT for high-end. The driver versions are from Lumion's [graphics card article for Lumion 2026](${GPU_URL}).`,
+    },
+    {
+      type: "note",
+      text: "Short of these Lumion requirements? You can [run Lumion on a cloud GPU workstation](/lumion-cloud-gpu) from the laptop you have, billed per minute.",
     },
     {
       type: "p",
@@ -172,7 +178,7 @@ export const lumionSystemRequirements: BlogPost = {
       text: `Lumion's requirements page says Lumion 9.0 and newer are supported on some virtual PC and remote desktop platforms, and warns that many cloud desktops don't meet the requirements. So check the machine against the same table: a dedicated, display-capable GPU with enough VRAM, enough RAM and the disk space. Lumion's trial includes a benchmark that tests the GPU, GPU memory, CPU and RAM; it's the quickest way to check any machine, yours or a rented one.`,
     },
 
-    { type: "h2", text: "Which Coreframe workstation for each Lumion tier" },
+    { type: "h2", text: "Lumion workstation: which card meets each tier" },
     {
       type: "p",
       text: `A Coreframe workstation is a Windows desktop with a dedicated workstation-class GPU, streamed to your laptop. You install Lumion with your own Lumion licence; we don't supply it. The cheapest card that meets each tier's memory and RAM lines, at today's prices:`,
@@ -194,6 +200,10 @@ export const lumionSystemRequirements: BlogPost = {
       {
         q: "What are the minimum requirements for Lumion?",
         a: `Per Lumion (read ${CHECKED}): Windows 10 v2004 or newer, a dedicated graphics card with a G3DMark score of 8,000 or more and 6 GB of VRAM, 16 GB of RAM, a CPU with a single-thread CPUMark of 2,200 or more, 105 GB of free disk and an internet connection. Lumion says this tier suits simple projects only.`,
+      },
+      {
+        q: "What are Lumion's official 2026 system requirements?",
+        a: `Lumion publishes three tiers for Lumion Pro (read ${CHECKED}): Minimum is 6 GB of VRAM, a G3DMark of 8,000 and 16 GB of RAM; Recommended is 10 GB, 14,000 and 32 GB; High-end is 16 GB, 22,000 and 64 GB. All need Windows 10 v2004 or Windows 11 24H2 or newer, a dedicated graphics card, about 115 GB of disk for the full install and an internet connection.`,
       },
       {
         q: "What graphics card do I need for Lumion?",

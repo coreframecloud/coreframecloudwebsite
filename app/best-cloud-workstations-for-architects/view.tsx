@@ -175,6 +175,16 @@ export default async function CloudWorkstationsRoundupView({ currency }: { curre
       q: "What is the best cloud PC for an architecture firm?",
       a: `One ready-to-work cloud workstation per person who models or renders, plus shared project storage, so nobody installs drivers or software and the files stay in one place. Coreframe's team plans give a firm a shared pool of GPU workstation hours, shared storage, a login per person and one invoice; workstations are hosted in a Tier III data centre in India. A firm with its own IT team and cloud account may prefer hyperscaler virtual desktops.`,
     },
+    // New searches, week to 11 Dec 2026: "cloud workstation for bim",
+    // "cloud workstation for autocad".
+    {
+      q: "What is a good cloud workstation for BIM?",
+      a: "A full Windows desktop with a dedicated GPU and workstation RAM, so Revit, Archicad and AutoCAD install with their add-ins exactly as at your desk, and the coordinated model stays on a project drive between sessions. A ready-to-work cloud virtual workstation such as Coreframe gives you that, with your own BIM licence, and runs Enscape, Twinmotion or D5 Render on the same desktop for the visuals.",
+    },
+    {
+      q: "Can I run AutoCAD on a cloud workstation?",
+      a: "Yes, the full Windows version. On a ready-to-work cloud workstation you install AutoCAD from your own Autodesk account, open your drawings from the project drive and reach the desktop from a laptop or Mac. AutoCAD runs mostly on the CPU, so the entry GPU is enough unless you also render.",
+    },
     {
       q: "Do I need an IT team to use a cloud workstation?",
       a: "Not for a ready-to-work one. With Coreframe you install one app on your Windows PC or Mac, sign in, pick a GPU and launch. Hyperscaler virtual desktops are usually set up and run by an IT team inside the firm's own cloud account.",

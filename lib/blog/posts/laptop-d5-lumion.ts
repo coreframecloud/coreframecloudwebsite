@@ -67,7 +67,7 @@ export const laptopD5Lumion: BlogPost = {
     { type: "h2", text: "What do D5, Lumion and Enscape say they need?" },
     {
       type: "p",
-      text: `Less than you'd hope. As of ${VENDOR_CHECKED}, Enscape publishes 4 GB of VRAM as its minimum, 8 GB as recommended and 12 GB for VR. D5 publishes a GPU model as its floor (a GTX 1060 6 GB) and no VRAM figure at all, while saying that video memory determines how well complex scenes are handled. Lumion publishes its own requirements on its website, and its support pages warn that many cloud desktops can't run Lumion at all. The usual reason is a data-centre GPU without a full Windows display driver.`,
+      text: `Less than you'd hope. As of ${VENDOR_CHECKED}, Enscape publishes 4 GB of VRAM as its minimum, 8 GB as recommended and 12 GB for VR. D5 publishes a GPU model as its floor (a GTX 1060 6 GB) and no VRAM figure at all, while saying that video memory determines how well complex scenes are handled. Lumion publishes its own requirements on its website (we lay them out in [Lumion system requirements](/blog/lumion-system-requirements), and D5's in [D5 Render system requirements](/blog/d5-render-system-requirements-laptop)), and its support pages warn that many cloud desktops can't run Lumion at all. The usual reason is a data-centre GPU without a full Windows display driver.`,
     },
     {
       type: "p",

@@ -21,15 +21,16 @@ import { FaqList } from "@/components/ui/faq-list";
 export function lumionMetadata(currency: Currency): Metadata {
   const usdView = currency === "USD";
   return {
-  title: "Lumion GPU Workstation, by the minute",
+  title: "Lumion Workstation in the Cloud, by the Minute",
   description:
-    `Run Lumion on a GPU workstation in India. Real-time rendering on the GPU, billed per minute${usdView ? " in US dollars, no GST" : " with GST included"}. BYOL — bring your own Lumion licence.`,
+    `A Lumion workstation in the cloud: run your own Lumion licence on a dedicated RTX GPU, streamed to your laptop and billed per minute${usdView ? " in US dollars, no GST" : " with GST included"}. Nothing to buy.`,
   keywords: [
     "Lumion cloud GPU India",
     "Lumion cloud rendering India",
     "Lumion cloud workstation",
     "cloud GPU for Lumion",
     "Lumion RTX cloud India",
+    "Lumion workstation",
   ],
   alternates: { canonical: "/lumion-cloud-gpu" },
   };
@@ -89,6 +90,10 @@ export default async function LumionView({ currency }: { currency: Currency }) {
     {
       q: "What is in the workstation?",
       a: `${ladderPhrase(card) ? `${ladderPhrase(card)!.charAt(0).toUpperCase()}${ladderPhrase(card)!.slice(1)}` : "A dedicated NVIDIA RTX GPU"}, with ${NODE.disk}, running ${NODE.os} in ${NODE.location}. The GPUs on offer and their prices are on the pricing page. One customer per node. Nobody shares the card, and it isn't sliced into a virtual GPU.`,
+    },
+    {
+      q: "What workstation does Lumion need?",
+      a: "Lumion's 2026 requirements ask for a dedicated graphics card with 6 GB of VRAM at the minimum, 10 GB recommended and 16 GB for ultra-complex projects, with 16, 32 or 64 GB of RAM, Windows 10 or 11 and about 115 GB of disk. Our Lumion system requirements guide has the full table and how to check your own laptop. On Coreframe you pick the card when you start.",
     },
     {
       q: "Do I need my own Lumion licence?",
@@ -155,7 +160,7 @@ export default async function LumionView({ currency }: { currency: Currency }) {
               queue to submit a file to and wait on.
             </p>
 
-            <LastUpdated date="11 November 2026" path="/lumion-cloud-gpu" className="mt-6" />
+            <LastUpdated date="14 December 2026" path="/lumion-cloud-gpu" className="mt-6" />
           </div>
         </div>
         </section>
@@ -203,13 +208,24 @@ export default async function LumionView({ currency }: { currency: Currency }) {
 
         <section className="cf-section px-5 pt-0">
           <div className="cf-wide">
-            <h2 className="cf-section-title">The machine.</h2>
+            <h2 className="cf-section-title">The Lumion workstation.</h2>
             <SpecTable rows={FIXED_SPECS} caption="The Lumion workstation: hardware and access" />
             <SpecTable rows={vramCompare(vram)} caption="VRAM compared" showCaption />
             <ul className="cf-section-copy mt-5 list-disc space-y-1.5 pl-5">
               <li>Each node has one GPU and one customer at a time.</li>
-              <li>We don&rsquo;t publish render times because they depend on your scene and your settings.</li>
+              <li>
+                We don&rsquo;t publish render times because they depend on your scene and your settings. For a rough
+                figure, try our{" "}
+                <Link href="/tools/render-time" className="text-blue underline underline-offset-2">render time calculator</Link>.
+              </li>
               <li>Open your heaviest project on it and see for yourself.</li>
+              <li>
+                Compare it with{" "}
+                <Link href="/blog/lumion-system-requirements" className="text-blue underline underline-offset-2">
+                  Lumion&rsquo;s system requirements
+                </Link>
+                : minimum, recommended and high-end.
+              </li>
             </ul>
           </div>
         </section>

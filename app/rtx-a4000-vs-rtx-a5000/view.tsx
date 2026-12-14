@@ -72,9 +72,9 @@ const n = (v: number) => v.toLocaleString("en-US");
 export function compareMetadata(): Metadata {
   // No price in the metadata: the same for both currency copies.
   return {
-    title: { absolute: "RTX A4000 vs RTX A5000 for Rendering: Specs & Which to Pick" },
+    title: { absolute: "RTX A4000 vs A5000 for Rendering (2026): VRAM, Specs, Which Fits" },
     description:
-      "RTX A4000 (16 GB, 6,144 CUDA cores) vs RTX A5000 (24 GB, 8,192 CUDA cores) for rendering: NVIDIA's specs side by side, which scene sizes fit each, and the RTX A4000 to rent by the hour.",
+      "RTX A4000 (16 GB) or RTX A5000 (24 GB)? The specs side by side, which scene sizes fit each card, and how to render on an RTX 5080 by the hour instead of buying either.",
     keywords: ["a4000 vs a5000", "rtx a4000 vs rtx a5000 rendering", "rtx a4000 rental", "a4000 gpu rental"],
     alternates: { canonical: PATH },
     openGraph: {

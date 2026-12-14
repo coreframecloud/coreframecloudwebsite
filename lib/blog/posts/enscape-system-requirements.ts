@@ -77,7 +77,7 @@ export const enscapeSystemRequirements: BlogPost = {
     "enscape workstation",
   ],
   datePublished: "2026-11-11",
-  dateModified: "2026-11-23",
+  dateModified: "2026-12-14",
   draft: false,
   eyebrow: "Guide · Hardware",
   hero: {
@@ -116,6 +116,10 @@ export const enscapeSystemRequirements: BlogPost = {
       text: "Chaos publishes no RAM or disk-space minimum for Enscape. It says the CPU matters only for running the host application (Revit, SketchUp and so on) smoothly, and that a fast SSD speeds up loading and saving projects. Plan RAM for your host application. Since Enscape 4.0, the GTX 1660, T1000 and T2000 run without DLSS or hardware ray tracing.",
     },
     {
+      type: "note",
+      text: "Short of these Enscape requirements? You can [run Enscape on a cloud GPU workstation](/enscape-cloud-gpu), with Revit, SketchUp or Rhino on the same desktop, billed per minute.",
+    },
+    {
       type: "p",
       text: "Chaos also says, in its own words, that the more complex the scene, the more memory it needs, and recommends a GPU with as much memory as possible. The 8 GB figure is a starting point for typical projects, not a ceiling. [Our VRAM guide](/vram-for-architectural-rendering) shows how to read what your own project uses.",
     },
@@ -136,7 +140,7 @@ export const enscapeSystemRequirements: BlogPost = {
       text: "Enscape has a Mac version for Apple silicon (M1 and newer) on macOS 14.8.1 Sonoma or later; Intel Macs are not supported, and Chaos says Parallels and Boot Camp aren't either. The Mac version works with SketchUp, Rhino, Archicad and Vectorworks. Revit isn't on the Mac list, so Enscape for Revit needs Windows.",
     },
 
-    { type: "h2", text: "Which Coreframe workstation for Enscape" },
+    { type: "h2", text: "Enscape workstation: which card to pick" },
     {
       type: "p",
       text: "A Coreframe workstation is a Windows desktop with a dedicated NVIDIA RTX GPU (so hardware ray tracing is available), streamed to your laptop. You install your host application and Enscape with your own licences; we don't supply either. Chaos's pages don't make a statement about cloud or virtual desktops, so treat your first session as the test. The cheapest card for each need, at today's prices:",

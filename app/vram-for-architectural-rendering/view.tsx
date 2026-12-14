@@ -58,9 +58,9 @@ const VENDOR = {
 export function vramMetadata(): Metadata {
   // No price in this metadata: the same for both currency copies.
   return {
-  title: { absolute: "Is 8 GB VRAM enough for architectural rendering?" },
+  title: { absolute: "Is 8 GB VRAM Enough for Rendering? Lumion, D5, Enscape (2026)" },
   description:
-    "Enscape recommends 8 GB. D5 publishes no VRAM figure. Your scene decides, not your software: how to measure what it uses, and what happens when you run out.",
+    "Enscape recommends 8 GB and D5 publishes no figure, so your scene decides. Check how much VRAM your scene uses in two minutes, and what to do when you run out.",
   keywords: [
     "is 8GB VRAM enough for rendering",
     "VRAM for Lumion D5 Enscape",
@@ -245,6 +245,13 @@ export default async function VramView({ currency }: { currency: Currency }) {
               <li>Enscape figures from Chaos&apos;s published system requirements.</li>
               <li>D5&apos;s own specification page lists GPU models and states that video memory determines how well complex scenes are handled, but gives no figure for it.</li>
               <li>Both read on {VENDOR_CHECKED}; vendor requirements change with major releases, so check the date before relying on this.</li>
+              <li>
+                The full lists:{" "}
+                <Link href="/blog/d5-render-system-requirements-laptop" className="text-blue underline underline-offset-2">D5 Render system requirements</Link>,{" "}
+                <Link href="/blog/lumion-system-requirements" className="text-blue underline underline-offset-2">Lumion system requirements</Link>{" "}
+                and{" "}
+                <Link href="/blog/enscape-system-requirements" className="text-blue underline underline-offset-2">Enscape system requirements</Link>.
+              </li>
             </ul>
           </div>
         </section>
