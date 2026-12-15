@@ -77,7 +77,7 @@ export const d5RenderSystemRequirementsLaptop: BlogPost = {
     "d5 compatibility",
   ],
   datePublished: "2026-10-19",
-  dateModified: "2026-12-14",
+  dateModified: "2026-12-15",
   draft: false,
   eyebrow: "Guide · Hardware",
   hero: {
@@ -162,6 +162,14 @@ export const d5RenderSystemRequirementsLaptop: BlogPost = {
     {
       type: "p",
       text: "In practice that means the program itself is the small part. Plan for the 40 GB, then add room for your own projects. On a laptop with a small, nearly full C: drive, choose a workspace on a larger drive when you install.",
+    },
+
+    // 15 Dec 2026: "can d5 render run on mac" / "does d5 render work on mac"
+    // (position 8-23) only had an FAQ answer; give it a heading the page can rank on.
+    { type: "h2", text: "Can D5 Render run on a Mac?" },
+    {
+      type: "p",
+      text: "No, not directly. D5's requirements list Windows 10 or later only, and D5 Lite is Windows-only too, so there is no macOS version of D5 Render to install. To use D5 from a Mac, run it on a Windows workstation: [Coreframe Connect](/download) runs on macOS and opens a cloud RTX 5080 workstation with D5 Render already installed.",
     },
 
     { type: "h2", text: "D5 Lite system requirements" },
