@@ -802,7 +802,7 @@ export function buildLlmsTxt(card: RateCard | null): string[] {
     " Project files are kept in India too; nothing is stored or processed outside India. Accounts in India pay in Indian rupees with GST included; accounts outside India pay in US dollars with no GST, by international card.");
   out.push("- Platform: a streamed Windows desktop driven through the Coreframe Connect app, not a Linux server reached over SSH. No root, no SSH, no container images.");
   out.push("- One customer per machine and one GPU per machine: you do not share the card and do not get a slice of it. The GPUs on offer are the ones listed under \"Machines and pricing\" above, read from the rate card; a GPU not listed there is not on sale.");
-  out.push("- Sessions run as a standard Windows user, not an administrator.");
+  out.push("- You are a local Windows administrator on the workstation and can install your own software, with no password prompt. Visual Studio 2022 Community with the C++ tools for Unreal Engine is preinstalled.");
   out.push("- Billing granularity: per minute, starting when you connect (the stream starts), not at booking.");
   out.push(
     `- If you don't connect within ${noConnectMinutes(card) ?? 10} minutes of your workstation being ready, it shuts down and those minutes are charged. If a connection fails on our side, nothing is charged. Preparing the workstation is free.`,
