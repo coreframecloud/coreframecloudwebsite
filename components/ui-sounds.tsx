@@ -93,7 +93,7 @@ export function UiSounds() {
   return null;
 }
 
-const PREF_EVENT = "cf-ui-sound-pref";
+export const PREF_EVENT = "cf-ui-sound-pref";
 function subscribePref(cb: () => void) {
   window.addEventListener(PREF_EVENT, cb);
   window.addEventListener("storage", cb);

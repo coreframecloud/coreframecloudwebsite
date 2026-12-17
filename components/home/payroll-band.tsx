@@ -4,6 +4,7 @@ import { BuilderSheetButton } from "@/components/pricing/builder-sheet";
 import type { VisitorBuilderData } from "@/lib/offer-ladder";
 import type { Currency } from "@/lib/money";
 import { PayrollCounter } from "@/components/home/payroll-counter";
+import { HeroRotator } from "@/components/home/hero-rotator";
 
 // The GPU entry (price first, account at Start).
 const GPU_ENTRY = OFFERINGS.find((o) => o.id === "gpu")?.cta.href ?? "/software/gpu-workstation-rental-india#pick-a-gpu";
@@ -40,32 +41,30 @@ export function PayrollBand({
   return (
     <section className={`px-5 ${className}`} aria-labelledby={`payroll-${location}`} data-cf-section={hero ? "hero" : undefined}>
       <div className="cf-wide text-center">
-        <Heading
-          id={`payroll-${location}`}
-          className={
-            hero
-              ? "mx-auto max-w-[46rem] font-heading text-[30px] leading-[1.1] font-medium tracking-[-0.02em] text-ink text-balance sm:text-[40px] lg:text-[46px]"
-              : "cf-section-title mx-auto max-w-[40rem]"
-          }
-        >
-          At a studio, waiting isn&rsquo;t an annoyance. It&rsquo;s <span className="cf-hl-marker">payroll</span>.
-        </Heading>
-        {/* The statement line (owner, 1 Dec 2026): its own editorial face,
-            one line from tablet up, not the yellow highlight. */}
-        <p
-          className={
-            hero
-              ? "mx-auto mt-4 font-[family-name:var(--font-serif)] text-[clamp(22px,3.1vw,36px)] leading-[1.2] italic text-ink text-balance md:whitespace-nowrap"
-              : "cf-lead mx-auto mt-4 max-w-[36rem]"
-          }
-        >
-          {hero ? (
-            // Pop colour (owner, 2 Dec 2026, option D): a sunset gradient so the line stands out.
-            <span className="cf-pop-sunset">Three people watching a progress bar is three salaries standing still.</span>
-          ) : (
-            "Three people watching a progress bar is three salaries standing still."
-          )}
-        </p>
+        {hero ? (
+          // The rotating "We help (who) get (result) without (pain)" headline
+          // (owner, 17 Dec 2026). One steady H1 for screen readers and search;
+          // the moving lines are aria-hidden. The payroll line moves under it.
+          <>
+            <h1 id={`payroll-${location}`} className="sr-only">
+              We help architects, graphic designers, animators, VFX artists, video editors and game developers work on a
+              powerful GPU workstation from any laptop, without buying one.
+            </h1>
+            <HeroRotator />
+            <p className="mx-auto mt-3 font-[family-name:var(--font-serif)] text-[clamp(20px,2.6vw,30px)] leading-[1.2] italic text-ink text-balance">
+              <span className="cf-pop-sunset">At a studio, waiting isn&rsquo;t an annoyance. It&rsquo;s payroll.</span>
+            </p>
+          </>
+        ) : (
+          <>
+            <Heading id={`payroll-${location}`} className="cf-section-title mx-auto max-w-[40rem]">
+              At a studio, waiting isn&rsquo;t an annoyance. It&rsquo;s <span className="cf-hl-marker">payroll</span>.
+            </Heading>
+            <p className="cf-lead mx-auto mt-4 max-w-[36rem]">
+              Three people watching a progress bar is three salaries standing still.
+            </p>
+          </>
+        )}
         {hero ? <PayrollCounter currency={currency} /> : null}
         {hero ? (
           // The home page's hero has no button since the second pass of 1 Dec

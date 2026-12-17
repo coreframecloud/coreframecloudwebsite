@@ -16,7 +16,7 @@
  *  - One switch turns everything off and is remembered on this device.
  */
 
-export type UiSound = "tap" | "toggleOn" | "toggleOff" | "open" | "close" | "success" | "error" | "ready" | "end";
+export type UiSound = "tap" | "toggleOn" | "toggleOff" | "open" | "close" | "success" | "error" | "ready" | "end" | "flip";
 
 const PREF_KEY = "cf_ui_sound";
 const MASTER = 0.9;
@@ -129,6 +129,9 @@ export function playSound(kind: UiSound, opts: { force?: boolean } = {}): void {
       break;
     case "end": // a session ended: one soft falling note
       tone(a, { freq: 660, to: 494, dur: 0.22, peak: 0.025, attack: 0.01 });
+      break;
+    case "flip": // the home headline turning to its next line: a soft airy tick (owner, 17 Dec 2026)
+      tone(a, { freq: 1100, to: 740, dur: 0.06, peak: 0.016, type: "triangle", attack: 0.004 });
       break;
     case "error": // low and soft - "look here", not "alarm"
       tone(a, { freq: 300, dur: 0.11, peak: 0.03, type: "triangle", attack: 0.006 });
