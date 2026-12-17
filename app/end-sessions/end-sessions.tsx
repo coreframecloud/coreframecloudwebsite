@@ -4,13 +4,13 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { API_BASE } from "@/lib/api-base";
-import { apiFetch, isSignedIn } from "@/lib/session";
+import { apiFetch } from "@/lib/session";
 
 type Row = {
   id: number;
-  login_time: string;
   gpu_name?: string | null;
-  hourly_rate_rupees_per_hour?: number | null;
+  running_minutes?: number | null;
+  hourly_rate?: number | null;
   currency?: string | null;
 };
 
@@ -21,9 +21,8 @@ type State =
   | { kind: "list"; rows: Row[] }
   | { kind: "ended"; count: number };
 
-function since(iso: string): string {
-  const start = new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(iso) ? iso : iso + "Z").getTime();
-  const mins = Math.max(0, Math.round((Date.now() - start) / 60000));
+function since(minutes: number | null | undefined): string {
+  const mins = Math.max(0, minutes ?? 0);
   if (mins < 60) return `${mins} min`;
   const h = Math.floor(mins / 60);
   const m = mins % 60;
@@ -31,7 +30,7 @@ function since(iso: string): string {
 }
 
 function rate(r: Row): string | null {
-  const v = r.hourly_rate_rupees_per_hour;
+  const v = r.hourly_rate;
   if (v == null) return null;
   return (r.currency || "INR").toUpperCase() === "USD"
     ? `$${v.toFixed(2)} an hour`
@@ -43,18 +42,17 @@ export default function EndSessions() {
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
-    if (!isSignedIn()) {
-      setState({ kind: "signed-out" });
-      return;
-    }
+    // Ask the API, not localStorage: the cached-user marker can be missing while the sign-in
+    // cookie is valid (17 Dec 2026: the header showed the wallet, this page said "Sign in").
     try {
-      const r = await apiFetch(`${API_BASE}/sessions/active`, { cache: "no-store" });
+      const r = await apiFetch(`${API_BASE}/me/sessions`, { cache: "no-store" });
       if (r.status === 401 || r.status === 403) {
         setState({ kind: "signed-out" });
         return;
       }
       if (!r.ok) throw new Error(String(r.status));
-      setState({ kind: "list", rows: (await r.json()) as Row[] });
+      const body = (await r.json()) as { sessions?: Row[] };
+      setState({ kind: "list", rows: body.sessions ?? [] });
     } catch {
       setState({ kind: "error", message: "We couldn't load your sessions. Please try again in a moment." });
     }
@@ -67,14 +65,10 @@ export default function EndSessions() {
   async function endAll() {
     setBusy(true);
     try {
-      const r = await apiFetch(`${API_BASE}/sessions/end-all-for-user`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ keep_signed_in: true }),
-      });
+      const r = await apiFetch(`${API_BASE}/me/sessions/end-all`, { method: "POST" });
       if (!r.ok) throw new Error(String(r.status));
-      const body = (await r.json()) as { ended_sessions?: unknown[] };
-      setState({ kind: "ended", count: body.ended_sessions?.length ?? 0 });
+      const body = (await r.json()) as { ended?: number };
+      setState({ kind: "ended", count: body.ended ?? 0 });
     } catch {
       setState({
         kind: "error",
@@ -132,7 +126,7 @@ export default function EndSessions() {
               <li key={r.id} className="flex items-center justify-between gap-4 px-4 py-3">
                 <span className="font-medium">{r.gpu_name || "Workstation"}</span>
                 <span className="text-right text-sm text-muted-foreground">
-                  running {since(r.login_time)}
+                  running {since(r.running_minutes)}
                   {rate(r) ? ` · ${rate(r)}` : ""}
                 </span>
               </li>
