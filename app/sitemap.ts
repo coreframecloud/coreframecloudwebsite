@@ -60,6 +60,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // every result for which was a competitor's blog.
     { url: `${BASE}/cloud-workstation-vs-render-farm`, lastModified: lm("/cloud-workstation-vs-render-farm"), changeFrequency: "monthly", priority: 0.8 },
     // Added 30 Oct 2026 (AEO): "virtual workstation with a GPU" vs a bare GPU server.
+    { url: `${BASE}/gpu-workstation-rental-cost`, lastModified: lm("/gpu-workstation-rental-cost"), changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE}/virtual-workstation-vs-gpu-server`, lastModified: lm("/virtual-workstation-vs-gpu-server"), changeFrequency: "monthly", priority: 0.8 },
     // AEO plan 1 Nov 2026 (A6, A9): the Vast.ai comparison, the category roundup, and Security and data.
     { url: `${BASE}/vast-ai-alternative-windows-workstation`, lastModified: lm("/vast-ai-alternative-windows-workstation"), changeFrequency: "monthly", priority: 0.8 },

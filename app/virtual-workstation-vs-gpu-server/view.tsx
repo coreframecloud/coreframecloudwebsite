@@ -316,6 +316,7 @@ export default async function WorkstationVsServerView({ currency }: { currency: 
                 ["/how-to-use", "How to use Coreframe"],
                 ["/cloud-workstation-vs-render-farm", "Cloud workstation vs render farm"],
                 ["/d5-render-vs-local-gpu", "Renting a workstation vs buying one"],
+                ["/gpu-workstation-rental-cost", "What a GPU workstation costs to rent in 2026"],
                 ["/enterprise", "Team plans for design firms"],
               ].map(([href, label]) => (
                 <li key={href}>

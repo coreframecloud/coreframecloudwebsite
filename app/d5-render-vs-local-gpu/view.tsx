@@ -342,6 +342,7 @@ export default async function D5VsLocalView({ currency }: { currency: Currency }
             <ul className="mt-5 space-y-3">
               {[
                 ["/d5-render-cloud-workstation", `D5 Render on a rented ${NODE.gpu}`],
+                ["/gpu-workstation-rental-cost", "What a GPU workstation costs to rent in 2026"],
                 ["/compute-nodes", "What is in one Coreframe node"],
                 ["/cloud-workstation-vs-render-farm", "Cloud workstation vs render farm"],
                 ["/coreframe-vs-irender", "Coreframe vs iRender"],

@@ -20,6 +20,7 @@ export const PAGE_UPDATED: Record<string, string> = {
   "/architectural-visualization": "2026-10-19",
   "/cloud-workstation-vs-render-farm": "2026-10-11",
   "/virtual-workstation-vs-gpu-server": "2026-11-01",
+  "/gpu-workstation-rental-cost": "2026-12-17",
   "/vast-ai-alternative-windows-workstation": "2026-11-09",
   "/best-cloud-workstations-for-architects": "2026-11-09",
   "/trust": "2026-11-01",

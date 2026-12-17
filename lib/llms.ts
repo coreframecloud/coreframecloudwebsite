@@ -762,6 +762,7 @@ export function buildLlmsTxt(card: RateCard | null): string[] {
   out.push(`- [Workstation specs](${SITE}/compute-nodes): the hardware in each machine.`);
   out.push(`- [GPU workstations and storage for studios](${SITE}/solutions): a workstation per person and shared project storage.`);
   out.push(`- [Renting vs buying a workstation](${SITE}/d5-render-vs-local-gpu): the break-even, both ways.`);
+  out.push(`- [What a GPU workstation costs to rent in 2026](${SITE}/gpu-workstation-rental-cost): live hourly prices, monthly cost at 10 to 160 hours, the price per hour actually used versus owning a machine or signing a long contract, and what to ask before renting.`);
   out.push(`- [Preinstalled software](${SITE}/apps): what is on the machine before you start.`);
   out.push(`- [How to use Coreframe](${SITE}/how-to-use): setup, sessions, files, licences.`);
   out.push(`- [D5 Render workstations](${SITE}/d5-render-cloud-workstation)`);

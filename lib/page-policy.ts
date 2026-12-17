@@ -62,6 +62,8 @@ const PAGES = new Set([
   "/architectural-visualization",
   "/cloud-workstation-vs-render-farm",
   "/virtual-workstation-vs-gpu-server",
+  // Price guide (owner, 17 Dec 2026): quotes every live rate.
+  "/gpu-workstation-rental-cost",
   // AEO plan 1 Nov 2026 (A6): both quote the live "from" rate.
   "/vast-ai-alternative-windows-workstation",
   "/best-cloud-workstations-for-architects",
