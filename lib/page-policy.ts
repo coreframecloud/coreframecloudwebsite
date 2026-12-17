@@ -44,6 +44,7 @@ export function isStrictPage(pathname: string): boolean {
  * layout reading the request (which would make every page dynamic again).
  */
 const PAGES = new Set([
+  "/end-sessions",
   "/",
   "/pricing",
   "/enterprise",
