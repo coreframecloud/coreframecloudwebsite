@@ -18,7 +18,7 @@ const IMG = `/blog/${SLUG}`;
  *     account). Lumion is bring-your-own-licence.
  *   - 6 Dec 2026: Adobe also on 350 GB My disk (base 9022); 200 GB My disk
  *     has no Adobe (more free space).
- *   - All infrastructure and data in India, Tier III (NODE.location). No city.
+ *   - All infrastructure and data in India, Tier II (NODE.location). No city.
  *   - Per-minute wallet billing: ctx.billing from the rate card.
  *   - My disk (persistent Windows disk), N: drive, team plans, GST invoices.
  * No prices typed by hand: rates come from the rate card in the page's one
@@ -182,7 +182,7 @@ export const whatToLookForInACloudWorkstation: BlogPost = {
       rows: [
         ["Which GPU and how much VRAM?", "A current card, with VRAM for your largest scene", `${NODE.gpu}, ${NODE.vram}`],
         ["Is my software installed?", "Your main tools ready on the desktop", "Unreal 5.8, Twinmotion, D5, Blender, plus Adobe on one-time sessions and 350 GB My disk"],
-        ["Where is my data?", "A named country and data centre standard", "All in India, Tier III data centre"],
+        ["Where is my data?", "A named country and data centre standard", "All in India, Tier II data centre"],
         ["How am I billed?", "Clear unit, no activation fee or hour cap", "Per minute from a wallet, no subscription"],
         ["Is my setup kept?", "A persistent disk option", "My disk, renewed monthly"],
         ["How do files move?", "A drive that persists between sessions", "N: project drive"],

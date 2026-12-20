@@ -69,12 +69,12 @@ export const NODE = {
   os: "Windows 11 or Windows Server",
   osShort: "Windows 11 / Windows Server",
   /**
-   * Where the workstations are hosted (owner, 1 Nov 2026: Tier III approved;
+   * Where the workstations are hosted (owner, 1 Nov 2026: Tier III approved; owner 20 Dec 2026: now Tier II;
    * never Tier IV, never the provider, never a city). `location` reads inside
    * a sentence ("hosted in ${NODE.location}"), `locationShort` in spec rows.
    */
-  location: "a Tier III data centre in India",
-  locationShort: "Tier III data centre, India",
+  location: "a Tier II data centre in India",
+  locationShort: "Tier II data centre, India",
 } as const;
 
 /**

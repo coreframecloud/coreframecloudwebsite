@@ -95,7 +95,7 @@ const FAQS = [
   },
   {
     q: "Where are the machines located?",
-    a: "In India, and only in India. The workstations are hosted in a Tier III data centre in India, and your project files are stored in India too. That keeps latency low for Indian users, and it means your data and your invoices stay within Indian jurisdiction.",
+    a: "In India, and only in India. The workstations are hosted in a Tier II data centre in India, and your project files are stored in India too. That keeps latency low for Indian users, and it means your data and your invoices stay within Indian jurisdiction.",
   },
   {
     q: "How do I get my files onto the workstation?",

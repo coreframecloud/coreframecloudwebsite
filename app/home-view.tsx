@@ -29,7 +29,7 @@ import { getRateCard, adhocRate as adhocRateFrom, introOfferFor, ladderRanges } 
 export const homeMetadata: Metadata = {
   title: { absolute: "Cloud Virtual Workstations, Ready in 4 Clicks | Coreframe" },
   description:
-    "Ready-to-work cloud virtual workstations: Windows, an RTX GPU and your design software preinstalled, billed per minute. Tier III data centre, data in India.",
+    "Ready-to-work cloud virtual workstations: Windows, an RTX GPU and your design software preinstalled, billed per minute. Tier II data centre, data in India.",
   alternates: { canonical: "/" },
   other: { "contact:email": "support@coreframecloud.com" },
 };

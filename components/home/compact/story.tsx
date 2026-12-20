@@ -106,7 +106,7 @@ export function WhatIsCoreframe({ currency, fromRate }: { currency: Currency; fr
               dedicated NVIDIA RTX GPU and design software such as D5 Render, Blender, Twinmotion and
               Unreal Engine already installed, streamed to your own PC through the Coreframe Connect app.
               It is ready in four clicks and billed per minute{price}, and the files you upload stay
-              between sessions. The workstations are hosted in a Tier III data centre in India, and all
+              between sessions. The workstations are hosted in a Tier II data centre in India, and all
               infrastructure and customer data stay in India. Customers anywhere in the world use the same
               workstations.
             </p>

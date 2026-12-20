@@ -542,7 +542,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
         ? "GPU rental in India by the minute: a Windows RTX workstation for 3D rendering, CAD and simulation, streamed to your laptop. Hosted in India, files kept."
         : "GPU rental in India by the minute: a Windows RTX workstation for 3D rendering, CAD and simulation, streamed to your laptop. GST invoice, files kept.",
     intro:
-      "Coreframe rents Windows GPU workstations, visualization workstations for rendering and design, by the minute from a Tier III data centre in India. You stream a real RTX desktop to the computer you already own and pay only for the minutes you use.",
+      "Coreframe rents Windows GPU workstations, visualization workstations for rendering and design, by the minute from a Tier II data centre in India. You stream a real RTX desktop to the computer you already own and pay only for the minutes you use.",
     problem:
       usd
         ? `A workstation that would handle your rendering lands at about ${machineCost}, depreciates the day it arrives, and sits idle most of the week.`
@@ -573,7 +573,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
         // "cloud gpu rental" and "cloud gpu india" (week report 16 Nov 2026,
         // new searches at about 28). No card names or prices typed here.
         q: "Is there cloud GPU rental in India?",
-        a: "Yes. Cloud GPU rental means paying by the minute or hour for a GPU in a data centre instead of buying the card. Coreframe's cloud GPUs are hosted in a Tier III data centre in India, and each rental is a whole Windows desktop with one dedicated NVIDIA RTX GPU, streamed to your own computer. The cards on offer, with their VRAM and prices, are on the pricing page. If you need a Linux GPU server for AI training over SSH rather than a desktop, a GPU cloud built for AI fits that job better.",
+        a: "Yes. Cloud GPU rental means paying by the minute or hour for a GPU in a data centre instead of buying the card. Coreframe's cloud GPUs are hosted in a Tier II data centre in India, and each rental is a whole Windows desktop with one dedicated NVIDIA RTX GPU, streamed to your own computer. The cards on offer, with their VRAM and prices, are on the pricing page. If you need a Linux GPU server for AI training over SSH rather than a desktop, a GPU cloud built for AI fits that job better.",
       },
       {
         // 30 Nov 2026: "rent gpu" slid from 2 to 37 and many searches reaching
@@ -585,7 +585,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
       {
         // 12 Dec 2026 AEO check: "GPU on rent near Bangalore" answers listed only local hardware shops.
         q: "Is there a GPU on rent near Bangalore for 3D rendering?",
-        a: "Yes, without collecting any hardware. Coreframe is a Bengaluru company, and you rent a whole Windows workstation with a dedicated NVIDIA RTX GPU, hosted in a Tier III data centre in India, streamed to the laptop you already own. Start it when you need it and stop paying when you end the session.",
+        a: "Yes, without collecting any hardware. Coreframe is a Bengaluru company, and you rent a whole Windows workstation with a dedicated NVIDIA RTX GPU, hosted in a Tier II data centre in India, streamed to the laptop you already own. Start it when you need it and stop paying when you end the session.",
       },
       {
         // 12 Dec 2026 AEO check: "cheapest way to rent an RTX 5080 by the hour" did not name us. No figure typed: the price is on the page from the rate card.

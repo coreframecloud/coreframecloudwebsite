@@ -95,7 +95,7 @@ export function ProblemBand() {
 
 export function GuideBand() {
   const facts: { k: string; v: string; icon: React.ReactNode; tone: "blue" | "mint" | "sand" | "lilac" }[] = [
-    { k: "Your own RTX GPU", v: "Every session gets a dedicated NVIDIA RTX GPU in a Tier III data centre.", icon: <Cpu size={22} strokeWidth={1.8} />, tone: "blue" },
+    { k: "Your own RTX GPU", v: "Every session gets a dedicated NVIDIA RTX GPU in a Tier II data centre.", icon: <Cpu size={22} strokeWidth={1.8} />, tone: "blue" },
     { k: "Your files stay in India", v: "All infrastructure and customer data stay in India.", icon: <MapPin size={22} strokeWidth={1.8} />, tone: "mint" },
     { k: "Pay by the minute", v: "No hardware to buy. Stop when the project ships.", icon: <Timer size={22} strokeWidth={1.8} />, tone: "sand" },
     { k: "Help when you need it", v: "Ask on WhatsApp or email. A person from our team steps in whenever it needs one.", icon: <MessageCircle size={22} strokeWidth={1.8} />, tone: "lilac" },

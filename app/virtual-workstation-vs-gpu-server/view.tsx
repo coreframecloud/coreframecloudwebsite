@@ -104,7 +104,7 @@ export default async function WorkstationVsServerView({ currency }: { currency: 
     ],
     [
       "Where it runs",
-      "Tier III data centre in India; data stays in India",
+      "Tier II data centre in India; data stays in India",
       "Wherever the provider or the host you pick is; check each one",
     ],
     [
@@ -129,7 +129,7 @@ export default async function WorkstationVsServerView({ currency }: { currency: 
             ? `Prices start at ${hourly} with no GST, billed per minute, and international cards are accepted. `
             : `Prices start at ${hourly} including GST, billed per minute from a prepaid wallet, with a GST invoice on every top-up. `
           : "Billing is per minute; live prices are on the pricing page. ") +
-        "The workstations are hosted in a Tier III data centre in India, and all infrastructure and data stay in India.",
+        "The workstations are hosted in a Tier II data centre in India, and all infrastructure and data stay in India.",
     },
     {
       q: "What is a cloud virtual workstation?",

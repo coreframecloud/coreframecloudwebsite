@@ -148,7 +148,7 @@ function faqs(currency: Currency) {
     },
     {
       q: "Where are the workstations and student data?",
-      a: "In a Tier III data centre in India.\n- Student work and data stay in India",
+      a: "In a Tier II data centre in India.\n- Student work and data stay in India",
     },
     {
       q: "How is it priced?",
@@ -239,7 +239,7 @@ export default function EducationView({ currency }: { currency: Currency }) {
             <div className="min-w-0">
               <h2 className="cf-section-title">Student data stays in India.</h2>
               <ul className="cf-section-copy mt-3 list-disc space-y-1.5 pl-5">
-                <li>Hosted in a Tier III data centre in India</li>
+                <li>Hosted in a Tier II data centre in India</li>
                 <li>Student work and files stay in India</li>
               </ul>
             </div>

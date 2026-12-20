@@ -14,7 +14,7 @@ import { FaqList } from "@/components/ui/faq-list";
  *
  * What a procurement person, and an answer engine asked "is Coreframe
  * reliable, what data centre tier", look for, using only facts that are true
- * today. The hosting line is the owner-approved one (1 Nov 2026): a Tier III
+ * today. The hosting line is the owner-approved one (1 Nov 2026): a Tier II
  * data centre in India. Never Tier IV, never the provider, never a city.
  *
  * NOT CLAIMED HERE, on purpose: an uptime percentage or "high availability"
@@ -26,15 +26,15 @@ import { FaqList } from "@/components/ui/faq-list";
 const PATH = "/trust";
 
 export const metadata: Metadata = {
-  title: { absolute: "Security and Data: Tier III, Data in India | Coreframe" },
+  title: { absolute: "Security and Data: Tier II, Data in India | Coreframe" },
   description:
-    "Where Coreframe cloud workstations are hosted (a Tier III data centre in India), where your data stays, how sessions are isolated, and the company facts.",
+    "Where Coreframe cloud workstations are hosted (a Tier II data centre in India), where your data stays, how sessions are isolated, and the company facts.",
   alternates: { canonical: PATH },
   openGraph: {
     images: [OG_IMAGE],
     title: "Security and data at Coreframe Cloud",
     description:
-      "Tier III data centre in India, data stays in India, one customer per GPU, a clean machine every session, signed Mac and Windows app.",
+      "Tier II data centre in India, data stays in India, one customer per GPU, a clean machine every session, signed Mac and Windows app.",
     url: `https://www.coreframecloud.com${PATH}`,
     type: "article",
   },
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
 
 /** The facts at a glance: short label, one plain sentence. */
 const FACTS: { k: string; v: string }[] = [
-  { k: "Tier III data centre", v: "The GPU workstations are hosted in a Tier III data centre in India." },
+  { k: "Tier II data centre", v: "The GPU workstations are hosted in a Tier II data centre in India." },
   { k: "Data stays in India", v: "All infrastructure and customer data stay in India. Nothing is stored or processed abroad." },
   { k: "One customer per GPU", v: "A whole card for one customer at a time, never a shared or sliced GPU." },
   { k: "Encrypted streaming", v: `The desktop streams at ${NODE.stream} over an encrypted private network.` },
@@ -55,7 +55,7 @@ const FACTS: { k: string; v: string }[] = [
 const FAQS: { q: string; a: string }[] = [
   {
     q: "Where are Coreframe's workstations hosted?",
-    a: "In a Tier III data centre in India. All infrastructure and customer data stay in India, and customers anywhere in the world use the same workstations.",
+    a: "In a Tier II data centre in India. All infrastructure and customer data stay in India, and customers anywhere in the world use the same workstations.",
   },
   {
     q: "Is my data stored or processed outside India?",
@@ -105,7 +105,7 @@ export default function TrustPage() {
           <p className="cf-eyebrow mb-5">Security and data</p>
           <h1 className="cf-display">Where your work runs, and where your data stays.</h1>
           <p className="cf-lead mt-[22px]">
-            Coreframe&rsquo;s cloud workstations are hosted in a <strong className="font-semibold text-ink">Tier III data centre in India</strong>.
+            Coreframe&rsquo;s cloud workstations are hosted in a <strong className="font-semibold text-ink">Tier II data centre in India</strong>.
             All infrastructure and customer data stay in India.
           </p>
           <PageByline path={PATH} className="mt-4 opacity-75" />

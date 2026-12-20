@@ -64,7 +64,7 @@ export const aboutMetadata: Metadata = {
   title: { absolute: "What is Coreframe Cloud? Ready-to-Work GPU Workstations" },
   description:
     // Under 160 characters (SEO review 18 Oct 2026, T9).
-    "Coreframe Cloud rents Windows workstations with an RTX GPU and design software installed, streamed to your laptop, by the minute. Tier III data centre.",
+    "Coreframe Cloud rents Windows workstations with an RTX GPU and design software installed, streamed to your laptop, by the minute. Tier II data centre.",
   alternates: { canonical: "/about" },
   openGraph: {
     images: [OG_IMAGE],
@@ -84,7 +84,7 @@ const COMPANY = [
   ["Founder & CEO", "Sowjanya Pandala"],
   ["Registered office", COMPANY_ADDRESS_FULL],
   ["Office", COMPANY_VISITING_ADDRESS_LINE],
-  ["Data centre", "Tier III data centre, India"],
+  ["Data centre", "Tier II data centre, India"],
   ["Customer data", "All infrastructure and customer data stay in India"],
   ["Contact", "support@coreframecloud.com · WhatsApp +91 86603 29019"],
 ];
@@ -149,7 +149,7 @@ export default async function AboutView({ currency }: { currency: Currency }) {
     },
     {
       q: "Why was Coreframe Cloud started?",
-      a: `Coreframe Compute Labs was founded in Bengaluru in 2026 around one observation. The workstation an Indian design studio needs to render comfortably costs about ${machineCost}${usdView ? "" : " landed"}. It gets bought once and then sits idle most of the week. The cloud options were either headless Linux boxes built for AI training or foreign services that bill in dollars with no Indian tax invoice. Neither suits someone who just wants to open Lumion and hit render. So we built the unglamorous version: a real Windows machine (${NODE.os}) with a real GPU, hosted in a Tier III data centre in India, rented by the minute, with a GST invoice at the end of it.`,
+      a: `Coreframe Compute Labs was founded in Bengaluru in 2026 around one observation. The workstation an Indian design studio needs to render comfortably costs about ${machineCost}${usdView ? "" : " landed"}. It gets bought once and then sits idle most of the week. The cloud options were either headless Linux boxes built for AI training or foreign services that bill in dollars with no Indian tax invoice. Neither suits someone who just wants to open Lumion and hit render. So we built the unglamorous version: a real Windows machine (${NODE.os}) with a real GPU, hosted in a Tier II data centre in India, rented by the minute, with a GST invoice at the end of it.`,
     },
     {
       q: "What technology does Coreframe Cloud run on?",
@@ -182,8 +182,8 @@ export default async function AboutView({ currency }: { currency: Currency }) {
     {
       q: "Where are Coreframe Cloud's machines located?",
       a: usdView
-        ? "In a Tier III data centre in India. All infrastructure and customer data stay in India, and customers anywhere in the world use the same workstations. Accounts billed outside India pay in US dollars, with no GST (export of services)."
-        : "In a Tier III data centre in India. All infrastructure and customer data stay in India, and customers anywhere in the world use the same workstations. Billing in India is in Indian rupees with 18% GST included, and a GST tax invoice is issued.",
+        ? "In a Tier II data centre in India. All infrastructure and customer data stay in India, and customers anywhere in the world use the same workstations. Accounts billed outside India pay in US dollars, with no GST (export of services)."
+        : "In a Tier II data centre in India. All infrastructure and customer data stay in India, and customers anywhere in the world use the same workstations. Billing in India is in Indian rupees with 18% GST included, and a GST tax invoice is issued.",
     },
     {
       q: "Is Coreframe Cloud the same as CloudFrame, Coreframe Technologies or CoreFrame Studio?",
@@ -246,7 +246,7 @@ export default async function AboutView({ currency }: { currency: Currency }) {
           
               <p className="cf-lead mt-6">
                 GPU workstations streamed to the laptop you own and billed by the minute, ready to
-                work. Hosted in a Tier III data centre in India, for customers worldwide.
+                work. Hosted in a Tier II data centre in India, for customers worldwide.
               </p>
               <PageByline path="/about" className="mt-4 opacity-75" />
               {/* Answer-first, with live prices in the visitor's currency (owner, 18 Oct 2026).

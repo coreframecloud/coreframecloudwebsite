@@ -105,7 +105,7 @@ export default async function VastAlternativeView({ currency }: { currency: Curr
     ],
     [
       "Where it runs",
-      "A Tier III data centre in India; all customer data stays in India",
+      "A Tier II data centre in India; all customer data stays in India",
       "Depends on the host you pick",
     ],
     [
@@ -163,7 +163,7 @@ export default async function VastAlternativeView({ currency }: { currency: Curr
     },
     {
       q: "Where is my data on Coreframe?",
-      a: "In India. Coreframe's GPU workstations are hosted in a Tier III data centre in India, and all infrastructure and customer data stay in India. Customers anywhere in the world use the same workstations.",
+      a: "In India. Coreframe's GPU workstations are hosted in a Tier II data centre in India, and all infrastructure and customer data stay in India. Customers anywhere in the world use the same workstations.",
     },
     {
       q: "Do I need a Linux or command-line background to use Coreframe?",
@@ -242,7 +242,7 @@ export default async function VastAlternativeView({ currency }: { currency: Curr
             <ul className="mt-4 leading-8 text-ink-2 list-disc space-y-1.5 pl-5">
               <li>Design work is interactive: you orbit the model, change a material and watch the render resolve.</li>
               <li>That needs a Windows desktop with a display driver and the application installed, not a terminal.</li>
-              <li>On Coreframe the{" "} <Link href="/apps" className={LINK}> preinstalled software </Link>{" "} is there before you connect, licensed applications run on your own licence, your files stay on your project drive between sessions, and the workstation is hosted in a Tier III data centre in India.</li>
+              <li>On Coreframe the{" "} <Link href="/apps" className={LINK}> preinstalled software </Link>{" "} is there before you connect, licensed applications run on your own licence, your files stay on your project drive between sessions, and the workstation is hosted in a Tier II data centre in India.</li>
             </ul>
           </Fold>
 

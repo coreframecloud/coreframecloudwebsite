@@ -12,7 +12,7 @@ import type { Currency } from "@/lib/money";
  *
  * No prices in the copy (the "how" reel carries the visitor's own currency),
  * so the INR and USD copies differ only in the reel. Hosting line is the
- * owner-approved one: a Tier III data centre in India, never a provider or city.
+ * owner-approved one: a Tier II data centre in India, never a provider or city.
  */
 const PATH = "/press";
 
@@ -42,7 +42,7 @@ const FACTS: { k: string; v: string }[] = [
   { k: "Founded", v: "2026, Bengaluru, India" },
   { k: "Founder", v: "Sowjanya Pandala, Founder & CEO" },
   { k: "GPUs", v: "NVIDIA RTX 5080 and RTX A4000, one GPU per user" },
-  { k: "Hosting", v: "Tier III data centre in India; data stays in India" },
+  { k: "Hosting", v: "Tier II data centre in India; data stays in India" },
   { k: "Used by", v: "Architects, interior designers, 3D artists, studios and colleges" },
   { k: "App", v: "Coreframe Connect, signed, for Windows" },
 ];

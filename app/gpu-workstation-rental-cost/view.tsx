@@ -293,7 +293,7 @@ export default async function RentalCostView({ currency }: { currency: Currency 
                     ["Is setup time billed?", "No. Preparing the workstation is free; billing starts when you connect."],
                     ["Is the GPU mine alone?", "Yes. Each workstation has its own dedicated GPU, not a slice of a shared one."],
                     ["Is my software installed?", "Blender, D5 Render, Twinmotion and Unreal Engine are preinstalled. Licensed apps run on your own licence."],
-                    ["Where are my files?", "In a Tier III data centre in India, kept for 30 days after your last paid top-up."],
+                    ["Where are my files?", "In a Tier II data centre in India, kept for 30 days after your last paid top-up."],
                     ["Do I pay while it is idle?", "Yes, until you end the session. We send a reminder with a one-tap link to end it."],
                     [
                       "Do I get an invoice?",

@@ -66,7 +66,7 @@ export function d5Metadata(): Metadata {
     images: [OG_IMAGE],
     title: "D5 Render GPU Workstation — by the minute",
     description:
-      "A full Windows desktop with a workstation-class GPU, D5 Render preinstalled, billed per minute. Tier III data centre, India.",
+      "A full Windows desktop with a workstation-class GPU, D5 Render preinstalled, billed per minute. Tier II data centre, India.",
     url: "https://www.coreframecloud.com/d5-render-cloud-workstation",
     type: "article",
   },

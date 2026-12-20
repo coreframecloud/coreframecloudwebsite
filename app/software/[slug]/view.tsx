@@ -252,7 +252,7 @@ function rentalFaqs(card: RateCard | null, currency: Currency): { q: string; a: 
       q: "Is there a GPU on rent near Bangalore?",
       a: pts("Yes, with nothing to collect.", [
         "Coreframe is a Bengaluru company",
-        "The workstation runs in a Tier III data centre in India",
+        "The workstation runs in a Tier II data centre in India",
         "Stream it to the laptop you already own",
         "Stop paying when you end the session",
       ]),
@@ -513,7 +513,7 @@ export default async function SoftwareView({ slug, currency }: { slug: string; c
         <h2 id="questions" className="cf-section-title">Questions.</h2>
         {pointers ? (
           <p className="mt-2 max-w-[60ch] text-[15px] leading-6 text-ink-2">
-            Windows GPU workstations (visualization workstations for rendering and design), by the minute, from a Tier III data centre in India.
+            Windows GPU workstations (visualization workstations for rendering and design), by the minute, from a Tier II data centre in India.
           </p>
         ) : null}
         <div className="mt-5 grid items-start gap-3 lg:grid-cols-2">

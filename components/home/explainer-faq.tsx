@@ -61,7 +61,7 @@ export function buildFaq(
     },
     {
       q: "Where is my data hosted?",
-      a: "In India.\n- Tier III data centre in India\n- One customer per GPU at a time\n- Encrypted private stream",
+      a: "In India.\n- Tier II data centre in India\n- One customer per GPU at a time\n- Encrypted private stream",
     },
     {
       q: "Do I need to install anything?",

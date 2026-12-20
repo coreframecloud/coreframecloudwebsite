@@ -84,7 +84,7 @@ export default async function CloudWorkstationsRoundupView({ currency }: { curre
       examples: [
         {
           name: "Coreframe Cloud",
-          fact: `Windows with an NVIDIA RTX GPU${ladder ? ` (${ladder.vram} VRAM)` : ""}; D5 Render, Twinmotion, Unreal Engine and Blender preinstalled; ready in four clicks through the Coreframe Connect app; billed per minute${price}. Hosted in a Tier III data centre in India; customers worldwide.`,
+          fact: `Windows with an NVIDIA RTX GPU${ladder ? ` (${ladder.vram} VRAM)` : ""}; D5 Render, Twinmotion, Unreal Engine and Blender preinstalled; ready in four clicks through the Coreframe Connect app; billed per minute${price}. Hosted in a Tier II data centre in India; customers worldwide.`,
           href: "/pricing",
         },
       ],
@@ -149,7 +149,7 @@ export default async function CloudWorkstationsRoundupView({ currency }: { curre
   const faqs: { q: string; a: string }[] = [
     {
       q: "What is the best cloud workstation for architects?",
-      a: `For interactive design work, a ready-to-work cloud virtual workstation: a Windows desktop with a dedicated GPU and the design software installed, streamed to your laptop. Coreframe Cloud is one, ready in four clicks and billed per minute${price}, hosted in a Tier III data centre in India. For finished animations, a render farm is cheaper; for AI work, a GPU cloud built for AI.`,
+      a: `For interactive design work, a ready-to-work cloud virtual workstation: a Windows desktop with a dedicated GPU and the design software installed, streamed to your laptop. Coreframe Cloud is one, ready in four clicks and billed per minute${price}, hosted in a Tier II data centre in India. For finished animations, a render farm is cheaper; for AI work, a GPU cloud built for AI.`,
     },
     {
       q: "What is the difference between a cloud workstation and a render farm?",
@@ -172,7 +172,7 @@ export default async function CloudWorkstationsRoundupView({ currency }: { curre
     },
     {
       q: "What is the best cloud PC for an architecture firm?",
-      a: `One ready-to-work cloud workstation per person who models or renders, plus shared project storage, so nobody installs drivers or software and the files stay in one place. Coreframe's team plans give a firm a shared pool of GPU workstation hours, shared storage, a login per person and one invoice; workstations are hosted in a Tier III data centre in India. A firm with its own IT team and cloud account may prefer hyperscaler virtual desktops.`,
+      a: `One ready-to-work cloud workstation per person who models or renders, plus shared project storage, so nobody installs drivers or software and the files stay in one place. Coreframe's team plans give a firm a shared pool of GPU workstation hours, shared storage, a login per person and one invoice; workstations are hosted in a Tier II data centre in India. A firm with its own IT team and cloud account may prefer hyperscaler virtual desktops.`,
     },
     // New searches, week to 11 Dec 2026: "cloud workstation for bim",
     // "cloud workstation for autocad".

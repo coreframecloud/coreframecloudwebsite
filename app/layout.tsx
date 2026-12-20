@@ -82,7 +82,7 @@ export const metadata: Metadata = {
     template: "%s | Coreframe Cloud",
   },
   description:
-    "Ready-to-work cloud virtual workstations: Windows, an RTX GPU and your design software preinstalled, billed per minute. Tier III data centre, data in India.",
+    "Ready-to-work cloud virtual workstations: Windows, an RTX GPU and your design software preinstalled, billed per minute. Tier II data centre, data in India.",
   keywords: [
     "cloud virtual workstation",
     "ready-to-use Windows cloud workstation",
@@ -137,7 +137,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Coreframe Cloud: ready-to-work cloud virtual workstations",
     description:
-      "A ready-to-work cloud virtual workstation in four clicks: a Windows desktop with a GPU and your design software installed, billed per minute. Hosted in a Tier III data centre in India; customers worldwide.",
+      "A ready-to-work cloud virtual workstation in four clicks: a Windows desktop with a GPU and your design software installed, billed per minute. Hosted in a Tier II data centre in India; customers worldwide.",
     url: "https://www.coreframecloud.com",
     siteName: "Coreframe Cloud",
     locale: "en_IN",
@@ -150,7 +150,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Coreframe Cloud",
     description:
-      "Ready-to-work cloud virtual workstations in four clicks: Windows, a GPU and design software, billed per minute. Tier III data centre in India; customers worldwide.",
+      "Ready-to-work cloud virtual workstations in four clicks: Windows, a GPU and design software, billed per minute. Tier II data centre in India; customers worldwide.",
   },
   other: {
     "contact:email": "support@coreframecloud.com",
@@ -263,7 +263,7 @@ export default async function RootLayout({
   const ladder = ladderRanges(rateCard);
   const serviceDescription =
     `On-demand Windows GPU workstations${ladder ? ` (${ladder.gpu}, ${ladder.vram} VRAM)` : " with dedicated NVIDIA RTX GPUs"} for ` +
-    "D5 Render, Lumion, Enscape, 3ds Max, Blender and Unreal Engine, hosted in a Tier III data centre in India; " +
+    "D5 Render, Lumion, Enscape, 3ds Max, Blender and Unreal Engine, hosted in a Tier II data centre in India; " +
     "all customer data stays in India. Billed per minute of actual use. Prices in INR with GST for India, in USD " +
     "without GST elsewhere.";
 
@@ -342,7 +342,7 @@ export default async function RootLayout({
                    */
                   hasMap: COMPANY_MAPS_URL,
                   description:
-                    "Coreframe Cloud provides ready-to-work cloud virtual workstations worldwide: a Windows desktop with an NVIDIA RTX GPU and design software preinstalled, streamed through the Coreframe Connect app and billed per minute. Workstations are hosted in a Tier III data centre in India, and all customer data stays in India.",
+                    "Coreframe Cloud provides ready-to-work cloud virtual workstations worldwide: a Windows desktop with an NVIDIA RTX GPU and design software preinstalled, streamed through the Coreframe Connect app and billed per minute. Workstations are hosted in a Tier II data centre in India, and all customer data stays in India.",
                   slogan: "Ready-to-work cloud virtual workstations",
                   currenciesAccepted: "INR, USD",
                   email: "support@coreframecloud.com",
