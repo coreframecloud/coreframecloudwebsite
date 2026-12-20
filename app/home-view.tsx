@@ -7,7 +7,7 @@ import { StoryDeck } from "@/components/home/story-deck";
 const STORY_LABELS = ["Your work", "The feeling", "Why us", "How it works", "Your choice"];
 const STORY_KEYS = ["hero", "feeling", "guide", "plan", "choice"];
 // What each Next button says: a reason to keep going, not a section name.
-const STORY_NEXT = ["Sound familiar?", "How we help", "How it works", "Choose how to start"];
+const STORY_NEXT = ["Sound familiar?", "How we help", "How it works", "Your options"];
 import { BuildSection, HomeFaq, HOME_FAQ_QUESTIONS, SoftwareLine, WhatIsCoreframe } from "@/components/home/compact/story";
 import { buildFaq } from "@/components/home/explainer-faq";
 import { CuratedPlansStrip } from "@/components/pricing/curated-plans";
