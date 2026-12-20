@@ -3,6 +3,8 @@ import type { Currency } from "@/lib/money";
 import { formatMoney } from "@/lib/money";
 import type { RateCard } from "@/lib/rate-card";
 import { packOfferFor } from "@/lib/project-pack";
+import { Cpu, Hourglass, MapPin, MessageCircle, Timer, Zap, Check, X } from "lucide-react";
+import { ArtChat, ArtDownscale, ArtFrozen, ArtSlowRender, IconTile } from "@/components/home/story-art";
 
 /**
  * The home page as a StoryBrand story (owner, 20 Dec 2026, from a reel on
@@ -58,39 +60,48 @@ const QUOTES: { text: string; who: string }[] = [
 ];
 
 export function ProblemBand() {
-  const moments = [
-    "The render bar says three hours. The client meeting is in two.",
-    "You orbit the model and the screen freezes. You save, wait, and try again.",
-    "A client asks for one small change, and you promise to send it tomorrow.",
-    "You skip the 4K version, or quietly render it smaller, because your machine can\u2019t take it.",
+  const moments: { text: string; art: React.ReactNode }[] = [
+    { text: "The render bar says three hours. The client meeting is in two.", art: <ArtSlowRender /> },
+    { text: "You orbit the model and the screen freezes. You save, wait, and try again.", art: <ArtFrozen /> },
+    { text: "A client asks for one small change, and you promise to send it tomorrow.", art: <ArtChat /> },
+    { text: "You skip the 4K version, or quietly render it smaller, because your machine can\u2019t take it.", art: <ArtDownscale /> },
   ];
   return (
-    <section className={`${WRAP} pt-10 sm:pt-12`} aria-labelledby="home-problem" data-cf-section="problem">
-      <h2 id="home-problem" className="cf-section-title">You know the feeling.</h2>
-      <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-        {moments.map((m) => (
-          <li key={m} className="rounded-2xl border border-rule bg-white p-5 text-[16px] leading-[1.55] text-ink">
-            {m}
-          </li>
-        ))}
-      </ul>
-      <p className="mt-6 max-w-[40rem] font-[family-name:var(--font-serif)] text-[clamp(20px,2.4vw,26px)] leading-[1.3] italic text-ink">
-        None of this is about your skill. Your ideas just shouldn&rsquo;t have to wait for your hardware.
-      </p>
+    <section className="relative overflow-hidden py-10 sm:py-12" aria-labelledby="home-problem" data-cf-section="problem">
+      <div aria-hidden className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-[#fde68a]/40 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute -right-24 bottom-0 h-72 w-72 rounded-full bg-[#c7d2fe]/50 blur-3xl" />
+      <div className={`${WRAP} relative`}>
+        <h2 id="home-problem" className="cf-section-title">You know the feeling.</h2>
+        <ul className="mt-6 grid gap-4 md:grid-cols-2">
+          {moments.map((m, j) => (
+            <li
+              key={m.text}
+              className="cf-art-rise flex flex-col gap-5 rounded-3xl border border-rule bg-white/80 p-5 backdrop-blur lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-center lg:gap-6"
+              style={{ animationDelay: `${j * 90}ms` }}
+            >
+              <div className="lg:pb-3">{m.art}</div>
+              <p className="text-[16px] leading-[1.5] text-ink">{m.text}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-8 max-w-[44rem] font-[family-name:var(--font-serif)] text-[clamp(21px,2.6vw,28px)] leading-[1.3] italic text-ink">
+          None of this is about your skill. Your ideas just shouldn&rsquo;t have to wait for your hardware.
+        </p>
+      </div>
     </section>
   );
 }
 
 export function GuideBand() {
-  const facts = [
-    { k: "Your own RTX GPU", v: "Every session gets a dedicated NVIDIA RTX GPU in a Tier III data centre." },
-    { k: "Your files stay in India", v: "All infrastructure and customer data stay in India." },
-    { k: "Pay by the minute", v: "No hardware to buy. Stop when the project ships." },
-    { k: "Help when you need it", v: "Ask on WhatsApp or email. A person from our team steps in whenever it needs one." },
+  const facts: { k: string; v: string; icon: React.ReactNode; tone: "blue" | "mint" | "sand" | "lilac" }[] = [
+    { k: "Your own RTX GPU", v: "Every session gets a dedicated NVIDIA RTX GPU in a Tier III data centre.", icon: <Cpu size={22} strokeWidth={1.8} />, tone: "blue" },
+    { k: "Your files stay in India", v: "All infrastructure and customer data stay in India.", icon: <MapPin size={22} strokeWidth={1.8} />, tone: "mint" },
+    { k: "Pay by the minute", v: "No hardware to buy. Stop when the project ships.", icon: <Timer size={22} strokeWidth={1.8} />, tone: "sand" },
+    { k: "Help when you need it", v: "Ask on WhatsApp or email. A person from our team steps in whenever it needs one.", icon: <MessageCircle size={22} strokeWidth={1.8} />, tone: "lilac" },
   ];
   return (
-    <section className="mt-10 sm:mt-12" aria-labelledby="home-guide" data-cf-section="guide">
-      <div className={`${WRAP} grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)] lg:gap-12`}>
+    <section className="py-10 sm:py-12" aria-labelledby="home-guide" data-cf-section="guide">
+      <div className={`${WRAP} grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:gap-14`}>
         <div>
           <h2 id="home-guide" className="cf-section-title max-w-[34rem]">
             We hear this story every week. That&rsquo;s why Coreframe exists.
@@ -101,23 +112,35 @@ export function GuideBand() {
             your software ready, and made it open from the computer you already have. You keep designing. We look after
             the machine.
           </p>
-          <dl className="mt-6 grid gap-x-8 gap-y-5 sm:grid-cols-2">
-            {facts.map((f) => (
-              <div key={f.k}>
-                <dt className="text-[15px] font-medium text-ink">{f.k}</dt>
-                <dd className="mt-1 text-[14.5px] leading-[1.55] text-ink-2">{f.v}</dd>
+          <dl className="mt-7 grid gap-4 sm:grid-cols-2">
+            {facts.map((f, j) => (
+              <div key={f.k} className="cf-art-rise flex gap-4 rounded-2xl border border-rule bg-white p-4" style={{ animationDelay: `${j * 80}ms` }}>
+                <IconTile tone={f.tone}>{f.icon}</IconTile>
+                <div>
+                  <dt className="text-[15.5px] font-medium text-ink">{f.k}</dt>
+                  <dd className="mt-1 text-[14px] leading-[1.5] text-ink-2">{f.v}</dd>
+                </div>
               </div>
             ))}
           </dl>
         </div>
         {QUOTES.length ? (
-          <div className="flex flex-col justify-center gap-4">
+          <div className="flex flex-col gap-4">
             {QUOTES.map((q) => (
-              <figure key={q.text} className="rounded-2xl border border-rule bg-white p-6">
-                <blockquote className="font-[family-name:var(--font-serif)] text-[19px] leading-[1.45] text-ink italic">
-                  &ldquo;{q.text}&rdquo;
+              <figure key={q.text} className="relative rounded-3xl bg-ink p-7 text-white shadow-[0_24px_48px_-24px_rgba(15,23,42,0.6)]">
+                <span aria-hidden className="absolute -top-5 left-6 font-[family-name:var(--font-serif)] text-[80px] leading-none text-[#fcd34d]">&ldquo;</span>
+                <blockquote className="mt-4 font-[family-name:var(--font-serif)] text-[21px] leading-[1.45] italic">
+                  {q.text}
                 </blockquote>
-                <figcaption className="mt-3 text-[14px] text-ink-2">{q.who}</figcaption>
+                <figcaption className="mt-5 flex items-center gap-3 text-[14px] text-white/80">
+                  <span aria-hidden className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#38bdf8] via-[#4f46e5] to-[#d946ef] text-[15px] font-semibold text-white">
+                    {q.who.charAt(0)}
+                  </span>
+                  <span>
+                    <span className="block font-medium text-white">{q.who.split(",")[0]}</span>
+                    <span className="block text-[13px]">{q.who.split(",").slice(1).join(",").trim()} · on WhatsApp</span>
+                  </span>
+                </figcaption>
               </figure>
             ))}
           </div>
@@ -142,24 +165,31 @@ export function StakesBand({ card, currency }: { card: RateCard | null; currency
   return (
     <section className={`${WRAP} py-10 sm:py-12`} aria-labelledby="home-stakes" data-cf-section="stakes">
       <h2 id="home-stakes" className="cf-section-title text-center">The same week, two ways</h2>
-      <div className="mt-6 grid gap-4 md:grid-cols-2">
-        <div className="rounded-2xl border border-rule p-6">
-          <h3 className="text-[15px] font-medium text-ink-2">Without a cloud workstation</h3>
-          <ul className="mt-3 space-y-2.5">
+      <div className="mt-8 grid gap-5 md:grid-cols-2">
+        <div className="cf-art-rise rounded-3xl border border-rule bg-[#f8fafc] p-7">
+          <div className="flex items-center gap-3">
+            <IconTile tone="grey"><Hourglass size={22} strokeWidth={1.8} /></IconTile>
+            <h3 className="text-[17px] font-medium text-ink-2">Without a cloud workstation</h3>
+          </div>
+          <ul className="mt-5 space-y-3.5">
             {without.map((t) => (
-              <li key={t} className="flex gap-3 text-[15.5px] leading-[1.55] text-ink-2">
-                <span aria-hidden className="text-ink-3">&times;</span>
+              <li key={t} className="flex gap-3 text-[16px] leading-[1.5] text-ink-2">
+                <span aria-hidden className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#fee2e2] text-[#b91c1c]"><X size={14} strokeWidth={2.5} /></span>
                 {t}
               </li>
             ))}
           </ul>
         </div>
-        <div className="rounded-2xl border border-rule bg-tint-mint p-6">
-          <h3 className="text-[15px] font-medium text-ink">With Coreframe</h3>
-          <ul className="mt-3 space-y-2.5">
+        <div className="cf-art-rise relative overflow-hidden rounded-3xl border border-[#bbf7d0] bg-gradient-to-br from-[#f0fdf4] to-[#dcfce7] p-7" style={{ animationDelay: "120ms" }}>
+          <div aria-hidden className="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-[#86efac]/40 blur-2xl" />
+          <div className="relative flex items-center gap-3">
+            <IconTile tone="mint"><Zap size={22} strokeWidth={1.8} /></IconTile>
+            <h3 className="text-[17px] font-medium text-ink">With Coreframe</h3>
+          </div>
+          <ul className="relative mt-5 space-y-3.5">
             {withUs.map((t) => (
-              <li key={t} className="flex gap-3 text-[15.5px] leading-[1.55] text-ink">
-                <span aria-hidden>&#10003;</span>
+              <li key={t} className="flex gap-3 text-[16px] leading-[1.5] text-ink">
+                <span aria-hidden className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#16a34a] text-white"><Check size={14} strokeWidth={3} /></span>
                 {t}
               </li>
             ))}

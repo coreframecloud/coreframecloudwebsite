@@ -1,6 +1,7 @@
 "use client";
 
 import { Children, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowDown, ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 
 /**
  * The home page as full-screen steps (owner, 20 Dec 2026: "make it as a
@@ -74,17 +75,43 @@ export function StoryDeck({ labels, keys, next, children }: { labels: string[]; 
                 onClick={() => go(j)}
                 aria-current={j === i ? "step" : undefined}
                 data-cf-cta={`story_dot_${j + 1}`}
-                className="group block w-full pt-2 pb-1 text-left"
+                className="group flex w-full flex-col gap-2 pt-2 pb-1 text-left"
               >
-                <span className={`block h-1 rounded-full transition-colors duration-300 ${j <= i ? "bg-ink" : "bg-rule"}`} />
-                <span className={`mt-1.5 hidden text-[12px] sm:block ${j === i ? "text-ink" : "text-ink-3"}`}>{l}</span>
+                <span className="relative block h-1.5 overflow-hidden rounded-full bg-rule">
+                  <span className={`absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[#38bdf8] via-[#4f46e5] to-[#d946ef] transition-[width] duration-500 ${j < i ? "w-full" : j === i ? "w-full" : "w-0"}`} />
+                </span>
+                <span className={`hidden items-center gap-2 text-[13px] sm:flex ${j === i ? "font-medium text-ink" : "text-ink-3 group-hover:text-ink-2"}`}>
+                  <span className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px] ${j <= i ? "bg-ink text-white" : "border border-rule text-ink-3"}`}>{j + 1}</span>
+                  {l}
+                </span>
               </button>
             </li>
           ))}
         </ol>
       </div>
 
-      <div onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      <div className="relative overflow-x-clip" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+        {/* Big side arrows on wide screens (owner, 20 Dec 2026: "the arrows are not visible"). */}
+        <button
+          type="button"
+          onClick={() => go(i - 1)}
+          disabled={i === 0}
+          aria-label="Previous step"
+          data-cf-cta={`story_side_back_${i + 1}`}
+          className="absolute top-1/2 left-4 z-10 hidden h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full border border-rule bg-white text-ink shadow-[0_10px_30px_-12px_rgba(15,23,42,0.35)] transition hover:scale-105 hover:shadow-[0_14px_36px_-12px_rgba(15,23,42,0.45)] disabled:pointer-events-none disabled:opacity-0 xl:flex"
+        >
+          <ChevronLeft size={28} strokeWidth={2.2} />
+        </button>
+        <button
+          type="button"
+          onClick={() => go(i + 1)}
+          disabled={i === n - 1}
+          aria-label="Next step"
+          data-cf-cta={`story_side_next_${i + 1}`}
+          className="absolute top-1/2 right-4 z-10 hidden h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full bg-ink text-white shadow-[0_10px_30px_-12px_rgba(15,23,42,0.6)] transition hover:scale-105 disabled:pointer-events-none disabled:opacity-0 xl:flex"
+        >
+          <ChevronRight size={28} strokeWidth={2.2} />
+        </button>
         {slides.map((s, j) => (
           <div
             key={keys[j]}
@@ -107,11 +134,12 @@ export function StoryDeck({ labels, keys, next, children }: { labels: string[]; 
             onClick={() => go(i - 1)}
             disabled={i === 0}
             data-cf-cta={`story_back_${i + 1}`}
-            className="inline-flex min-h-11 items-center px-2 text-[15px] font-medium text-ink-2 transition hover:text-ink disabled:invisible"
+            className="inline-flex min-h-12 items-center gap-2 rounded-full border border-rule bg-white px-4 text-[15px] font-medium text-ink transition hover:border-ink disabled:invisible"
           >
-            &larr;&nbsp;Back
+            <ArrowLeft size={18} strokeWidth={2.2} />
+            Back
           </button>
-          <span className="hidden text-[13px] text-ink-3 sm:inline" aria-live="polite">
+          <span className="hidden text-[14px] font-medium tabular-nums text-ink-2 sm:inline" aria-live="polite">
             {i + 1} of {n}
           </span>
           {i < n - 1 ? (
@@ -119,13 +147,17 @@ export function StoryDeck({ labels, keys, next, children }: { labels: string[]; 
               type="button"
               onClick={() => go(i + 1)}
               data-cf-cta={`story_next_${i + 1}`}
-              className="cfh-pill-dark inline-flex min-h-11 items-center whitespace-nowrap px-5 text-[14px]"
+              className="cf-press inline-flex min-h-12 items-center gap-2.5 rounded-full bg-ink pr-2 pl-5 text-[15px] font-medium whitespace-nowrap text-white shadow-[0_10px_24px_-12px_rgba(15,23,42,0.7)] transition hover:bg-black"
             >
-              {next[i] ?? labels[i + 1]}&nbsp;&rarr;
+              {next[i] ?? labels[i + 1]}
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#fcd34d] text-ink">
+                <ArrowRight size={18} strokeWidth={2.4} />
+              </span>
             </button>
           ) : (
-            <a href="#build" data-cf-cta="story_to_prices" className="inline-flex min-h-11 items-center px-2 text-[15px] font-medium text-ink underline decoration-rule underline-offset-4 hover:decoration-ink">
-              See all prices&nbsp;&darr;
+            <a href="#build" data-cf-cta="story_to_prices" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-rule bg-white px-4 text-[15px] font-medium text-ink transition hover:border-ink">
+              See all prices
+              <ArrowDown size={18} strokeWidth={2.2} />
             </a>
           )}
         </div>
