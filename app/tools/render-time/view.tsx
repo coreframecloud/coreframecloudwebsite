@@ -131,12 +131,13 @@ export default async function RenderTimeView({ currency }: { currency: Currency 
             <p className="mt-4 text-[14px] text-ink-2">Workstation prices couldn&apos;t be loaded just now. Your own estimate above still works.</p>
           ) : null}
           {pick.defaultSlug && pick.gpus.length ? (
-            <p className="mt-4 text-[14px] leading-6 text-ink-2" data-cf-cta="render-calc-quiet">
-              Want the real number?{" "}
-              <a href="#start" className="text-blue underline underline-offset-2">
-                Run this render on an RTX 5080
-              </a>
-              , billed per minute.
+            <p className="mt-4 text-[14px] leading-6 text-ink-2">
+              Want the real number for your own render?{" "}
+              {/* The home page story is the top of the funnel (owner, 20 Dec 2026). */}
+              <Link href="/" data-cf-cta="to_home_render_time" className="text-blue underline underline-offset-2">
+                See how it works
+              </Link>
+              .
             </p>
           ) : null}
         </section>

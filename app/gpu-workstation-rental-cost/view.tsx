@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { Currency } from "@/lib/money";
 import { formatMoney } from "@/lib/money";
-import { AccountLink } from "@/components/ui/account-link";
 import { PageByline } from "@/components/seo/page-byline";
 import { BackgroundGlow } from "@/components/home/background-glow";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -330,7 +329,8 @@ export default async function RentalCostView({ currency }: { currency: Currency 
             <p className="mt-3 leading-7 text-ink-2">
               Open the file that ties up your machine on a Coreframe workstation and see what an hour of real work costs.
             </p>
-            <AccountLink className="cf-btn-primary mt-6">Get started</AccountLink>
+            {/* The home page story is the top of the funnel (owner, 20 Dec 2026). */}
+            <Link href="/" data-cf-cta="to_home_gpu_rental_cost" className="cf-btn-primary mt-6">See how it works</Link>
           </section>
 
           <nav className="mt-14 border-t border-rule pt-8">

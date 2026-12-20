@@ -13,6 +13,9 @@ import {
 /**
  * The cookie choice (owner decisions 10 Nov and 26 Nov 2026), on every page.
  *
+ * 20 Dec 2026 (owner): back to a bottom strip, dark, with Accept / Reject /
+ * Settings, modelled on a large data-centre site the owner liked. Not a modal.
+ *
  * 26 Nov 2026: the quiet bottom bar became a centred prompt. The bar was easy
  * to ignore, and no choice counts as "no", so only about 1 page view in 5 came
  * from a visitor who had chosen at all. The prompt asks once, in plain words,
@@ -58,39 +61,7 @@ export function ConsentBanner() {
     return () => window.removeEventListener(CONSENT_OPEN_EVENT, reopen);
   }, []);
 
-  // While open: no page scroll behind, focus on the prompt, Tab kept inside.
-  useEffect(() => {
-    if (!open) return;
-    const root = document.documentElement;
-    const before = document.activeElement as HTMLElement | null;
-    root.classList.add("cf-consent-open");
-    // Focus the prompt itself, not a button: a ring on one choice would single it out.
-    ref.current?.focus();
-    const trap = (e: KeyboardEvent) => {
-      if (e.key !== "Tab" || !ref.current) return;
-      const items = Array.from(ref.current.querySelectorAll<HTMLElement>("a[href], button"));
-      if (!items.length) return;
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener("keydown", trap);
-    return () => {
-      document.removeEventListener("keydown", trap);
-      root.classList.remove("cf-consent-open");
-      try {
-        before?.focus?.();
-      } catch {
-        /* nothing to do */
-      }
-    };
-  }, [open]);
+  // 20 Dec 2026: a bottom strip, not a modal: the page stays usable and scrollable behind it.
 
   const choose = useCallback((c: ConsentChoice) => {
     setConsent(c);
@@ -100,39 +71,35 @@ export function ConsentBanner() {
   if (!open) return null;
 
   return (
-    <div className="cf-consent fixed inset-0 z-[1000] flex items-center justify-center bg-ink/45 px-4 py-6">
-      <div
-        ref={ref}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="cf-consent-title"
-        aria-describedby="cf-consent-text"
-        tabIndex={-1}
-        className="w-full max-w-[420px] rounded-[20px] border border-white/60 bg-paper p-5 shadow-[0_24px_64px_rgba(0,0,0,0.22)] outline-none sm:p-6"
-      >
-        <h2 id="cf-consent-title" className="text-[18px] leading-6 font-semibold text-ink">
-          Cookies on Coreframe
-        </h2>
-        <p id="cf-consent-text" className="mt-2 text-[14px] leading-[21px] text-ink-2">
-          {/* Owner-approved wording, 24 Nov 2026 (the desktop line, now on every screen size). */}
+    <div
+      ref={ref}
+      role="region"
+      aria-labelledby="cf-consent-title"
+      className="cf-consent fixed inset-x-0 bottom-0 z-[1000] bg-[#1f1f1f] pb-[max(1rem,env(safe-area-inset-bottom))] text-white shadow-[0_-12px_32px_rgba(0,0,0,0.25)]"
+    >
+      <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-4 px-4 pt-4 sm:px-6 md:flex-row md:items-center md:gap-8 md:pt-4">
+        <p id="cf-consent-text" className="min-w-0 flex-1 text-[14px] leading-[21px] text-white/90">
+          <span id="cf-consent-title" className="font-semibold text-white">Cookies on Coreframe. </span>
+          {/* Owner-approved wording, 24 Nov 2026. */}
           Accept analytics and ad cookies? They tell us which pages and ads help people find us, so we can keep prices
-          low and show fewer irrelevant ads. Sign-in and payments work the same either way.{" "}
-          <a href="/privacy-policy#cookies" className="whitespace-nowrap text-ink underline underline-offset-2 hover:text-blue">
-            How we use cookies
-          </a>
+          low and show fewer irrelevant ads. Sign-in and payments work the same either way.
           {current ? (
-            <span className="text-ink-3">
-              {" "}· Now: {current === "granted" ? "accepted" : current === "notice" ? "on by default" : "only essential"}
+            <span className="text-white/60">
+              {" "}Now: {current === "granted" ? "accepted" : current === "notice" ? "on by default" : "only essential"}.
             </span>
           ) : null}
         </p>
-        <div className="mt-5 grid grid-cols-2 gap-3">
-          <button type="button" onClick={() => choose("denied")} className="cf-consent-btn">
-            Only essential
-          </button>
-          <button type="button" onClick={() => choose("granted")} className="cf-consent-btn">
+        <div className="flex shrink-0 flex-wrap gap-2.5">
+          {/* Accept and Reject look exactly the same (DPDP Act / GDPR: refusing is as easy as accepting). */}
+          <button type="button" onClick={() => choose("granted")} className="inline-flex min-h-11 items-center justify-center rounded-full border px-6 py-2.5 text-[15px] leading-none font-semibold text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-white border-[#2e7d4f] bg-[#14532d] hover:bg-[#166534]">
             Accept
           </button>
+          <button type="button" onClick={() => choose("denied")} className="inline-flex min-h-11 items-center justify-center rounded-full border px-6 py-2.5 text-[15px] leading-none font-semibold text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-white border-[#2e7d4f] bg-[#14532d] hover:bg-[#166534]">
+            Reject
+          </button>
+          <a href="/privacy-policy#cookies" className="inline-flex min-h-11 items-center justify-center rounded-full border px-6 py-2.5 text-[15px] leading-none font-semibold text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-white border-white/60 bg-transparent hover:bg-white/10">
+            Settings
+          </a>
         </div>
       </div>
     </div>

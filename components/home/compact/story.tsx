@@ -5,7 +5,6 @@ import type { VisitorBuilderData } from "@/lib/offer-ladder";
 import { SOFTWARE_DIRECTORY } from "@/lib/software-facts";
 import { ExplainerVideo, ExplainerVideoButton } from "@/components/video/explainer-video";
 import { HowGraphic } from "@/components/home/compact/how-graphic";
-import { ScrollCue } from "@/components/ui/scroll-cue";
 import { PayBuilder } from "@/components/pricing/pay-builder";
 import { OfferLadder } from "@/components/pricing/offer-ladder";
 import { FaqList, type FaqItem } from "@/components/ui/faq-list";
@@ -119,10 +118,8 @@ export function WhatIsCoreframe({ currency, fromRate }: { currency: Currency; fr
           </details>
         </div>
       </div>
-      {/* What comes next (owner, 1 Dec 2026): the builder, right below. */}
-      <div className={`${WRAP} -mt-4 flex justify-center pb-6 sm:-mt-6 sm:pb-8`}>
-        <ScrollCue />
-      </div>
+      {/* 20 Dec 2026: no "Configure your workstation" jump here. The home page is the story; the builder
+          lives on /pricing and the last step offers the Small project pack first (owner). */}
     </section>
   );
 }

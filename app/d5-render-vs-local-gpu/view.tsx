@@ -1,5 +1,4 @@
 import type { Currency } from "@/lib/money";
-import { AccountLink } from "@/components/ui/account-link";
 import { VramDiagram } from "@/components/visuals/diagrams";
 import { PageByline } from "@/components/seo/page-byline";
 import { GenImage } from "@/components/visuals/media";
@@ -329,9 +328,10 @@ export default async function D5VsLocalView({ currency }: { currency: Currency }
                 Load the project that eats your afternoon and see how a rented
                 workstation handles it before you decide either way.
               </p>
-              <AccountLink className="cf-btn-primary mt-6 w-full sm:w-auto min-h-[44px]">
-                {intro ? "Get started" : "Create an account"}
-              </AccountLink>
+              {/* The home page story is the top of the funnel (owner, 20 Dec 2026). */}
+              <Link href="/" data-cf-cta="to_home_d5_vs_local_gpu" className="cf-btn-primary mt-6 w-full sm:w-auto min-h-[44px]">
+                See how it works
+              </Link>
             </div>
           </div>
         </section>

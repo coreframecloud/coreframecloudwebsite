@@ -1,5 +1,4 @@
 import type { Currency } from "@/lib/money";
-import { AccountLink } from "@/components/ui/account-link";
 import { BillingPoints } from "@/components/pricing/billing-points";
 import { StreamDiagram } from "@/components/visuals/diagrams";
 import { PageByline } from "@/components/seo/page-byline";
@@ -302,9 +301,10 @@ export default async function WorkstationVsServerView({ currency }: { currency: 
               The project your laptop struggles with is the best test. Open it on a Coreframe workstation and see
               how it behaves.
             </p>
-            <AccountLink className="cf-btn-primary mt-6">
-              Get started
-            </AccountLink>
+            {/* The home page story is the top of the funnel (owner, 20 Dec 2026). */}
+            <Link href="/" data-cf-cta="to_home_vws_vs_gpu_server" className="cf-btn-primary mt-6">
+              See how it works
+            </Link>
           </section>
 
           <nav className="mt-14 border-t border-rule pt-8">

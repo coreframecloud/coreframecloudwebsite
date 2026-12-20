@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { AccountLink } from "@/components/ui/account-link";
 import Link from "next/link";
 import type { Currency } from "@/lib/money";
 import { PageByline } from "@/components/seo/page-byline";
@@ -284,9 +283,10 @@ export default async function CloudWorkstationsRoundupView({ currency }: { curre
           <section className="mt-14 rounded-cf border border-rule p-6">
             <h2 className="cf-section-title">Try the first kind on your own project.</h2>
             <p className="mt-3 leading-7 text-ink-2">Open the scene your laptop struggles with and judge it yourself.</p>
-            <AccountLink className="cf-btn-primary mt-6">
-              Get started
-            </AccountLink>
+            {/* The home page story is the top of the funnel (owner, 20 Dec 2026). */}
+            <Link href="/" data-cf-cta="to_home_best_cloud_ws" className="cf-btn-primary mt-6">
+              See how it works
+            </Link>
           </section>
 
           <nav className="mt-14 border-t border-rule pt-8">

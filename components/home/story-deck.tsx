@@ -1,7 +1,7 @@
 "use client";
 
 import { Children, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 
 /**
  * The home page as full-screen steps (owner, 20 Dec 2026: "make it as a
@@ -17,7 +17,22 @@ import { ArrowDown, ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from "luc
  * Next, Back, arrow keys and a horizontal swipe move between steps. "Skip to
  * prices" jumps to the builder below the deck.
  */
-export function StoryDeck({ labels, keys, next, children }: { labels: string[]; keys: string[]; next: string[]; children: ReactNode }) {
+export function StoryDeck({
+  labels,
+  keys,
+  next,
+  finalHref,
+  finalLabel,
+  children,
+}: {
+  labels: string[];
+  keys: string[];
+  next: string[];
+  /** The last step's main button (owner, 20 Dec 2026: the Small project pack, not "See all prices"). */
+  finalHref: string;
+  finalLabel: string;
+  children: ReactNode;
+}) {
   const slides = Children.toArray(children);
   const n = slides.length;
   const [i, setI] = useState(0);
@@ -33,6 +48,18 @@ export function StoryDeck({ labels, keys, next, children }: { labels: string[]; 
     },
     [n],
   );
+
+  // While the deck is on screen the floating WhatsApp button sits above its bottom bar (owner, 20 Dec 2026: the
+  // Next button belongs at the right edge). CSS reads data-bar via :has() in app/globals.css; a class on <html>
+  // would be wiped by React's re-render of the root element.
+  const [barOn, setBarOn] = useState(true);
+  useEffect(() => {
+    const el = root.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setBarOn(e.isIntersecting), { threshold: 0 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -64,7 +91,7 @@ export function StoryDeck({ labels, keys, next, children }: { labels: string[]; 
   };
 
   return (
-    <div ref={root} className="scroll-mt-16" aria-roledescription="carousel" aria-label="How Coreframe helps">
+    <div ref={root} data-bar={barOn ? "on" : "off"} className="cf-deck scroll-mt-16" aria-roledescription="carousel" aria-label="How Coreframe helps">
       {/* Progress: one segment per step, labelled. */}
       <div className="cfh-wrap pt-4">
         <ol className="flex gap-1.5" aria-label="Steps">
@@ -128,7 +155,7 @@ export function StoryDeck({ labels, keys, next, children }: { labels: string[]; 
 
       {/* Controls stay in reach on a tall step. */}
       <div className="sticky bottom-0 z-20 border-t border-rule bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/80">
-        <div className="cfh-wrap flex min-h-16 items-center justify-between gap-3 py-2 pr-[84px] lg:pr-6">
+        <div className="cfh-wrap flex min-h-16 items-center justify-between gap-3 py-2">
           <button
             type="button"
             onClick={() => go(i - 1)}
@@ -155,9 +182,15 @@ export function StoryDeck({ labels, keys, next, children }: { labels: string[]; 
               </span>
             </button>
           ) : (
-            <a href="#build" data-cf-cta="story_to_prices" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-rule bg-white px-4 text-[15px] font-medium text-ink transition hover:border-ink">
-              See all prices
-              <ArrowDown size={18} strokeWidth={2.2} />
+            <a
+              href={finalHref}
+              data-cf-cta="story_pack_buy"
+              className="cf-press inline-flex min-h-12 items-center gap-2.5 rounded-full bg-[#fcd34d] pr-2 pl-5 text-[15px] font-semibold whitespace-nowrap text-ink shadow-[0_10px_24px_-12px_rgba(15,23,42,0.5)] transition hover:brightness-95"
+            >
+              {finalLabel}
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-ink text-[#fcd34d]">
+                <ArrowRight size={18} strokeWidth={2.4} />
+              </span>
             </a>
           )}
         </div>

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { AccountLink } from "@/components/ui/account-link";
 import Link from "next/link";
 import { ViewContent } from "@/components/analytics/view-content";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -258,8 +257,9 @@ export default async function ArchvizView({ currency }: { currency: Currency }) 
               </p>
               {answer ? <p className="cf-section-copy mt-5">{answer}</p> : null}
               <div className="mt-8 flex flex-wrap gap-3">
+                {/* The home page story is the top of the funnel (owner, 20 Dec 2026). */}
+                <Link href="/" data-cf-cta="to_home_archviz" className="cf-btn-primary min-h-[44px]">See how it works</Link>
                 <a href="#tools" className="cf-btn-secondary min-h-[44px]">Find your tool</a>
-                <Link href="/pricing" className="cf-btn-secondary min-h-[44px]">Pricing</Link>
               </div>
               <PageByline path={PATH} published="2026-10-19" className="mt-4 opacity-75" />
             </div>
@@ -377,9 +377,9 @@ export default async function ArchvizView({ currency }: { currency: Currency }) 
             <FaqList items={faqs} heading className="mt-6" />
             <p className="mt-8 text-[14.5px] leading-6 text-ink-2">
               Ready with your scene?{" "}
-              <AccountLink className="text-ink underline underline-offset-4">
-                Create an account
-              </AccountLink>
+              <Link href="/" data-cf-cta="to_home_archviz_end" className="text-ink underline underline-offset-4">
+                See how it works
+              </Link>
               .
             </p>
           </div>

@@ -1,5 +1,4 @@
 import { formatMoney, type Currency } from "@/lib/money";
-import { AccountLink } from "@/components/ui/account-link";
 import { PageByline } from "@/components/seo/page-byline";
 import { GenImage } from "@/components/visuals/media";
 import type { Metadata } from "next";
@@ -409,9 +408,10 @@ export default async function VsIrenderView({ currency }: { currency: Currency }
               />
             </div>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-              <AccountLink href="/login" className="cf-btn-primary">
-                {intro ? `Get started: ${introPrice(intro)} for ${hoursLabel(intro.hours)}` : "Create an account"}
-              </AccountLink>
+              {/* The home page story is the top of the funnel (owner, 20 Dec 2026). */}
+              <Link href="/" data-cf-cta="to_home_vs_irender" className="cf-btn-primary">
+                See how it works
+              </Link>
               <Link href="/d5-render-vs-local-gpu" className="cf-btn-secondary">
                 Or compare against buying a machine
               </Link>

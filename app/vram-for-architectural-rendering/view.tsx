@@ -11,7 +11,8 @@ import { BackgroundGlow } from "@/components/home/background-glow";
 import { SpecBlock, K, B } from "@/components/home/spec-block";
 import { getRateCard, publicGpus, formatHourly, shortGpuName, taxWords, type RateCardGpu } from "@/lib/rate-card";
 import { startGpus } from "@/lib/gpu-start-server";
-import { GpuPickCards, GpuStartSticky } from "@/components/go/gpu-start";
+import { GpuPickCards } from "@/components/go/gpu-start";
+import { StickyCta } from "@/components/go/sticky-cta";
 import { formatMoney } from "@/lib/money";
 import { FaqList } from "@/components/ui/faq-list";
 
@@ -380,12 +381,8 @@ export default async function VramView({ currency }: { currency: Currency }) {
         </section>
       </main>
       {pick.defaultSlug && cheapest?.rate != null ? (
-        <GpuStartSticky
-          gpus={pick.gpus}
-          defaultSlug={pick.defaultSlug}
-          amount={pick.amount}
-          offer={`From ${formatMoney(cheapest.rate, currency)}/hr`}
-        />
+        // The phone's bar leads to the home page story (owner, 20 Dec 2026).
+        <StickyCta href="/" label="See how it works" event="vram_cta_sticky" cta="to_home_vram_sticky" offer={`From ${formatMoney(cheapest.rate, currency)}/hr`} />
       ) : null}
     </div>
   );

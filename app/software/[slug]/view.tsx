@@ -42,7 +42,6 @@ import { softwareStart } from "@/lib/software-start";
 import { SoftwarePickSection, SoftwareStartHero } from "@/components/software/software-start";
 import { FaqList, type FaqItem } from "@/components/ui/faq-list";
 import { PointerText } from "@/components/ui/pointer-text";
-import { ScrollCue } from "@/components/ui/scroll-cue";
 import { MY_DISK_QUESTION, myDiskFaq } from "@/components/pricing/my-disk-answer";
 
 /**
@@ -408,8 +407,8 @@ export default async function SoftwareView({ slug, currency }: { slug: string; c
           {/* Every page carries a byline and date (GEO check 18 Oct 2026). Pages
               without their own lastUpdated were last edited 11 Oct 2026. */}
           <LastUpdated date={page.lastUpdated ?? SOFTWARE_CONTENT_DATE} path={`/software/${page.slug}`} className="mt-6" />
-          {/* What comes next (owner, 1 Dec 2026): the builder is right below. */}
-          {start.builder ? <ScrollCue tone="dark" className="mt-5" /> : null}
+          {/* The "Configure your workstation" cue to the builder went on 20 Dec
+              2026: the hero button above now leads to the home page story. */}
         </div>
         {heroBg ? null : hero.generated ? (
           <GenImage src={hero.src} alt={hero.alt} width={hero.w} height={hero.h} sizes="(max-width: 1024px) 100vw, 480px" parallax priority />

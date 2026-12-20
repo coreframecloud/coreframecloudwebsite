@@ -2,8 +2,9 @@ import { TrackedLink } from "@/components/analytics/tracked-link";
 import type { Currency } from "@/lib/money";
 import { formatMoney } from "@/lib/money";
 import type { RateCard } from "@/lib/rate-card";
-import { packOfferFor } from "@/lib/project-pack";
-import { Cpu, Hourglass, MapPin, MessageCircle, Timer, Zap, Check, X } from "lucide-react";
+import { packOfferFor, packOnCard, packSummary, keepLine } from "@/lib/project-pack";
+import { taxWords } from "@/lib/rate-card";
+import { ArrowRight, Building2, Check, Clock, Cpu, Hourglass, MapPin, MessageCircle, Timer, Users, X, Zap } from "lucide-react";
 import { ArtChat, ArtDownscale, ArtFrozen, ArtSlowRender, IconTile } from "@/components/home/story-art";
 
 /**
@@ -150,7 +151,7 @@ export function GuideBand() {
   );
 }
 
-export function StakesBand({ card, currency }: { card: RateCard | null; currency: Currency }) {
+export function StakesBand({ currency }: { card?: RateCard | null; currency: Currency }) {
   const hardware = currency === "INR" ? "₹5 lakh goes into a workstation" : "Thousands go into a workstation";
   const without = [
     "The team waits while one machine renders.",
@@ -196,7 +197,92 @@ export function StakesBand({ card, currency }: { card: RateCard | null; currency
           </ul>
         </div>
       </div>
-      <StoryActions card={card} currency={currency} where="home_stakes" />
+    </section>
+  );
+}
+
+/** Pack link: the buyer signs in (or signs up) and lands on the pack checkout in My Activity. */
+export const PACK_BUY_HREF = "/my-activity?pack=1#project-pack";
+
+/**
+ * Last step (owner, 20 Dec 2026): "push them towards the Small project pack, try it to see if it works".
+ * Everything bigger (hourly, team plans, enterprise) is "Other options" and opens its own page;
+ * the home page itself never asks a new visitor for a large payment.
+ */
+export function PackBand({ card, currency }: { card: RateCard | null; currency: Currency }) {
+  const o = packOfferFor(card?.project_pack, currency);
+  const first = o ? packOnCard(o) : null;
+  const others: { href: string; title: string; body: string; icon: React.ReactNode; cta: string }[] = [
+    { href: "/pricing", title: "Pay by the hour", body: "Top up your wallet and pay per minute on any GPU.", icon: <Clock size={20} strokeWidth={1.8} />, cta: "home_other_hourly" },
+    { href: "/pricing#plans", title: "Team plans", body: "Monthly GPU hours for a studio or a class.", icon: <Users size={20} strokeWidth={1.8} />, cta: "home_other_teams" },
+    { href: "/enterprise", title: "Enterprise", body: "Dedicated machines, invoices and a named contact.", icon: <Building2 size={20} strokeWidth={1.8} />, cta: "home_other_enterprise" },
+  ];
+  return (
+    <section className={`${WRAP} py-10 sm:py-12`} aria-labelledby="home-pack" data-cf-section="pack">
+      {o && first ? (
+        <div className="cf-art-rise relative overflow-hidden rounded-[28px] bg-ink p-6 text-white shadow-[0_30px_60px_-30px_rgba(15,23,42,0.7)] sm:p-9">
+          <div aria-hidden className="pointer-events-none absolute -top-24 -right-20 h-72 w-72 rounded-full bg-gradient-to-br from-[#38bdf8] via-[#4f46e5] to-[#d946ef] opacity-40 blur-3xl" />
+          <div className="relative grid gap-7 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+            <div className="min-w-0">
+              <p className="inline-flex rounded-full bg-[#fcd34d] px-3 py-1 text-[12.5px] font-semibold text-ink">Start small · for new accounts</p>
+              <h2 id="home-pack" className="mt-4 font-display text-[clamp(28px,4vw,44px)] leading-[1.1] font-bold">
+                Try it on one real project first.
+              </h2>
+              <p className="mt-3 max-w-[36rem] text-[16px] leading-[1.6] text-white/85 sm:text-[17px]">
+                The Small project pack: {packSummary(o)} Open your own file, render it, and see if it works for you.
+              </p>
+              <ul className="mt-5 space-y-2.5 text-[15px] leading-[1.5] text-white/90">
+                <li className="flex gap-3"><Check size={18} strokeWidth={2.6} className="mt-0.5 shrink-0 text-[#86efac]" />Your own Windows for {o.days} days. What you install and save stays.</li>
+                <li className="flex gap-3"><Check size={18} strokeWidth={2.6} className="mt-0.5 shrink-0 text-[#86efac]" />One payment. No subscription, nothing renews.</li>
+                <li className="flex gap-3"><Check size={18} strokeWidth={2.6} className="mt-0.5 shrink-0 text-[#86efac]" />Want to keep your project after? {keepLine(o, currency)}.</li>
+              </ul>
+            </div>
+            <div className="flex flex-col items-start gap-3 md:items-end">
+              <p className="flex items-baseline gap-2">
+                <span className="font-display text-5xl font-bold tabular-nums">{formatMoney(o.price, currency)}</span>
+                {first.list_value && first.list_value > o.price ? (
+                  <s className="text-[16px] tabular-nums text-white/55">{formatMoney(first.list_value, currency)}</s>
+                ) : null}
+              </p>
+              <p className="text-[13px] text-white/70">One payment, {taxWords(currency)}.</p>
+              <TrackedLink
+                href={PACK_BUY_HREF}
+                event="offering_cta_click"
+                params={{ offering: "project_pack", label: "try_pack", location: "home_pack" }}
+                className="cf-press mt-1 inline-flex min-h-14 items-center gap-3 rounded-full bg-[#fcd34d] pr-2 pl-6 text-[16px] font-semibold text-ink transition hover:brightness-95"
+              >
+                Try the Small project pack
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-ink text-[#fcd34d]"><ArrowRight size={20} strokeWidth={2.4} /></span>
+              </TrackedLink>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <h2 id="home-pack" className="cf-section-title">Choose how to start</h2>
+      )}
+
+      <h3 className="mt-10 text-[15px] font-semibold text-ink-2">Other options</h3>
+      <ul className="mt-3 grid gap-3 sm:grid-cols-3">
+        {others.map((x) => (
+          <li key={x.href}>
+            <TrackedLink
+              href={x.href}
+              event="offering_cta_click"
+              params={{ offering: x.cta, label: x.title, location: "home_pack" }}
+              className="group flex h-full items-start gap-3.5 rounded-2xl border border-rule bg-white p-4 transition hover:border-ink"
+            >
+              <IconTile tone="grey">{x.icon}</IconTile>
+              <span className="min-w-0">
+                <span className="flex items-center gap-1.5 text-[15.5px] font-medium text-ink">
+                  {x.title}
+                  <ArrowRight size={16} className="transition group-hover:translate-x-0.5" />
+                </span>
+                <span className="mt-1 block text-[14px] leading-[1.45] text-ink-2">{x.body}</span>
+              </span>
+            </TrackedLink>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

@@ -37,8 +37,9 @@ function midCtaFor(post: BlogPost): { text: string; href: string; label: string 
   const app = ["D5 Render", "Lumion", "Enscape", "Twinmotion", "Unreal Engine", "Blender", "3ds Max", "Revit", "V-Ray"].find((a) => topic.includes(a.toLowerCase()));
   return {
     text: app ? `Run ${app} on an RTX workstation from the laptop you own.` : "Run your heaviest scene on an RTX workstation from the laptop you own.",
-    href: "/signup",
-    label: "Start a workstation",
+    // The home page story is the top of the funnel (owner, 20 Dec 2026).
+    href: "/",
+    label: "See how it works",
   };
 }
 
@@ -210,7 +211,7 @@ export default async function BlogPostView({ slug, currency }: { slug: string; c
             return (
               <>
                 <ArticleBody blocks={blocks.slice(0, at)} />
-                <MidCta {...mid} cta={`blog_mid:${post.slug}`.slice(0, 40)} />
+                <MidCta {...mid} cta={`to_home_blog_mid:${post.slug}`.slice(0, 40)} />
                 <ArticleBody blocks={blocks.slice(at)} />
               </>
             );
@@ -223,7 +224,7 @@ export default async function BlogPostView({ slug, currency }: { slug: string; c
             </section>
           ) : null}
 
-          <BlogCta ctx={ctx} />
+          <BlogCta ctx={ctx} cta={`to_home_blog:${post.slug}`.slice(0, 40)} />
 
           <nav className="mt-14 border-t border-rule pt-8" aria-label="Related pages">
             <p className="cf-eyebrow mb-4">Related</p>

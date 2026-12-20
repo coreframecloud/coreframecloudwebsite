@@ -6,7 +6,7 @@ import { ViewContent } from "@/components/analytics/view-content";
 import { buildFaq } from "@/components/home/explainer-faq";
 import type { Currency } from "@/lib/money";
 import { storageTerms } from "@/lib/storage-terms";
-import { GpuPickCards, GpuStartButton, GpuStartSticky } from "@/components/go/gpu-start";
+import { GpuPickCards } from "@/components/go/gpu-start";
 import { IntroAltLine } from "@/components/go/intro-alt-line";
 import { KeepQueryLink } from "@/components/go/keep-query-link";
 import { StickyCta } from "@/components/go/sticky-cta";
@@ -48,7 +48,6 @@ import { LaptopLink } from "@/components/go/laptop-link";
  */
 
 const FAQ_PICK = ["Is this a render farm?", "Do I need to install anything?", "What internet speed do I need?"];
-const SIGNUP = "/signup";
 
 export async function gpuLandingMetadata(currency: Currency): Promise<Metadata> {
   const card = await getRateCard();
@@ -145,13 +144,11 @@ export default async function GpuLandingView({ currency }: { currency: Currency 
             ) : null}
 
             <div id="cf-hero-cta" className="mt-3 sm:mt-4">
-              {pick.defaultSlug ? (
-                <GpuStartButton gpus={pick.gpus} defaultSlug={pick.defaultSlug} amount={pick.amount} where="go_gpu_hero" />
-              ) : (
-                <KeepQueryLink href={SIGNUP} event="go_gpu_cta" cta="hero" className="cf-btn-go w-full sm:w-auto sm:px-12">
-                  Get started <span aria-hidden>→</span>
-                </KeepQueryLink>
-              )}
+              {/* The home page story is the top of the funnel (owner, 20 Dec 2026):
+                  the main button goes there, query string kept for the campaign. */}
+              <KeepQueryLink href="/" event="go_gpu_cta" cta="to_home_go_gpu" className="cf-btn-go w-full sm:w-auto sm:px-12">
+                See how it works <span aria-hidden>→</span>
+              </KeepQueryLink>
               <p className="mt-2 text-center text-[13.5px] text-ink-3 sm:text-left">
                 No monthly plan · billed per minute{hourly ? ` · ${ladder && ladder.count > 1 ? "from " : ""}${hourly} after` : ""}
               </p>
@@ -201,13 +198,9 @@ export default async function GpuLandingView({ currency }: { currency: Currency 
         ) : null}
 
         <div className="mt-10 max-w-[760px]">
-          {pick.defaultSlug ? (
-            <GpuStartButton gpus={pick.gpus} defaultSlug={pick.defaultSlug} amount={pick.amount} where="go_gpu_end" />
-          ) : (
-            <KeepQueryLink href={SIGNUP} event="go_gpu_cta_end" cta="end" className="cf-btn-go w-full sm:w-auto sm:px-12">
-              Get started <span aria-hidden>→</span>
-            </KeepQueryLink>
-          )}
+          <KeepQueryLink href="/" event="go_gpu_cta_end" cta="to_home_go_gpu_end" className="cf-btn-go w-full sm:w-auto sm:px-12">
+            See how it works <span aria-hidden>→</span>
+          </KeepQueryLink>
           <p className="mt-3 text-[12.5px] leading-5 text-ink-3">
             Signed Mac and Windows app · {currency === "USD" ? "Indian company, invoice in US dollars" : "Indian company, GST invoice"} · failed connections are never charged
           </p>
@@ -224,11 +217,7 @@ export default async function GpuLandingView({ currency }: { currency: Currency 
         </div>
       </footer>
 
-      {pick.defaultSlug ? (
-        <GpuStartSticky gpus={pick.gpus} defaultSlug={pick.defaultSlug} amount={pick.amount} offer={intro ? `${introPrice(intro)} = ${intro.hours} h` : hourly ?? undefined} />
-      ) : (
-        <StickyCta href={SIGNUP} label="Get started" offer={intro ? `${introPrice(intro)} = ${intro.hours} h` : hourly ?? undefined} />
-      )}
+      <StickyCta href="/" label="See how it works" cta="to_home_go_gpu_sticky" offer={intro ? `${introPrice(intro)} = ${intro.hours} h` : hourly ?? undefined} />
     </div>
   );
 }

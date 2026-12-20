@@ -210,9 +210,10 @@ export default async function ArchitectsView({ currency }: { currency: Currency 
             <PageByline path="/cloud-rendering-for-architects" className="mt-4 opacity-75" />
 
             <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:gap-4">
-              <AccountLink className="cf-btn-primary w-full sm:w-auto min-h-[44px]">
-                Get started
-              </AccountLink>
+              {/* The home page story is the top of the funnel (owner, 20 Dec 2026). */}
+              <Link href="/" data-cf-cta="to_home_cloud_rendering_arch" className="cf-btn-primary w-full sm:w-auto min-h-[44px]">
+                See how it works
+              </Link>
               <Link href="/enterprise" className="cf-btn-secondary w-full sm:w-auto min-h-[44px]">
                 Team plans
               </Link>

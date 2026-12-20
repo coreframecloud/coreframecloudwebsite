@@ -1,7 +1,6 @@
 import type { Currency } from "@/lib/money";
 import { OfferLadder } from "@/components/pricing/offer-ladder";
 import { QuotesRow } from "@/components/software/quotes-row";
-import { ScrollCue } from "@/components/ui/scroll-cue";
 import { PageByline } from "@/components/seo/page-byline";
 import { ViewContent } from "@/components/analytics/view-content";
 import { PageHeroBg } from "@/components/page-hero-bg";
@@ -221,7 +220,6 @@ export default async function D5View({ currency }: { currency: Currency }) {
             A full Windows desktop with a workstation-class GPU and D5 Render installed, streamed to your laptop and billed by the minute. Sign in with your own D5 account.
           </p>
             <PageByline path="/d5-render-cloud-workstation" className="mt-4 opacity-75" />
-            {start.builder ? <ScrollCue tone="dark" className="mt-5" /> : null}
         </div>
         </div>
       </section>

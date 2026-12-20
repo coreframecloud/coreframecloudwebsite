@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { AccountLink } from "@/components/ui/account-link";
 import type { BlogContext } from "@/lib/blog/types";
 import { introMoreGpusNote, withArticle } from "@/lib/rate-card";
 
@@ -10,7 +9,7 @@ import { introMoreGpusNote, withArticle } from "@/lib/rate-card";
  * When no offer is live, the block says what the machine is and stops; it
  * never falls back to a typed "₹1,000 = 8 hours".
  */
-export function BlogCta({ ctx }: { ctx: BlogContext }) {
+export function BlogCta({ ctx, cta }: { ctx: BlogContext; cta: string }) {
   const o = ctx.intro;
   return (
     <section className="mt-16 rounded-cf border border-blue/20 bg-blue/[0.05] p-6 sm:p-8">
@@ -27,9 +26,10 @@ export function BlogCta({ ctx }: { ctx: BlogContext }) {
         Sign up with an email and a WhatsApp code, no ID documents. International cards work.
       </p>
       <div className="mt-6 flex flex-wrap gap-3">
-        <AccountLink className="cf-btn-primary">
-          Create an account
-        </AccountLink>
+        {/* The home page story is the top of the funnel (owner, 20 Dec 2026). */}
+        <Link href="/" data-cf-cta={cta} className="cf-btn-primary">
+          See how it works
+        </Link>
         <Link href="/pricing" className="cf-btn-secondary">
           See pricing
         </Link>

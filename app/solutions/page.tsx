@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { AccountLink } from "@/components/ui/account-link";
 import { PageByline } from "@/components/seo/page-byline";
 import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumbList } from "@/lib/seo";
@@ -73,7 +72,8 @@ export default function SolutionsPage() {
               <p className="cf-lead mt-6">Rent machines by the minute, so everyone gets one when the deadline needs it.</p>
               <PageByline path="/solutions" className="mt-4 opacity-75" />
               <div className="mt-8 flex flex-wrap gap-3">
-                <AccountLink className="cf-btn-primary">Sign up</AccountLink>
+                {/* The home page story is the top of the funnel (owner, 20 Dec 2026). */}
+                <Link href="/" data-cf-cta="to_home_solutions" className="cf-btn-primary">See how it works</Link>
                 <Link href="/enterprise" className="cf-btn-secondary">Team plans</Link>
               </div>
             </div>
@@ -153,7 +153,7 @@ export default function SolutionsPage() {
               <h2 className="font-heading text-[28px] font-medium sm:text-[36px]">Start with one seat.</h2>
               <p className="mt-3 max-w-lg text-white/70">Put one person on it for a week and watch the queue disappear.</p>
               <div className="mt-7 flex flex-wrap gap-3">
-                <AccountLink className="cfh-pill-light">Sign up</AccountLink>
+                <Link href="/" data-cf-cta="to_home_solutions_end" className="cfh-pill-light">See how it works</Link>
                 <Link href="/enterprise" className="cfh-pill-ghost">Team plans</Link>
               </div>
             </div>

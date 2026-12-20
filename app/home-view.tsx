@@ -1,20 +1,19 @@
 import type { Metadata } from "next";
 import { PageByline } from "@/components/seo/page-byline";
 import { PayrollBand } from "@/components/home/payroll-band";
-import { GuideBand, ProblemBand, StakesBand } from "@/components/home/story-brand";
+import { GuideBand, PACK_BUY_HREF, PackBand, ProblemBand, StakesBand } from "@/components/home/story-brand";
 import { StoryDeck } from "@/components/home/story-deck";
 
-const STORY_LABELS = ["Your work", "The feeling", "Why us", "How it works", "Your choice"];
-const STORY_KEYS = ["hero", "feeling", "guide", "plan", "choice"];
+// Six steps (owner, 20 Dec 2026): the last one is the Small project pack, with "Other options" linking out.
+const STORY_LABELS = ["Your work", "The feeling", "Why us", "How it works", "Two ways", "Start small"];
+const STORY_KEYS = ["hero", "feeling", "guide", "plan", "choice", "pack"];
 // What each Next button says: a reason to keep going, not a section name.
-const STORY_NEXT = ["Sound familiar?", "How we help", "How it works", "Your options"];
-import { BuildSection, HomeFaq, HOME_FAQ_QUESTIONS, SoftwareLine, WhatIsCoreframe } from "@/components/home/compact/story";
+const STORY_NEXT = ["Sound familiar?", "How we help", "How it works", "Compare", "Start small"];
+import { HomeFaq, HOME_FAQ_QUESTIONS, SoftwareLine, WhatIsCoreframe } from "@/components/home/compact/story";
 import { buildFaq } from "@/components/home/explainer-faq";
-import { CuratedPlansStrip } from "@/components/pricing/curated-plans";
 import { myDiskFaq } from "@/components/pricing/my-disk-answer";
 import type { FaqItem } from "@/components/ui/faq-list";
 import type { Currency } from "@/lib/money";
-import { visitorBuilderData } from "@/lib/offer-ladder";
 import { storageTerms } from "@/lib/storage-terms";
 import { getRateCard, adhocRate as adhocRateFrom, introOfferFor, ladderRanges } from "@/lib/rate-card";
 
@@ -60,7 +59,6 @@ export default async function HomeView({ currency }: { currency: Currency }) {
   const adhocBare = adhocRateFrom(rateCard, currency);
   // "from ₹99" once more than one GPU is public; the bare rate with one.
   const adhocRate = adhocBare ? `${ladder && ladder.count > 1 ? "from " : ""}${adhocBare}` : undefined;
-  const builder = visitorBuilderData(rateCard, currency);
   const storage = storageTerms(rateCard);
   // Five of the site's own answers (components/home/explainer-faq.tsx).
   const allFaq = buildFaq(storage, introOfferFor(rateCard, currency), adhocRate, currency);
@@ -77,16 +75,16 @@ export default async function HomeView({ currency }: { currency: Currency }) {
       {/* The story as full-screen steps (owner, 20 Dec 2026): want, how it
           feels, the guide, the plan, then the choice. Each step logs
           section_seen story_<n>_<key> so the drop-off is visible per step. */}
-      <StoryDeck labels={STORY_LABELS} keys={STORY_KEYS} next={STORY_NEXT}>
+      <StoryDeck labels={STORY_LABELS} keys={STORY_KEYS} next={STORY_NEXT} finalHref={PACK_BUY_HREF} finalLabel="Try the pack">
         <PayrollBand location="home_hero" hero currency={currency} className="pt-7 sm:pt-9" />
         <ProblemBand />
         <GuideBand />
         <WhatIsCoreframe currency={currency} fromRate={adhocRate} />
         <StakesBand card={rateCard} currency={currency} />
+        <PackBand card={rateCard} currency={currency} />
       </StoryDeck>
-      {builder ? <BuildSection data={builder} card={rateCard} fromRate={adhocRate} currency={currency} /> : null}
-      {/* Still deciding? The curated plans (owner, 5 Dec 2026), linking to /pricing#plans. */}
-      <CuratedPlansStrip card={rateCard} currency={currency} />
+      {/* 20 Dec 2026 (owner): no builder or plans on the home page; a new visitor is never asked for a big payment
+          here. Hourly, team plans and enterprise are "Other options" on the last step and open their own pages. */}
       <HomeFaq items={faq} />
       <SoftwareLine />
       {/* Who and when (GEO check 18 Oct 2026, G-DATES / G-BYLINE). */}

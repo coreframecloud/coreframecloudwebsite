@@ -1740,6 +1740,11 @@ body[data-cf-sticky] a[aria-label*="WhatsApp" i] { bottom: 5.5rem; }
    the page behind does not scroll. */
 html.cf-consent-open { overflow: hidden; }
 
+/* Home story deck (20 Dec 2026): while its bottom bar is on screen the WhatsApp button sits above it, so the
+   Next button can use the right edge. While the cookie strip is open the WhatsApp button waits. */
+html:has(.cf-deck[data-bar="on"]) .cf-wa-float { bottom: calc(5.25rem + env(safe-area-inset-bottom)) !important; }
+html:has(.cf-consent) .cf-wa-float { display: none; }
+
 /* ── Full-height: dynamic viewport (16 Nov 2026) ──────────────────────────
    Tailwind's min-h-screen / h-screen are 100vh, which on a phone is the
    height with the browser bars hidden, so a "full-height" block runs under

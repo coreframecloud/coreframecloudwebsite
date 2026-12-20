@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { GpuPickCards, GpuStartButton, GpuStartSticky } from "@/components/go/gpu-start";
+import { GpuPickCards } from "@/components/go/gpu-start";
 import type { Currency } from "@/lib/money";
 import { BYOL_RESET_NOTE } from "@/lib/software-fit";
 import type { SoftwareStartData } from "@/lib/software-start";
 import { PayBuilder } from "@/components/pricing/pay-builder";
-import { ChooseStartButton } from "@/components/software/choose-start-button";
 import { PointerText } from "@/components/ui/pointer-text";
 
 /**
@@ -25,16 +24,15 @@ import { PointerText } from "@/components/ui/pointer-text";
  * Every figure comes from the live rate card in the page's currency only; with
  * no rate card the price lines drop out and the button falls back to the
  * picker's default (or disappears when there is nothing to start).
+ *
+ * 20 Dec 2026 (owner): the home page story is the top of the funnel, so the
+ * hero and closing buttons now read "See how it works" and go to "/". The
+ * builder below stays where it is.
  */
 
 function priceWords(d: SoftwareStartData): string | null {
   if (!d.from) return null;
   return `${d.many ? "From " : ""}${d.from}`;
-}
-
-/** The card the Start buttons name: the recommended one, else the default. */
-function startCard(d: SoftwareStartData) {
-  return d.gpus.find((g) => g.slug === d.defaultSlug && g.rate != null) ?? null;
 }
 
 /** The hero's price block and the one big button. Holds #cf-hero-cta for the sticky bar. */
@@ -52,8 +50,8 @@ export function SoftwareStartHero({
     // Rate card unreachable: one plain way on, still no account wall first.
     return (
       <div id="cf-hero-cta" className="mt-7">
-        <Link href="/pricing" className="cf-btn-go w-full sm:w-auto sm:px-12">
-          See GPUs and prices <span aria-hidden>→</span>
+        <Link href="/" data-cf-cta={`to_home_${where}`} className="cf-btn-go w-full sm:w-auto sm:px-12">
+          See how it works <span aria-hidden>→</span>
         </Link>
       </div>
     );
@@ -78,22 +76,18 @@ export function SoftwareStartHero({
         </p>
       ) : null}
       <div id="cf-hero-cta" className="mt-4">
-        {data.builder && startCard(data) ? (
-          // A white pill on the dark hero (1 Dec 2026, UX review): the page's
-          // one filled colour is the yellow Pay in the builder right below; the
-          // blue here was a third button colour in one viewport.
-          <ChooseStartButton
-            slug={startCard(data)!.slug}
-            name={startCard(data)!.name}
-            where={`${where}_hero`}
-            className="cfh-pill-light min-h-12 w-full px-7 text-[15px] sm:w-auto"
-          />
-        ) : (
-          <GpuStartButton gpus={data.gpus} defaultSlug={data.defaultSlug} amount={data.amount} where={`${where}_hero`} />
-        )}
+        {/* The home page story is the top of the funnel (owner, 20 Dec 2026):
+            the hero's main button goes there, not to the builder or sign-up. */}
+        <Link
+          href="/"
+          data-cf-cta={`to_home_${where}`}
+          className={data.builder ? "cfh-pill-light min-h-12 w-full px-7 text-[15px] !text-ink sm:w-auto" : "cf-btn-go w-full sm:w-auto sm:px-12"}
+        >
+          See how it works <span aria-hidden>→</span>
+        </Link>
       </div>
       <p className="mt-2 text-[13.5px] leading-5 text-ink-3">
-        {data.builder ? "Choose your hours and pay on this page. " : "No account until you press Start. "}
+        {data.builder ? "Already sure? Choose your hours and pay below. " : ""}
         <a href="#pick-a-gpu" className="underline underline-offset-4">Other GPUs</a>
       </p>
     </div>
@@ -221,36 +215,19 @@ export function SoftwareStartEnd({
   className?: string;
 }) {
   if (!data.defaultSlug) return null;
-  const offer = data.from ? `${data.many ? "From " : ""}${data.from}/hr` : undefined;
-  const card = startCard(data);
-  if (data.builder && card) {
-    // The builder's own bar keeps Pay one tap away on phones; no second sticky bar.
-    return (
-      <div className={`cf-col ${className}`}>
-        <ChooseStartButton slug={card.slug} name={card.name} where={`${where}_end`} />
-        <p className="mt-3 text-[14px] text-ink-3">
-          Choose your hours and pay on this page. New to it?{" "}
-          <Link href="/how-to-use" className="underline underline-offset-4">
-            How a session works
-          </Link>
-          .
-        </p>
-      </div>
-    );
-  }
+  // The closing button goes to the home page story too (owner, 20 Dec 2026).
   return (
-    <>
-      <div className={`cf-col ${className}`}>
-        <GpuStartButton gpus={data.gpus} defaultSlug={data.defaultSlug} amount={data.amount} where={`${where}_end`} />
-        <p className="mt-3 text-[14px] text-ink-3">
-          No account until you press Start. New to it?{" "}
-          <Link href="/how-to-use" className="underline underline-offset-4">
-            How a session works
-          </Link>
-          .
-        </p>
-      </div>
-      <GpuStartSticky gpus={data.gpus} defaultSlug={data.defaultSlug} amount={data.amount} offer={offer} />
-    </>
+    <div className={`cf-col ${className}`}>
+      <Link href="/" data-cf-cta={`to_home_${where}_end`} className="cf-btn-go w-full sm:w-auto sm:px-12">
+        See how it works <span aria-hidden>→</span>
+      </Link>
+      <p className="mt-3 text-[14px] text-ink-3">
+        New to it?{" "}
+        <Link href="/how-to-use" className="underline underline-offset-4">
+          How a session works
+        </Link>
+        .
+      </p>
+    </div>
   );
 }
