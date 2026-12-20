@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageByline } from "@/components/seo/page-byline";
 import { PayrollBand } from "@/components/home/payroll-band";
-import { GuideBand, StakesBand, StoryActions } from "@/components/home/story-brand";
+import { GuideBand, ProblemBand, StakesBand } from "@/components/home/story-brand";
 import { BuildSection, HomeFaq, HOME_FAQ_QUESTIONS, SoftwareLine, WhatIsCoreframe } from "@/components/home/compact/story";
 import { buildFaq } from "@/components/home/explainer-faq";
 import { CuratedPlansStrip } from "@/components/pricing/curated-plans";
@@ -69,11 +69,9 @@ export default async function HomeView({ currency }: { currency: Currency }) {
   return (
     <main className="text-ink">
       <PayrollBand location="home_hero" hero currency={currency} className="pt-7 sm:pt-9" />
-      {/* StoryBrand order (owner, 20 Dec 2026): want + problem, the two actions,
-          the guide, the plan, failure and success, then the builder. */}
-      <div className="px-5">
-        <StoryActions card={rateCard} currency={currency} where="home_hero" />
-      </div>
+      {/* StoryBrand order (owner, 20 Dec 2026): want, how the problem feels,
+          the guide, the plan, failure and success with the two actions, then the builder. */}
+      <ProblemBand />
       <GuideBand />
       <WhatIsCoreframe currency={currency} fromRate={adhocRate} />
       <StakesBand card={rateCard} currency={currency} />

@@ -8,11 +8,14 @@ import { packOfferFor } from "@/lib/project-pack";
  * The home page as a StoryBrand story (owner, 20 Dec 2026, from a reel on
  * Donald Miller's framework): the customer is the hero, Coreframe is the guide.
  *
- *   1  what they want + the problem   -> PayrollBand (rotating line, counter)
- *   2  the guide (empathy, authority) -> GuideBand
- *   3  the plan                       -> WhatIsCoreframe (sign up, top up, launch)
- *   4  the call to action             -> StoryActions, twice (hero and stakes)
- *   5  failure avoided / 6 success    -> StakesBand
+ *   1  what they want, what it costs  -> PayrollBand (rotating line, counter)
+ *   2  how the problem feels          -> ProblemBand
+ *   3  the guide: empathy, then trust -> GuideBand
+ *   4  the plan                       -> WhatIsCoreframe (sign up, top up, launch)
+ *   5  failure / success + the action -> StakesBand (the only StoryActions)
+ *
+ * Owner, 20 Dec 2026 (second pass): no button straight after the numbers; the
+ * visitor should first feel understood, then see the plan, then the action.
  *
  * Two actions only (owner, 20 Dec 2026): the starter project pack, and "I'd
  * like to explore options", which scrolls to the workstation builder.
@@ -54,6 +57,30 @@ const QUOTES: { text: string; who: string }[] = [
   { text: "Yes it has worked as needed this way… I appreciate it. Thank you for the help!", who: "Robert, United States" },
 ];
 
+export function ProblemBand() {
+  const moments = [
+    "The render bar says three hours. The client meeting is in two.",
+    "You orbit the model and the screen freezes. You save, wait, and try again.",
+    "A client asks for one small change, and you promise to send it tomorrow.",
+    "You skip the 4K version, or quietly render it smaller, because your machine can\u2019t take it.",
+  ];
+  return (
+    <section className={`${WRAP} pt-10 sm:pt-12`} aria-labelledby="home-problem" data-cf-section="problem">
+      <h2 id="home-problem" className="cf-section-title">You know the feeling.</h2>
+      <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+        {moments.map((m) => (
+          <li key={m} className="rounded-2xl border border-rule bg-white p-5 text-[16px] leading-[1.55] text-ink">
+            {m}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-6 max-w-[40rem] font-[family-name:var(--font-serif)] text-[clamp(20px,2.4vw,26px)] leading-[1.3] italic text-ink">
+        None of this is about your skill. Your ideas just shouldn&rsquo;t have to wait for your hardware.
+      </p>
+    </section>
+  );
+}
+
 export function GuideBand() {
   const facts = [
     { k: "Your own RTX GPU", v: "Every session gets a dedicated NVIDIA RTX GPU in a Tier III data centre." },
@@ -66,10 +93,13 @@ export function GuideBand() {
       <div className={`${WRAP} grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)] lg:gap-12`}>
         <div>
           <h2 id="home-guide" className="cf-section-title max-w-[34rem]">
-            Your laptop shouldn&rsquo;t decide which projects you can say yes to.
+            We hear this story every week. That&rsquo;s why Coreframe exists.
           </h2>
-          <p className="mt-3 max-w-[36rem] text-[16px] leading-[1.6] text-ink-2 sm:text-[17px]">
-            We run the GPU workstation so you can get on with the design. You open it from the computer you already have.
+          <p className="mt-3 max-w-[38rem] text-[16px] leading-[1.6] text-ink-2 sm:text-[17px]">
+            Architects, video editors, animators and students write to us with the same problem: a laptop that is fine
+            for email and hopeless the night before a deadline. So we put a powerful GPU workstation in the cloud, with
+            your software ready, and made it open from the computer you already have. You keep designing. We look after
+            the machine.
           </p>
           <dl className="mt-6 grid gap-x-8 gap-y-5 sm:grid-cols-2">
             {facts.map((f) => (
