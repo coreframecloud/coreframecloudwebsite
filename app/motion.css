@@ -253,9 +253,11 @@
   .cf-art-crawl { animation: cf-art-crawl 9s ease-in-out infinite alternate; }
   .cf-art-crawl::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent); animation: cf-art-shimmer 1.8s linear infinite; }
   .cf-art-spin { animation: cf-art-spin 0.9s linear infinite; }
+  .cf-art-flow { animation: cf-art-flow 1.2s linear infinite; }
 }
 @keyframes cf-story-in { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
 @keyframes cf-art-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes cf-art-crawl { from { width: 16%; } to { width: 21%; } }
 @keyframes cf-art-shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 @keyframes cf-art-spin { to { transform: rotate(360deg); } }
+@keyframes cf-art-flow { from { background-position: 12px 0; } to { background-position: 0 0; } }

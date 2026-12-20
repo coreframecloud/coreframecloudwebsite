@@ -55,7 +55,7 @@ export function StoryActions({ card, currency, where }: { card: RateCard | null;
   );
 }
 
-const QUOTES: { text: string; who: string }[] = [
+export const QUOTES: { text: string; who: string }[] = [
   // WhatsApp, 16 Dec 2026, after support fixed a setup issue on his workstation.
   { text: "Yes it has worked as needed this way… I appreciate it. Thank you for the help!", who: "Robert, United States" },
 ];
@@ -164,32 +164,32 @@ export function StakesBand({ currency }: { card?: RateCard | null; currency: Cur
     "You pay for the minutes you use, and stop when the project ships.",
   ];
   return (
-    <section className={`${WRAP} py-10 sm:py-12`} aria-labelledby="home-stakes" data-cf-section="stakes">
-      <h2 id="home-stakes" className="cf-section-title text-center">The same week, two ways</h2>
-      <div className="mt-8 grid gap-5 md:grid-cols-2">
-        <div className="cf-art-rise rounded-3xl border border-rule bg-[#f8fafc] p-7">
+    <section className={`${WRAP} py-4 md:py-12`} aria-labelledby="home-stakes" data-cf-section="stakes">
+      <h2 id="home-stakes" className="cf-section-title md:text-center">The same week, two ways</h2>
+      <div className="mt-4 grid gap-3 md:mt-8 md:grid-cols-2 md:gap-5">
+        <div className="cf-art-rise rounded-3xl border border-rule bg-[#f8fafc] p-4 md:p-7">
           <div className="flex items-center gap-3">
             <IconTile tone="grey"><Hourglass size={22} strokeWidth={1.8} /></IconTile>
-            <h3 className="text-[17px] font-medium text-ink-2">Without a cloud workstation</h3>
+            <h3 className="text-[15.5px] font-medium text-ink-2 md:text-[17px]">Without a cloud workstation</h3>
           </div>
-          <ul className="mt-5 space-y-3.5">
+          <ul className="mt-3 space-y-2 md:mt-5 md:space-y-3.5">
             {without.map((t) => (
-              <li key={t} className="flex gap-3 text-[16px] leading-[1.5] text-ink-2">
+              <li key={t} className="flex gap-3 text-[14.5px] leading-[1.4] text-ink-2 md:text-[16px] md:leading-[1.5]">
                 <span aria-hidden className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#fee2e2] text-[#b91c1c]"><X size={14} strokeWidth={2.5} /></span>
                 {t}
               </li>
             ))}
           </ul>
         </div>
-        <div className="cf-art-rise relative overflow-hidden rounded-3xl border border-[#bbf7d0] bg-gradient-to-br from-[#f0fdf4] to-[#dcfce7] p-7" style={{ animationDelay: "120ms" }}>
+        <div className="cf-art-rise relative overflow-hidden rounded-3xl border border-[#bbf7d0] bg-gradient-to-br from-[#f0fdf4] to-[#dcfce7] p-4 md:p-7" style={{ animationDelay: "120ms" }}>
           <div aria-hidden className="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-[#86efac]/40 blur-2xl" />
           <div className="relative flex items-center gap-3">
             <IconTile tone="mint"><Zap size={22} strokeWidth={1.8} /></IconTile>
-            <h3 className="text-[17px] font-medium text-ink">With Coreframe</h3>
+            <h3 className="text-[15.5px] font-medium text-ink md:text-[17px]">With Coreframe</h3>
           </div>
-          <ul className="relative mt-5 space-y-3.5">
+          <ul className="relative mt-3 space-y-2 md:mt-5 md:space-y-3.5">
             {withUs.map((t) => (
-              <li key={t} className="flex gap-3 text-[16px] leading-[1.5] text-ink">
+              <li key={t} className="flex gap-3 text-[14.5px] leading-[1.4] text-ink md:text-[16px] md:leading-[1.5]">
                 <span aria-hidden className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#16a34a] text-white"><Check size={14} strokeWidth={3} /></span>
                 {t}
               </li>
@@ -218,28 +218,28 @@ export function PackBand({ card, currency }: { card: RateCard | null; currency: 
     { href: "/enterprise", title: "Enterprise", body: "Dedicated machines, invoices and a named contact.", icon: <Building2 size={20} strokeWidth={1.8} />, cta: "home_other_enterprise" },
   ];
   return (
-    <section className={`${WRAP} py-10 sm:py-12`} aria-labelledby="home-pack" data-cf-section="pack">
+    <section className={`${WRAP} py-4 md:py-12`} aria-labelledby="home-pack" data-cf-section="pack">
       {o && first ? (
-        <div className="cf-art-rise relative overflow-hidden rounded-[28px] bg-ink p-6 text-white shadow-[0_30px_60px_-30px_rgba(15,23,42,0.7)] sm:p-9">
+        <div className="cf-art-rise relative overflow-hidden rounded-[28px] bg-ink p-5 text-white shadow-[0_30px_60px_-30px_rgba(15,23,42,0.7)] md:p-9">
           <div aria-hidden className="pointer-events-none absolute -top-24 -right-20 h-72 w-72 rounded-full bg-gradient-to-br from-[#38bdf8] via-[#4f46e5] to-[#d946ef] opacity-40 blur-3xl" />
-          <div className="relative grid gap-7 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+          <div className="relative grid gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-7">
             <div className="min-w-0">
               <p className="inline-flex rounded-full bg-[#fcd34d] px-3 py-1 text-[12.5px] font-semibold text-ink">Start small · for new accounts</p>
-              <h2 id="home-pack" className="mt-4 font-display text-[clamp(28px,4vw,44px)] leading-[1.1] font-bold">
+              <h2 id="home-pack" className="mt-3 font-display text-[clamp(25px,4vw,44px)] leading-[1.12] font-bold md:mt-4">
                 Try it on one real project first.
               </h2>
-              <p className="mt-3 max-w-[36rem] text-[16px] leading-[1.6] text-white/85 sm:text-[17px]">
-                The Small project pack: {packSummary(o)} Open your own file, render it, and see if it works for you.
+              <p className="mt-2 max-w-[36rem] text-[14.5px] leading-[1.5] text-white/85 md:mt-3 md:text-[17px] md:leading-[1.6]">
+                The Small project pack: {packSummary(o)}<span className="hidden md:inline"> Open your own file, render it, and see if it works for you.</span>
               </p>
-              <ul className="mt-5 space-y-2.5 text-[15px] leading-[1.5] text-white/90">
+              <ul className="mt-3 space-y-1.5 text-[14px] leading-[1.45] text-white/90 md:mt-5 md:space-y-2.5 md:text-[15px] md:leading-[1.5]">
                 <li className="flex gap-3"><Check size={18} strokeWidth={2.6} className="mt-0.5 shrink-0 text-[#86efac]" />Your own Windows for {o.days} days. What you install and save stays.</li>
                 <li className="flex gap-3"><Check size={18} strokeWidth={2.6} className="mt-0.5 shrink-0 text-[#86efac]" />One payment. No subscription, nothing renews.</li>
-                <li className="flex gap-3"><Check size={18} strokeWidth={2.6} className="mt-0.5 shrink-0 text-[#86efac]" />Want to keep your project after? {keepLine(o, currency)}.</li>
+                <li className="hidden gap-3 md:flex"><Check size={18} strokeWidth={2.6} className="mt-0.5 shrink-0 text-[#86efac]" />Want to keep your project after? {keepLine(o, currency)}.</li>
               </ul>
             </div>
             <div className="flex flex-col items-start gap-3 md:items-end">
               <p className="flex items-baseline gap-2">
-                <span className="font-display text-5xl font-bold tabular-nums">{formatMoney(o.price, currency)}</span>
+                <span className="font-display text-4xl font-bold tabular-nums md:text-5xl">{formatMoney(o.price, currency)}</span>
                 {first.list_value && first.list_value > o.price ? (
                   <s className="text-[16px] tabular-nums text-white/55">{formatMoney(first.list_value, currency)}</s>
                 ) : null}
@@ -249,7 +249,7 @@ export function PackBand({ card, currency }: { card: RateCard | null; currency: 
                 href={PACK_BUY_HREF}
                 event="offering_cta_click"
                 params={{ offering: "project_pack", label: "try_pack", location: "home_pack" }}
-                className="cf-press mt-1 inline-flex min-h-14 items-center gap-3 rounded-full bg-[#fcd34d] pr-2 pl-6 text-[16px] font-semibold text-ink transition hover:brightness-95"
+                className="cf-press mt-1 hidden min-h-14 items-center gap-3 rounded-full bg-[#fcd34d] pr-2 pl-6 text-[16px] font-semibold text-ink transition hover:brightness-95 md:inline-flex"
               >
                 Try the Small project pack
                 <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-ink text-[#fcd34d]"><ArrowRight size={20} strokeWidth={2.4} /></span>
@@ -261,23 +261,23 @@ export function PackBand({ card, currency }: { card: RateCard | null; currency: 
         <h2 id="home-pack" className="cf-section-title">Choose how to start</h2>
       )}
 
-      <h3 className="mt-10 text-[15px] font-semibold text-ink-2">Other options</h3>
-      <ul className="mt-3 grid gap-3 sm:grid-cols-3">
+      <h3 className="mt-5 text-[14px] font-semibold text-ink-2 md:mt-10 md:text-[15px]">Other options</h3>
+      <ul className="mt-2 grid grid-cols-3 gap-2 md:mt-3 md:gap-3">
         {others.map((x) => (
           <li key={x.href}>
             <TrackedLink
               href={x.href}
               event="offering_cta_click"
               params={{ offering: x.cta, label: x.title, location: "home_pack" }}
-              className="group flex h-full items-start gap-3.5 rounded-2xl border border-rule bg-white p-4 transition hover:border-ink"
+              className="group flex h-full flex-col items-center gap-2 rounded-2xl border border-rule bg-white p-2.5 text-center transition hover:border-ink md:flex-row md:items-start md:gap-3.5 md:p-4 md:text-left"
             >
               <IconTile tone="grey">{x.icon}</IconTile>
               <span className="min-w-0">
-                <span className="flex items-center gap-1.5 text-[15.5px] font-medium text-ink">
+                <span className="flex items-center justify-center gap-1.5 text-[13px] leading-tight font-medium text-ink md:justify-start md:text-[15.5px]">
                   {x.title}
-                  <ArrowRight size={16} className="transition group-hover:translate-x-0.5" />
+                  <ArrowRight size={16} className="hidden transition group-hover:translate-x-0.5 md:inline" />
                 </span>
-                <span className="mt-1 block text-[14px] leading-[1.45] text-ink-2">{x.body}</span>
+                <span className="mt-1 hidden text-[14px] leading-[1.45] text-ink-2 md:block">{x.body}</span>
               </span>
             </TrackedLink>
           </li>

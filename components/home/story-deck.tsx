@@ -1,6 +1,8 @@
 "use client";
 
 import { Children, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { WhatsAppIcon } from "@/components/brand/contact-icons";
+import { COMPANY } from "@/lib/company";
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 
 /**
@@ -115,6 +117,9 @@ export function StoryDeck({
             </li>
           ))}
         </ol>
+        <p className="mt-1.5 text-[12.5px] font-medium text-ink-2 sm:hidden" aria-hidden>
+          {i + 1} of {n} · {labels[i]}
+        </p>
       </div>
 
       <div className="relative overflow-x-clip" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
@@ -146,7 +151,7 @@ export function StoryDeck({
             hidden={j !== i}
             aria-roledescription="slide"
             aria-label={`${j + 1} of ${n}: ${labels[j]}`}
-            className={`cf-story-slide min-h-[calc(100svh-150px)] flex-col justify-center ${j === i ? "flex" : "hidden"}`}
+            className={`cf-story-slide min-h-[calc(100svh-170px)] flex-col justify-center md:min-h-[calc(100svh-150px)] ${j === i ? "flex" : "hidden"}`}
           >
             {s}
           </div>
@@ -166,6 +171,17 @@ export function StoryDeck({
             <ArrowLeft size={18} strokeWidth={2.2} />
             Back
           </button>
+          {/* Phones: WhatsApp lives in the bar, not floating over the step (owner, 20 Dec 2026). */}
+          <a
+            href={`${COMPANY.whatsapp}?text=${encodeURIComponent("Hi Coreframe, I want to ask about a GPU workstation.")}`}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Chat with Coreframe on WhatsApp"
+            data-cf-cta={`story_whatsapp_${i + 1}`}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#0d8040] text-white sm:hidden"
+          >
+            <WhatsAppIcon className="h-6 w-6" />
+          </a>
           <span className="hidden text-[14px] font-medium tabular-nums text-ink-2 sm:inline" aria-live="polite">
             {i + 1} of {n}
           </span>

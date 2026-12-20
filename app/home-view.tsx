@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { PageByline } from "@/components/seo/page-byline";
 import { PayrollBand } from "@/components/home/payroll-band";
-import { GuideBand, PACK_BUY_HREF, PackBand, ProblemBand, StakesBand } from "@/components/home/story-brand";
+import { GuideBand, PACK_BUY_HREF, PackBand, ProblemBand, QUOTES, StakesBand } from "@/components/home/story-brand";
+import { GuideMobile, PlanMobile, ProblemMobile } from "@/components/home/story-mobile";
 import { StoryDeck } from "@/components/home/story-deck";
 
 // Six steps (owner, 20 Dec 2026): the last one is the Small project pack, with "Other options" linking out.
@@ -77,9 +78,19 @@ export default async function HomeView({ currency }: { currency: Currency }) {
           section_seen story_<n>_<key> so the drop-off is visible per step. */}
       <StoryDeck labels={STORY_LABELS} keys={STORY_KEYS} next={STORY_NEXT} finalHref={PACK_BUY_HREF} finalLabel="Try the pack">
         <PayrollBand location="home_hero" hero currency={currency} className="pt-7 sm:pt-9" />
-        <ProblemBand />
-        <GuideBand />
-        <WhatIsCoreframe currency={currency} fromRate={adhocRate} />
+        {/* Phones get their own one-screen version of steps 2 to 4 (owner, 20 Dec 2026: "mobile must be mobile size"). */}
+        <div>
+          <div className="md:hidden"><ProblemMobile /></div>
+          <div className="hidden md:block"><ProblemBand /></div>
+        </div>
+        <div>
+          <div className="md:hidden"><GuideMobile quote={QUOTES[0]} /></div>
+          <div className="hidden md:block"><GuideBand /></div>
+        </div>
+        <div>
+          <div className="md:hidden"><PlanMobile currency={currency} /></div>
+          <div className="hidden md:block"><WhatIsCoreframe currency={currency} fromRate={adhocRate} /></div>
+        </div>
         <StakesBand card={rateCard} currency={currency} />
         <PackBand card={rateCard} currency={currency} />
       </StoryDeck>

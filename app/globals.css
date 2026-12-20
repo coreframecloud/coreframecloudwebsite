@@ -1743,7 +1743,9 @@ html.cf-consent-open { overflow: hidden; }
 /* Home story deck (20 Dec 2026): while its bottom bar is on screen the WhatsApp button sits above it, so the
    Next button can use the right edge. While the cookie strip is open the WhatsApp button waits. */
 html:has(.cf-deck[data-bar="on"]) .cf-wa-float { bottom: calc(5.25rem + env(safe-area-inset-bottom)) !important; }
-html:has(.cf-consent) .cf-wa-float { display: none; }
+/* Phones: the deck's bar carries its own WhatsApp button, so the floating one waits while the deck is on screen. */
+@media (max-width: 639.98px) { html:has(.cf-deck[data-bar="on"]) .cf-wa-float { display: none !important; } }
+html:has(.cf-consent) .cf-wa-float { display: none !important; }
 
 /* ── Full-height: dynamic viewport (16 Nov 2026) ──────────────────────────
    Tailwind's min-h-screen / h-screen are 100vh, which on a phone is the
