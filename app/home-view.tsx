@@ -2,6 +2,12 @@ import type { Metadata } from "next";
 import { PageByline } from "@/components/seo/page-byline";
 import { PayrollBand } from "@/components/home/payroll-band";
 import { GuideBand, ProblemBand, StakesBand } from "@/components/home/story-brand";
+import { StoryDeck } from "@/components/home/story-deck";
+
+const STORY_LABELS = ["Your work", "The feeling", "Why us", "How it works", "Your choice"];
+const STORY_KEYS = ["hero", "feeling", "guide", "plan", "choice"];
+// What each Next button says: a reason to keep going, not a section name.
+const STORY_NEXT = ["Sound familiar?", "How we help", "How it works", "Choose how to start"];
 import { BuildSection, HomeFaq, HOME_FAQ_QUESTIONS, SoftwareLine, WhatIsCoreframe } from "@/components/home/compact/story";
 import { buildFaq } from "@/components/home/explainer-faq";
 import { CuratedPlansStrip } from "@/components/pricing/curated-plans";
@@ -68,13 +74,16 @@ export default async function HomeView({ currency }: { currency: Currency }) {
 
   return (
     <main className="text-ink">
-      <PayrollBand location="home_hero" hero currency={currency} className="pt-7 sm:pt-9" />
-      {/* StoryBrand order (owner, 20 Dec 2026): want, how the problem feels,
-          the guide, the plan, failure and success with the two actions, then the builder. */}
-      <ProblemBand />
-      <GuideBand />
-      <WhatIsCoreframe currency={currency} fromRate={adhocRate} />
-      <StakesBand card={rateCard} currency={currency} />
+      {/* The story as full-screen steps (owner, 20 Dec 2026): want, how it
+          feels, the guide, the plan, then the choice. Each step logs
+          section_seen story_<n>_<key> so the drop-off is visible per step. */}
+      <StoryDeck labels={STORY_LABELS} keys={STORY_KEYS} next={STORY_NEXT}>
+        <PayrollBand location="home_hero" hero currency={currency} className="pt-7 sm:pt-9" />
+        <ProblemBand />
+        <GuideBand />
+        <WhatIsCoreframe currency={currency} fromRate={adhocRate} />
+        <StakesBand card={rateCard} currency={currency} />
+      </StoryDeck>
       {builder ? <BuildSection data={builder} card={rateCard} fromRate={adhocRate} currency={currency} /> : null}
       {/* Still deciding? The curated plans (owner, 5 Dec 2026), linking to /pricing#plans. */}
       <CuratedPlansStrip card={rateCard} currency={currency} />
