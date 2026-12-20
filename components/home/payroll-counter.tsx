@@ -11,7 +11,6 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import type { Currency } from "@/lib/money";
 
 const BASIS = {
@@ -121,12 +120,7 @@ export function PayrollCounter({ currency = "INR" }: { currency?: Currency }) {
         <p className="max-w-[18rem] text-[15px] leading-6 text-ink-2 text-balance sm:max-w-none sm:text-[16px]">
           Render on a Coreframe GPU. Your team keeps working.
         </p>
-        <Link href="#build" className="cf-stop-btn cf-press" data-cf-cta="payroll_stop_it">
-          Stop it
-          <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M4 10h11M11 5l5 5-5 5" />
-          </svg>
-        </Link>
+        {/* "Stop it" removed (owner, 20 Dec 2026): the two story actions sit right under the counter. */}
       </div>
     </div>
   );
