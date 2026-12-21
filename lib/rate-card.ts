@@ -316,7 +316,7 @@ export type RateCard = {
    *  an older control plane omits it and usdRates() in lib/money.ts falls back
    *  to the approved constants. */
   usd?: Partial<UsdRateCard>;
-  /** Day, week and month passes (gpu-product-1110, item 5). Sent only while
+  /** GPU passes (gpu-product-1110, item 5; Steady / Pro / Studio since 21 Dec 2026). Sent only while
    *  the API's BLOCK_BOOKINGS_ENABLED is on; absent means no section. */
   block_bookings?: RateCardBlockBookings | null;
   /** The Small project pack (5 Dec 2026), per currency. Absent = no section. */

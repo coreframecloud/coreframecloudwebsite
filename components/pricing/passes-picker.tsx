@@ -9,7 +9,16 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { effectiveHourly, passDiskLine, passHours, windowLabel, type BlockOffer, type BlockOfferPack } from "@/lib/block-bookings";
+import {
+  PASS_META,
+  effectiveHourly,
+  passDiskLine,
+  passHours,
+  sortPacks,
+  windowLabel,
+  type BlockOffer,
+  type BlockOfferPack,
+} from "@/lib/block-bookings";
 import { formatMoney, type Currency } from "@/lib/money";
 import { chipClass } from "@/lib/ui-states";
 
@@ -70,7 +79,7 @@ export function PassesPicker({
       </div>
 
       <ul key={o.profile_slug} className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {o.packs.map((p) => {
+        {sortPacks(o.packs).map((p) => {
           const top = p.discount_pct === best && best > 0;
           return (
             <li
@@ -87,6 +96,7 @@ export function PassesPicker({
                   </span>
                 ) : null}
               </p>
+              {PASS_META[p.key] ? <p className="mt-1 text-[13px] leading-5 font-medium text-blue-ink">{PASS_META[p.key].audience}</p> : null}
               <p className="mt-2 flex flex-wrap items-baseline gap-x-2 tabular-nums">
                 {p.list_price > p.price ? <s className="text-[14px] text-ink-3">{formatMoney(p.list_price, currency)}</s> : null}
                 <span className="text-[24px] leading-none font-semibold text-ink">{formatMoney(p.price, currency)}</span>
@@ -106,7 +116,7 @@ export function PassesPicker({
                 </li>
                 {(() => {
                   // My disk with the pass (owner, 1 Dec 2026). A customer who has one on
-                  // this card: a Month pass extends it free; no "add" anywhere else.
+                  // this card: a pass that includes My disk (Studio) extends it free; no "add" anywhere else.
                   const line = o.my_disk
                     ? p.disk?.included
                       ? `Your My disk included for ${p.disk.included_days ?? 30} more days`
@@ -130,7 +140,7 @@ export function PassesPicker({
                   top ? "bg-hl text-hl-ink" : "bg-ink text-paper"
                 }`}
                 >
-                  Buy {p.label.toLowerCase()}
+                  Buy {p.label}
                 </button>
               ) : (
                 <Link
@@ -141,7 +151,7 @@ export function PassesPicker({
                     top ? "bg-hl text-hl-ink" : "bg-ink text-paper"
                   }`}
                 >
-                  Buy {p.label.toLowerCase()}
+                  Buy {p.label}
                 </Link>
               )}
             </li>

@@ -1,7 +1,7 @@
 /**
  * Passes on /pricing (gpu-product-1110, item 5; offer ladder, 1 Dec 2026:
- * the packs are a short pass, a Week pass and a Month pass, named by the API;
- * owner 8 Dec 2026: the same prices on the RTX 5070 with more hours, cheapest card first).
+ * owner 21 Dec 2026: Steady, Pro and Studio, 20 / 50 / 100 h each within 30 days, the same
+ * hours on every card, named and priced by the API; cheapest card first).
  *
  * Drawn only from the rate card's optional `block_bookings` block, in the
  * page's currency only (owner, 18 Oct 2026: one currency per visitor). No
@@ -23,7 +23,7 @@ export function BlockPasses({ card, currency }: { card: RateCard | null; currenc
   const terms = card?.block_bookings?.terms ?? [];
 
   // The heading leads with the lowest price and what it buys on each card
-  // (owner, 8 Dec 2026): "Passes from ₹5,499: 35 h on RTX 5070 or 20 h on RTX 5080."
+  // (owner, 8 Dec 2026): "Passes from ₹3,199: 20 h on RTX 5070."
   // Every number is the API's; a renamed or repriced pack never leaves stale copy.
   const cheapest = (o: (typeof offers)[number]) =>
     o.packs.reduce((a, b) => (b.price < a.price ? b : a), o.packs[0]);

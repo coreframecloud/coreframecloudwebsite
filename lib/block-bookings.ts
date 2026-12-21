@@ -1,5 +1,8 @@
 /**
- * Day, week and month passes (gpu-product-1110, item 5; owner, 11 Nov 2026).
+ * GPU passes (gpu-product-1110, item 5; owner, 11 Nov 2026). Since 21 Dec 2026
+ * the passes on sale are Steady, Pro and Studio (keys steady / pro / studio:
+ * 20 / 50 / 100 h, each within 30 days). Passes bought earlier (day / week /
+ * month) still show in My Activity from their own label until they end.
  *
  * Shapes from the API contract: the public rate card's optional
  * `block_bookings` (offers keyed by currency) and the signed-in
@@ -23,8 +26,8 @@ export type BlockOfferPack = BlockPack & {
   list_price: number;
   saving: number;
   /** My disk with this pass (owner rule, 1 Dec 2026), only on cards that sell My
-   *  disk; absent otherwise. Month pass: included free for the window; Week pass:
-   *  the 50%-off first-month price; 20-hour pass: optional at the normal price.
+   *  disk; absent otherwise. Studio: included free for the window; Pro: the
+   *  50%-off first-month price; Steady: optional at the normal price.
    *  POST /gpu-bookings takes `with_disk: {size_gb}` to add it. */
   disk?: PassDisk | null;
 };
@@ -121,6 +124,27 @@ export type RateCardBlockBookings = {
   packs: BlockPack[];
   offers: Partial<Record<Currency, BlockOffer[]>>;
 };
+
+/** The order the passes are shown in; a key not listed goes last. */
+export const PASS_ORDER = ["steady", "pro", "studio"];
+
+/** Who each pass is for, and the one ribbon it may carry (owner, 21 Dec 2026).
+ *  Keyed by the API's pack key; a key not listed simply shows neither. */
+export const PASS_META: Record<string, { audience: string; ribbon?: string }> = {
+  steady: { audience: "For regular freelancers" },
+  pro: { audience: "For working professionals", ribbon: "For creators who don't sit and watch a render bar" },
+  studio: { audience: "For studios and full-time creators", ribbon: "Every hour on a progress bar is an hour you can't bill" },
+};
+
+const passRank = (key: string) => {
+  const i = PASS_ORDER.indexOf(key);
+  return i < 0 ? PASS_ORDER.length : i;
+};
+
+/** The packs in PASS_ORDER (a stable sort: unknown keys keep the API's order, last). */
+export function sortPacks<T extends { key: string }>(packs: T[]): T[] {
+  return [...packs].sort((a, b) => passRank(a.key) - passRank(b.key));
+}
 
 /** "24 hours", "7 days", "30 days". */
 export function windowLabel(windowHours: number): string {

@@ -195,7 +195,7 @@ export default async function PricingView({ currency }: { currency: Currency }) 
           header, the builder and the GPU list, and the pay-as-you-go against
           team-plan comparison is the two cards below. */}
 
-      {/* Day, week and month passes (gpu-product-1110, item 5): only while the
+      {/* GPU passes, Steady / Pro / Studio (gpu-product-1110, item 5): only while the
           rate card carries block_bookings, in this page's currency only. */}
       {/* Small project pack (5 Dec 2026): new accounts only, this page's currency only. */}
       {/* Starter offer (21 Dec 2026): new accounts only, while on sale, this page's currency only. */}

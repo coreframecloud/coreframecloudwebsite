@@ -30,8 +30,8 @@ import { diskSizeNote } from "@/lib/disk-adobe";
  * My Activity: the GPU extras (gpu-product-1110, 11 Nov 2026).
  *
  * One read of GET /customer/gpu-extras feeds three optional cards: the licence
- * statement (item 3), the day, week and
- * month passes (item 5). Each card renders only when the API returns its
+ * statement (item 3), the GPU passes (item 5; Steady / Pro / Studio since
+ * 21 Dec 2026; earlier passes show from their own label until they end). Each card renders only when the API returns its
  * section (each is behind its own API flag). A failed, 404 or malformed read
  * renders nothing at all, so the page is exactly as it was before.
  */
@@ -139,7 +139,7 @@ export function LicenceCard({ licence }: { licence: LicenceExtra | null | undefi
   );
 }
 
-/* ── Day, week and month passes ──────────────────────────────────────────── */
+/* ── GPU passes ──────────────────────────────────────────────────────────── */
 
 type Pick = { offer: BlockOffer; pack: BlockOfferPack };
 
@@ -215,7 +215,7 @@ export function PassesCard({
   const diskOpt = diskOpts.find((o) => o.size_gb === diskSize) ?? diskOpts[0] ?? null;
   const diskCost = pick ? passDiskCost(pick.pack.disk, diskOpt) : null;
   const diskOn = withDisk && diskCost != null && diskOpt != null;
-  // A Month pass on a card where the customer has My disk extends it, free.
+  // A pass that includes My disk (Studio) on a card where the customer has one extends it, free.
   const extendsDisk = Boolean(pick?.offer.my_disk && pick.pack.disk?.included);
   const total = pick ? pick.pack.price + (diskOn ? diskCost ?? 0 : 0) : 0;
   if (!offers.length && !active.length) return null;
@@ -348,7 +348,7 @@ export function PassesCard({
             onClick={(e) => e.stopPropagation()}
           >
             <h2 id="pass-confirm-title" className="font-heading text-[24px] leading-8 font-medium text-ink">
-              Buy a {pick.pack.label.toLowerCase()}?
+              Buy the {pick.pack.label}?
             </h2>
             <p className="mt-2 text-[15px] leading-6 text-ink-2">{pick.offer.profile_name}</p>
 
