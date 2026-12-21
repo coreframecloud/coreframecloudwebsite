@@ -11,6 +11,7 @@ import { OfferLadder } from "@/components/pricing/offer-ladder";
 import { CuratedPlansStrip } from "@/components/pricing/curated-plans";
 import { PayBuilder } from "@/components/pricing/pay-builder";
 import { CustomiseToggle } from "@/components/pricing/customise-toggle";
+import { OfferGate } from "@/components/pricing/offer-gate";
 import { visitorBuilderData } from "@/lib/offer-ladder";
 import { PricingSection } from "@/components/home/pricing-section";
 import { ExplainerFaq } from "@/components/home/explainer-faq";
@@ -199,9 +200,13 @@ export default async function PricingView({ currency }: { currency: Currency }) 
       {/* Small project pack (5 Dec 2026): new accounts only, this page's currency only. */}
       {/* Starter offer (21 Dec 2026): new accounts only, while on sale, this page's currency only. */}
       <div id="plans" className="scroll-mt-20">
-        <StarterOfferBand card={rateCard} currency={currency} />
+        <OfferGate offer="starter_offer">
+          <StarterOfferBand card={rateCard} currency={currency} />
+        </OfferGate>
 
-        <ProjectPackOffer card={rateCard} currency={currency} />
+        <OfferGate offer="project_pack">
+          <ProjectPackOffer card={rateCard} currency={currency} />
+        </OfferGate>
 
         <BlockPasses card={rateCard} currency={currency} />
       </div>

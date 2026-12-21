@@ -23,6 +23,7 @@ import { diskHasAdobe } from "@/lib/disk-adobe";
 import { packAdobe, packHoursLine, packOfferFor } from "@/lib/project-pack";
 import type { RateCard } from "@/lib/rate-card";
 import { starterOfferFor, WARM_UP_BUY_PATH } from "@/lib/starter-offer";
+import { OfferGate } from "@/components/pricing/offer-gate";
 
 export type CuratedPlan = {
   key: string;
@@ -216,10 +217,11 @@ export function CuratedPlansStrip({
           ) : null}
         </div>
 
-        <ul className={`mt-6 grid gap-3 sm:grid-cols-2 lg:mt-1 lg:gap-4 ${plans.length >= 5 ? "lg:grid-cols-5" : plans.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
+        <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:mt-1 lg:grid-cols-[repeat(auto-fit,minmax(210px,1fr))] lg:gap-4">
           {plans.map((p) => {
             const star = top?.key === p.key;
-            return (
+            const gate = p.key === "warm_up" ? "starter_offer" : p.key === "project_pack" ? "project_pack" : null;
+            const tile = (
               <li key={p.key} className="min-w-0">
                 <Link
                   href={hrefFor(p)}
@@ -248,6 +250,13 @@ export function CuratedPlansStrip({
                   </div>
                 </Link>
               </li>
+            );
+            return gate ? (
+              <OfferGate key={p.key} offer={gate}>
+                {tile}
+              </OfferGate>
+            ) : (
+              tile
             );
           })}
         </ul>
