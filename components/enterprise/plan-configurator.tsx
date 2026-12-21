@@ -1,5 +1,6 @@
 "use client";
 
+import { Tick } from "@/components/ui/mark";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { cachedUser, isSignedIn } from "@/lib/session";
 import { jsonBody, teamApi } from "@/lib/team";
@@ -402,20 +403,20 @@ export function PlanConfigurator({
                     {/* Perks: true facts only */}
                     <ul className="min-w-0 space-y-2 lg:col-start-1 lg:row-start-2 text-[14px] leading-6 text-ink-2">
                       <li className="flex gap-2">
-                        <span className="text-blue" aria-hidden>✓</span>
+                        <Tick className="mt-[3px]" />
                         <span>
                           {storage} shared storage included, free{storageValue != null && storageValue > 0 ? ` (worth ${m(storageValue)} a month)` : ""}
                         </span>
                       </li>
                       {diskHere && disk?.firstMonthPercent ? (
                         <li className="flex gap-2">
-                          <span className="text-blue" aria-hidden>✓</span>
+                          <Tick className="mt-[3px]" />
                           <span>First month {disk.firstMonthPercent}% off each member&rsquo;s first My disk</span>
                         </li>
                       ) : null}
                       {diskHere && loyalty ? (
                         <li className="flex gap-2">
-                          <span className="text-blue" aria-hidden>✓</span>
+                          <Tick className="mt-[3px]" />
                           <span>
                             +{loyalty.bonusGb} GB free on My disk once your team has paid {m(loyalty.minPaid)} in total, the same rule as individual accounts
                           </span>
@@ -423,7 +424,7 @@ export function PlanConfigurator({
                       ) : null}
                       {large ? (
                         <li className="flex gap-2">
-                          <span className="text-blue" aria-hidden>✓</span>
+                          <Tick className="mt-[3px]" />
                           <span>A named contact and a quarterly usage review</span>
                         </li>
                       ) : null}

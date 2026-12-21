@@ -24,6 +24,7 @@ import type { RateCard } from "@/lib/rate-card";
 import { starterOfferFor, WARM_UP_BUY_PATH } from "@/lib/starter-offer";
 import { OfferGate } from "@/components/pricing/offer-gate";
 import { CardSwitch } from "@/components/pricing/card-switch";
+import { Mark } from "@/components/ui/mark";
 
 export type CuratedPlan = {
   key: string;
@@ -260,28 +261,23 @@ export function CuratedPlansStrip({
                       {p.ribbon}
                     </p>
                   ) : null}
-                  <div className="flex min-h-6 items-center justify-between gap-2">
-                    <p className="text-[16px] leading-6 font-semibold text-ink">{p.name}</p>
+                  <div className="flex min-h-6 flex-wrap items-center gap-x-2 gap-y-1.5">
+                    <p className="text-[16px] leading-6 font-semibold text-balance text-ink">{p.name}</p>
                     {p.tag ? <Tag>{p.tag}</Tag> : null}
                   </div>
                   {p.audience ? <p className="-mt-2 text-[13px] leading-5 font-medium text-blue-ink">{p.audience}</p> : null}
                   <p className="text-[14px] leading-6 text-ink-2">{p.what}</p>
                   {p.disk !== undefined ? (
                     <p className={`flex gap-2 text-[13px] leading-5 ${p.disk ? "font-medium text-ink" : "text-ink-3"}`}>
-                      <span
-                        aria-hidden="true"
-                        className={`mt-[1px] grid h-[18px] w-[18px] flex-none place-items-center rounded-full ${p.disk ? "bg-tint-blue text-blue-ink" : "bg-ink/5 text-ink-3"}`}
-                      >
-                        {p.disk ? "✓" : "×"}
-                      </span>
+                      <Mark yes={Boolean(p.disk)} />
                       {p.disk ? DISK_YES : DISK_NO}
                     </p>
                   ) : null}
                   <div className="mt-auto border-t border-rule pt-3">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="font-display text-[24px] leading-7 font-bold tabular-nums text-ink">{p.price}</span>
+                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2">
+                      <span className="font-display text-[24px] leading-7 font-bold whitespace-nowrap tabular-nums text-ink">{p.price}</span>
                       <span
-                        className={`inline-flex min-h-9 items-center gap-1 rounded-full px-3.5 text-[13.5px] font-semibold transition ${
+                        className={`inline-flex min-h-9 items-center gap-1 rounded-full px-3.5 text-[13.5px] font-semibold whitespace-nowrap transition ${
                           star ? "bg-hl text-hl-ink" : "bg-ink text-white group-hover:bg-ink/85"
                         }`}
                       >

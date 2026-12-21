@@ -1,5 +1,6 @@
 "use client";
 
+import { Tick } from "@/components/ui/mark";
 import { trackEvent } from "@/lib/analytics";
 import Link from "next/link";
 import { STORAGE, type StorageTerms } from "@/lib/storage-terms";
@@ -137,12 +138,12 @@ export function PricingSection({
 
             <ul className="mt-4 space-y-2 text-sm text-ink-2">
               {usdView && usdTopup && (
-                <li className="flex gap-2"><span className="text-blue">✓</span> <span><b className="text-ink">Top up from {formatMoney(usdTopup.topup_min_first, "USD")} to {formatMoney(usdTopup.topup_max, "USD")}</b>{usdTopup.bulk_topup_tiers.length ? ` · ${usdTopup.bulk_topup_tiers.map((t) => `${formatMoney(t.min, "USD")}+ adds ${t.percent}%`).join(", ")}` : ""}</span></li>
+                <li className="flex gap-2"><Tick className="mt-[3px]" /><span><b className="text-ink">Top up from {formatMoney(usdTopup.topup_min_first, "USD")} to {formatMoney(usdTopup.topup_max, "USD")}</b>{usdTopup.bulk_topup_tiers.length ? ` · ${usdTopup.bulk_topup_tiers.map((t) => `${formatMoney(t.min, "USD")}+ adds ${t.percent}%`).join(", ")}` : ""}</span></li>
               )}
               {/* The first-top-up line, "email and mobile sign-up" and "a full
                   Windows workstation" sat here too; all three are said above
                   on this page (offers, builder, GPU list). 1 Dec 2026. */}
-              <li className="flex gap-2"><span className="text-blue">✓</span> {storage.paidGb} GB of your own storage</li>
+              <li className="flex gap-2"><Tick className="mt-[3px]" />{storage.paidGb} GB of your own storage</li>
             </ul>
 
             <div className="mt-auto pt-5">
@@ -182,9 +183,9 @@ export function PricingSection({
               </p>
             ) : null}
             <ul className="mt-4 space-y-2 text-sm text-ink-2">
-              <li className="flex gap-2"><span className="text-blue">✓</span> Hours included every month, shared by the team</li>
-              <li className="flex gap-2"><span className="text-blue">✓</span> 2 to 10 TB shared storage · 5 to 25 logins</li>
-              {entryPlanFee ? <li className="flex gap-2"><span className="text-blue">✓</span> From {entryPlanFee}/month</li> : null}
+              <li className="flex gap-2"><Tick className="mt-[3px]" />Hours included every month, shared by the team</li>
+              <li className="flex gap-2"><Tick className="mt-[3px]" />2 to 10 TB shared storage · 5 to 25 logins</li>
+              {entryPlanFee ? <li className="flex gap-2"><Tick className="mt-[3px]" />From {entryPlanFee}/month</li> : null}
             </ul>
 
             <div className="mt-auto pt-5">

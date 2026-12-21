@@ -14,6 +14,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { Mark } from "@/components/ui/mark";
 import {
   DISK_NO,
   DISK_YES,
@@ -28,24 +29,12 @@ import {
 import { formatMoney, type Currency } from "@/lib/money";
 import { chipClass } from "@/lib/ui-states";
 
-const check = (
-  <span aria-hidden="true" className="mt-[2px] grid h-[18px] w-[18px] flex-none place-items-center rounded-full bg-tint-blue text-blue-ink">
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className="h-[11px] w-[11px]">
-      <path d="M3 8.5l3.2 3L13 4.5" />
-    </svg>
-  </span>
-);
+const check = <Mark yes className="mt-0.5" />;
 
-const cross = (
-  <span aria-hidden="true" className="mt-[2px] grid h-[18px] w-[18px] flex-none place-items-center rounded-full bg-ink/5 text-ink-3">
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className="h-[10px] w-[10px]">
-      <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
-    </svg>
-  </span>
-);
+const cross = <Mark yes={false} className="mt-0.5" />;
 
 const dot = (
-  <span aria-hidden="true" className="mt-[2px] grid h-[18px] w-[18px] flex-none place-items-center">
+  <span aria-hidden="true" className="mt-0.5 grid h-5 w-5 flex-none place-items-center">
     <span className="h-1.5 w-1.5 rounded-full bg-ink-3" />
   </span>
 );
