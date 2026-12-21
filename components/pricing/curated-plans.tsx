@@ -22,6 +22,7 @@ import { rateCardOffers, windowLabel } from "@/lib/block-bookings";
 import { diskHasAdobe } from "@/lib/disk-adobe";
 import { packAdobe, packHoursLine, packOfferFor } from "@/lib/project-pack";
 import type { RateCard } from "@/lib/rate-card";
+import { starterOfferFor, WARM_UP_BUY_PATH } from "@/lib/starter-offer";
 
 export type CuratedPlan = {
   key: string;
@@ -41,6 +42,19 @@ const PASS_ORDER = ["day", "week", "month"];
 
 export function curatedPlans(card: RateCard | null, currency: Currency): CuratedPlan[] {
   const out: CuratedPlan[] = [];
+  // The Warm-up leads while the API has it on sale (owner, 21 Dec 2026).
+  const warm = starterOfferFor(card?.starter_offer, currency);
+  if (warm) {
+    out.push({
+      key: "warm_up",
+      name: warm.label,
+      what: `${warm.minutes} minutes on the ${warm.gpu_name}, within ${warm.days} days`,
+      price: formatMoney(warm.price, currency),
+      tag: "New accounts",
+      extra: "Limited-time offer",
+      buyHref: WARM_UP_BUY_PATH,
+    });
+  }
   const pack = packOfferFor(card?.project_pack, currency);
   if (pack) {
     out.push({
@@ -124,10 +138,13 @@ export function CuratedPlansStrip({
   card,
   currency,
   where = "home",
-  hrefFor = (p) => (p.key === "project_pack" ? "/pricing#project-pack" : "/pricing#passes"),
+  hrefFor = (p) => (p.key === "warm_up" ? "/pricing#starter-offer" : p.key === "project_pack" ? "/pricing#project-pack" : "/pricing#passes"),
   allHref = "/pricing#plans",
   wrapClass = "cfh-wrap",
   className = "",
+  title,
+  sub,
+  starFirst = false,
 }: {
   card: RateCard | null;
   currency: Currency;
@@ -136,14 +153,20 @@ export function CuratedPlansStrip({
   allHref?: string | null;
   wrapClass?: string;
   className?: string;
+  title?: React.ReactNode;
+  sub?: React.ReactNode;
+  /** Highlight the entry plan instead of the biggest saving (/pricing, owner 21 Dec 2026). */
+  starFirst?: boolean;
 }) {
   const plans = curatedPlans(card, currency);
   if (!plans.length) return null;
   const best = Math.max(0, ...plans.map((p) => Number(/(\d+)%/.exec(p.tag ?? "")?.[1] ?? 0)));
-  const top = plans.reduce<CuratedPlan | null>((a, p) => {
-    const n = Number(/(\d+)%/.exec(p.tag ?? "")?.[1] ?? 0);
-    return n && n === best && !a ? p : a;
-  }, null);
+  const top = starFirst
+    ? plans[0]
+    : plans.reduce<CuratedPlan | null>((a, p) => {
+        const n = Number(/(\d+)%/.exec(p.tag ?? "")?.[1] ?? 0);
+        return n && n === best && !a ? p : a;
+      }, null);
   const titleId = `${where}-plans-title`;
   return (
     <section
@@ -161,10 +184,14 @@ export function CuratedPlansStrip({
         <div className="relative flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
           <div className="min-w-0 max-w-[52rem]">
             <h2 id={titleId} className="font-heading text-[26px] leading-[1.15] font-medium tracking-[-0.015em] text-white sm:text-[36px]">
-              Still deciding? Take a <span className="cf-hl-underline">ready-made plan</span>.
+              {title ?? (
+                <>
+                  Still deciding? Take a <span className="cf-hl-underline">ready-made plan</span>.
+                </>
+              )}
             </h2>
             <p className="mt-2 text-[15px] leading-6 text-white/75 sm:text-[16px]">
-              Hours paid up front for less, with My disk where it helps. {currency === "USD" ? "No GST." : "GST included."}
+              {sub ?? <>Hours paid up front for less, with My disk where it helps. {currency === "USD" ? "No GST." : "GST included."}</>}
             </p>
           </div>
           {allHref ? (
@@ -189,7 +216,7 @@ export function CuratedPlansStrip({
           ) : null}
         </div>
 
-        <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:mt-1 lg:grid-cols-4 lg:gap-4">
+        <ul className={`mt-6 grid gap-3 sm:grid-cols-2 lg:mt-1 lg:gap-4 ${plans.length >= 5 ? "lg:grid-cols-5" : plans.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
           {plans.map((p) => {
             const star = top?.key === p.key;
             return (
