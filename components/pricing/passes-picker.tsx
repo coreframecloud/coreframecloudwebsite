@@ -7,9 +7,9 @@
  *
  * Owner, 21 Dec 2026: side-by-side tiles with the SAME short bullets so they
  * compare at a glance (hours on the card, own disk or a fresh machine, the
- * days), the saving as a percentage, and no price per hour anywhere. Studio is
- * the featured tile (filled blue, yellow badge and button), as in the band.
- * On a phone the tiles stack with Studio first. The switch is the band's
+ * days), the saving as a percentage, and no price per hour anywhere. Pro is
+ * the featured tile (filled blue, yellow ribbon, badge and button), as in the
+ * band; Studio's ribbon is dark. On a phone the tiles stack with Pro first. The switch is the band's
  * (CardTabs), and on /pricing both show the same card (useSharedCard).
  *
  * Buy: on My Activity `onBuy` opens the pass's own checkout there; on /pricing
@@ -75,9 +75,18 @@ export function PassesPicker({
                   : "border border-rule bg-paper hover:-translate-y-0.5 hover:shadow-[0_14px_32px_-18px_rgb(20_30_70/0.35)]"
               }`}
             >
-              {top && meta?.ribbon ? (
-                <p className="bg-hl px-4 py-1.5 text-center text-[12.5px] leading-5 font-semibold tracking-[0.02em] text-hl-ink">{meta.ribbon}</p>
-              ) : null}
+              {meta?.ribbon ? (
+                <p
+                  className={`px-4 py-1.5 text-center text-[12.5px] leading-5 font-semibold tracking-[0.02em] ${
+                    top ? "bg-hl text-hl-ink" : meta.ribbonTone === "ink" ? "bg-ink text-white" : "bg-blue text-white"
+                  }`}
+                >
+                  {meta.ribbon}
+                </p>
+              ) : (
+                // The same height as a ribbon, so every tile's name lines up side by side.
+                <p aria-hidden className="hidden h-8 sm:block" />
+              )}
               <div className="flex flex-1 flex-col px-4 pt-4 pb-4 sm:px-5">
                 <p className={`text-[13px] font-semibold tracking-[0.04em] uppercase ${top ? "text-white" : "text-ink-2"}`}>{p.label}</p>
                 {save || badge ? (

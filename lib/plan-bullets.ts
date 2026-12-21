@@ -8,7 +8,8 @@
  */
 
 import { shortGpuName } from "@/lib/rate-card";
-import { DISK_NO, DISK_YES, windowLabel, type BlockOfferPack } from "@/lib/block-bookings";
+import { DISK_NO, diskYesText, passDiskOptions, windowLabel, type BlockOfferPack } from "@/lib/block-bookings";
+import { diskHasAdobe } from "@/lib/disk-adobe";
 import { packAdobe, packCards, type ProjectPackOffer } from "@/lib/project-pack";
 import type { StarterOffer } from "@/lib/starter-offer";
 
@@ -27,11 +28,12 @@ const hoursText = (h: number) => {
   return `${n} hour${n === 1 ? "" : "s"}`;
 };
 
-/** Steady / Pro / Studio: hours on the card, own disk or a fresh machine, the window. */
+/** Steady / Pro / Studio: hours on the card, own disk (its size and Adobe from the
+ *  rate card) or a fresh machine, the window. */
 export function passBullets(p: Pick<BlockOfferPack, "hours" | "window_hours" | "disk">, gpu: string): PlanBullet[] {
   return [
     { text: `${hoursText(p.hours)} on ${nb(gpu)}` },
-    p.disk?.included ? { text: DISK_YES, mark: "yes" } : { text: DISK_NO, mark: "no" },
+    p.disk?.included ? { text: diskYesText(p.disk), mark: "yes" } : { text: DISK_NO, mark: "no" },
     { text: `Valid for ${windowLabel(p.window_hours)}` },
   ];
 }
@@ -64,13 +66,17 @@ export function saveTag(discountPct: number | null | undefined): string | null {
 }
 
 /** The one extra badge a pass may carry beside its saving (owner, 21 Dec 2026), from the
- *  numbers: own disk included ("Own disk included"), else a longer window than the
- *  shortest pass on that card ("2× the time"); else none. */
+ *  numbers: an included disk with Adobe ("350 GB disk + Adobe"), an included disk
+ *  without ("Own disk included"), else a longer window than the shortest pass on that
+ *  card ("2× the time"); else none. */
 export function passExtraTag(
   p: Pick<BlockOfferPack, "window_hours" | "disk">,
   all: Pick<BlockOfferPack, "window_hours">[],
 ): string | null {
-  if (p.disk?.included) return "Own disk included";
+  if (p.disk?.included) {
+    const size = p.disk.size_gb ?? passDiskOptions(p.disk)[0]?.size_gb ?? null;
+    return size && diskHasAdobe(size, p.disk.adobe) ? `${size} GB disk + Adobe` : "Own disk included";
+  }
   const shortest = Math.min(...all.map((x) => x.window_hours).filter((h) => h > 0));
   if (!(shortest > 0) || !(p.window_hours > shortest)) return null;
   const r = Math.round((p.window_hours / shortest) * 10) / 10;

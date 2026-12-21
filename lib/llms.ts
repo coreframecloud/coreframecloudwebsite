@@ -18,6 +18,7 @@
  */
 
 import { PASS_META, rateCardOffers, sortPacks, windowLabel } from "@/lib/block-bookings";
+import { diskHasAdobe } from "@/lib/disk-adobe";
 import { packOfferFor, packSummary } from "@/lib/project-pack";
 import { starterHeadline, starterLimitedLine, starterOfferFor } from "@/lib/starter-offer";
 import {
@@ -626,8 +627,8 @@ export function buildLlmsTxt(card: RateCard | null): string[] {
     }
   }
   {
-    // GPU passes (owner, 21 Dec 2026: Steady / Pro / Studio, each within 30 days). Only while the rate card
-    // lists them; every name, number and price is the API's.
+    // GPU passes (owner, 21 Dec 2026: Steady 15 days, Pro and Studio 30 days, Pro and Studio with their own
+    // disk). Only while the rate card lists them; every name, number and price is the API's.
     const lines: string[] = [];
     for (const cur of ["INR", "USD"] as const) {
       const offers = rateCardOffers(card?.block_bookings, cur);
@@ -644,7 +645,9 @@ export function buildLlmsTxt(card: RateCard | null): string[] {
         const aud = PASS_META[p.key]?.audience;
         const who = aud && aud.startsWith("For ") ? aud : null;
         return `${p.label}, ${p.hours} hours within ${windowLabel(p.window_hours)}${who ? ` (${who.replace(/^For /, "for ")})` : ""}` +
-          (p.disk?.included ? `, with your own disk (My disk ${p.disk.size_gb} GB) included, so installed apps and files stay between sessions` : "");
+          (p.disk?.included
+            ? `, with your own disk (My disk ${p.disk.size_gb} GB${p.disk.size_gb && diskHasAdobe(p.disk.size_gb, p.disk.adobe) ? " with Adobe Premiere Pro and After Effects installed" : ""}) included, so installed apps and files stay between sessions`
+            : "");
       });
       out.push(
         "- **What GPU passes are there?** Hours on one GPU type paid up front, with their own payment at checkout, at a lower hourly price: " +

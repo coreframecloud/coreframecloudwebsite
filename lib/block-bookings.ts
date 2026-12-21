@@ -1,8 +1,9 @@
 /**
  * GPU passes (gpu-product-1110, item 5; owner, 11 Nov 2026). Since 21 Dec 2026
  * the passes on sale are Steady, Pro and Studio (keys steady / pro / studio:
- * 20 h within 15 days, 50 h and 100 h within 30 days; Studio includes your own
- * disk), each paid with its own checkout (purpose "gpu_pass"), never from the
+ * 20 h within 15 days, 50 h and 100 h within 30 days; Pro includes your own
+ * disk of 200 GB and Studio 350 GB with Adobe, sizes from the API's pack.disk),
+ * each paid with its own checkout (purpose "gpu_pass"), never from the
  * wallet. Passes bought earlier (day / week / month) still show in My Activity
  * from their own label until they end.
  *
@@ -25,12 +26,17 @@ export type BlockPack = {
 
 export type BlockOfferPack = BlockPack & {
   price: number;
+  /** Hours at the hourly rate plus an included disk at its list price (owner,
+   *  21 Dec 2026); discount_pct and saving are measured against it. */
   list_price: number;
   saving: number;
+  /** Hours alone at the hourly rate, and the included disk's share (0 = none). */
+  hours_list_price?: number;
+  disk_list_price?: number;
   /** My disk with this pass (owner rule, 1 Dec 2026), only on cards that sell My
-   *  disk; absent otherwise. Studio: included free for the window; Pro: the
-   *  50%-off first-month price; Steady: optional at the normal price.
-   *  POST /gpu-bookings takes `with_disk: {size_gb}` to add it. */
+   *  disk; absent otherwise. Pro and Studio (owner, 21 Dec 2026): included free
+   *  for the window, at the pack's own size (size_gb, adobe); Steady: optional
+   *  at the normal price. POST /gpu-bookings takes `with_disk: {size_gb}` to add it. */
   disk?: PassDisk | null;
 };
 
@@ -130,22 +136,37 @@ export type RateCardBlockBookings = {
 /** The order the passes are shown in; a key not listed goes last. */
 export const PASS_ORDER = ["steady", "pro", "studio"];
 
-/** Who each pass is for, and the one ribbon it may carry (owner, 21 Dec 2026:
- *  Steady and Pro plain, Studio the obvious pick). Keyed by the API's pack key;
- *  a key not listed simply shows neither. */
-export const PASS_META: Record<string, { audience: string; ribbon?: string }> = {
+/** Who each pass is for, and the one ribbon it may carry (owner, 21 Dec 2026,
+ *  later the same day: Pro is the pick, "Recommended" in yellow, never a
+ *  popularity claim since no pass has sold yet; Studio names who it is for in a
+ *  dark ribbon; Steady plain). Keyed by the API's pack key; a key not listed
+ *  simply shows neither. ribbonTone "ink" = the dark ribbon; the featured pass
+ *  (PASS_PICK) always gets the yellow one. */
+export type PassMeta = { audience: string; ribbon?: string; ribbonTone?: "ink" };
+export const PASS_META: Record<string, PassMeta> = {
   steady: { audience: "For regular freelancers" },
-  pro: { audience: "For working professionals" },
-  studio: { audience: "Every hour on a progress bar is an hour you can't bill", ribbon: "Best value" },
+  pro: { audience: "For working professionals", ribbon: "Recommended" },
+  studio: { audience: "Every hour on a progress bar is an hour you can't bill", ribbon: "For heavy, everyday users", ribbonTone: "ink" },
 };
 
 /** The own-disk row, the same words on every plan tile (owner, 21 Dec 2026:
- *  brief bullets, never sentences). DISK_NO is drawn in red with a red cross. */
+ *  brief bullets, never sentences). DISK_NO is drawn in red with a red cross.
+ *  An included disk names its size (and Adobe) from the API: diskYesText(). */
 export const DISK_YES = "Your own disk";
 export const DISK_NO = "Fresh machine every session";
 
-/** The pass highlighted as the pick (owner, 21 Dec 2026). */
-export const PASS_PICK = "studio";
+/** "Your own disk (200 GB)", "Your own disk (350 GB) with Adobe Premiere Pro +
+ *  After Effects": size and Adobe from the pack's disk (never typed). */
+export function diskYesText(d: PassDisk | null | undefined): string {
+  const size = d?.size_gb ?? passDiskOptions(d)[0]?.size_gb ?? null;
+  if (!size) return DISK_YES;
+  const adobe = diskHasAdobe(size, d?.adobe ?? passDiskOptions(d)[0]?.adobe);
+  // "200 GB" never breaks inside (a non-breaking space).
+  return `${DISK_YES} (${size}\u00a0GB)${adobe ? " with Adobe Premiere Pro + After Effects" : ""}`;
+}
+
+/** The pass highlighted as the pick (owner, 21 Dec 2026: Pro, with its own disk). */
+export const PASS_PICK = "pro";
 
 /** The one line a pass is understood by (owner, 21 Dec 2026), e.g.
  *  "100 hours on the RTX 5070 and your own disk. Use them within 30 days." */
