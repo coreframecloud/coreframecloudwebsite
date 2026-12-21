@@ -5,7 +5,7 @@ import ConnectionCheck from "@/components/my-activity/connection-check";
 import { MonthTile, NowTile, type GlanceSession } from "@/components/my-activity/glance-tiles";
 import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
-import TopUpDialog, { type BulkTier } from "@/components/wallet/top-up-dialog";
+import TopUpDialog, { type BulkTier, type FixedCheckout } from "@/components/wallet/top-up-dialog";
 import { BonusLadder } from "@/components/wallet/bonus-ladder";
 import ActivityList, {
   type LedgerRow,
@@ -19,8 +19,9 @@ import MyTeamCard from "@/components/team/my-team-card";
 import PersistentWorkstationCard from "@/components/account/persistent-workstation-card";
 import BuildWorkstationPanel from "@/components/wallet/build-workstation-panel";
 import { PlansNudge, curatedPlans } from "@/components/pricing/curated-plans";
-import { LicenceCard, PassesCard, ProjectPackCard, useGpuExtras } from "@/components/my-activity/gpu-extras";
+import { LicenceCard, PassesCard, ProjectPackCard, StarterOfferCard, useGpuExtras } from "@/components/my-activity/gpu-extras";
 import { packSummary, type ProjectPackOffer } from "@/lib/project-pack";
+import { starterSummary, type StarterOffer } from "@/lib/starter-offer";
 import { apiFetch, forgetLocalSession, isSignedIn, rememberUser, sessionMarker } from "@/lib/session";
 import { trackEvent } from "@/lib/analytics";
 import {
@@ -403,7 +404,8 @@ export default function MyActivityPage() {
   const [topUpNext, setTopUpNext] = useState<TopUpNext | null>(null);
   // Small project pack checkout (5 Dec 2026): the dialog in pack mode. One
   // object per opening, so the dialog's config load does not repeat.
-  const [topUpPack, setTopUpPack] = useState<{ price: number; label: string; summary: string; profile_slug?: string | null } | null>(null);
+  // The starter offer (21 Dec 2026) opens the same mode with purpose "starter_offer".
+  const [topUpPack, setTopUpPack] = useState<FixedCheckout | null>(null);
   // Build your workstation (offer ladder, 1 Dec 2026): the panel is open, and
   // the disk size chosen in it for the payment now in the dialog; once that
   // payment is credited, `diskNext` points the customer to the My disk card.
@@ -539,6 +541,19 @@ export default function MyActivityPage() {
     setTopUpPreset(o.price);
     setTopUpOpen(true);
     trackEvent("begin_checkout", { value: o.price, currency: cur, location: "my_activity_project_pack" });
+  }, [cur]);
+
+  const openStarterCheckout = useCallback((o: StarterOffer) => {
+    setTopUpPack({ price: o.price, label: o.label, summary: starterSummary(o), purpose: "starter_offer" });
+    setTopUpNext({
+      label: "Download Connect",
+      text: `Your ${o.minutes} minutes on the ${o.gpu_name} are being set up. They are ready in a minute or two.`,
+      href: "/download",
+    });
+    setTopUpMode("fixed");
+    setTopUpPreset(o.price);
+    setTopUpOpen(true);
+    trackEvent("begin_checkout", { value: o.price, currency: cur, location: "my_activity_starter_offer" });
   }, [cur]);
 
   function closeTopUp() {
@@ -921,6 +936,13 @@ export default function MyActivityPage() {
             one row of tiles, straight under the wallet. An only child (no
             pack for this account) spans the row. */}
         <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,2.75fr)] [&>*:only-child]:col-span-full">
+        {/* Starter offer (21 Dec 2026) and Small project pack (5 Dec 2026): each only for an account
+            that may buy it, or has one. Stacked in the first tile column; no column at all when
+            neither shows, so the passes still span the row. */}
+        {gpuExtras?.starter_offer || gpuExtras?.project_pack ? (
+        <div className="flex min-w-0 flex-col gap-4 [&>*]:flex-1">
+        <StarterOfferCard offer={gpuExtras?.starter_offer} onBuy={openStarterCheckout} />
+
         {/* Small project pack (5 Dec 2026): only for an account that may buy it, or has one. */}
         <ProjectPackCard
           pack={gpuExtras?.project_pack}
@@ -940,6 +962,8 @@ export default function MyActivityPage() {
             })
           }
         />
+        </div>
+        ) : null}
 
         {/* Passes (offer ladder): one GPU picker, three packs. Paid from the
             wallet, so buying one re-reads the balance too. */}

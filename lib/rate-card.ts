@@ -13,6 +13,7 @@
  */
 
 import type { RateCardProjectPack } from "@/lib/project-pack";
+import type { RateCardStarterOffer } from "@/lib/starter-offer";
 import { API_BASE } from "@/lib/api-base";
 import { formatMoney, usdRates, type Currency, type UsdRateCard } from "@/lib/money";
 import type { RateCardBlockBookings } from "@/lib/block-bookings";
@@ -320,6 +321,9 @@ export type RateCard = {
   block_bookings?: RateCardBlockBookings | null;
   /** The Small project pack (5 Dec 2026), per currency. Absent = no section. */
   project_pack?: RateCardProjectPack | null;
+  /** The starter offer (21 Dec 2026), per currency. Sent only while it is on
+   *  sale; absent = no section. */
+  starter_offer?: RateCardStarterOffer | null;
   /** The offer ladder (1 Dec 2026): My disk prices, bulk tiers, second
    *  top-up terms. Optional: absent on an older API, and the builder then
    *  hides the disk step and the ladder lines (lib/offer-ladder.ts). */
