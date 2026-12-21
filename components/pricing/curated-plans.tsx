@@ -23,6 +23,7 @@ import { packAdobe, packHoursLine, packOfferFor } from "@/lib/project-pack";
 import type { RateCard } from "@/lib/rate-card";
 import { starterOfferFor, WARM_UP_BUY_PATH } from "@/lib/starter-offer";
 import { OfferGate } from "@/components/pricing/offer-gate";
+import { CardSwitch } from "@/components/pricing/card-switch";
 
 export type CuratedPlan = {
   key: string;
@@ -56,7 +57,7 @@ const AUDIENCE: Record<string, { audience: string; ribbon?: string }> = {
   ...PASS_META,
 };
 
-export function curatedPlans(card: RateCard | null, currency: Currency): CuratedPlan[] {
+export function curatedPlans(card: RateCard | null, currency: Currency, offerIndex = 0): CuratedPlan[] {
   const out: CuratedPlan[] = [];
   // The Warm-up leads while the API has it on sale (owner, 21 Dec 2026).
   const warm = starterOfferFor(card?.starter_offer, currency);
@@ -85,8 +86,9 @@ export function curatedPlans(card: RateCard | null, currency: Currency): Curated
     });
   }
   const offers = rateCardOffers(card?.block_bookings, currency);
-  // The cheapest card first (owner, 8 Dec 2026: the RTX 5070, same prices, more hours).
-  const offer = offers[0];
+  // The cheapest card first (owner, 8 Dec 2026: the RTX 5070, same prices, more hours);
+  // the band's switch asks for the other cards by index (owner, 21 Dec 2026).
+  const offer = offers[offerIndex];
   if (offer) {
     const gpu = offer.profile_name.replace(/^NVIDIA\s+/, "").replace(/\s+\d+\s*GB$/, "");
     const packs = sortPacks(offer.packs);
@@ -171,8 +173,11 @@ export function CuratedPlansStrip({
   /** Highlight the entry plan instead of the biggest saving (/pricing, owner 21 Dec 2026). */
   starFirst?: boolean;
 }) {
-  const plans = curatedPlans(card, currency);
+  const cards = rateCardOffers(card?.block_bookings, currency);
+  const planSets = (cards.length ? cards : [null]).map((_, n) => curatedPlans(card, currency, n));
+  const plans = planSets[0];
   if (!plans.length) return null;
+  const cardLabels = cards.map((o) => o.profile_name.replace(/^NVIDIA\s+/, "").replace(/\s+\d+\s*GB$/, ""));
   const best = Math.max(0, ...plans.map((p) => Number(/(\d+)%/.exec(p.tag ?? "")?.[1] ?? 0)));
   const top = starFirst
     ? plans[0]
@@ -229,8 +234,12 @@ export function CuratedPlansStrip({
           ) : null}
         </div>
 
-        <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:mt-1 lg:grid-cols-[repeat(auto-fit,minmax(210px,1fr))] lg:gap-4">
-          {plans.map((p) => {
+        <CardSwitch
+          where={where}
+          labels={cardLabels}
+          panes={planSets.map((set, n) => (
+        <ul key={n} className="mt-6 grid gap-3 sm:grid-cols-2 lg:mt-1 lg:grid-cols-[repeat(auto-fit,minmax(210px,1fr))] lg:gap-4">
+          {set.map((p) => {
             const star = top?.key === p.key;
             const gate = p.key === "warm_up" ? "starter_offer" : p.key === "project_pack" ? "project_pack" : null;
             const tile = (
@@ -293,6 +302,8 @@ export function CuratedPlansStrip({
             );
           })}
         </ul>
+          ))}
+        />
         <p className="mt-4 text-[13.5px] leading-6 text-white/70">
           Running a studio or a class?{" "}
           <Link href="/pricing#pricing" className="font-medium text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">
