@@ -81,9 +81,9 @@ import { GstInvoiceFields } from "@/components/wallet/gst-invoice-fields";
 import { SignupSteps } from "@/components/ui/signup-steps";
 import { confettiBurst } from "@/lib/confetti";
 import { chipClass, optionCardClass } from "@/lib/ui-states";
-import { packAdobe, packCards, packHoursLine, packOnCard, packSummary, type ProjectPackOffer } from "@/lib/project-pack";
+import { PACK_NAME, packAdobe, packCards, packHoursLine, packOnCard, packSummary, type ProjectPackOffer } from "@/lib/project-pack";
 import { PackIncluded } from "@/components/pricing/pack-included";
-import { starterBuyable, starterHeadline, starterLimitedLine, starterSummary, type StarterOffer } from "@/lib/starter-offer";
+import { starterBuyable, starterLimitedLine, starterSummary, warmUpTitle, WARM_UP_NAME, type StarterOffer } from "@/lib/starter-offer";
 import { StepTick } from "@/components/ui/step-tick";
 
 export { bulkBonusFor, type BulkTier };
@@ -380,14 +380,14 @@ export default function TopUpDialog({
   const pack = useMemo(() => {
     if (packProp) return packProp;
     if (choosingPack && starter) {
-      return { price: starter.price, label: starter.label, summary: starterSummary(starter), purpose: "starter_offer" as const };
+      return { price: starter.price, label: WARM_UP_NAME, summary: starterSummary(starter), purpose: "starter_offer" as const };
     }
     if (!choosingPack || !offer) return null;
     const o = packOnCard(offer, packSlug);
-    return { price: o.price, label: o.label, summary: packSummary(o), profile_slug: o.profile_slug };
+    return { price: o.price, label: PACK_NAME, summary: packSummary(o), profile_slug: o.profile_slug };
   }, [packProp, choosingPack, offer, packSlug, starter]);
   // After paying for the pack chosen here: the same next step My Activity gives.
-  const nextStep = next ?? (pack && !packProp ? { label: "Download Connect", text: `Your ${pack.label} is being set up. It is ready in a minute or two.`, href: "/download" } : null);
+  const nextStep = next ?? (pack && !packProp ? { label: "Download Connect", text: `${pack.label} is being set up. It is ready in a minute or two.`, href: "/download" } : null);
 
   const loadConfig = useCallback(async (): Promise<PaymentsConfig | null> => {
     const token = sessionMarker();
@@ -1236,7 +1236,7 @@ export default function TopUpDialog({
                         </span>
                         {starter ? (
                           <span className="text-[13px] leading-[18px] text-ink-2">
-                            <span className="block">{starterHeadline(starter, currency)}</span>
+                            <span className="block">{warmUpTitle(starter, currency)}</span>
                             <span className="block">Use within {starter.days} days. Each session starts a fresh Windows.</span>
                             <span className="mt-1 block font-semibold text-blue-ink">{starterLimitedLine(starter)}</span>
                           </span>

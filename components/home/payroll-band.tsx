@@ -29,12 +29,15 @@ export function PayrollBand({
   hero = false,
   builder = null,
   currency = "INR",
+  heroAction = null,
 }: {
   location: string;
   className?: string;
   hero?: boolean;
   builder?: VisitorBuilderData | null;
   currency?: Currency;
+  /** The hero's main action when there is one (owner, 21 Dec 2026: The Warm-up, for its audience only). */
+  heroAction?: React.ReactNode;
 }) {
   const Heading = hero ? "h1" : "h2";
   const label = "Put the render on our GPU";
@@ -66,6 +69,7 @@ export function PayrollBand({
           </>
         )}
         {hero ? <PayrollCounter currency={currency} /> : null}
+        {hero && heroAction ? heroAction : null}
         {hero ? (
           // The home page's hero has no button since the second pass of 1 Dec
           // 2026: "Build your workstation" is the very next thing on the page.

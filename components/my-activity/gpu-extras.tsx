@@ -21,8 +21,8 @@ import Link from "next/link";
 import { LICENCE_END_REMINDER, LICENCE_HELP_LINK_TEXT, LICENCE_HELP_PATH } from "@/lib/licence-notice";
 import { PassesPicker } from "@/components/pricing/passes-picker";
 import { confettiBurst } from "@/lib/confetti";
-import { keepLine, packCards, packOnCard, packSummary, type ProjectPackOffer } from "@/lib/project-pack";
-import { starterHeadline, starterLimitedLine, type StarterOffer } from "@/lib/starter-offer";
+import { keepLine, PACK_NAME, packCards, packOnCard, packSummary, type ProjectPackOffer } from "@/lib/project-pack";
+import { starterHeadline, starterLimitedLine, WARM_UP_NAME, type StarterOffer } from "@/lib/starter-offer";
 import { chipClass } from "@/lib/ui-states";
 import { diskSizeNote } from "@/lib/disk-adobe";
 
@@ -574,7 +574,7 @@ export function ProjectPackCard({
   return (
     <section id="project-pack" className="cf-glass flex min-w-0 scroll-mt-20 flex-col p-4 sm:p-5" aria-labelledby="project-pack-heading">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <h2 id="project-pack-heading" className="font-heading text-[20px] leading-7 font-medium text-ink">{pack.label}</h2>
+        <h2 id="project-pack-heading" className="font-heading text-[20px] leading-7 font-medium text-ink">{PACK_NAME}</h2>
         {!mine ? (
           <span className="inline-flex h-6 items-center rounded-full border border-rule bg-paper px-2.5 text-[12px] font-semibold text-ink-2">
             New accounts, once
@@ -613,7 +613,7 @@ export function ProjectPackCard({
             </p>
           ) : (
             <p className="rounded-cf border border-rule bg-paper px-4 py-3 text-[14px] leading-6 text-ink">
-              <b className="font-semibold">Your pack has ended and your disk is locked.</b> Nothing on it is deleted yet.
+              <b className="font-semibold">{PACK_NAME} has ended and your disk is locked.</b> Nothing on it is deleted yet.
               Keep your project{mine.keep_until ? ` before ${localDateTime(mine.keep_until)}` : ""} for {keepLine(mine, cur)},
               or it is deleted.
             </p>
@@ -722,7 +722,7 @@ export function StarterOfferCard({
   return (
     <section id="starter-offer" className="cf-glass flex min-w-0 scroll-mt-20 flex-col p-4 sm:p-5" aria-labelledby="starter-offer-heading">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <h2 id="starter-offer-heading" className="font-heading text-[20px] leading-7 font-medium text-ink">{offer.label}</h2>
+        <h2 id="starter-offer-heading" className="font-heading text-[20px] leading-7 font-medium text-ink">{WARM_UP_NAME}</h2>
         {!mine ? (
           <span className="inline-flex h-6 items-center rounded-full border border-rule bg-paper px-2.5 text-[12px] font-semibold text-ink-2">
             {starterLimitedLine(offer)}
@@ -734,7 +734,7 @@ export function StarterOfferCard({
         <div className="mt-3 flex flex-col gap-3">
           {mine.activating ? (
             <p className="text-[14px] leading-6 text-ink-2" role="status">
-              Payment received. Your starter is being set up; this page updates in a minute or two.
+              Payment received. The Warm-up is being set up; this page updates in a minute or two.
             </p>
           ) : mine.status === "active" ? (
             <div className="cf-glass-inset px-4 py-3">
@@ -749,10 +749,15 @@ export function StarterOfferCard({
                 Launch the {mine.gpu_name} in Coreframe Connect. Each session starts a fresh Windows. Your first top-up gets{" "}
                 {bonus} and opens every GPU.
               </p>
+              {mine.storage_gb ? (
+                <p className="mt-1 text-[13px] leading-5 text-ink-2">
+                  Files on your N: drive ({mine.storage_gb} GB) are deleted when the Warm-up ends, unless you top up before then.
+                </p>
+              ) : null}
             </div>
           ) : (
             <p className="text-[14px] leading-6 text-ink-2">
-              Your starter has ended. Your first top-up gets {bonus} and opens every GPU, billed by the minute.
+              The Warm-up has ended{mine.files_wiped ? " and its files have been deleted" : ""}. Your first top-up gets {bonus} and opens every GPU, billed by the minute.
             </p>
           )}
         </div>

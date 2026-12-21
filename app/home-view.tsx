@@ -4,6 +4,8 @@ import { PayrollBand } from "@/components/home/payroll-band";
 import { GuideBand, PACK_BUY_HREF, PackBand, ProblemBand, QUOTES, StakesBand } from "@/components/home/story-brand";
 import { GuideMobile, PlanMobile, ProblemMobile } from "@/components/home/story-mobile";
 import { StoryDeck } from "@/components/home/story-deck";
+import { WarmUpHeroButton } from "@/components/home/warm-up-cta";
+import { starterOfferFor, WARM_UP_NAME } from "@/lib/starter-offer";
 
 // Six steps (owner, 20 Dec 2026): the last one is the Small project pack, with "Other options" linking out.
 const STORY_LABELS = ["Your work", "The feeling", "Why us", "How it works", "Two ways", "Start small"];
@@ -62,6 +64,8 @@ export default async function HomeView({ currency }: { currency: Currency }) {
   const adhocRate = adhocBare ? `${ladder && ladder.count > 1 ? "from " : ""}${adhocBare}` : undefined;
   const storage = storageTerms(rateCard);
   // Five of the site's own answers (components/home/explainer-faq.tsx).
+  // The Warm-up (owner, 21 Dec 2026): while the rate card lists it, the main actions lead its audience there.
+  const warmUp = starterOfferFor(rateCard?.starter_offer, currency);
   const allFaq = buildFaq(storage, introOfferFor(rateCard, currency), adhocRate, currency);
   // ...and "Can I keep my setup between sessions?" with My disk in plain words
   // and the Connect launch step (owner, 1 Dec 2026), from the live rate card.
@@ -76,8 +80,10 @@ export default async function HomeView({ currency }: { currency: Currency }) {
       {/* The story as full-screen steps (owner, 20 Dec 2026): want, how it
           feels, the guide, the plan, then the choice. Each step logs
           section_seen story_<n>_<key> so the drop-off is visible per step. */}
-      <StoryDeck labels={STORY_LABELS} keys={STORY_KEYS} next={STORY_NEXT} finalHref={PACK_BUY_HREF} finalLabel="Try the pack">
-        <PayrollBand location="home_hero" hero currency={currency} className="pt-7 sm:pt-9" />
+      <StoryDeck labels={STORY_LABELS} keys={STORY_KEYS} next={STORY_NEXT} finalHref={PACK_BUY_HREF} finalLabel="Try the pack"
+        warmUpLabel={warmUp ? `Start ${WARM_UP_NAME}` : null}>
+        <PayrollBand location="home_hero" hero currency={currency} className="pt-7 sm:pt-9"
+          heroAction={warmUp ? <WarmUpHeroButton offer={warmUp} currency={currency} /> : null} />
         {/* Phones get their own one-screen version of steps 2 to 4 (owner, 20 Dec 2026: "mobile must be mobile size"). */}
         <div>
           <div className="md:hidden"><ProblemMobile /></div>

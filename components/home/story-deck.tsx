@@ -3,6 +3,7 @@
 import { Children, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { WhatsAppIcon } from "@/components/brand/contact-icons";
 import { COMPANY } from "@/lib/company";
+import { useWarmUpHref } from "@/components/home/warm-up-cta";
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 
 /**
@@ -25,16 +26,21 @@ export function StoryDeck({
   next,
   finalHref,
   finalLabel,
+  warmUpLabel = null,
   children,
 }: {
   labels: string[];
   keys: string[];
   next: string[];
-  /** The last step's main button (owner, 20 Dec 2026: the Small project pack, not "See all prices"). */
+  /** The last step's main button (owner, 20 Dec 2026: The Side Project, not "See all prices"). */
   finalHref: string;
   finalLabel: string;
+  /** The Warm-up's button label while it is on sale (owner, 21 Dec 2026); null = not on sale. For its audience
+   *  (not signed in, or never paid) the last step's button leads to the Warm-up instead. */
+  warmUpLabel?: string | null;
   children: ReactNode;
 }) {
+  const warmHref = useWarmUpHref(warmUpLabel != null);
   const slides = Children.toArray(children);
   const n = slides.length;
   const [i, setI] = useState(0);
@@ -199,11 +205,11 @@ export function StoryDeck({
             </button>
           ) : (
             <a
-              href={finalHref}
-              data-cf-cta="story_pack_buy"
+              href={warmHref ?? finalHref}
+              data-cf-cta={warmHref ? "story_warm_up_buy" : "story_pack_buy"}
               className="cf-press inline-flex min-h-12 items-center gap-2.5 rounded-full bg-[#fcd34d] pr-2 pl-5 text-[15px] font-semibold whitespace-nowrap text-ink shadow-[0_10px_24px_-12px_rgba(15,23,42,0.5)] transition hover:brightness-95"
             >
-              {finalLabel}
+              {warmHref && warmUpLabel ? warmUpLabel : finalLabel}
               <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-ink text-[#fcd34d]">
                 <ArrowRight size={18} strokeWidth={2.4} />
               </span>

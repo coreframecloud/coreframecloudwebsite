@@ -20,8 +20,8 @@ import PersistentWorkstationCard from "@/components/account/persistent-workstati
 import BuildWorkstationPanel from "@/components/wallet/build-workstation-panel";
 import { PlansNudge, curatedPlans } from "@/components/pricing/curated-plans";
 import { LicenceCard, PassesCard, ProjectPackCard, StarterOfferCard, useGpuExtras } from "@/components/my-activity/gpu-extras";
-import { packSummary, type ProjectPackOffer } from "@/lib/project-pack";
-import { starterSummary, type StarterOffer } from "@/lib/starter-offer";
+import { PACK_NAME, packSummary, type ProjectPackOffer } from "@/lib/project-pack";
+import { starterSummary, WARM_UP_NAME, type StarterOffer } from "@/lib/starter-offer";
 import { apiFetch, forgetLocalSession, isSignedIn, rememberUser, sessionMarker } from "@/lib/session";
 import { trackEvent } from "@/lib/analytics";
 import {
@@ -531,10 +531,10 @@ export default function MyActivityPage() {
   }
 
   const openPackCheckout = useCallback((o: ProjectPackOffer) => {
-    setTopUpPack({ price: o.price, label: o.label, summary: packSummary(o), profile_slug: o.profile_slug });
+    setTopUpPack({ price: o.price, label: PACK_NAME, summary: packSummary(o), profile_slug: o.profile_slug });
     setTopUpNext({
       label: "Download Connect",
-      text: "Your Small project pack is being set up. It is ready in a minute or two.",
+      text: `${PACK_NAME} is being set up. It is ready in a minute or two.`,
       href: "/download",
     });
     setTopUpMode("fixed");
@@ -544,7 +544,7 @@ export default function MyActivityPage() {
   }, [cur]);
 
   const openStarterCheckout = useCallback((o: StarterOffer) => {
-    setTopUpPack({ price: o.price, label: o.label, summary: starterSummary(o), purpose: "starter_offer" });
+    setTopUpPack({ price: o.price, label: WARM_UP_NAME, summary: starterSummary(o), purpose: "starter_offer" });
     setTopUpNext({
       label: "Download Connect",
       text: `Your ${o.minutes} minutes on the ${o.gpu_name} are being set up. They are ready in a minute or two.`,

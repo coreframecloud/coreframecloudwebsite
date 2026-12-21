@@ -18,6 +18,7 @@
  */
 
 import { packOfferFor, packSummary } from "@/lib/project-pack";
+import { starterHeadline, starterLimitedLine, starterOfferFor } from "@/lib/starter-offer";
 import {
   getIntroOffer,
   getUsdIntroOffer,
@@ -615,11 +616,28 @@ export function buildLlmsTxt(card: RateCard | null): string[] {
     const o = packOfferFor(card?.project_pack, "INR") ?? packOfferFor(card?.project_pack, "USD");
     if (o) {
       out.push(
-        "- **What is the Small project pack?** One purchase for new accounts. " + lines.join(" ") +
-          ` Pack hours are used by the minute; unused minutes stay until the ${o.days} days are up, then expire. ` +
-          `When the pack ends the disk locks (files kept, no charge, no automatic renewal); kept within ${o.keep_days} days it ` +
-          `becomes a monthly disk, otherwise it is removed. The pack does not count as the first top-up, so the ` +
+        "- **What is The Side Project?** The small project pack: one purchase for new accounts. " + lines.join(" ") +
+          ` Its hours are used by the minute; unused minutes stay until the ${o.days} days are up, then expire. ` +
+          `When it ends the disk locks (files kept, no charge, no automatic renewal); kept within ${o.keep_days} days it ` +
+          `becomes a monthly disk, otherwise it is removed. It does not count as the first top-up, so the ` +
           "first top-up after it still gets the new-customer offer.",
+      );
+    }
+  }
+  {
+    // The Warm-up (owner, 21 Dec 2026): only while the rate card lists it (on sale).
+    const lines: string[] = [];
+    for (const cur of ["INR", "USD"] as const) {
+      const o = starterOfferFor(card?.starter_offer, cur);
+      if (o) lines.push(`${cur === "INR" ? "In India" : "Outside India"}: ${starterHeadline(o, cur)}.`);
+    }
+    const o = starterOfferFor(card?.starter_offer, "INR") ?? starterOfferFor(card?.starter_offer, "USD");
+    if (o) {
+      out.push(
+        "- **What is The Warm-up?** A starter offer for accounts that have never paid, once per account. " +
+          lines.join(" ") + ` The minutes are used within ${o.days} days on one-time sessions (no My disk)` +
+          (o.storage_gb ? `, with ${o.storage_gb} GB of file space that is deleted when it ends unless the customer tops up` : "") +
+          `. It does not count as the first top-up. ${starterLimitedLine(o)}.`,
       );
     }
   }

@@ -1,5 +1,6 @@
 /**
- * Small project pack (owner, 5 Dec 2026; API services/project_pack.py).
+ * Small project pack, shown to customers as "The Side Project" (owner, 5 Dec
+ * 2026, renamed 21 Dec 2026; API services/project_pack.py). Keys stay "project_pack".
  *
  * One purchase for new accounts: hours on a GPU within a few days plus My disk
  * for the same days. Owner 8 Dec 2026: the same price on the RTX 5070 with more
@@ -9,6 +10,9 @@
 
 import { diskHasAdobe } from "@/lib/disk-adobe";
 import { formatMoney, type Currency } from "@/lib/money";
+
+/** The customer-facing name (owner, 21 Dec 2026). */
+export const PACK_NAME = "The Side Project";
 
 export type ProjectPackMine = {
   id: number;
@@ -110,7 +114,7 @@ export function packAdobe(o: { disk_gb: number; adobe?: boolean }): boolean {
 
 export function packOfferFor(block: RateCardProjectPack | null | undefined, cur: Currency): ProjectPackOffer | null {
   const o = block?.[cur];
-  return o && typeof o.price === "number" && o.price > 0 ? o : null;
+  return o && typeof o.price === "number" && o.price > 0 ? { ...o, label: PACK_NAME } : null;
 }
 
 export function keepLine(o: { keep_price: number; monthly_price: number }, cur: Currency): string {

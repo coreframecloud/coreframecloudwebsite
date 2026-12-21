@@ -9,7 +9,7 @@
 import Link from "next/link";
 import { formatMoney, type Currency } from "@/lib/money";
 import { taxWords, type RateCard } from "@/lib/rate-card";
-import { starterHeadline, starterLimitedLine, starterOfferFor } from "@/lib/starter-offer";
+import { starterLimitedLine, starterOfferFor, warmUpFilesLine, warmUpTitle, WARM_UP_BUY_PATH } from "@/lib/starter-offer";
 
 export function StarterOfferBand({ card, currency }: { card: RateCard | null; currency: Currency }) {
   const o = starterOfferFor(card?.starter_offer, currency);
@@ -21,11 +21,12 @@ export function StarterOfferBand({ card, currency }: { card: RateCard | null; cu
           <div className="min-w-0">
             <p className="text-[13px] font-semibold text-ink-2">{starterLimitedLine(o)}</p>
             <h2 id="starter-offer-title" className="cf-section-title mt-1">
-              {starterHeadline(o, currency)}
+              {warmUpTitle(o, currency)}
             </h2>
             <ul className="mt-3 list-disc space-y-1 pl-5 text-[14px] leading-6 text-ink-2">
               <li>Use the {o.minutes} minutes within {o.days} days of buying. Unused minutes expire.</li>
               <li>Each session starts a fresh Windows that resets when it ends. My disk is not included.</li>
+              {warmUpFilesLine(o) ? <li>{warmUpFilesLine(o)}</li> : null}
               <li>
                 For new accounts, once. Your first top-up after it still gets
                 {o.first_topup_bonus_percent > 0 ? ` ${o.first_topup_bonus_percent}% extra` : " its bonus"} and opens every GPU.
@@ -41,7 +42,7 @@ export function StarterOfferBand({ card, currency }: { card: RateCard | null; cu
             </p>
             <p className="text-[13px] leading-5 text-ink-2">One payment, {taxWords(currency)}.</p>
             <Link
-              href="/my-activity?starter=1#starter-offer"
+              href={WARM_UP_BUY_PATH}
               data-cf-cta="pricing_starter_offer_buy"
               className="flex min-h-[46px] w-full items-center justify-center rounded-full bg-ink px-6 text-[15px] font-semibold text-paper transition-[filter,transform] duration-150 hover:brightness-95 active:scale-[0.97] md:w-auto"
             >
