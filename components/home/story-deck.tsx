@@ -160,7 +160,7 @@ export function StoryDeck({
 
       {/* Controls stay in reach on a tall step. */}
       <div className="sticky bottom-0 z-20 border-t border-rule bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/80">
-        <div className="cfh-wrap flex min-h-16 items-center justify-between gap-3 py-2">
+        <div className="cfh-wrap flex min-h-[72px] items-center justify-between gap-3 py-2">
           <button
             type="button"
             onClick={() => go(i - 1)}
@@ -190,22 +190,23 @@ export function StoryDeck({
               type="button"
               onClick={() => go(i + 1)}
               data-cf-cta={`story_next_${i + 1}`}
-              className="cf-press inline-flex min-h-12 items-center gap-2.5 rounded-full bg-ink pr-2 pl-5 text-[15px] font-medium whitespace-nowrap text-white shadow-[0_10px_24px_-12px_rgba(15,23,42,0.7)] transition hover:bg-black"
+              className="cf-press inline-flex min-h-14 items-center gap-3 rounded-full bg-blue pr-2 pl-6 text-[16px] font-semibold whitespace-nowrap text-white shadow-[0_12px_28px_-10px_rgba(47,107,224,0.75)] ring-4 ring-blue/15 transition hover:bg-blue-ink sm:text-[17px]"
             >
+              {/* Owner 21 Dec 2026: the Next button blended in; it is the page's main action, so accent blue and bigger. */}
               {next[i] ?? labels[i + 1]}
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#fcd34d] text-ink">
-                <ArrowRight size={18} strokeWidth={2.4} />
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-blue">
+                <ArrowRight size={20} strokeWidth={2.6} />
               </span>
             </button>
           ) : (
             <a
               href={finalHref}
               data-cf-cta="story_pack_buy"
-              className="cf-press inline-flex min-h-12 items-center gap-2.5 rounded-full bg-[#fcd34d] pr-2 pl-5 text-[15px] font-semibold whitespace-nowrap text-ink shadow-[0_10px_24px_-12px_rgba(15,23,42,0.5)] transition hover:brightness-95"
+              className="cf-press inline-flex min-h-14 items-center gap-3 rounded-full bg-[#fcd34d] pr-2 pl-6 text-[16px] font-semibold sm:text-[17px] whitespace-nowrap text-ink shadow-[0_10px_24px_-12px_rgba(15,23,42,0.5)] transition hover:brightness-95"
             >
               {finalLabel}
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-ink text-[#fcd34d]">
-                <ArrowRight size={18} strokeWidth={2.4} />
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-ink text-[#fcd34d]">
+                <ArrowRight size={20} strokeWidth={2.6} />
               </span>
             </a>
           )}
