@@ -37,6 +37,25 @@ export type CuratedPlan = {
   extra: string | null;
   /** Deep link into My Activity's buy flow for this plan. */
   buyHref: string;
+  /** Who it is for (owner, 21 Dec 2026: "brand the packs for who"). */
+  audience?: string;
+  /** One line over the card that names the cost of waiting. */
+  ribbon?: string;
+};
+
+/* Who each plan is for, and the one ribbon each may carry (owner, 21 Dec 2026).
+   "Most chosen" goes only where it is true: The Side Project is our most-bought
+   ready-made plan (checked 21 Dec 2026); no pass has sold yet, so the pro tiers
+   carry the waiting line without a popularity claim. */
+const AUDIENCE: Record<string, { audience: string; ribbon?: string }> = {
+  warm_up: { audience: "For trying Coreframe before you commit" },
+  project_pack: { audience: "For new creators and one-off projects", ribbon: "Most chosen by new creators" },
+  day: { audience: "For a professional with a deadline this week" },
+  week: {
+    audience: "For working professionals",
+    ribbon: "For creators who don't sit and watch a render bar",
+  },
+  month: { audience: "For studios and full-time creators", ribbon: "Every hour on a progress bar is an hour you can't bill" },
 };
 
 const PASS_ORDER = ["day", "week", "month"];
@@ -92,7 +111,7 @@ export function curatedPlans(card: RateCard | null, currency: Currency): Curated
       });
     }
   }
-  return out;
+  return out.map((p) => ({ ...p, ...(AUDIENCE[p.key] ?? {}) }));
 }
 
 function Tag({ children }: { children: React.ReactNode }) {
@@ -230,10 +249,16 @@ export function CuratedPlansStrip({
                     star ? "ring-[3px] ring-hl" : ""
                   }`}
                 >
+                  {p.ribbon ? (
+                    <p className="-mx-4 -mt-4 rounded-t-[20px] bg-blue px-4 py-2 text-[12.5px] leading-5 font-semibold text-white sm:-mx-5 sm:-mt-5 sm:px-5">
+                      {p.ribbon}
+                    </p>
+                  ) : null}
                   <div className="flex min-h-6 items-center justify-between gap-2">
                     <p className="text-[16px] leading-6 font-semibold text-ink">{p.name}</p>
                     {p.tag ? <Tag>{p.tag}</Tag> : null}
                   </div>
+                  {p.audience ? <p className="-mt-2 text-[13px] leading-5 font-medium text-blue-ink">{p.audience}</p> : null}
                   <p className="text-[14px] leading-6 text-ink-2">{p.what}</p>
                   <div className="mt-auto border-t border-rule pt-3">
                     <div className="flex items-baseline justify-between gap-2">
