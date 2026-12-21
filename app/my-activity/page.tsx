@@ -21,6 +21,7 @@ import MyTeamCard from "@/components/team/my-team-card";
 import PersistentWorkstationCard from "@/components/account/persistent-workstation-card";
 import BuildWorkstationPanel from "@/components/wallet/build-workstation-panel";
 import { PlansNudge, curatedPlans } from "@/components/pricing/curated-plans";
+import { passLine, type BlockOffer, type BlockOfferPack } from "@/lib/block-bookings";
 import { LicenceCard, PassesCard, ProjectPackCard, StarterOfferCard, useGpuExtras } from "@/components/my-activity/gpu-extras";
 import { PACK_NAME, packSummary, type ProjectPackOffer } from "@/lib/project-pack";
 import { starterSummary, WARM_UP_NAME, type StarterOffer } from "@/lib/starter-offer";
@@ -401,8 +402,6 @@ export default function MyActivityPage() {
   // chosen in the builder (here, or before sign-up), "any" for the builder's
   // "add any amount"; null is the full Add funds dialog with its preset cards.
   const [topUpMode, setTopUpMode] = useState<"fixed" | "any" | null>(null);
-  // Has My disk already (from the My disk card): passes then offer no disk add-on.
-  const [hasDisk, setHasDisk] = useState(false);
   // What the dialog offers after a payment instead of moving on to /download:
   // the next step here (a pass, a My disk set-up).
   const [topUpNext, setTopUpNext] = useState<TopUpNext | null>(null);
@@ -545,6 +544,28 @@ export default function MyActivityPage() {
     setTopUpPreset(o.price);
     setTopUpOpen(true);
     trackEvent("begin_checkout", { value: o.price, currency: cur, location: "my_activity_project_pack" });
+  }, [cur]);
+
+  // A GPU pass (owner, 21 Dec 2026): its own payment at the pass price, never the wallet balance.
+  const openPassCheckout = useCallback((o: BlockOffer, p: BlockOfferPack) => {
+    const gpu = o.profile_name.replace(/^NVIDIA\s+(GeForce\s+)?/, "").replace(/\s+\d+\s*GB$/, "");
+    setTopUpPack({
+      price: p.price,
+      label: p.label,
+      summary: passLine(p, gpu),
+      profile_slug: o.profile_slug,
+      purpose: "gpu_pass",
+      pack_key: p.key,
+    });
+    setTopUpNext({
+      label: "Download Connect",
+      text: `Your ${p.label} is ready. It applies from your next launch on the ${gpu}.`,
+      href: "/download",
+    });
+    setTopUpMode("fixed");
+    setTopUpPreset(p.price);
+    setTopUpOpen(true);
+    trackEvent("begin_checkout", { value: p.price, currency: cur, location: "my_activity_pass" });
   }, [cur]);
 
   const openStarterCheckout = useCallback((o: StarterOffer) => {
@@ -978,27 +999,9 @@ export default function MyActivityPage() {
         </div>
         ) : null}
 
-        {/* Passes (offer ladder): one GPU picker, three packs. Paid from the
-            wallet, so buying one re-reads the balance too. */}
-        <PassesCard
-          hasDisk={hasDisk}
-          bookings={gpuExtras?.block_bookings}
-          currency={gpuExtras?.currency}
-          onBought={() => {
-            void reloadGpuExtras();
-            void refresh();
-          }}
-          onTopUp={(amount, resume) =>
-            openTopUp(amount, "add_funds", "fixed", {
-              label: "Buy the pass",
-              text: "Your wallet is topped up. Next, buy the pass.",
-              onClick: () => {
-                closeTopUp();
-                resume();
-              },
-            })
-          }
-        />
+        {/* Passes (offer ladder): one GPU picker, three packs. Each has its
+            own checkout (owner, 21 Dec 2026), never the wallet balance. */}
+        <PassesCard bookings={gpuExtras?.block_bookings} currency={gpuExtras?.currency} onBuyPass={openPassCheckout} />
 
         </div>
 
@@ -1056,7 +1059,6 @@ export default function MyActivityPage() {
             setDiskNext(null);
             void refresh();
           }}
-          onHasDisk={setHasDisk}
         />
 
 

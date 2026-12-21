@@ -176,7 +176,8 @@ function presetAmounts(floor: number, max: number, ladder: number[], tierMins: n
 /**
  * A fixed-price checkout in the dialog: the Small project pack (5 Dec 2026,
  * purpose "project_pack", the default) or the starter offer (21 Dec 2026,
- * purpose "starter_offer"). The order is the item at its own price, not a
+ * purpose "starter_offer") or a GPU pass (21 Dec 2026, purpose "gpu_pass":
+ * profile_slug + pack_key). The order is the item at its own price, not a
  * open amount: no bonus, no code, no minimum; the API checks the price and
  * that the account may buy it.
  */
@@ -185,7 +186,9 @@ export type FixedCheckout = {
   label: string;
   summary: string;
   profile_slug?: string | null;
-  purpose?: "project_pack" | "starter_offer";
+  purpose?: "project_pack" | "starter_offer" | "gpu_pass";
+  /** gpu_pass only: the pass key (steady / pro / studio). */
+  pack_key?: string | null;
 };
 
 export default function TopUpDialog({
@@ -623,9 +626,11 @@ export default function TopUpDialog({
           currency,
           amount_rupees: rupees,
           ...(pack
-            ? (pack.purpose ?? "project_pack") === "starter_offer"
-              ? { purpose: "starter_offer" }
-              : { purpose: "project_pack", ...(pack.profile_slug ? { profile_slug: pack.profile_slug } : {}) }
+            ? pack.purpose === "gpu_pass"
+              ? { purpose: "gpu_pass", profile_slug: pack.profile_slug, pack: pack.pack_key }
+              : (pack.purpose ?? "project_pack") === "starter_offer"
+                ? { purpose: "starter_offer" }
+                : { purpose: "project_pack", ...(pack.profile_slug ? { profile_slug: pack.profile_slug } : {}) }
             : {}),
           ...(gst.wanted && gst.ready && isIndia && !isUsd ? { gst_invoice: true } : {}),
           billing_address: {
@@ -672,7 +677,7 @@ export default function TopUpDialog({
           amount: order.amount_minor ?? order.amount_paise,
           currency: order.currency ?? currency,
           name: "Coreframe Cloud",
-          description: `Wallet top-up ${formatMoney(rupees, currency)}`,
+          description: pack ? `${pack.label} ${formatMoney(rupees, currency)}` : `Wallet top-up ${formatMoney(rupees, currency)}`,
           prefill: { name: name || user?.full_name || "", email: user?.email || "" },
           theme: { color: "#22d3ee" },
           // UPI FIRST FOR RUPEE PAYMENTS (funnel audit, 22 Oct 2026). Of the

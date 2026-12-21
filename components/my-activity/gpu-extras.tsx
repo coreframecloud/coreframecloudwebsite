@@ -1,17 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { API_BASE } from "@/lib/api-base";
 import { apiFetch } from "@/lib/session";
 import { formatMoney, parseCurrency, type Currency } from "@/lib/money";
 import { errorText, jsonBody, readJson } from "@/lib/team";
 import {
-  passDiskCost,
-  passDiskOptions,
-  passDiskTerms,
   passHours,
-  windowLabel,
   type BlockOffer,
   type BlockOfferPack,
   type BlockPack,
@@ -24,7 +19,6 @@ import { confettiBurst } from "@/lib/confetti";
 import { keepLine, PACK_NAME, packCards, packOnCard, packSummary, type ProjectPackOffer } from "@/lib/project-pack";
 import { starterHeadline, starterLimitedLine, WARM_UP_NAME, type StarterOffer } from "@/lib/starter-offer";
 import { chipClass } from "@/lib/ui-states";
-import { diskSizeNote } from "@/lib/disk-adobe";
 
 /**
  * My Activity: the GPU extras (gpu-product-1110, 11 Nov 2026).
@@ -141,38 +135,27 @@ export function LicenceCard({ licence }: { licence: LicenceExtra | null | undefi
 
 /* ── GPU passes ──────────────────────────────────────────────────────────── */
 
-type Pick = { offer: BlockOffer; pack: BlockOfferPack };
-
+/**
+ * The customer's passes and the pass tiles. Owner, 21 Dec 2026: a pass is paid
+ * on its own (its own checkout, purpose "gpu_pass"), never from the wallet, so
+ * Buy goes straight to payment (onBuyPass opens the page's checkout). No
+ * confirm step and no fine print: the tile says it all.
+ */
 export function PassesCard({
   bookings,
   currency,
-  onBought,
-  onTopUp,
-  hasDisk = false,
+  onBuyPass,
 }: {
   bookings: BlockBookingsExtra | null | undefined;
   currency: string | null | undefined;
-  onBought: () => void;
-  /** Opens checkout for this amount when the wallet's paid credit is short
-   *  (402); `resume` reopens this pass's confirm step once the money is in. */
-  onTopUp?: (amount: number, resume: () => void) => void;
-  /** The customer already has My disk: no disk add-on in the confirm step. */
-  hasDisk?: boolean;
+  /** Opens the pass's own checkout (the top-up dialog with a fixed gpu_pass order). */
+  onBuyPass: (offer: BlockOffer, pack: BlockOfferPack) => void;
 }) {
-  // My disk with the pass (owner, 1 Dec 2026): ticked only when it is free.
-  const [withDisk, setWithDisk] = useState(false);
-  const [diskSize, setDiskSize] = useState<number | null>(null);
-  // 409 from the API: the customer already has a disk; stop offering "add".
-  const [diskRefused, setDiskRefused] = useState(false);
   const [prefer, setPrefer] = useState<string | undefined>(undefined);
-  const [pick, setPick] = useState<Pick | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [short, setShort] = useState(false);
   const askedRef = useRef(false);
 
   // /pricing links here with ?pass=<profile_slug>.<pack key>: open that pass's
-  // confirmation once the offers have loaded (owner, 1 Dec 2026: the pricing
+  // checkout once the offers have loaded (owner, 1 Dec 2026: the pricing
   // cards must lead to a purchase).
   useEffect(() => {
     if (askedRef.current || !bookings?.offers) return;
@@ -185,88 +168,23 @@ export function PassesCard({
     const offer = bookings.offers.find((o) => o.profile_slug === slug);
     const pack = offer?.packs?.find((p) => p.key === key);
     if (offer && pack) {
-      setPrefer(offer.profile_slug);
-      setWithDisk(Boolean(pack.disk?.included));
-      setDiskSize(null);
-      setPick({ offer, pack });
+      // The picker shows that card; the checkout opens at once.
+      queueMicrotask(() => setPrefer(offer.profile_slug));
       document.getElementById("passes")?.scrollIntoView({ block: "start" });
+      onBuyPass(offer, pack);
     }
-  }, [bookings]);
-  const [done, setDone] = useState<string | null>(null);
-  const confirmRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!pick) return;
-    confirmRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !busy) setPick(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [pick, busy]);
+  }, [bookings, onBuyPass]);
 
   if (!bookings || !Array.isArray(bookings.offers)) return null;
   const cur: Currency = parseCurrency(currency) ?? "INR";
   const active = (bookings.active ?? []).filter((b) => b.status === "active");
   const offers = bookings.offers.filter((o) => Array.isArray(o.packs) && o.packs.length > 0);
-  const terms = bookings.terms ?? [];
-  const ownDisk = Boolean(pick?.offer.my_disk) || hasDisk || diskRefused;
-  const diskOpts = pick && !ownDisk ? passDiskOptions(pick.pack.disk) : [];
-  const diskOpt = diskOpts.find((o) => o.size_gb === diskSize) ?? diskOpts[0] ?? null;
-  const diskCost = pick ? passDiskCost(pick.pack.disk, diskOpt) : null;
-  const diskOn = withDisk && diskCost != null && diskOpt != null;
-  // A pass that includes My disk (Studio) on a card where the customer has one extends it, free.
-  const extendsDisk = Boolean(pick?.offer.my_disk && pick.pack.disk?.included);
-  const total = pick ? pick.pack.price + (diskOn ? diskCost ?? 0 : 0) : 0;
   if (!offers.length && !active.length) return null;
-
-  const buy = async () => {
-    if (!pick) return;
-    setBusy(true);
-    setError(null);
-    setShort(false);
-    try {
-      const res = await apiFetch(
-        `${API_BASE}/gpu-bookings`,
-        jsonBody("POST", {
-          profile_slug: pick.offer.profile_slug,
-          pack: pick.pack.key,
-          ...(diskOn && diskOpt ? { with_disk: { size_gb: diskOpt.size_gb } } : {}),
-        }),
-      );
-      const body = await readJson(res);
-      if (!res.ok) {
-        if (res.status === 409 && diskOn) {
-          setDiskRefused(true);
-          setWithDisk(false);
-        }
-        setShort(res.status === 402);
-        setError(errorText(body, "The pass could not be bought. Please try again."));
-        return;
-      }
-      const d = (body as { disk?: { action?: string; size_gb?: number } | null } | null)?.disk ?? null;
-      const diskNote =
-        d?.action === "extended"
-          ? " Your My disk is included for 30 more days."
-          : d?.action === "created"
-            ? ` My disk ${d.size_gb ?? diskOpt?.size_gb ?? ""} GB is being set up.`
-            : "";
-      setDone(`${pick.pack.label} for ${pick.offer.profile_name} bought. It applies from your next launch in Connect.${diskNote}`);
-      setPick(null);
-      confettiBurst();
-      onBought();
-    } catch {
-      setError("Something went wrong. Please try again.");
-    } finally {
-      setBusy(false);
-    }
-  };
 
   return (
     <section id="passes" className="cf-glass min-w-0 scroll-mt-20 p-4 sm:p-5" aria-labelledby="passes-heading">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h2 id="passes-heading" className="font-heading text-[20px] leading-7 font-medium text-ink">Passes</h2>
-        {offers.length ? <span className="text-[13px] text-ink-3">Hours up front, at a lower rate</span> : null}
       </div>
 
       {active.length ? (
@@ -292,188 +210,10 @@ export function PassesCard({
         </ul>
       ) : null}
 
-      {done ? (
-        <p className="mt-4 rounded-cf border border-blue/25 bg-blue-soft px-3 py-2 text-[13px] leading-5 break-words text-blue" role="status">
-          {done}
-        </p>
-      ) : null}
-
       {offers.length ? (
         <div className="mt-3">
-          <PassesPicker
-            key={prefer ?? "default"}
-            offers={offers}
-            currency={cur}
-            preferSlug={prefer}
-            bare
-            onBuy={(o, p) => {
-              setError(null);
-              setDone(null);
-              setWithDisk(Boolean(p.disk?.included));
-              setDiskSize(null);
-              setPick({ offer: o, pack: p });
-            }}
-          />
+          <PassesPicker key={prefer ?? "default"} offers={offers} currency={cur} preferSlug={prefer} bare onBuy={onBuyPass} />
         </div>
-      ) : null}
-
-      {terms.length ? (
-        <details className="group mt-2">
-          <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-1.5 text-[13px] font-medium text-ink-2 underline decoration-rule-strong underline-offset-4 hover:text-ink [&::-webkit-details-marker]:hidden">
-            Pass terms
-            <span aria-hidden="true" className="transition-transform group-open:rotate-90 motion-reduce:transition-none">›</span>
-          </summary>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] leading-5 text-ink-2">
-            {terms.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
-        </details>
-      ) : null}
-
-      {/* Portalled to <body>: the card is a .cf-glass (backdrop-filter), which
-          would otherwise become the containing block of this fixed overlay. */}
-      {pick ? createPortal(
-        <div
-          className="fixed inset-0 z-[100] flex items-stretch justify-center overflow-y-auto overscroll-contain bg-ink/30 backdrop-blur-sm sm:items-center sm:p-4"
-          onClick={() => !busy && setPick(null)}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="pass-confirm-title"
-        >
-          {/* Form spacing system (owner, 30 Oct 2026): title → subtitle 8,
-              subtitle → content 24, blocks 20, last block → buttons 24. */}
-          <div
-            className="cf-glass bg-paper min-h-dvh w-full overflow-y-auto p-5 max-sm:rounded-none max-sm:border-0 max-sm:bg-paper max-sm:shadow-none sm:min-h-0 sm:max-h-[calc(100dvh-2rem)] sm:max-w-lg sm:p-6"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2 id="pass-confirm-title" className="font-heading text-[24px] leading-8 font-medium text-ink">
-              Buy the {pick.pack.label}?
-            </h2>
-            <p className="mt-2 text-[15px] leading-6 text-ink-2">{pick.offer.profile_name}</p>
-
-            <div className="mt-6 flex flex-col gap-5">
-              <div className="cf-glass-inset px-4 py-3">
-                <p className="flex flex-wrap items-baseline gap-x-2">
-                  <span className="font-display text-3xl font-bold tabular-nums text-ink">{formatMoney(pick.pack.price, cur)}</span>
-                  {pick.pack.list_price > pick.pack.price ? (
-                    <s className="text-[15px] tabular-nums text-ink-3">{formatMoney(pick.pack.list_price, cur)}</s>
-                  ) : null}
-                </p>
-                <p className="mt-1 text-[14px] leading-5 text-ink-2">
-                  {passHours(pick.pack.hours)} to use within {windowLabel(pick.pack.window_hours)} of buying · paid from your wallet now
-                </p>
-              </div>
-              {extendsDisk ? (
-                <p className="rounded-[14px] border border-rule bg-paper px-4 py-3 text-[14px] leading-5 font-medium text-ink">
-                  Your My disk is included for {pick.pack.disk?.included_days ?? 30} more days.
-                </p>
-              ) : diskCost != null && diskOpt && pick.pack.disk ? (
-                <div className="rounded-[14px] border border-rule bg-paper px-4 py-3 has-[:checked]:border-ink has-[:checked]:ring-1 has-[:checked]:ring-ink">
-                  <label className="flex cursor-pointer items-start gap-3">
-                    <input
-                      type="checkbox"
-                      className="mt-1 h-4 w-4 accent-[var(--color-ink)]"
-                      checked={withDisk}
-                      onChange={(e) => setWithDisk(e.target.checked)}
-                      data-cf-cta="my_activity_pass_disk"
-                    />
-                    <span className="min-w-0">
-                      <span className="block text-[15px] font-semibold text-ink">
-                        {pick.pack.disk.included ? `My disk ${diskOpt.size_gb} GB, included` : `Add My disk ${diskOpt.size_gb} GB`}
-                        {!pick.pack.disk.included ? (
-                          <span className="font-normal text-ink-2"> · {formatMoney(diskCost, cur)}</span>
-                        ) : null}
-                      </span>
-                      <span className="mt-0.5 block text-[13px] leading-5 text-ink-2">
-                        Your own Windows: apps, settings and files stay. {passDiskTerms(pick.pack.disk, diskOpt, cur)}
-                      </span>
-                    </span>
-                  </label>
-                  {withDisk && diskOpts.length > 1 ? (
-                    <div className="mt-3 flex flex-wrap gap-2 pl-7" role="radiogroup" aria-label="Disk size">
-                      {diskOpts.map((o) => {
-                        const on = o.size_gb === diskOpt.size_gb;
-                        return (
-                          <button
-                            key={o.size_gb}
-                            type="button"
-                            role="radio"
-                            aria-checked={on}
-                            onClick={() => setDiskSize(o.size_gb)}
-                            className={`${chipClass(on)} min-h-9 rounded-full px-3 text-[13px] tabular-nums`}
-                          >
-                            {o.size_gb} GB · {formatMoney(passDiskCost(pick.pack.disk, o) ?? o.price, cur)}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ) : null}
-                  {withDisk || pick.pack.disk.included ? (
-                    <p className="mt-2 pl-7 text-[13px] leading-5 text-ink-2">
-                      {diskSizeNote(diskOpt.size_gb, diskOpts.map((o) => o.size_gb), diskOpt.size_note, diskOpt.adobe)}
-                    </p>
-                  ) : null}
-                </div>
-              ) : null}
-              {terms.length ? (
-                <ul className="list-disc space-y-1 pl-5 text-[14px] leading-6 text-ink-2">
-                  {terms.map((t) => (
-                    <li key={t}>{t}</li>
-                  ))}
-                </ul>
-              ) : null}
-            </div>
-
-            {error ? (
-              <p className="mt-1 rounded-cf border border-destructive/30 bg-destructive/5 px-3 py-2 text-[13px] leading-5 break-words text-destructive" role="alert">
-                {error}
-              </p>
-            ) : null}
-
-            <div className="mt-6 flex flex-col gap-2 sm:flex-row-reverse">
-              {short && onTopUp ? (
-                <button
-                  type="button"
-                  className="cf-btn-primary min-h-[44px] w-full sm:w-auto"
-                  onClick={() => {
-                    const again = pick;
-                    setShort(false);
-                    setError(null);
-                    setPick(null);
-                    onTopUp(total, () => {
-                      setError(null);
-                      setPick(again);
-                    });
-                  }}
-                >
-                  Top up {formatMoney(total, cur)} first
-                </button>
-              ) : null}
-              {short && onTopUp ? null : (
-              <button
-                ref={confirmRef}
-                type="button"
-                className="cf-btn-primary min-h-[44px] w-full sm:w-auto"
-                disabled={busy}
-                onClick={() => void buy()}
-                data-cf-cta="my_activity_pass_confirm"
-              >
-                {busy ? "Buying…" : `Buy for ${formatMoney(total, cur)}`}
-              </button>
-              )}
-              <button
-                type="button"
-                className="cf-btn-secondary min-h-[44px] w-full sm:w-auto"
-                disabled={busy}
-                onClick={() => setPick(null)}
-              >
-                Not now
-              </button>
-            </div>
-          </div>
-        </div>,
-        document.body,
       ) : null}
     </section>
   );

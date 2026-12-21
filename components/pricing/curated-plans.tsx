@@ -18,8 +18,7 @@
 
 import Link from "next/link";
 import { formatMoney, type Currency } from "@/lib/money";
-import { PASS_META, rateCardOffers, sortPacks, windowLabel } from "@/lib/block-bookings";
-import { diskHasAdobe } from "@/lib/disk-adobe";
+import { DISK_NO, DISK_YES, PASS_META, PASS_PICK, passLine, perHourLabel, rateCardOffers, sortPacks } from "@/lib/block-bookings";
 import { packAdobe, packHoursLine, packOfferFor } from "@/lib/project-pack";
 import type { RateCard } from "@/lib/rate-card";
 import { starterOfferFor, WARM_UP_BUY_PATH } from "@/lib/starter-offer";
@@ -41,13 +40,16 @@ export type CuratedPlan = {
   audience?: string;
   /** One line over the card that names the cost of waiting. */
   ribbon?: string;
+  /** The own-disk row (owner, 21 Dec 2026): true = your own disk for the plan's
+   *  days, false = a fresh machine each session, absent = no row. */
+  disk?: boolean;
 };
 
 /* Who each plan is for, and the one ribbon each may carry (owner, 21 Dec 2026).
    "Most chosen" goes only where it is true: The Side Project is our most-bought
-   ready-made plan (checked 21 Dec 2026); no pass has sold yet, so the Pro and
-   Studio passes carry the waiting line without a popularity claim. The passes'
-   lines live with the passes (PASS_META), so /pricing's pass tiles say the same. */
+   ready-made plan (checked 21 Dec 2026); no pass has sold yet, so Studio carries
+   "Best value", never a popularity claim. The passes' lines live with the passes
+   (PASS_META), so /pricing's pass tiles say the same. */
 const AUDIENCE: Record<string, { audience: string; ribbon?: string }> = {
   warm_up: { audience: "For trying Coreframe before you commit" },
   project_pack: { audience: "For new creators and one-off projects", ribbon: "Most chosen by new creators" },
@@ -79,6 +81,7 @@ export function curatedPlans(card: RateCard | null, currency: Currency): Curated
       tag: "New accounts",
       extra: "For one short project",
       buyHref: "/my-activity?pack=1#project-pack",
+      disk: true,
     });
   }
   const offers = rateCardOffers(card?.block_bookings, currency);
@@ -87,21 +90,17 @@ export function curatedPlans(card: RateCard | null, currency: Currency): Curated
   if (offer) {
     const gpu = offer.profile_name.replace(/^NVIDIA\s+/, "").replace(/\s+\d+\s*GB$/, "");
     const packs = sortPacks(offer.packs);
+    // Owner 21 Dec 2026: one line per pass, the price per hour, and the own-disk row; no fine print.
     for (const p of packs) {
-      const disk = p.disk;
-      const extra = disk?.included
-        ? `My disk ${disk.size_gb} GB${disk.size_gb && diskHasAdobe(disk.size_gb, disk.adobe) ? " with Adobe" : ""} included`
-        : disk?.terms === "first_month_off" && disk.first_month_percent
-          ? `My disk first month ${disk.first_month_percent}% off`
-          : null;
       out.push({
         key: p.key,
         name: p.label,
-        what: `${p.hours} h on the ${gpu}, within ${windowLabel(p.window_hours)}`,
+        what: passLine(p, gpu),
         price: formatMoney(p.price, currency),
         tag: p.discount_pct ? `Save ${Math.round(p.discount_pct)}%` : null,
-        extra,
+        extra: perHourLabel(p, currency),
         buyHref: `/my-activity?pass=${encodeURIComponent(`${offer.profile_slug}.${p.key}`)}#passes`,
+        disk: Boolean(p.disk?.included),
       });
     }
   }
@@ -235,7 +234,11 @@ export function CuratedPlansStrip({
             const star = top?.key === p.key;
             const gate = p.key === "warm_up" ? "starter_offer" : p.key === "project_pack" ? "project_pack" : null;
             const tile = (
-              <li key={p.key} className="min-w-0">
+              // Phone (owner, 21 Dec 2026): the entry plans, then Studio, then the other passes.
+              <li
+                key={p.key}
+                className={`min-w-0 ${gate ? "max-sm:order-1" : p.key === PASS_PICK ? "max-sm:order-2" : "max-sm:order-3"}`}
+              >
                 <Link
                   href={hrefFor(p)}
                   data-cf-cta={`${where}_plan_${p.key}`}
@@ -254,6 +257,17 @@ export function CuratedPlansStrip({
                   </div>
                   {p.audience ? <p className="-mt-2 text-[13px] leading-5 font-medium text-blue-ink">{p.audience}</p> : null}
                   <p className="text-[14px] leading-6 text-ink-2">{p.what}</p>
+                  {p.disk !== undefined ? (
+                    <p className={`flex gap-2 text-[13px] leading-5 ${p.disk ? "font-medium text-ink" : "text-ink-3"}`}>
+                      <span
+                        aria-hidden="true"
+                        className={`mt-[1px] grid h-[18px] w-[18px] flex-none place-items-center rounded-full ${p.disk ? "bg-tint-blue text-blue-ink" : "bg-ink/5 text-ink-3"}`}
+                      >
+                        {p.disk ? "✓" : "×"}
+                      </span>
+                      {p.disk ? DISK_YES : DISK_NO}
+                    </p>
+                  ) : null}
                   <div className="mt-auto border-t border-rule pt-3">
                     <div className="flex items-baseline justify-between gap-2">
                       <span className="font-display text-[24px] leading-7 font-bold tabular-nums text-ink">{p.price}</span>
@@ -305,9 +319,9 @@ export function PlansNudge({
   where: string;
   className?: string;
 }) {
-  // The pack (if offered) and the Steady and Pro passes: real use (21 Dec 2026) is about 2 h a week
-  // typical and 13 h for the top 10%, so those two cover most people; Studio stays one click away.
-  const pick = plans.filter((p) => p.key === "project_pack" || p.key === "steady" || p.key === "pro").slice(0, 3);
+  // The pack (if offered) and the Pro and Studio passes side by side, so Studio reads as the pick
+  // (owner, 21 Dec 2026: Studio is the obvious choice).
+  const pick = plans.filter((p) => p.key === "project_pack" || p.key === "pro" || p.key === "studio").slice(0, 3);
   if (!pick.length) return null;
   return (
     <div

@@ -641,12 +641,13 @@ export function buildLlmsTxt(card: RateCard | null): string[] {
     const first = rateCardOffers(card?.block_bookings, "INR")[0] ?? rateCardOffers(card?.block_bookings, "USD")[0];
     if (first) {
       const what = sortPacks(first.packs).map((p) => {
-        const who = PASS_META[p.key]?.audience;
+        const aud = PASS_META[p.key]?.audience;
+        const who = aud && aud.startsWith("For ") ? aud : null;
         return `${p.label}, ${p.hours} hours within ${windowLabel(p.window_hours)}${who ? ` (${who.replace(/^For /, "for ")})` : ""}` +
-          (p.disk?.included ? `, with My disk ${p.disk.size_gb} GB included for the window` : "");
+          (p.disk?.included ? `, with your own disk (My disk ${p.disk.size_gb} GB) included, so installed apps and files stay between sessions` : "");
       });
       out.push(
-        "- **What GPU passes are there?** Hours on one GPU type paid up front from the wallet at a lower hourly price: " +
+        "- **What GPU passes are there?** Hours on one GPU type paid up front, with their own payment at checkout, at a lower hourly price: " +
           what.join("; ") + ". " + lines.join(" ") +
           " Hours not used within the window expire; buying another pass on the same GPU before then carries them " +
           "into the new one. A pass does not reserve a machine and cannot be cancelled or refunded.",

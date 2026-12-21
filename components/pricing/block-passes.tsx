@@ -8,7 +8,9 @@
  * block, or no offers in this currency: nothing at all is rendered, so the
  * page is unchanged while the API flag is off.
  *
- * A server component. Passes are bought signed in, from My Activity.
+ * A server component. Passes are bought signed in, from My Activity, each with
+ * its own checkout (owner, 21 Dec 2026). No terms list under the tiles: one
+ * line per pass, no fine print (the FAQ and the support bot carry the rules).
  */
 
 import { rateCardOffers } from "@/lib/block-bookings";
@@ -20,10 +22,9 @@ import { shortGpuName, taxWords, type RateCard } from "@/lib/rate-card";
 export function BlockPasses({ card, currency }: { card: RateCard | null; currency: Currency }) {
   const offers = rateCardOffers(card?.block_bookings, currency);
   if (!offers.length) return null;
-  const terms = card?.block_bookings?.terms ?? [];
 
   // The heading leads with the lowest price and what it buys on each card
-  // (owner, 8 Dec 2026): "Passes from ₹3,199: 20 h on RTX 5070."
+  // (owner, 8 Dec 2026): "Passes from ₹2,799: 20 h on RTX 5070."
   // Every number is the API's; a renamed or repriced pack never leaves stale copy.
   const cheapest = (o: (typeof offers)[number]) =>
     o.packs.reduce((a, b) => (b.price < a.price ? b : a), o.packs[0]);
@@ -44,16 +45,6 @@ export function BlockPasses({ card, currency }: { card: RateCard | null; currenc
           <PassesPicker offers={offers} currency={currency} />
         </div>
 
-        {terms.length ? (
-          <ul className="mt-4 list-disc gap-x-10 space-y-1 pl-5 text-[14px] leading-6 text-ink-2 lg:columns-2">
-            {terms.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
-        ) : null}
-        <p className="mt-1 text-[14px] leading-6 text-ink-2">
-          Passes are paid from your wallet&apos;s paid credit. If it is short, you top up the difference first.
-        </p>
       </div>
     </section>
   );
