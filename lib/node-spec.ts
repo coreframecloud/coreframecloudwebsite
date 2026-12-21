@@ -133,5 +133,7 @@ export const NODE_SUMMARY =
  */
 export const CARD_FACTS: Record<string, { os: string; extra?: string }> = {
   "rtx-5080": { os: "Windows 11 Pro" },
+  // Base image v9 (16 Dec 2026), the same image on both Proxmox cards.
+  "rtx-5070": { os: "Windows 11 Pro" },
   "cloud-a4000": { os: "Windows", extra: "a 30 GB scratch drive" },
 };

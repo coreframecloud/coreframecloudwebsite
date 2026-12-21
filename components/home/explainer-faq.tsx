@@ -49,7 +49,7 @@ export function buildFaq(
     },
     {
       q: "Is it a Linux GPU server over SSH?",
-      a: "No. A Windows desktop, streamed to your laptop.\n- D5 Render, Blender, Twinmotion, Unreal Engine installed\n- Lumion and Enscape on your own licence\n- Need Linux, root or SSH? An AI GPU cloud suits you better",
+      a: "No. A Windows desktop, streamed to your laptop.\n- D5 Render, Blender, Twinmotion, Unreal Engine installed\n- Premiere Pro and After Effects installed, on your own Adobe account\n- Lumion and Enscape on your own licence\n- Need Linux, root or SSH? An AI GPU cloud suits you better",
     },
     {
       q: "What internet speed do I need?",

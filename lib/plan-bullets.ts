@@ -11,9 +11,15 @@ import { shortGpuName } from "@/lib/rate-card";
 import { DISK_NO, diskYesText, passDiskOptions, windowLabel, type BlockOfferPack } from "@/lib/block-bookings";
 import { diskHasAdobe } from "@/lib/disk-adobe";
 import { packAdobe, packCards, type ProjectPackOffer } from "@/lib/project-pack";
+import { passSoftware, type PassSoftware } from "@/lib/installed-software";
 import type { StarterOffer } from "@/lib/starter-offer";
 
-export type PlanBullet = { text: string; mark?: "yes" | "no" };
+export type PlanBullet = {
+  text: string;
+  mark?: "yes" | "no";
+  /** The disk line of a pass: an "i" that lists the installed software (owner, 21 Dec 2026). */
+  software?: PassSoftware;
+};
 
 /** "RTX 5070" from "NVIDIA GeForce RTX 5070 12 GB" (the band's switch labels). */
 export function cardLabel(profileName: string): string {
@@ -29,11 +35,13 @@ const hoursText = (h: number) => {
 };
 
 /** Steady / Pro / Studio: hours on the card, own disk (its size and Adobe from the
- *  rate card) or a fresh machine, the window. */
-export function passBullets(p: Pick<BlockOfferPack, "hours" | "window_hours" | "disk">, gpu: string): PlanBullet[] {
+ *  rate card) or a fresh machine, the window. The disk line carries the pass's
+ *  installed-software "i" (lib/installed-software.ts). */
+export function passBullets(p: Pick<BlockOfferPack, "hours" | "window_hours" | "disk"> & { label?: string }, gpu: string): PlanBullet[] {
+  const software = passSoftware(p);
   return [
     { text: `${hoursText(p.hours)} on ${nb(gpu)}` },
-    p.disk?.included ? { text: diskYesText(p.disk), mark: "yes" } : { text: DISK_NO, mark: "no" },
+    p.disk?.included ? { text: diskYesText(p.disk), mark: "yes", software } : { text: DISK_NO, mark: "no", software },
     { text: `Valid for ${windowLabel(p.window_hours)}` },
   ];
 }

@@ -9,6 +9,10 @@
  *   - Preinstalled on the cloud image (golden v5, owner 4 Nov 2026): D5 Render,
  *     Twinmotion, Unreal Engine 5.8 and Blender. Nothing else is claimed as
  *     preinstalled on these pages. Lumion is NOT installed (customer's licence).
+ *   - Adobe (owner, 21 Dec 2026; base image v9, lib/installed-software.ts):
+ *     Premiere Pro, After Effects and Media Encoder are installed on one-time
+ *     sessions and own disks of 350 GB or more, not on a 200 GB own disk; the
+ *     customer signs in with their own Adobe account (ADOBE_ON_MACHINE).
  *   - Everything else is bring your own licence: the session user can install
  *     software, and the machine resets after the session unless the customer
  *     has a persistent workstation (wording as on /virtual-workstation-vs-gpu-server).
@@ -23,6 +27,9 @@
 /** What is on every cloud workstation the moment the desktop appears. */
 export const ON_EVERY_WORKSTATION = ["D5 Render", "Twinmotion", "Unreal Engine", "Blender"] as const;
 
+/** Installed where Adobe is on the image (see the file comment); never on a 200 GB own disk. */
+export const ADOBE_ON_MACHINE = ["Adobe Premiere Pro", "Adobe After Effects", "Adobe Media Encoder"] as const;
+
 /** Approved wording for software you install yourself (see the file comment). */
 export const BYOL_RESET_NOTE =
   "Each session starts from a clean machine, so software you install is removed when it ends, unless you choose a persistent workstation (available on selected GPUs), which keeps your own Windows disk between sessions.";
@@ -30,7 +37,7 @@ export const BYOL_RESET_NOTE =
 export type SoftwareFit = {
   /** The application(s) the page is about, as a buyer types them. */
   app: string;
-  /** On the image, ready to open (subset of ON_EVERY_WORKSTATION). */
+  /** On the image, ready to open (from ON_EVERY_WORKSTATION and ADOBE_ON_MACHINE). */
   preinstalled: string[];
   /** Installed by the customer and signed in with their own licence. */
   byol: string[];
@@ -100,9 +107,10 @@ export const SOFTWARE_FIT: Record<string, SoftwareFit> = {
   }),
   "after-effects-premiere-cloud-workstation": fit({
     app: "After Effects and Premiere Pro",
-    preinstalled: ["Blender"],
-    byol: ["Adobe After Effects", "Adobe Premiere Pro", "Media Encoder"],
-    licenceNote: "Sign in to Creative Cloud with your own Adobe account; Coreframe never supplies the Adobe licence.",
+    preinstalled: [...ADOBE_ON_MACHINE, "Blender"],
+    byol: ["Your Adobe account"],
+    licenceNote:
+      "Premiere Pro, After Effects and Media Encoder are installed on one-time sessions and on own disks of 350 GB or more, not on a 200 GB own disk. Sign in to Creative Cloud with your own Adobe account; Coreframe never supplies the Adobe licence.",
     gpu: { minVram: 16, why: "GPU effects and encoding fit in 16 GB; RAM preview uses the workstation's system RAM, listed with each card." },
   }),
   "unreal-engine-cloud-workstation": fit({

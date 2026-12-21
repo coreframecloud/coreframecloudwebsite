@@ -9,6 +9,10 @@
  * PREINSTALLED mirrors the cloud golden image (control-plane
  * apps/node-setup/cloudpe-gpu/, golden v5 confirmed by the owner 4 Nov 2026).
  * If software is added to the image, add it here.
+ *
+ * PREINSTALLED_ADOBE (owner, 21 Dec 2026; base image v9, 16 Dec 2026, the full
+ * list in lib/installed-software.ts): on one-time sessions and on own disks of
+ * 350 GB or more, not on a 200 GB own disk; the customer's own Adobe account.
  */
 
 export type SoftwareItem = {
@@ -55,6 +59,35 @@ export const PREINSTALLED: SoftwareItem[] = [
   },
 ];
 
+/** Adobe, installed with the customer's own account (see the file comment). */
+export const ADOBE_WHERE = "On one-time sessions and on own disks of 350 GB or more; not on a 200 GB own disk.";
+export const PREINSTALLED_ADOBE: SoftwareItem[] = [
+  {
+    name: "Adobe Premiere Pro",
+    category: "Video",
+    note: "Installed. Edit and export on the GPU; sign in with your own Adobe account.",
+    vendorUrl: "https://www.adobe.com/products/premiere.html",
+  },
+  {
+    name: "Adobe After Effects",
+    category: "Video",
+    note: "Installed. Motion graphics and RAM preview on workstation RAM; sign in with your own Adobe account.",
+    vendorUrl: "https://www.adobe.com/products/aftereffects.html",
+  },
+  {
+    name: "Adobe Media Encoder",
+    category: "Video",
+    note: "Installed. Queue exports from Premiere Pro and After Effects.",
+    vendorUrl: "https://www.adobe.com/products/media-encoder.html",
+  },
+  {
+    name: "Adobe Creative Cloud app",
+    category: "Video",
+    note: "Installed. Sign in here with your own Adobe account; add other Adobe apps from it.",
+    vendorUrl: "https://creativecloud.adobe.com/",
+  },
+];
+
 /**
  * Free software you can install yourself in a session (11 Nov 2026). Not on
  * the image: like any software you install, it is removed when the session
@@ -91,5 +124,5 @@ export const BRING_YOUR_OWN_LICENCE: SoftwareItem[] = [
   { name: "SketchUp Pro", category: "CAD & BIM", note: "Sign in with your Trimble account.", vendorUrl: "https://www.sketchup.com/download/all" },
   { name: "Rhino", category: "CAD & BIM", note: "Evaluation available; then your own licence key.", vendorUrl: "https://www.rhino3d.com/download/" },
   { name: "Archicad", category: "CAD & BIM", note: "Graphisoft licence required.", vendorUrl: "https://graphisoft.com/downloads" },
-  { name: "Adobe Creative Cloud", category: "Images & textures", note: "Install Creative Cloud and sign in with your own Adobe account.", vendorUrl: "https://creativecloud.adobe.com/apps/download/creative-cloud" },
+  { name: "Adobe Photoshop, Illustrator and other Adobe apps", category: "Images & textures", note: "Add them from the Creative Cloud app with your own Adobe account.", vendorUrl: "https://creativecloud.adobe.com/apps/download/creative-cloud" },
 ];
