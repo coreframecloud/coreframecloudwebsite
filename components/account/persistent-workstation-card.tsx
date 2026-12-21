@@ -72,7 +72,7 @@ interface Workstation {
   backup_monthly_price?: number | null;
   monthly_total?: number;
   paid_through: string | null;
-  /** Free window from a Month pass (1 Dec 2026), else absent/null. */
+  /** Free window from a pass that includes My disk (Month pass 1 Dec 2026, Studio pass 21 Dec 2026), else absent/null. */
   included_until?: string | null;
   period_start: string | null;
   grace_until: string | null;
@@ -324,7 +324,7 @@ export default function PersistentWorkstationCard({
                 </span>
               </p>
               {ws.included_until && Date.parse(ws.included_until) > Date.now() ? (
-                <p className="text-[14px] leading-5 font-medium text-ink">Included with your Month pass until {shortDate(ws.included_until)}.</p>
+                <p className="text-[14px] leading-5 font-medium text-ink">Included with your GPU pass until {shortDate(ws.included_until)}.</p>
               ) : null}
               {status.available_on_text ? <p className="text-[13px] leading-5 text-ink-3">{status.available_on_text}.</p> : null}
               {ws.message && (

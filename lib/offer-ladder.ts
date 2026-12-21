@@ -16,7 +16,7 @@
 
 import { diskSizeNote } from "@/lib/disk-adobe";
 import { formatMoney, type Currency } from "@/lib/money";
-import { rateCardOffers } from "@/lib/block-bookings";
+import { rateCardOffers, sortPacks } from "@/lib/block-bookings";
 import {
   cpuSpec,
   hourlyValue,
@@ -216,7 +216,7 @@ export function topupMax(card: RateCard | null | undefined, cur: Currency): numb
 export function ladderPasses(card: RateCard | null | undefined, cur: Currency) {
   return rateCardOffers(card?.block_bookings, cur).map((o) => ({
     gpu: shortGpuName(o.profile_name),
-    packs: o.packs
+    packs: sortPacks(o.packs)
       .filter((p) => p.hours > 0)
       .map((p) => ({ label: p.label, hours: p.hours, pct: p.discount_pct })),
   }));

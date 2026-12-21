@@ -17,6 +17,7 @@
  * ephemeral, GST is included, sessions need a paid top-up first.
  */
 
+import { PASS_META, rateCardOffers, sortPacks, windowLabel } from "@/lib/block-bookings";
 import { packOfferFor, packSummary } from "@/lib/project-pack";
 import { starterHeadline, starterLimitedLine, starterOfferFor } from "@/lib/starter-offer";
 import {
@@ -621,6 +622,35 @@ export function buildLlmsTxt(card: RateCard | null): string[] {
           `When it ends the disk locks (files kept, no charge, no automatic renewal); kept within ${o.keep_days} days it ` +
           `becomes a monthly disk, otherwise it is removed. It does not count as the first top-up, so the ` +
           "first top-up after it still gets the new-customer offer.",
+      );
+    }
+  }
+  {
+    // GPU passes (owner, 21 Dec 2026: Steady / Pro / Studio, each within 30 days). Only while the rate card
+    // lists them; every name, number and price is the API's.
+    const lines: string[] = [];
+    for (const cur of ["INR", "USD"] as const) {
+      const offers = rateCardOffers(card?.block_bookings, cur);
+      if (!offers.length) continue;
+      const per = offers.map((o) => {
+        const gpu = o.profile_name.replace(/^NVIDIA\s+/, "").replace(/\s+\d+\s*GB$/, "");
+        return `${gpu}: ` + sortPacks(o.packs).map((p) => `${p.label} ${formatMoney(p.price, cur)}`).join(", ");
+      });
+      lines.push(`${cur === "INR" ? "In India" : "Outside India"}: ${per.join("; ")}.`);
+    }
+    const first = rateCardOffers(card?.block_bookings, "INR")[0] ?? rateCardOffers(card?.block_bookings, "USD")[0];
+    if (first) {
+      const what = sortPacks(first.packs).map((p) => {
+        const aud = PASS_META[p.key]?.audience;
+        const who = aud && aud.startsWith("For ") ? aud : null;
+        return `${p.label}, ${p.hours} hours within ${windowLabel(p.window_hours)}${who ? ` (${who.replace(/^For /, "for ")})` : ""}` +
+          (p.disk?.included ? `, with your own disk (My disk ${p.disk.size_gb} GB) included, so installed apps and files stay between sessions` : "");
+      });
+      out.push(
+        "- **What GPU passes are there?** Hours on one GPU type paid up front, with their own payment at checkout, at a lower hourly price: " +
+          what.join("; ") + ". " + lines.join(" ") +
+          " Hours not used within the window expire; buying another pass on the same GPU before then carries them " +
+          "into the new one. A pass does not reserve a machine and cannot be cancelled or refunded.",
       );
     }
   }

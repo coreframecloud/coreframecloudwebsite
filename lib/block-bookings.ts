@@ -1,5 +1,10 @@
 /**
- * Day, week and month passes (gpu-product-1110, item 5; owner, 11 Nov 2026).
+ * GPU passes (gpu-product-1110, item 5; owner, 11 Nov 2026). Since 21 Dec 2026
+ * the passes on sale are Steady, Pro and Studio (keys steady / pro / studio:
+ * 20 h within 15 days, 50 h and 100 h within 30 days; Studio includes your own
+ * disk), each paid with its own checkout (purpose "gpu_pass"), never from the
+ * wallet. Passes bought earlier (day / week / month) still show in My Activity
+ * from their own label until they end.
  *
  * Shapes from the API contract: the public rate card's optional
  * `block_bookings` (offers keyed by currency) and the signed-in
@@ -23,8 +28,8 @@ export type BlockOfferPack = BlockPack & {
   list_price: number;
   saving: number;
   /** My disk with this pass (owner rule, 1 Dec 2026), only on cards that sell My
-   *  disk; absent otherwise. Month pass: included free for the window; Week pass:
-   *  the 50%-off first-month price; 20-hour pass: optional at the normal price.
+   *  disk; absent otherwise. Studio: included free for the window; Pro: the
+   *  50%-off first-month price; Steady: optional at the normal price.
    *  POST /gpu-bookings takes `with_disk: {size_gb}` to add it. */
   disk?: PassDisk | null;
 };
@@ -121,6 +126,51 @@ export type RateCardBlockBookings = {
   packs: BlockPack[];
   offers: Partial<Record<Currency, BlockOffer[]>>;
 };
+
+/** The order the passes are shown in; a key not listed goes last. */
+export const PASS_ORDER = ["steady", "pro", "studio"];
+
+/** Who each pass is for, and the one ribbon it may carry (owner, 21 Dec 2026:
+ *  Steady and Pro plain, Studio the obvious pick). Keyed by the API's pack key;
+ *  a key not listed simply shows neither. */
+export const PASS_META: Record<string, { audience: string; ribbon?: string }> = {
+  steady: { audience: "For regular freelancers" },
+  pro: { audience: "For working professionals" },
+  studio: { audience: "Every hour on a progress bar is an hour you can't bill", ribbon: "Best value" },
+};
+
+/** The own-disk row, the same words on every plan tile (owner, 21 Dec 2026).
+ *  Honest: without a disk only installed apps and settings reset; saved files
+ *  in the customer's storage stay. */
+export const DISK_YES = "Your own disk: apps and files stay between sessions";
+export const DISK_NO = "Fresh machine every session: installed apps reset";
+
+/** The pass highlighted as the pick (owner, 21 Dec 2026). */
+export const PASS_PICK = "studio";
+
+/** The one line a pass is understood by (owner, 21 Dec 2026), e.g.
+ *  "100 hours on the RTX 5070 and your own disk. Use them within 30 days." */
+export function passLine(p: Pick<BlockOfferPack, "hours" | "window_hours" | "disk">, gpu: string): string {
+  const n = Math.round(p.hours * 10) / 10;
+  return `${n} hours on the ${gpu}${p.disk?.included ? " and your own disk" : ""}. Use them within ${windowLabel(p.window_hours)}.`;
+}
+
+/** The pass's price per hour, rounded to whole rupees or cents ("₹127/h"). */
+export function perHourLabel(p: Pick<BlockOfferPack, "hours" | "price">, cur: Currency): string | null {
+  if (!p.hours) return null;
+  const v = cur === "USD" ? Math.round((p.price / p.hours) * 100) / 100 : Math.round(p.price / p.hours);
+  return `${formatMoney(v, cur)}/h`;
+}
+
+const passRank = (key: string) => {
+  const i = PASS_ORDER.indexOf(key);
+  return i < 0 ? PASS_ORDER.length : i;
+};
+
+/** The packs in PASS_ORDER (a stable sort: unknown keys keep the API's order, last). */
+export function sortPacks<T extends { key: string }>(packs: T[]): T[] {
+  return [...packs].sort((a, b) => passRank(a.key) - passRank(b.key));
+}
 
 /** "24 hours", "7 days", "30 days". */
 export function windowLabel(windowHours: number): string {
