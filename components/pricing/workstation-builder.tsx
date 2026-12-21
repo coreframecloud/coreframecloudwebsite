@@ -242,7 +242,22 @@ export function WorkstationBuilder({
     io.observe(el);
     return () => io.disconnect();
   }, [stickyBar, stickyFrom]);
-  const barOn = stickyBar !== "none" && !payInView && reached;
+  // A builder that is not on screen at all (folded behind "Customise your own" on
+  // /pricing, display:none) never shows its bar (21 Dec 2026: the folded builder's
+  // "Sign up and pay" bar covered the plan tiles on phones). 0x0 = not rendered.
+  const [rendered, setRendered] = useState(true);
+  useEffect(() => {
+    if (stickyBar === "none") return;
+    const el = rootRef.current;
+    if (!el || !("ResizeObserver" in window)) return;
+    const check = () => setRendered(el.getClientRects().length > 0);
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    // A 0x0 element gets no first notification: check once now as well.
+    queueMicrotask(check);
+    return () => ro.disconnect();
+  }, [stickyBar]);
+  const barOn = stickyBar !== "none" && !payInView && reached && rendered;
   useEffect(() => {
     if (stickyBar !== "fixed") return;
     if (barOn) document.body.dataset.cfSticky = "1";

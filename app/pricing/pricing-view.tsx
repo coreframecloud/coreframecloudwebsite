@@ -6,7 +6,10 @@ import { ORG_ID, SITE, breadcrumbList, gpuLadderOffers } from "@/lib/seo";
 import { BlockPasses } from "@/components/pricing/block-passes";
 import { ProjectPackOffer } from "@/components/pricing/project-pack";
 import { StarterOfferBand } from "@/components/pricing/starter-offer";
-import { packOfferFor } from "@/lib/project-pack";
+import { packCards, packOfferFor } from "@/lib/project-pack";
+import { rateCardOffers } from "@/lib/block-bookings";
+import { cardLabel } from "@/lib/plan-bullets";
+import { PlanBuyProvider, type ChoiceView } from "@/components/pricing/plan-buy";
 import { OfferLadder } from "@/components/pricing/offer-ladder";
 import { CuratedPlansStrip } from "@/components/pricing/curated-plans";
 import { PayBuilder } from "@/components/pricing/pay-builder";
@@ -121,7 +124,26 @@ export default async function PricingView({ currency }: { currency: Currency }) 
     ],
   };
 
+  // Buy in place (owner, 21 Dec 2026): the pass cards both switches list, and the
+  // GPU choice for The Side Project (the one plan that asks), in this page's currency.
+  const passCards = rateCardOffers(rateCard?.block_bookings, currency).map((o) => o.profile_slug);
+  const pagePack = packOfferFor(rateCard?.project_pack, currency);
+  const choices: Record<string, ChoiceView> = pagePack
+    ? {
+        project_pack: {
+          name: pagePack.label,
+          options: packCards(pagePack).map((c) => ({
+            slug: c.profile_slug,
+            label: cardLabel(c.gpu_name),
+            detail: `${c.hours} hours`,
+            price: formatMoney(pagePack.price, currency),
+          })),
+        },
+      }
+    : {};
+
   return (
+    <PlanBuyProvider cardSlugs={passCards} choices={choices}>
     <main className="text-ink" data-usd-view={usdView ? "" : undefined}>
       <JsonLd data={catalogLd} />
       <ViewContent name="Pricing" category="pricing" />
@@ -152,16 +174,11 @@ export default async function PricingView({ currency }: { currency: Currency }) 
         card={rateCard}
         currency={currency}
         where="pricing"
-        hrefFor={(p) => (p.key === "warm_up" ? "#starter-offer" : p.key === "project_pack" ? "#project-pack" : "#passes")}
         allHref={null}
         wrapClass="mx-auto w-full max-w-[1180px] px-5 2xl:max-w-[1400px]"
         className="mt-5! sm:mt-6!"
         starFirst
-        title={
-          <>
-            Start with a <span className="cf-hl-underline">ready-made plan</span>
-          </>
-        }
+        title={<>Start with a ready-made plan</>}
         sub={<>Pick one, pay once, start in the Connect app. {usdView ? "No GST." : "GST included."}</>}
       />
 
@@ -257,5 +274,6 @@ export default async function PricingView({ currency }: { currency: Currency }) 
         <PageByline path="/pricing" className="text-ink-3" />
       </div>
     </main>
+    </PlanBuyProvider>
   );
 }

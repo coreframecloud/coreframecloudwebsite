@@ -21,10 +21,11 @@ import MyTeamCard from "@/components/team/my-team-card";
 import PersistentWorkstationCard from "@/components/account/persistent-workstation-card";
 import BuildWorkstationPanel from "@/components/wallet/build-workstation-panel";
 import { PlansNudge, curatedPlans } from "@/components/pricing/curated-plans";
-import { passLine, type BlockOffer, type BlockOfferPack } from "@/lib/block-bookings";
+import type { BlockOffer, BlockOfferPack } from "@/lib/block-bookings";
+import { packOrder, passOrder, starterOrder, type PlanOrder } from "@/lib/plan-checkout";
 import { LicenceCard, PassesCard, ProjectPackCard, StarterOfferCard, useGpuExtras } from "@/components/my-activity/gpu-extras";
-import { PACK_NAME, packSummary, type ProjectPackOffer } from "@/lib/project-pack";
-import { starterSummary, WARM_UP_NAME, type StarterOffer } from "@/lib/starter-offer";
+import type { ProjectPackOffer } from "@/lib/project-pack";
+import type { StarterOffer } from "@/lib/starter-offer";
 import { apiFetch, forgetLocalSession, isSignedIn, rememberUser, sessionMarker } from "@/lib/session";
 import { trackEvent } from "@/lib/analytics";
 import {
@@ -533,53 +534,31 @@ export default function MyActivityPage() {
     }
   }
 
-  const openPackCheckout = useCallback((o: ProjectPackOffer) => {
-    setTopUpPack({ price: o.price, label: PACK_NAME, summary: packSummary(o), profile_slug: o.profile_slug });
-    setTopUpNext({
-      label: "Download Connect",
-      text: `${PACK_NAME} is being set up. It is ready in a minute or two.`,
-      href: "/download",
-    });
+  // The plans' fixed-price orders are lib/plan-checkout.ts's, shared with /checkout.
+  const openPlanCheckout = useCallback((plan: PlanOrder, location: string) => {
+    setTopUpPack(plan.order);
+    setTopUpNext({ label: "Download Connect", text: plan.ready, href: "/download" });
     setTopUpMode("fixed");
-    setTopUpPreset(o.price);
+    setTopUpPreset(plan.order.price);
     setTopUpOpen(true);
-    trackEvent("begin_checkout", { value: o.price, currency: cur, location: "my_activity_project_pack" });
+    trackEvent("begin_checkout", { value: plan.order.price, currency: cur, location });
   }, [cur]);
+
+  const openPackCheckout = useCallback(
+    (o: ProjectPackOffer) => openPlanCheckout(packOrder(o), "my_activity_project_pack"),
+    [openPlanCheckout],
+  );
 
   // A GPU pass (owner, 21 Dec 2026): its own payment at the pass price, never the wallet balance.
-  const openPassCheckout = useCallback((o: BlockOffer, p: BlockOfferPack) => {
-    const gpu = o.profile_name.replace(/^NVIDIA\s+(GeForce\s+)?/, "").replace(/\s+\d+\s*GB$/, "");
-    setTopUpPack({
-      price: p.price,
-      label: p.label,
-      summary: passLine(p, gpu),
-      profile_slug: o.profile_slug,
-      purpose: "gpu_pass",
-      pack_key: p.key,
-    });
-    setTopUpNext({
-      label: "Download Connect",
-      text: `Your ${p.label} is ready. It applies from your next launch on the ${gpu}.`,
-      href: "/download",
-    });
-    setTopUpMode("fixed");
-    setTopUpPreset(p.price);
-    setTopUpOpen(true);
-    trackEvent("begin_checkout", { value: p.price, currency: cur, location: "my_activity_pass" });
-  }, [cur]);
+  const openPassCheckout = useCallback(
+    (o: BlockOffer, p: BlockOfferPack) => openPlanCheckout(passOrder(o, p), "my_activity_pass"),
+    [openPlanCheckout],
+  );
 
-  const openStarterCheckout = useCallback((o: StarterOffer) => {
-    setTopUpPack({ price: o.price, label: WARM_UP_NAME, summary: starterSummary(o), purpose: "starter_offer" });
-    setTopUpNext({
-      label: "Download Connect",
-      text: `Your ${o.minutes} minutes on the ${o.gpu_name} are being set up. They are ready in a minute or two.`,
-      href: "/download",
-    });
-    setTopUpMode("fixed");
-    setTopUpPreset(o.price);
-    setTopUpOpen(true);
-    trackEvent("begin_checkout", { value: o.price, currency: cur, location: "my_activity_starter_offer" });
-  }, [cur]);
+  const openStarterCheckout = useCallback(
+    (o: StarterOffer) => openPlanCheckout(starterOrder(o), "my_activity_starter_offer"),
+    [openPlanCheckout],
+  );
 
   function closeTopUp() {
     setTopUpOpen(false);

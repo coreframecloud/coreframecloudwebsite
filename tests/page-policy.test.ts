@@ -24,6 +24,7 @@ const visitorCurrency = (param: string | null, country: string | null) =>
 const STRICT = [
   "/signup", "/login", "/verify", "/verify/complete", "/auth/magic", "/my-activity",
   "/org-admin", "/download", "/download/mac", "/download/anything", "/pay/abcdefghijk",
+  "/checkout",
 ];
 const STATIC = [
   "/", "/pricing", "/blog", "/blog/some-post", "/software/d5-render-cloud-workstation",
@@ -76,7 +77,7 @@ test("every page listed as having a /usd copy has one on disk", () => {
     "/fair-use-policy", "/data-deletion", "/trust", "/support", "/solutions", "/request-demo",
     "/how-to-use", "/dwg-check", "/help/software-licences", "/hoppity-hum", "/hoppity-hum/privacy",
     "/login", "/verify", "/verify/complete", "/auth/magic", "/my-activity", "/org-admin",
-    "/download", "/download/mac", "/signup",
+    "/download", "/download/mac", "/signup", "/checkout",
   ];
   for (const p of listed) {
     assert.equal(hasUsdCopy(p), true, p);
