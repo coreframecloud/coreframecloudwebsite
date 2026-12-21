@@ -94,7 +94,6 @@ function GoogleBlock({ api, below = false, lead = false, useCase, className = ""
       <div className={`${FORM.stack} mb-6 ${className}`}>
         <SocialButtons>
           {link}
-          <GoogleTermsNote />
         </SocialButtons>
         <FormDivider />
       </div>
@@ -106,25 +105,16 @@ function GoogleBlock({ api, below = false, lead = false, useCase, className = ""
       <FormDivider />
       <SocialButtons>
       {link}
-      <GoogleTermsNote />
       </SocialButtons>
     </div>
   );
 }
 
-/* Google has no box on its round trip, so a new account made this way is
-   recorded as "google_continue_notice" (services/signup_consent.py): this line. */
-function GoogleTermsNote() {
-  return (
-    <p className="text-center text-xs leading-5 text-ink-3">
-      By continuing with Google, you agree to our{" "}
-      <a href="/terms-of-service" target="_blank" rel="noopener" className="text-blue hover:underline">Terms of Service</a>,{" "}
-      <a href="/fair-use-policy" target="_blank" rel="noopener" className="text-blue hover:underline">Fair Use Policy</a> and{" "}
-      <a href="/privacy-policy" target="_blank" rel="noopener" className="text-blue hover:underline">Privacy Policy</a>, including{" "}
-      <a href="/privacy-policy#meta" target="_blank" rel="noopener" className="text-blue hover:underline">advertising measurement with Meta</a>.
-    </p>
-  );
-}
+/* Owner 21 Dec 2026: the terms line appeared twice on /login (once under Google,
+   once at the foot) and pushed the form past one phone screen. There is now ONE
+   line, at the foot, and it names Google and email both. A new Google account is
+   still recorded as "google_continue_notice" (services/signup_consent.py): that
+   notice is the foot line, which carries the same terms and the Meta measurement. */
 
 /* The field style of the WhatsApp-code step (/verify), so the two screens read
    as one flow: 44px and 16px type on a phone (iOS zooms anything smaller),
@@ -161,11 +151,11 @@ function CardHeader({
           (27 Nov 2026): three ornaments above one field was one too many, and
           the strip already says "Sign up". Sign-in keeps both. */}
       {icon ? (
-        <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-blue/10 text-blue">
+        <div className="mb-4 hidden h-10 w-10 items-center justify-center rounded-full bg-blue/10 text-blue sm:flex">
           {icon}
         </div>
       ) : null}
-      {eyebrow ? <p className="cf-eyebrow mb-2">{eyebrow}</p> : null}
+      {eyebrow ? <p className="cf-eyebrow mb-2 hidden sm:inline-flex">{eyebrow}</p> : null}
       <h1 className="font-display text-[27px] leading-[1.14] tracking-[-0.01em] text-ink sm:text-[32px]">
         {title}
       </h1>
@@ -821,7 +811,6 @@ export default function LoginForm({
               <GoogleIcon />
               Continue with Google
             </a>
-            <GoogleTermsNote />
             </SocialButtons>
             <div className="my-6">
               <FormDivider />
@@ -903,14 +892,6 @@ export default function LoginForm({
                       ))}
                     </select>
                   </FormField>
-                )}
-                {!isStart && (
-                  <div className="cf-glass-inset px-4 py-3">
-                    <p className="text-sm font-medium text-ink">Sign in with a link.</p>
-                    <p className="mt-0.5 text-xs text-ink-2">
-                      We&apos;ll email you a sign-in link. Click it and you&apos;re in.
-                    </p>
-                  </div>
                 )}
                 </div>
                 <Button type="submit" disabled={linkLoading} className="cf-btn-primary min-h-11 w-full disabled:opacity-60">
@@ -1234,7 +1215,7 @@ export default function LoginForm({
       </div>
 
       {/* Footer */}
-      <p className="mt-6 text-center text-xs leading-6 text-ink-3">
+      <p className="mt-4 text-center text-xs leading-5 text-ink-3">
         {/* Sign-up wording approved by the owner 24 Nov 2026; sign-in keeps its line. */}
         {isStart ? (
           <>
@@ -1248,10 +1229,11 @@ export default function LoginForm({
           </>
         ) : (
           <>
-            By signing in, you agree to our{" "}
+            By continuing with Google or email, you agree to our{" "}
             <a href="/terms-of-service" className="text-blue hover:underline">Terms of Service</a>,{" "}
             <a href="/fair-use-policy" className="text-blue hover:underline">Fair Use Policy</a>,{" "}
-            <a href="/privacy-policy" className="text-blue hover:underline">Privacy Policy</a>, and{" "}
+            <a href="/privacy-policy" className="text-blue hover:underline">Privacy Policy</a> (including{" "}
+            <a href="/privacy-policy#meta" className="text-blue hover:underline">advertising measurement with Meta</a>) and{" "}
             <a href="/refunds" className="text-blue hover:underline">Refunds and chargebacks</a>.
           </>
         )}

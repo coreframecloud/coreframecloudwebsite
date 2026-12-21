@@ -19,7 +19,7 @@ export default async function LoginPage() {
   return (
     <div className="relative min-h-screen text-ink">
       <div className="cf-aurora" />
-      <main className="relative flex min-h-screen items-center justify-center px-4 py-24">
+      <main className="relative flex min-h-screen items-start justify-center px-4 pt-20 pb-10 sm:items-center sm:py-24">
         <LoginForm />
       </main>
     </div>
