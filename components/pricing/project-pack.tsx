@@ -2,12 +2,15 @@
  * The Small project pack on /pricing (owner, 5 Dec 2026): for new accounts,
  * in the page's currency only (one currency per visitor). Drawn from the rate
  * card's optional `project_pack` block; absent = nothing rendered. Bought
- * signed in, from My Activity (the link opens its checkout there).
+ * from its Buy button, in place (components/pricing/plan-buy.tsx). Bullets,
+ * never sentences (owner, 21 Dec 2026).
  */
 
-import Link from "next/link";
 import { formatMoney, type Currency } from "@/lib/money";
-import { keepLine, packOfferFor, packOnCard, packSummary } from "@/lib/project-pack";
+import { keepLine, packOfferFor, packOnCard } from "@/lib/project-pack";
+import { packBullets } from "@/lib/plan-bullets";
+import { PlanBulletList } from "@/components/pricing/plan-bullet-list";
+import { PlanBuyButton } from "@/components/pricing/plan-buy";
 import { publicGpus, taxWords, type RateCard } from "@/lib/rate-card";
 import { PackIncluded } from "@/components/pricing/pack-included";
 
@@ -25,14 +28,15 @@ export function ProjectPackOffer({ card, currency }: { card: RateCard | null; cu
             <h2 id="project-pack-title" className="cf-section-title mt-1">
               {o.label}
             </h2>
-            <p className="mt-2 text-[15px] leading-6 text-ink">{packSummary(o)}</p>
-            <ul className="mt-3 list-disc space-y-1 pl-5 text-[14px] leading-6 text-ink-2">
-              <li>Your own Windows for the {o.days} days: apps you install and files you save stay between sessions.</li>
-              <li>
-                When it ends the disk is locked, not deleted. Keep your project for {keepLine(o, currency)}.
-              </li>
-              <li>Once per account, before your first top-up. Your first top-up after it still gets the first top-up bonus.</li>
-            </ul>
+            <PlanBulletList
+              className="mt-3"
+              bullets={[
+                ...packBullets(o),
+                { text: "Disk locked, not deleted, when it ends" },
+                { text: `Keep it: ${keepLine(o, currency)}` },
+                { text: "Once per account, before your first top-up" },
+              ]}
+            />
             <PackIncluded
               offer={o}
               currency={currency}
@@ -48,13 +52,14 @@ export function ProjectPackOffer({ card, currency }: { card: RateCard | null; cu
               ) : null}
             </p>
             <p className="text-[13px] leading-5 text-ink-2">One payment, {taxWords(currency)}.</p>
-            <Link
-              href="/my-activity?pack=1#project-pack"
-              data-cf-cta="pricing_project_pack_buy"
-              className="flex min-h-[46px] w-full items-center justify-center rounded-full bg-ink px-6 text-[15px] font-semibold text-paper transition-[filter,transform] duration-150 hover:brightness-95 active:scale-[0.97] md:w-auto"
+            <PlanBuyButton
+              planKey="project_pack"
+              label={`Buy ${o.label}`}
+              cta="pricing_project_pack_buy"
+              className="cf-press flex min-h-[46px] w-full items-center justify-center rounded-full bg-ink px-6 text-[15px] font-semibold whitespace-nowrap text-paper transition-[filter,transform] duration-150 hover:brightness-95 active:scale-[0.97] md:w-auto"
             >
-              Get the pack
-            </Link>
+              Buy now
+            </PlanBuyButton>
           </div>
         </div>
       </div>

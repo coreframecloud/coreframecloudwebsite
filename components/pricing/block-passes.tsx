@@ -8,43 +8,34 @@
  * block, or no offers in this currency: nothing at all is rendered, so the
  * page is unchanged while the API flag is off.
  *
- * A server component. Passes are bought signed in, from My Activity, each with
- * its own checkout (owner, 21 Dec 2026). No terms list under the tiles: one
+ * A server component. Each pass is bought with its own checkout, started in
+ * place from its tile (owner, 21 Dec 2026; components/pricing/plan-buy.tsx). No terms list under the tiles: one
  * line per pass, no fine print (the FAQ and the support bot carry the rules).
  */
 
 import { rateCardOffers } from "@/lib/block-bookings";
 import { PassesPicker } from "@/components/pricing/passes-picker";
 import type { Currency } from "@/lib/money";
-import { formatMoney } from "@/lib/money";
-import { shortGpuName, taxWords, type RateCard } from "@/lib/rate-card";
+import { taxWords, type RateCard } from "@/lib/rate-card";
 
 export function BlockPasses({ card, currency }: { card: RateCard | null; currency: Currency }) {
   const offers = rateCardOffers(card?.block_bookings, currency);
   if (!offers.length) return null;
 
-  // The heading leads with the lowest price and what it buys on each card
-  // (owner, 8 Dec 2026): "Passes from ₹2,799: 20 h on RTX 5070."
-  // Every number is the API's; a renamed or repriced pack never leaves stale copy.
-  const cheapest = (o: (typeof offers)[number]) =>
-    o.packs.reduce((a, b) => (b.price < a.price ? b : a), o.packs[0]);
-  const low = Math.min(...offers.map((o) => cheapest(o).price));
-  const atLow = offers
-    .map((o) => ({ gpu: shortGpuName(o.profile_name), p: cheapest(o) }))
-    .filter((x) => x.p.price === low)
-    .map((x) => `${x.p.hours} h on ${x.gpu}`);
-  const title = `Passes from ${formatMoney(low, currency)}${atLow.length ? `: ${atLow.join(" or ")}` : ""}.`;
-
+  // Owner, 21 Dec 2026: a short heading that names the benefit and holds for any card
+  // (the old "Passes from ₹2,799: 20 h on RTX 5070." did not follow the switch).
+  const tax = taxWords(currency);
   return (
     <section id="passes" className="cf-band scroll-mt-20 px-5" data-cf-section="passes" aria-labelledby="passes-title">
       <div className="cf-page">
-        <h2 id="passes-title" className="cf-section-title">{title}</h2>
-        <p className="mt-1 text-[14px] leading-6 text-ink-2">Hours paid up front at a lower hourly price. Prices {taxWords(currency)}.</p>
+        <h2 id="passes-title" className="cf-section-title">GPU passes</h2>
+        <p className="mt-1 text-[14px] leading-6 text-ink-2">
+          Pay once. Use your hours within the window. {tax.charAt(0).toUpperCase() + tax.slice(1)}.
+        </p>
 
         <div className="mt-5">
           <PassesPicker offers={offers} currency={currency} />
         </div>
-
       </div>
     </section>
   );

@@ -28,6 +28,7 @@ const STRICT_PREFIXES = [
   "/org-admin", // team administration: members, roles, spend
   "/download", // the Connect app download (signed installer links), and /download/mac
   "/pay", // /pay/<token>: a payment link, Razorpay checkout
+  "/checkout", // /checkout?buy=<plan>: pay for a ready-made plan from /pricing (Razorpay)
 ];
 
 export function isStrictPage(pathname: string): boolean {
@@ -106,6 +107,7 @@ const PAGES = new Set([
   "/org-admin",
   "/download",
   "/download/mac",
+  "/checkout",
 ]);
 
 /** Dynamic routes with a /usd copy: exactly one segment after the prefix, so

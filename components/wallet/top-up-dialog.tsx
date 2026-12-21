@@ -1108,11 +1108,13 @@ export default function TopUpDialog({
               </svg>
             </span>
             <p id="cf-topup-title" data-sound="success" className="mt-4 font-heading text-[26px] leading-8 font-medium text-ink">Payment received</p>
+            {/* A fixed-price plan (pass, pack, Warm-up) is not wallet money: show what was
+                paid, not a "new balance" (21 Dec 2026). */}
             <p className="mt-2 font-display text-3xl font-bold tabular-nums text-ink">
-              {money(done.credited)}
+              {money(packProp ? packProp.price : done.credited)}
             </p>
             <p className="mt-2 text-[15px] leading-6 text-ink-2">
-              New balance {money(done.balance)}. The invoice is in My Activity.
+              {packProp ? "The invoice is in My Activity." : `New balance ${money(done.balance)}. The invoice is in My Activity.`}
             </p>
 
             {nextStep ? (

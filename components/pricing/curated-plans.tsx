@@ -5,9 +5,9 @@
  * the Small project pack (new accounts) and the passes on the cheapest card. Nothing here
  * is a typed price; a missing block removes its card.
  *
- *   CuratedPlansStrip  the dark "Still deciding?" band: home page (links to
- *                      /pricing) and under the /pricing builder (same-page
- *                      jumps to the buy cards).
+ *   CuratedPlansStrip  the dark "Start with a ready-made plan" band at the top
+ *                      of /pricing; each tile's Buy starts the purchase in
+ *                      place (components/pricing/plan-buy.tsx).
  *   PlansNudge         one line of chips under a builder: "Not sure how many
  *                      hours?". Where the chips go is the caller's choice
  *                      (same-page #plans on /pricing, the buy cards on
@@ -18,33 +18,38 @@
 
 import Link from "next/link";
 import { formatMoney, type Currency } from "@/lib/money";
-import { DISK_NO, DISK_YES, PASS_META, PASS_PICK, passLine, perHourLabel, rateCardOffers, sortPacks } from "@/lib/block-bookings";
-import { packAdobe, packHoursLine, packOfferFor } from "@/lib/project-pack";
+import { PASS_META, PASS_PICK, rateCardOffers, sortPacks } from "@/lib/block-bookings";
+import { packOfferFor } from "@/lib/project-pack";
 import type { RateCard } from "@/lib/rate-card";
 import { starterOfferFor, WARM_UP_BUY_PATH } from "@/lib/starter-offer";
+import { cardLabel, packBullets, passBullets, passExtraTag, saveTag, warmUpBullets, type PlanBullet } from "@/lib/plan-bullets";
 import { OfferGate } from "@/components/pricing/offer-gate";
 import { CardSwitch } from "@/components/pricing/card-switch";
-import { Mark } from "@/components/ui/mark";
+import { PlanBuyButton } from "@/components/pricing/plan-buy";
+import { PlanBulletList, PlanPill } from "@/components/pricing/plan-bullet-list";
 
 export type CuratedPlan = {
   key: string;
   name: string;
-  /** "6 h + My disk 350 GB with Adobe, within 14 days" */
-  what: string;
+  /** Brief bullets, never sentences (owner, 21 Dec 2026). */
+  bullets: PlanBullet[];
   price: string;
-  /** "Save 15%", "New accounts" */
+  /** "New accounts" for the entry plans. */
   tag: string | null;
-  /** A short extra: "My disk included". */
+  /** "Save 24%": the API's discount_pct, rounded down; null without one (never invented). */
+  save: string | null;
+  /** The pass's one extra badge: "2× the time", "Own disk included". */
+  badge?: string | null;
+  /** A short extra under the price: "Limited-time offer". */
   extra: string | null;
-  /** Deep link into My Activity's buy flow for this plan. */
+  /** My Activity's own buy flow for this plan (PlansNudge there). */
   buyHref: string;
+  /** The card a pass is on (the band's switch picks it); absent for plans that ask. */
+  card?: string;
   /** Who it is for (owner, 21 Dec 2026: "brand the packs for who"). */
   audience?: string;
   /** One line over the card that names the cost of waiting. */
   ribbon?: string;
-  /** The own-disk row (owner, 21 Dec 2026): true = your own disk for the plan's
-   *  days, false = a fresh machine each session, absent = no row. */
-  disk?: boolean;
 };
 
 /* Who each plan is for, and the one ribbon each may carry (owner, 21 Dec 2026).
@@ -66,9 +71,10 @@ export function curatedPlans(card: RateCard | null, currency: Currency, offerInd
     out.push({
       key: "warm_up",
       name: warm.label,
-      what: `${warm.minutes} minutes on the ${warm.gpu_name}, within ${warm.days} days`,
+      bullets: warmUpBullets(warm),
       price: formatMoney(warm.price, currency),
       tag: "New accounts",
+      save: null,
       extra: "Limited-time offer",
       buyHref: WARM_UP_BUY_PATH,
     });
@@ -78,12 +84,12 @@ export function curatedPlans(card: RateCard | null, currency: Currency, offerInd
     out.push({
       key: "project_pack",
       name: pack.label,
-      what: `${packHoursLine(pack, true)} + My disk ${pack.disk_gb} GB${packAdobe(pack) ? " with Adobe" : ""}, within ${pack.days} days`,
+      bullets: packBullets(pack),
       price: formatMoney(pack.price, currency),
       tag: "New accounts",
+      save: null,
       extra: "For one short project",
       buyHref: "/my-activity?pack=1#project-pack",
-      disk: true,
     });
   }
   const offers = rateCardOffers(card?.block_bookings, currency);
@@ -91,31 +97,26 @@ export function curatedPlans(card: RateCard | null, currency: Currency, offerInd
   // the band's switch asks for the other cards by index (owner, 21 Dec 2026).
   const offer = offers[offerIndex];
   if (offer) {
-    const gpu = offer.profile_name.replace(/^NVIDIA\s+/, "").replace(/\s+\d+\s*GB$/, "");
+    const gpu = cardLabel(offer.profile_name);
+    // Owner 21 Dec 2026: bullets (hours, own disk or a fresh machine, the days) and the
+    // saving as a percentage; no price per hour, no fine print.
     const packs = sortPacks(offer.packs);
-    // Owner 21 Dec 2026: one line per pass, the price per hour, and the own-disk row; no fine print.
     for (const p of packs) {
       out.push({
         key: p.key,
         name: p.label,
-        what: passLine(p, gpu),
+        bullets: passBullets(p, gpu),
         price: formatMoney(p.price, currency),
-        tag: p.discount_pct ? `Save ${Math.round(p.discount_pct)}%` : null,
-        extra: perHourLabel(p, currency),
+        tag: null,
+        save: saveTag(p.discount_pct),
+        badge: passExtraTag(p, packs),
+        extra: null,
         buyHref: `/my-activity?pass=${encodeURIComponent(`${offer.profile_slug}.${p.key}`)}#passes`,
-        disk: Boolean(p.disk?.included),
+        card: offer.profile_slug,
       });
     }
   }
   return out.map((p) => ({ ...p, ...(AUDIENCE[p.key] ?? {}) }));
-}
-
-function Tag({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="inline-flex h-6 shrink-0 items-center whitespace-nowrap rounded-full border border-rule bg-paper px-2.5 text-[12px] font-semibold text-ink-2">
-      {children}
-    </span>
-  );
 }
 
 /** A hand-drawn arrow that draws itself as it scrolls into view (CSS only, see .cf-scribble). */
@@ -144,18 +145,21 @@ export function Scribble({ className = "", down = false }: { className?: string;
 }
 
 /**
- * "Still deciding?" as a dark band so it stands out from the white page
- * (owner, 8 Dec 2026: "must be contrast color so people look at it"), with
- * hand-drawn arrows that lead the eye into the plan tiles ("free flowing
- * arrows to direct users"). Used on the home page and right under the
- * builder on /pricing, where each tile jumps to its buy card.
+ * "Start with a ready-made plan" as a dark band so it stands out from the white
+ * page (owner, 8 Dec 2026: "must be contrast color so people look at it"), with
+ * hand-drawn arrows that lead the eye into the plan tiles. On /pricing, right
+ * under the header. Each tile's Buy starts the purchase in place (plan-buy.tsx).
+ *
+ * Owner, 21 Dec 2026: Studio (PASS_PICK) is the featured tile, filled blue with
+ * the yellow badge and button, slightly larger; every other tile is plain white.
+ * One yellow highlight per view, so the entry plan (`starFirst`) gets a neutral
+ * white halo, not a yellow ring, and the decorations here are white.
  */
 export function CuratedPlansStrip({
   card,
   currency,
-  where = "home",
-  hrefFor = (p) => (p.key === "warm_up" ? "/pricing#starter-offer" : p.key === "project_pack" ? "/pricing#project-pack" : "/pricing#passes"),
-  allHref = "/pricing#plans",
+  where = "pricing",
+  allHref = null,
   wrapClass = "cfh-wrap",
   className = "",
   title,
@@ -165,27 +169,21 @@ export function CuratedPlansStrip({
   card: RateCard | null;
   currency: Currency;
   where?: string;
-  hrefFor?: (p: CuratedPlan) => string;
   allHref?: string | null;
   wrapClass?: string;
   className?: string;
   title?: React.ReactNode;
   sub?: React.ReactNode;
-  /** Highlight the entry plan instead of the biggest saving (/pricing, owner 21 Dec 2026). */
+  /** A neutral halo on the entry plan (/pricing, owner 21 Dec 2026). */
   starFirst?: boolean;
 }) {
   const cards = rateCardOffers(card?.block_bookings, currency);
   const planSets = (cards.length ? cards : [null]).map((_, n) => curatedPlans(card, currency, n));
   const plans = planSets[0];
   if (!plans.length) return null;
-  const cardLabels = cards.map((o) => o.profile_name.replace(/^NVIDIA\s+/, "").replace(/\s+\d+\s*GB$/, ""));
-  const best = Math.max(0, ...plans.map((p) => Number(/(\d+)%/.exec(p.tag ?? "")?.[1] ?? 0)));
-  const top = starFirst
-    ? plans[0]
-    : plans.reduce<CuratedPlan | null>((a, p) => {
-        const n = Number(/(\d+)%/.exec(p.tag ?? "")?.[1] ?? 0);
-        return n && n === best && !a ? p : a;
-      }, null);
+  const cardLabels = cards.map((o) => cardLabel(o.profile_name));
+  const best = Math.max(0, ...planSets.flat().map((p) => Number(/(\d+)%/.exec(p.save ?? "")?.[1] ?? 0)));
+  const entry = starFirst ? plans[0]?.key : null;
   const titleId = `${where}-plans-title`;
   return (
     <section
@@ -197,17 +195,13 @@ export function CuratedPlansStrip({
       {/* A soft blue glow so the band reads as a stage, not a slab. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_80%_at_15%_0%,rgb(45_127_249/0.35),transparent_70%),radial-gradient(40%_60%_at_95%_100%,rgb(255_212_59/0.14),transparent_70%)]"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_80%_at_15%_0%,rgb(45_127_249/0.35),transparent_70%),radial-gradient(40%_60%_at_95%_100%,rgb(45_127_249/0.16),transparent_70%)]"
       />
       <div className={wrapClass}>
         <div className="relative flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
           <div className="min-w-0 max-w-[52rem]">
             <h2 id={titleId} className="font-heading text-[26px] leading-[1.15] font-medium tracking-[-0.015em] text-white sm:text-[36px]">
-              {title ?? (
-                <>
-                  Still deciding? Take a <span className="cf-hl-underline">ready-made plan</span>.
-                </>
-              )}
+              {title ?? <>Still deciding? Take a ready-made plan.</>}
             </h2>
             <p className="mt-2 text-[15px] leading-6 text-white/75 sm:text-[16px]">
               {sub ?? <>Hours paid up front for less, with My disk where it helps. {currency === "USD" ? "No GST." : "GST included."}</>}
@@ -226,9 +220,9 @@ export function CuratedPlansStrip({
 
         {/* The arrows: one from the heading into the tiles, one to the best saving. */}
         <div className="relative mt-3 hidden h-[72px] lg:block" aria-hidden>
-          <Scribble className="absolute left-[2%] top-0 h-[84px] w-[150px] text-hl" />
+          <Scribble className="absolute left-[2%] top-0 h-[84px] w-[150px] text-white/70" />
           {best ? (
-            <div className="absolute right-[6%] top-0 flex items-start gap-2 text-hl">
+            <div className="absolute right-[6%] top-0 flex items-start gap-2 text-white/85">
               <span className="mt-1 -rotate-3 font-heading text-[18px] font-medium">Save up to {best}%</span>
               <Scribble className="h-[78px] w-[120px] -scale-x-100 rotate-6" />
             </div>
@@ -239,68 +233,27 @@ export function CuratedPlansStrip({
           where={where}
           labels={cardLabels}
           panes={planSets.map((set, n) => (
-        <ul key={n} className="mt-6 grid gap-3 sm:grid-cols-2 lg:mt-1 lg:grid-cols-[repeat(auto-fit,minmax(210px,1fr))] lg:gap-4">
-          {set.map((p) => {
-            const star = top?.key === p.key;
-            const gate = p.key === "warm_up" ? "starter_offer" : p.key === "project_pack" ? "project_pack" : null;
-            const tile = (
-              // Phone (owner, 21 Dec 2026): the entry plans, then Studio, then the other passes.
-              <li
-                key={p.key}
-                className={`min-w-0 ${gate ? "max-sm:order-1" : p.key === PASS_PICK ? "max-sm:order-2" : "max-sm:order-3"}`}
-              >
-                <Link
-                  href={hrefFor(p)}
-                  data-cf-cta={`${where}_plan_${p.key}`}
-                  className={`cfh-lift group flex h-full flex-col gap-3 rounded-[20px] bg-white p-4 text-ink shadow-[0_18px_40px_-18px_rgb(0_0_0/0.6)] active:scale-[0.985] motion-reduce:transform-none focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-hl sm:p-5 ${
-                    star ? "ring-[3px] ring-hl" : ""
-                  }`}
-                >
-                  {p.ribbon ? (
-                    <p className="-mx-4 -mt-4 rounded-t-[20px] bg-blue px-4 py-2 text-[12.5px] leading-5 font-semibold text-white sm:-mx-5 sm:-mt-5 sm:px-5">
-                      {p.ribbon}
-                    </p>
-                  ) : null}
-                  <div className="flex min-h-6 flex-wrap items-center gap-x-2 gap-y-1.5">
-                    <p className="text-[16px] leading-6 font-semibold text-balance text-ink">{p.name}</p>
-                    {p.tag ? <Tag>{p.tag}</Tag> : null}
-                  </div>
-                  {p.audience ? <p className="-mt-2 text-[13px] leading-5 font-medium text-blue-ink">{p.audience}</p> : null}
-                  <p className="text-[14px] leading-6 text-ink-2">{p.what}</p>
-                  {p.disk !== undefined ? (
-                    <p className={`flex gap-2 text-[13px] leading-5 ${p.disk ? "font-medium text-ink" : "text-ink-3"}`}>
-                      <Mark yes={Boolean(p.disk)} />
-                      {p.disk ? DISK_YES : DISK_NO}
-                    </p>
-                  ) : null}
-                  <div className="mt-auto border-t border-rule pt-3">
-                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2">
-                      <span className="font-display text-[24px] leading-7 font-bold whitespace-nowrap tabular-nums text-ink">{p.price}</span>
-                      <span
-                        className={`inline-flex min-h-9 items-center gap-1 rounded-full px-3.5 text-[13.5px] font-semibold whitespace-nowrap transition ${
-                          star ? "bg-hl text-hl-ink" : "bg-ink text-white group-hover:bg-ink/85"
-                        }`}
-                      >
-                        See plan <span aria-hidden className="transition-transform group-hover:translate-x-0.5">&rarr;</span>
-                      </span>
-                    </div>
-                    <p className="mt-1.5 min-h-5 text-[12.5px] leading-5 text-ink-2">{p.extra ?? ""}</p>
-                  </div>
-                </Link>
-              </li>
-            );
-            return gate ? (
-              <OfferGate key={p.key} offer={gate}>
-                {tile}
-              </OfferGate>
-            ) : (
-              tile
-            );
-          })}
-        </ul>
+            <ul key={n} className="mt-7 grid items-stretch gap-x-3 gap-y-6 sm:grid-cols-2 lg:mt-5 lg:grid-cols-[repeat(auto-fit,minmax(200px,1fr))] lg:gap-x-4">
+              {set.map((p) => {
+                const gate = p.key === "warm_up" ? "starter_offer" : p.key === "project_pack" ? "project_pack" : null;
+                const tile = (
+                  // Phone (owner, 21 Dec 2026): the entry plans, then Studio, then the other passes.
+                  <li key={p.key} className={`min-w-0 ${gate ? "max-sm:order-1" : p.key === PASS_PICK ? "max-sm:order-2" : "max-sm:order-3"}`}>
+                    <PlanTile plan={p} where={where} featured={p.key === PASS_PICK} halo={p.key === entry} gpu={p.card ? cardLabels[n] : undefined} />
+                  </li>
+                );
+                return gate ? (
+                  <OfferGate key={p.key} offer={gate}>
+                    {tile}
+                  </OfferGate>
+                ) : (
+                  tile
+                );
+              })}
+            </ul>
           ))}
         />
-        <p className="mt-4 text-[13.5px] leading-6 text-white/70">
+        <p className="mt-5 text-[13.5px] leading-6 text-white/70">
           Running a studio or a class?{" "}
           <Link href="/pricing#pricing" className="font-medium text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">
             See team plans
@@ -309,6 +262,59 @@ export function CuratedPlansStrip({
         </p>
       </div>
     </section>
+  );
+}
+
+/** One plan tile in the band: name and pill, who it is for, bullets, price and Buy. */
+function PlanTile({ plan: p, where, featured, halo, gpu }: { plan: CuratedPlan; where: string; featured: boolean; halo: boolean; gpu?: string }) {
+  const pill = (
+    <>
+      {p.save ? <PlanPill tone={featured ? "hl" : "save"}>{p.save}</PlanPill> : p.tag ? <PlanPill>{p.tag}</PlanPill> : null}
+      {p.badge ? <PlanPill tone={featured ? "onBlue" : "neutral"}>{p.badge}</PlanPill> : null}
+    </>
+  );
+  return (
+    <div
+      data-cf-plan={p.key}
+      className={`relative flex h-full flex-col gap-3 rounded-[20px] p-4 pt-5 shadow-[0_18px_40px_-18px_rgb(0_0_0/0.6)] sm:p-5 sm:pt-6 ${
+        featured
+          ? "z-10 bg-blue text-white shadow-[0_26px_60px_-20px_rgb(47_107_224/0.75)] lg:scale-[1.04]"
+          : `bg-white text-ink ${halo ? "ring-2 ring-white/60 ring-offset-2 ring-offset-night" : ""}`
+      }`}
+    >
+      {/* The ribbon sits on the top edge, so every tile's name lines up (owner, 21 Dec 2026). */}
+      {p.ribbon ? (
+        <p
+          className={`absolute -top-3 left-1/2 -translate-x-1/2 rounded-full px-3 py-0.5 text-[12px] leading-5 font-semibold whitespace-nowrap shadow-sm ${
+            featured ? "bg-hl text-hl-ink" : "bg-blue text-white ring-2 ring-night"
+          }`}
+        >
+          {p.ribbon}
+        </p>
+      ) : null}
+      <div>
+        <p className={`text-[17px] leading-6 font-semibold ${featured ? "text-white" : "text-ink"}`}>{p.name}</p>
+        <div className="mt-1.5 flex min-h-6 flex-wrap gap-1.5">{pill}</div>
+      </div>
+      {p.audience ? <p className={`text-[13px] leading-5 font-medium sm:min-h-10 ${featured ? "text-white/85" : "text-blue-ink"}`}>{p.audience}</p> : null}
+      <PlanBulletList bullets={p.bullets} onBlue={featured} />
+      <div className={`mt-auto border-t pt-3 ${featured ? "border-white/25" : "border-rule"}`}>
+        {/* Price, then a full-width Buy: the same footer on every tile, so they line up. */}
+        <span className={`block font-display text-[26px] leading-8 font-bold whitespace-nowrap tabular-nums ${featured ? "text-white" : "text-ink"}`}>{p.price}</span>
+        <PlanBuyButton
+          planKey={p.key}
+          card={p.card}
+          label={`Buy ${p.name}${gpu ? ` on ${gpu}` : ""}`}
+          cta={`${where}_plan_${p.key}`}
+          className={`cf-press mt-3 flex min-h-11 w-full items-center justify-center gap-1 rounded-full px-4 text-[15px] font-semibold whitespace-nowrap transition hover:brightness-95 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-[3px] motion-reduce:transform-none ${
+            featured ? "bg-hl text-hl-ink focus-visible:outline-white" : "bg-ink text-white focus-visible:outline-blue"
+          }`}
+        >
+          Buy now <span aria-hidden>&rarr;</span>
+        </PlanBuyButton>
+        <p className={`mt-2 min-h-5 text-center text-[12.5px] leading-5 ${featured ? "text-white/80" : "text-ink-2"}`}>{p.extra ?? ""}</p>
+      </div>
+    </div>
   );
 }
 
