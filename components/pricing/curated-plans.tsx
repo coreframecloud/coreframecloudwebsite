@@ -18,7 +18,7 @@
 
 import Link from "next/link";
 import { formatMoney, type Currency } from "@/lib/money";
-import { PASS_META, PASS_PICK, rateCardOffers, sortPacks } from "@/lib/block-bookings";
+import { PASS_META, PASS_PICK, rateCardOffers, sortPacks, type PassMeta } from "@/lib/block-bookings";
 import { packOfferFor } from "@/lib/project-pack";
 import type { RateCard } from "@/lib/rate-card";
 import { starterOfferFor, WARM_UP_BUY_PATH } from "@/lib/starter-offer";
@@ -38,7 +38,7 @@ export type CuratedPlan = {
   tag: string | null;
   /** "Save 24%": the API's discount_pct, rounded down; null without one (never invented). */
   save: string | null;
-  /** The pass's one extra badge: "2× the time", "Own disk included". */
+  /** The pass's one extra badge: "Own disk included", "350 GB disk + Adobe". */
   badge?: string | null;
   /** A short extra under the price: "Limited-time offer". */
   extra: string | null;
@@ -48,16 +48,19 @@ export type CuratedPlan = {
   card?: string;
   /** Who it is for (owner, 21 Dec 2026: "brand the packs for who"). */
   audience?: string;
-  /** One line over the card that names the cost of waiting. */
+  /** One line over the card: "Recommended" on the pick, who a plan is for on others. */
   ribbon?: string;
+  /** "ink" = the dark ribbon (Studio); default blue; the featured tile's is always yellow. */
+  ribbonTone?: "ink";
 };
 
 /* Who each plan is for, and the one ribbon each may carry (owner, 21 Dec 2026).
    "Most chosen" goes only where it is true: The Side Project is our most-bought
-   ready-made plan (checked 21 Dec 2026); no pass has sold yet, so Studio carries
-   "Best value", never a popularity claim. The passes' lines live with the passes
-   (PASS_META), so /pricing's pass tiles say the same. */
-const AUDIENCE: Record<string, { audience: string; ribbon?: string }> = {
+   ready-made plan (checked 21 Dec 2026); no pass has sold yet, so Pro carries
+   "Recommended", never a popularity claim, and Studio says who it is for. The
+   passes' lines live with the passes (PASS_META), so /pricing's pass tiles say
+   the same. */
+const AUDIENCE: Record<string, PassMeta> = {
   warm_up: { audience: "For trying Coreframe before you commit" },
   project_pack: { audience: "For new creators and one-off projects", ribbon: "Most chosen by new creators" },
   ...PASS_META,
@@ -150,8 +153,9 @@ export function Scribble({ className = "", down = false }: { className?: string;
  * hand-drawn arrows that lead the eye into the plan tiles. On /pricing, right
  * under the header. Each tile's Buy starts the purchase in place (plan-buy.tsx).
  *
- * Owner, 21 Dec 2026: Studio (PASS_PICK) is the featured tile, filled blue with
- * the yellow badge and button, slightly larger; every other tile is plain white.
+ * Owner, 21 Dec 2026: Pro (PASS_PICK) is the featured tile, filled blue with the
+ * yellow ribbon, badge and button, slightly larger; every other tile is plain
+ * white (Studio's ribbon is dark, never yellow).
  * One yellow highlight per view, so the entry plan (`starFirst`) gets a neutral
  * white halo, not a yellow ring, and the decorations here are white.
  */
@@ -237,7 +241,7 @@ export function CuratedPlansStrip({
               {set.map((p) => {
                 const gate = p.key === "warm_up" ? "starter_offer" : p.key === "project_pack" ? "project_pack" : null;
                 const tile = (
-                  // Phone (owner, 21 Dec 2026): the entry plans, then Studio, then the other passes.
+                  // Phone (owner, 21 Dec 2026): the entry plans, then the pick (Pro), then the other passes.
                   <li key={p.key} className={`min-w-0 ${gate ? "max-sm:order-1" : p.key === PASS_PICK ? "max-sm:order-2" : "max-sm:order-3"}`}>
                     <PlanTile plan={p} where={where} featured={p.key === PASS_PICK} halo={p.key === entry} gpu={p.card ? cardLabels[n] : undefined} />
                   </li>
@@ -286,7 +290,7 @@ function PlanTile({ plan: p, where, featured, halo, gpu }: { plan: CuratedPlan; 
       {p.ribbon ? (
         <p
           className={`absolute -top-3 left-1/2 -translate-x-1/2 rounded-full px-3 py-0.5 text-[12px] leading-5 font-semibold whitespace-nowrap shadow-sm ${
-            featured ? "bg-hl text-hl-ink" : "bg-blue text-white ring-2 ring-night"
+            featured ? "bg-hl text-hl-ink" : p.ribbonTone === "ink" ? "bg-ink text-white ring-1 ring-white/45" : "bg-blue text-white ring-2 ring-night"
           }`}
         >
           {p.ribbon}
@@ -332,8 +336,8 @@ export function PlansNudge({
   where: string;
   className?: string;
 }) {
-  // The pack (if offered) and the Pro and Studio passes side by side, so Studio reads as the pick
-  // (owner, 21 Dec 2026: Studio is the obvious choice).
+  // The pack (if offered) and the Pro and Studio passes side by side (owner, 21 Dec 2026: Pro is the
+  // pick, Studio for heavy, everyday users).
   const pick = plans.filter((p) => p.key === "project_pack" || p.key === "pro" || p.key === "studio").slice(0, 3);
   if (!pick.length) return null;
   return (

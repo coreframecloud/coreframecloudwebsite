@@ -72,7 +72,7 @@ interface Workstation {
   backup_monthly_price?: number | null;
   monthly_total?: number;
   paid_through: string | null;
-  /** Free window from a pass that includes My disk (Month pass 1 Dec 2026, Studio pass 21 Dec 2026), else absent/null. */
+  /** Free window from a pass that includes My disk (Month pass 1 Dec 2026, Studio and Pro passes 21 Dec 2026), else absent/null. */
   included_until?: string | null;
   period_start: string | null;
   grace_until: string | null;

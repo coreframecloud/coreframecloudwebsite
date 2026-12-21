@@ -1,7 +1,8 @@
 /**
  * Passes on /pricing (gpu-product-1110, item 5; offer ladder, 1 Dec 2026:
- * owner 21 Dec 2026: Steady, Pro and Studio, 20 / 50 / 100 h each within 30 days, the same
- * hours on every card, named and priced by the API; cheapest card first).
+ * owner 21 Dec 2026: Steady, Pro and Studio, 20 h within 15 days and 50 / 100 h within 30 days,
+ * Pro and Studio with their own disk, the same hours on every card, named and priced by the API;
+ * cheapest card first).
  *
  * Drawn only from the rate card's optional `block_bookings` block, in the
  * page's currency only (owner, 18 Oct 2026: one currency per visitor). No
