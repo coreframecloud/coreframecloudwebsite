@@ -81,9 +81,12 @@ import { GstInvoiceFields } from "@/components/wallet/gst-invoice-fields";
 import { SignupSteps } from "@/components/ui/signup-steps";
 import { confettiBurst } from "@/lib/confetti";
 import { chipClass, optionCardClass } from "@/lib/ui-states";
-import { packAdobe, packCards, packHoursLine, packOnCard, packSummary, type ProjectPackOffer } from "@/lib/project-pack";
+import { PACK_NAME, packAdobe, packCards, packHoursLine, packOnCard, packSummary, type ProjectPackOffer } from "@/lib/project-pack";
 import { PackIncluded } from "@/components/pricing/pack-included";
+import { starterBuyable, starterLimitedLine, starterSummary, warmUpTitle, WARM_UP_NAME, type StarterOffer } from "@/lib/starter-offer";
 import { StepTick } from "@/components/ui/step-tick";
+import { NewYearOfferNote } from "@/components/wallet/new-year-offer";
+import { newYearBonusFor, newYearFor, type NewYearOffer } from "@/lib/new-year-offer";
 
 export { bulkBonusFor, type BulkTier };
 
@@ -111,6 +114,9 @@ type PaymentsConfig = {
   /** Offer ladder (1 Dec 2026): open second-top-up offer, else null. The server credits the larger
    *  of this and the bulk bonus, never both. */
   second_topup_offer?: { percent: number; cap: number; currency: string; ends_at: string } | null;
+  /** "Hello 2027" New Year bonus (21 Dec 2026): sent only to an eligible account inside the window.
+   *  The server credits the largest of this, the second-top-up offer and the bulk bonus. */
+  new_year_offer?: NewYearOffer | null;
   /** Coupon code attached to this account (5 Dec 2026: NASA India students), else null. */
   coupon?: { code: string; active: boolean; valid_until: string | null; first_percent: number; first_cap: number;
              second_percent: number; second_cap: number } | null;
@@ -148,6 +154,15 @@ const MAX_PRESETS = 4;
 /** The amount cards: the customer's floor, every bonus tier in range (so each
  *  tier is one tap away and carries its "+₹500"), then the usual ladder until
  *  there are four. */
+/** The amounts the preset cards must include. During "Hello 2027" (21 Dec 2026) its two tiers, then any
+ *  bulk tier above them (so a 4-card row reads ₹2,000 / ₹5,000 / ₹10,000 next to the minimum). */
+function newYearPresetMins(bulkMins: number[], offer: NewYearOffer | null): number[] {
+  if (!offer) return bulkMins;
+  const ny = offer.tiers.map((t) => t.min);
+  const top = Math.max(...ny);
+  return [...ny, ...bulkMins.filter((m) => m > top)];
+}
+
 function presetAmounts(floor: number, max: number, ladder: number[], tierMins: number[]): number[] {
   const inRange = (p: number) => p > floor && p <= max;
   const out = new Set<number>([floor, ...tierMins.filter(inRange)]);
@@ -157,6 +172,21 @@ function presetAmounts(floor: number, max: number, ladder: number[], tierMins: n
   }
   return [...out].sort((a, b) => a - b).slice(0, MAX_PRESETS);
 }
+
+/**
+ * A fixed-price checkout in the dialog: the Small project pack (5 Dec 2026,
+ * purpose "project_pack", the default) or the starter offer (21 Dec 2026,
+ * purpose "starter_offer"). The order is the item at its own price, not a
+ * open amount: no bonus, no code, no minimum; the API checks the price and
+ * that the account may buy it.
+ */
+export type FixedCheckout = {
+  price: number;
+  label: string;
+  summary: string;
+  profile_slug?: string | null;
+  purpose?: "project_pack" | "starter_offer";
+};
 
 export default function TopUpDialog({
   open,
@@ -181,7 +211,7 @@ export default function TopUpDialog({
    * price (purpose "project_pack"), not a free amount. No bonus, no code, no
    * minimum: the API checks the price and that the account may buy it.
    */
-  pack?: { price: number; label: string; summary: string; profile_slug?: string | null } | null;
+  pack?: FixedCheckout | null;
   /**
    * After a successful payment (owner, 1 Dec 2026): a short confetti burst,
    * "Payment received", then the download page after ~2 s (the button works
@@ -328,6 +358,10 @@ export default function TopUpDialog({
   // the payment is new. Not shown when the amount was already chosen
   // (checkout "fixed"), nor when the window was opened for the pack itself.
   const [packOffer, setPackOffer] = useState<ProjectPackOffer | null>(null);
+  // The starter offer (21 Dec 2026), from the same read: while a new account may
+  // buy it, it is the "Start small" choice in place of the pack (the smaller
+  // first step); the pack stays on My Activity and /pricing.
+  const [starterOffer, setStarterOffer] = useState<StarterOffer | null>(null);
   const [choice, setChoice] = useState<"pack" | "funds">("funds");
   const fundsAmount = useRef("");
   useEffect(() => {
@@ -335,30 +369,39 @@ export default function TopUpDialog({
     let live = true;
     apiFetch(`${API}/customer/gpu-extras`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((x: { project_pack?: ProjectPackOffer | null } | null) => {
-        if (live) setPackOffer(x?.project_pack ?? null);
+      .then((x: { project_pack?: ProjectPackOffer | null; starter_offer?: StarterOffer | null } | null) => {
+        if (!live) return;
+        setPackOffer(x?.project_pack ?? null);
+        setStarterOffer(x?.starter_offer ?? null);
       })
       .catch(() => {});
     return () => {
       live = false;
     };
   }, [open, packProp, checkout, isFirstTopup]);
+  const starter =
+    !packProp && checkout !== "fixed" && isFirstTopup && !countryRequired && starterBuyable(starterOffer, currency)
+      ? starterOffer
+      : null;
   const offer =
-    !packProp && checkout !== "fixed" && isFirstTopup && !countryRequired && packOffer && packOffer.eligible === true &&
+    !starter && !packProp && checkout !== "fixed" && isFirstTopup && !countryRequired && packOffer && packOffer.eligible === true &&
     !packOffer.mine && typeof packOffer.price === "number" && packOffer.price > 0 && parseCurrency(packOffer.currency) === currency
       ? packOffer
       : null;
-  const choosingPack = choice === "pack" && offer != null;
+  const choosingPack = choice === "pack" && (offer != null || starter != null);
   // The card for the pack's hours (owner, 8 Dec 2026): the cheapest first, as the API lists them.
   const [packSlug, setPackSlug] = useState<string | null>(null);
   const pack = useMemo(() => {
     if (packProp) return packProp;
+    if (choosingPack && starter) {
+      return { price: starter.price, label: WARM_UP_NAME, summary: starterSummary(starter), purpose: "starter_offer" as const };
+    }
     if (!choosingPack || !offer) return null;
     const o = packOnCard(offer, packSlug);
-    return { price: o.price, label: o.label, summary: packSummary(o), profile_slug: o.profile_slug };
-  }, [packProp, choosingPack, offer, packSlug]);
+    return { price: o.price, label: PACK_NAME, summary: packSummary(o), profile_slug: o.profile_slug };
+  }, [packProp, choosingPack, offer, packSlug, starter]);
   // After paying for the pack chosen here: the same next step My Activity gives.
-  const nextStep = next ?? (pack && !packProp ? { label: "Download Connect", text: `Your ${pack.label} is being set up. It is ready in a minute or two.`, href: "/download" } : null);
+  const nextStep = next ?? (pack && !packProp ? { label: "Download Connect", text: `${pack.label} is being set up. It is ready in a minute or two.`, href: "/download" } : null);
 
   const loadConfig = useCallback(async (): Promise<PaymentsConfig | null> => {
     const token = sessionMarker();
@@ -476,11 +519,14 @@ export default function TopUpDialog({
           }))
         : tiersMatch ? bulkTiers ?? null : null;
 
+  // "Hello 2027" (21 Dec 2026): never on a first top-up (the intro offer) or a pack.
+  const newYear = !intro && !pack ? newYearFor(config?.new_year_offer, currency) : null;
+
   const presets = presetAmounts(
     config?.min_topup_rupees ?? minTopupNow ?? 500,
     config?.max_topup_rupees ?? 50000,
     isUsd ? PRESET_LADDER_USD : PRESET_LADDER,
-    (tiers ?? []).map(tierMin),
+    newYearPresetMins((tiers ?? []).map(tierMin), newYear),
   );
 
   // First top-up of an account with no country yet: the country (and, in
@@ -576,7 +622,11 @@ export default function TopUpDialog({
           amount: rupees,
           currency,
           amount_rupees: rupees,
-          ...(pack ? { purpose: "project_pack", ...(pack.profile_slug ? { profile_slug: pack.profile_slug } : {}) } : {}),
+          ...(pack
+            ? (pack.purpose ?? "project_pack") === "starter_offer"
+              ? { purpose: "starter_offer" }
+              : { purpose: "project_pack", ...(pack.profile_slug ? { profile_slug: pack.profile_slug } : {}) }
+            : {}),
           ...(gst.wanted && gst.ready && isIndia && !isUsd ? { gst_invoice: true } : {}),
           billing_address: {
             name: name.trim() || undefined,
@@ -855,14 +905,14 @@ export default function TopUpDialog({
     }
     return intro.bonus ?? 0;
   };
-  // The bonus a later top-up earns: the larger of the bulk tier and an open second-top-up offer
-  // (what the server credits, services/topup_bonus.py).
+  // The bonus a later top-up earns: the largest of the bulk tier, an open second-top-up offer and
+  // the New Year bonus (what the server credits, services/topup_bonus.py), never more than one.
   const second = config?.second_topup_offer && config.second_topup_offer.currency === currency
     ? config.second_topup_offer : null;
   const laterBonusFor = (p: number): number => {
     const bulk = bulkBonusFor(p, tiers);
     const sec = second ? Math.min(Math.round(p * second.percent) / 100, second.cap) : 0;
-    return Math.max(bulk, sec);
+    return Math.max(bulk, sec, newYearBonusFor(p, newYear));
   };
   // "Recommended" (owner, 6 Dec 2026): the smallest amount card that reaches
   // the largest bonus this account can get right now, from the same numbers
@@ -1014,10 +1064,11 @@ export default function TopUpDialog({
   );
   // Pack or top-up: the amount moves with the choice and comes back unchanged.
   const choose = (c: "pack" | "funds") => {
-    if (c === choice || !offer) return;
+    const startOffer = starter ?? offer;
+    if (c === choice || !startOffer) return;
     if (c === "pack") {
       fundsAmount.current = amount;
-      setAmount(String(offer.price));
+      setAmount(String(startOffer.price));
     } else {
       setAmount(fundsAmount.current || String(config?.min_topup_rupees ?? ""));
     }
@@ -1178,7 +1229,7 @@ export default function TopUpDialog({
 
                 {/* Start small or add funds (owner, 6 Dec 2026): two option
                     cards; every number on the pack card is the API's. */}
-                {offer ? (
+                {offer || starter ? (
                   <section className="mt-5 min-w-0" aria-labelledby="cf-topup-start">
                     <h3 id="cf-topup-start" className="font-heading text-[19px] leading-7 font-medium text-ink">Start small, then go big</h3>
                     <p className="mt-1 text-[14px] leading-5 text-ink-2">
@@ -1191,15 +1242,22 @@ export default function TopUpDialog({
                         role="radio"
                         aria-checked={choosingPack}
                         onClick={() => choose("pack")}
-                        className={`${optionCardClass(choosingPack)} relative flex h-full w-full min-w-0 flex-col gap-1.5 rounded-cf px-4 pt-4 pb-12 text-left`}
+                        className={`${optionCardClass(choosingPack)} relative flex h-full w-full min-w-0 flex-col gap-1.5 rounded-cf px-4 pt-4 ${starter ? "pb-3.5" : "pb-12"} text-left`}
                       >
                         <span className="absolute -top-2.5 left-4 rounded-full bg-hl px-2 py-px text-[12px] leading-4 font-bold whitespace-nowrap text-hl-ink shadow-[0_0_0_2px_var(--color-paper,#fff)]">
                           Start here
                         </span>
                         <span className="flex items-baseline justify-between gap-3">
                           <span className={`font-heading text-[17px] leading-6 font-semibold ${choosingPack ? "text-blue-ink" : "text-ink"}`}>Start small</span>
-                          <span className="font-heading text-[20px] leading-6 font-semibold tabular-nums text-ink">{money(offer.price)}</span>
+                          <span className="font-heading text-[20px] leading-6 font-semibold tabular-nums text-ink">{money((starter ?? offer)!.price)}</span>
                         </span>
+                        {starter ? (
+                          <span className="text-[13px] leading-[18px] text-ink-2">
+                            <span className="block">{warmUpTitle(starter, currency)}</span>
+                            <span className="block">Use within {starter.days} days. Each session starts a fresh Windows.</span>
+                            <span className="mt-1 block font-semibold text-blue-ink">{starterLimitedLine(starter)}</span>
+                          </span>
+                        ) : offer ? (
                         <span className="text-[13px] leading-[18px] text-ink-2">
                           <span className="block">{packHoursLine(offer)} within {offer.days} days</span>
                           <span className="block">
@@ -1207,9 +1265,10 @@ export default function TopUpDialog({
                           </span>
                           <span className="mt-1 block font-semibold text-blue-ink">One time, for new accounts</span>
                         </span>
+                        ) : null}
                       </button>
                       {/* Outside the radio (no button inside a button), drawn on the card. */}
-                      <PackIncluded offer={offer} currency={currency} className="absolute bottom-1 left-4" />
+                      {offer ? <PackIncluded offer={offer} currency={currency} className="absolute bottom-1 left-4" /> : null}
                       </div>
                       <button
                         type="button"
@@ -1232,7 +1291,7 @@ export default function TopUpDialog({
                         </span>
                       </button>
                     </div>
-                    {choosingPack && packCards(offer).length > 1 ? (
+                    {choosingPack && offer && packCards(offer).length > 1 ? (
                       <div role="radiogroup" aria-label="GPU for the pack hours" className="mt-3 flex flex-wrap gap-2">
                         {packCards(offer).map((c) => {
                           const on = c.profile_slug === packOnCard(offer, packSlug).profile_slug;
@@ -1321,6 +1380,14 @@ export default function TopUpDialog({
                           {isOther && <div className="mt-3">{amountInput(otherMode)}</div>}
                         </fieldset>
                       )}
+                      {newYear ? (
+                        <NewYearOfferNote
+                          offer={newYear}
+                          currency={currency}
+                          onPick={(v) => { setOtherMode(false); pickAmount(v, true); }}
+                          className="mt-4"
+                        />
+                      ) : null}
                     </section>
                   ) : null}
 

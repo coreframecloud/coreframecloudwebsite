@@ -100,7 +100,7 @@ export const afterEffectsRemoteGpu: BlogPost = {
     { type: "h3", text: "Fonts and caches" },
     {
       type: "p",
-      text: `A one-time session starts from a clean machine and is cleared when it ends (My disk keeps your own Windows between sessions). That has three practical effects:`,
+      text: `A one-time session starts from a clean machine and is cleared when it ends (My disk keeps your own Windows between sessions). That has two practical effects:`,
     },
     {
       type: "ul",

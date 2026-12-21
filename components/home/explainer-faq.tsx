@@ -110,18 +110,18 @@ export function buildFaq(
     const m = (v: number) => formatMoney(v, currency);
     items.push(
       {
-        q: `What happens to my disk when the Small project pack ends?`,
+        q: `What happens to my disk when The Side Project ends?`,
         a: `It locks after ${pack.days} days; it is not deleted then.\n- Your files stay, but the disk can't start\n- No charge and no automatic renewal\n- Keep it within ${pack.keep_days} days: ${m(pack.keep_price)} for the first month, then ${m(pack.monthly_price)} a month\n- Not kept within ${pack.keep_days} days, it is removed\n- Emails before the end, at the lock and before removal`,
       },
       {
-        q: "Are the pack hours used by the minute?",
+        q: "Are The Side Project's hours used by the minute?",
         a: `Yes. Only the minutes you are in a session come off your ${pack.hours} hours.\n- Unused minutes stay until the ${pack.days} days are up\n- After that, unused time expires`,
       },
     );
     if (intro) {
       items.push({
-        q: "Can I buy the Small project pack and still get the first top-up offer?",
-        a: "Yes, you get both.\n- The pack does not count as your first top-up\n- Your first top-up after it still gets the new-customer offer",
+        q: "Can I buy The Side Project and still get the first top-up offer?",
+        a: "Yes, you get both.\n- The Side Project does not count as your first top-up\n- Your first top-up after it still gets the new-customer offer",
       });
     }
   }

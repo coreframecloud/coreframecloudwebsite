@@ -2,7 +2,9 @@ import { TrackedLink } from "@/components/analytics/tracked-link";
 import type { Currency } from "@/lib/money";
 import { formatMoney } from "@/lib/money";
 import type { RateCard } from "@/lib/rate-card";
-import { packOfferFor, packOnCard, packSummary, keepLine } from "@/lib/project-pack";
+import { PACK_NAME, packOfferFor, packOnCard, packSummary, keepLine } from "@/lib/project-pack";
+import { starterOfferFor } from "@/lib/starter-offer";
+import { WarmUpOrPack } from "@/components/home/warm-up-cta";
 import { taxWords } from "@/lib/rate-card";
 import { ArrowRight, Building2, Check, Clock, Cpu, Hourglass, MapPin, MessageCircle, Timer, Users, X, Zap } from "lucide-react";
 import { ArtChat, ArtDownscale, ArtFrozen, ArtSlowRender, IconTile } from "@/components/home/story-art";
@@ -40,7 +42,7 @@ export function StoryActions({ card, currency, where }: { card: RateCard | null;
           params={{ offering: "project_pack", label: "starter_pack", location: where }}
           className="cfh-pill-dark inline-flex min-h-12 items-center px-7 text-[15px]"
         >
-          Starter project pack, {formatMoney(pack.price, currency)}&nbsp;&rarr;
+          {PACK_NAME}, {formatMoney(pack.price, currency)}&nbsp;&rarr;
         </TrackedLink>
       ) : null}
       <TrackedLink
@@ -206,12 +208,15 @@ export const PACK_BUY_HREF = "/my-activity?pack=1#project-pack";
 
 /**
  * Last step (owner, 20 Dec 2026): "push them towards the Small project pack, try it to see if it works".
+ * Owner 21 Dec 2026: while The Warm-up is on sale, its audience (not signed in, or never paid) sees The Warm-up
+ * here first, with The Side Project (the pack's customer name) as a link under it (WarmUpOrPack).
  * Everything bigger (hourly, team plans, enterprise) is "Other options" and opens its own page;
  * the home page itself never asks a new visitor for a large payment.
  */
 export function PackBand({ card, currency }: { card: RateCard | null; currency: Currency }) {
   const o = packOfferFor(card?.project_pack, currency);
   const first = o ? packOnCard(o) : null;
+  const warm = starterOfferFor(card?.starter_offer, currency);
   const others: { href: string; title: string; body: string; icon: React.ReactNode; cta: string }[] = [
     { href: "/pricing", title: "Pay by the hour", body: "Top up your wallet and pay per minute on any GPU.", icon: <Clock size={20} strokeWidth={1.8} />, cta: "home_other_hourly" },
     { href: "/pricing#plans", title: "Team plans", body: "Monthly GPU hours for a studio or a class.", icon: <Users size={20} strokeWidth={1.8} />, cta: "home_other_teams" },
@@ -219,7 +224,13 @@ export function PackBand({ card, currency }: { card: RateCard | null; currency: 
   ];
   return (
     <section className={`${WRAP} py-4 md:py-12`} aria-labelledby="home-pack" data-cf-section="pack">
-      {o && first ? (
+      <WarmUpOrPack
+        offer={warm}
+        currency={currency}
+        taxLine={`One payment, ${taxWords(currency)}.`}
+        packHref={PACK_BUY_HREF}
+        packLine={o ? `Or ${PACK_NAME}: ${formatMoney(o.price, currency)} for a longer project with My disk` : null}
+        fallback={o && first ? (
         <div className="cf-art-rise relative overflow-hidden rounded-[28px] bg-ink p-5 text-white shadow-[0_30px_60px_-30px_rgba(15,23,42,0.7)] md:p-9">
           <div aria-hidden className="pointer-events-none absolute -top-24 -right-20 h-72 w-72 rounded-full bg-gradient-to-br from-[#38bdf8] via-[#4f46e5] to-[#d946ef] opacity-40 blur-3xl" />
           <div className="relative grid gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-7">
@@ -229,7 +240,7 @@ export function PackBand({ card, currency }: { card: RateCard | null; currency: 
                 Try it on one real project first.
               </h2>
               <p className="mt-2 max-w-[36rem] text-[14.5px] leading-[1.5] text-white/85 md:mt-3 md:text-[17px] md:leading-[1.6]">
-                The Small project pack: {packSummary(o)}<span className="hidden md:inline"> Open your own file, render it, and see if it works for you.</span>
+                {PACK_NAME}: {packSummary(o)}<span className="hidden md:inline"> Open your own file, render it, and see if it works for you.</span>
               </p>
               <ul className="mt-3 space-y-1.5 text-[14px] leading-[1.45] text-white/90 md:mt-5 md:space-y-2.5 md:text-[15px] md:leading-[1.5]">
                 <li className="flex gap-3"><Check size={18} strokeWidth={2.6} className="mt-0.5 shrink-0 text-[#86efac]" />Your own Windows for {o.days} days. What you install and save stays.</li>
@@ -251,7 +262,7 @@ export function PackBand({ card, currency }: { card: RateCard | null; currency: 
                 params={{ offering: "project_pack", label: "try_pack", location: "home_pack" }}
                 className="cf-press mt-1 hidden min-h-14 items-center gap-3 rounded-full bg-[#fcd34d] pr-2 pl-6 text-[16px] font-semibold text-ink transition hover:brightness-95 md:inline-flex"
               >
-                Try the Small project pack
+                Try {PACK_NAME}
                 <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-ink text-[#fcd34d]"><ArrowRight size={20} strokeWidth={2.4} /></span>
               </TrackedLink>
             </div>
@@ -260,6 +271,7 @@ export function PackBand({ card, currency }: { card: RateCard | null; currency: 
       ) : (
         <h2 id="home-pack" className="cf-section-title">Choose how to start</h2>
       )}
+      />
 
       <h3 className="mt-5 text-[14px] font-semibold text-ink-2 md:mt-10 md:text-[15px]">Other options</h3>
       <ul className="mt-2 grid grid-cols-3 gap-2 md:mt-3 md:gap-3">

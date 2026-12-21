@@ -5,6 +5,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { ORG_ID, SITE, breadcrumbList, gpuLadderOffers } from "@/lib/seo";
 import { BlockPasses } from "@/components/pricing/block-passes";
 import { ProjectPackOffer } from "@/components/pricing/project-pack";
+import { StarterOfferBand } from "@/components/pricing/starter-offer";
 import { packOfferFor } from "@/lib/project-pack";
 import { OfferLadder } from "@/components/pricing/offer-ladder";
 import { CuratedPlansStrip, Scribble } from "@/components/pricing/curated-plans";
@@ -198,7 +199,10 @@ export default async function PricingView({ currency }: { currency: Currency }) 
       {/* Day, week and month passes (gpu-product-1110, item 5): only while the
           rate card carries block_bookings, in this page's currency only. */}
       {/* Small project pack (5 Dec 2026): new accounts only, this page's currency only. */}
+      {/* Starter offer (21 Dec 2026): new accounts only, while on sale, this page's currency only. */}
       <div id="plans" className="scroll-mt-20">
+        <StarterOfferBand card={rateCard} currency={currency} />
+
         <ProjectPackOffer card={rateCard} currency={currency} />
 
         <BlockPasses card={rateCard} currency={currency} />

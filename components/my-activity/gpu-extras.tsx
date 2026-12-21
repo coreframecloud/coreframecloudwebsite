@@ -21,7 +21,8 @@ import Link from "next/link";
 import { LICENCE_END_REMINDER, LICENCE_HELP_LINK_TEXT, LICENCE_HELP_PATH } from "@/lib/licence-notice";
 import { PassesPicker } from "@/components/pricing/passes-picker";
 import { confettiBurst } from "@/lib/confetti";
-import { keepLine, packCards, packOnCard, packSummary, type ProjectPackOffer } from "@/lib/project-pack";
+import { keepLine, PACK_NAME, packCards, packOnCard, packSummary, type ProjectPackOffer } from "@/lib/project-pack";
+import { starterHeadline, starterLimitedLine, WARM_UP_NAME, type StarterOffer } from "@/lib/starter-offer";
 import { chipClass } from "@/lib/ui-states";
 import { diskSizeNote } from "@/lib/disk-adobe";
 
@@ -73,6 +74,8 @@ export type GpuExtras = {
   block_bookings: BlockBookingsExtra | null;
   /** Small project pack (5 Dec 2026): only for an account that may buy it, or has one. */
   project_pack?: ProjectPackOffer | null;
+  /** Starter offer (21 Dec 2026): only for an account that may buy it, or has one. */
+  starter_offer?: StarterOffer | null;
   user_timer_enabled?: boolean;
   inapp_funding_warnings?: boolean;
 };
@@ -571,7 +574,7 @@ export function ProjectPackCard({
   return (
     <section id="project-pack" className="cf-glass flex min-w-0 scroll-mt-20 flex-col p-4 sm:p-5" aria-labelledby="project-pack-heading">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <h2 id="project-pack-heading" className="font-heading text-[20px] leading-7 font-medium text-ink">{pack.label}</h2>
+        <h2 id="project-pack-heading" className="font-heading text-[20px] leading-7 font-medium text-ink">{PACK_NAME}</h2>
         {!mine ? (
           <span className="inline-flex h-6 items-center rounded-full border border-rule bg-paper px-2.5 text-[12px] font-semibold text-ink-2">
             New accounts, once
@@ -610,7 +613,7 @@ export function ProjectPackCard({
             </p>
           ) : (
             <p className="rounded-cf border border-rule bg-paper px-4 py-3 text-[14px] leading-6 text-ink">
-              <b className="font-semibold">Your pack has ended and your disk is locked.</b> Nothing on it is deleted yet.
+              <b className="font-semibold">{PACK_NAME} has ended and your disk is locked.</b> Nothing on it is deleted yet.
               Keep your project{mine.keep_until ? ` before ${localDateTime(mine.keep_until)}` : ""} for {keepLine(mine, cur)},
               or it is deleted.
             </p>
@@ -681,6 +684,115 @@ export function ProjectPackCard({
           {error}
         </p>
       ) : null}
+    </section>
+  );
+}
+
+/**
+ * The starter offer (owner, 21 Dec 2026): 100 minutes on the RTX 5070 for new
+ * accounts, a limited-time offer. Shown only when the API returns it (an
+ * account that may buy it, or that has one). Buying opens the top-up dialog in
+ * its fixed-price checkout (purpose "starter_offer"); every number is the API's.
+ */
+export function StarterOfferCard({
+  offer,
+  onBuy,
+}: {
+  offer: StarterOffer | null | undefined;
+  /** Opens the checkout for the starter (the top-up dialog in pack mode). */
+  onBuy: (offer: StarterOffer) => void;
+}) {
+  const askedRef = useRef(false);
+
+  // /pricing links here with ?starter=1: open the checkout once the offer loads.
+  useEffect(() => {
+    if (askedRef.current || !offer?.eligible || offer.mine) return;
+    const q = new URLSearchParams(window.location.search);
+    if (q.get("starter") !== "1") return;
+    askedRef.current = true;
+    document.getElementById("starter-offer")?.scrollIntoView({ block: "start" });
+    onBuy(offer);
+  }, [offer, onBuy]);
+
+  if (!offer || typeof offer.price !== "number") return null;
+  const cur: Currency = parseCurrency(offer.currency) ?? "INR";
+  const mine = offer.mine ?? null;
+  const bonus = offer.first_topup_bonus_percent > 0 ? `${offer.first_topup_bonus_percent}% extra` : "its bonus";
+
+  return (
+    <section id="starter-offer" className="cf-glass flex min-w-0 scroll-mt-20 flex-col p-4 sm:p-5" aria-labelledby="starter-offer-heading">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <h2 id="starter-offer-heading" className="font-heading text-[20px] leading-7 font-medium text-ink">{WARM_UP_NAME}</h2>
+        {!mine ? (
+          <span className="inline-flex h-6 items-center rounded-full border border-rule bg-paper px-2.5 text-[12px] font-semibold text-ink-2">
+            {starterLimitedLine(offer)}
+          </span>
+        ) : null}
+      </div>
+
+      {mine ? (
+        <div className="mt-3 flex flex-col gap-3">
+          {mine.activating ? (
+            <p className="text-[14px] leading-6 text-ink-2" role="status">
+              Payment received. The Warm-up is being set up; this page updates in a minute or two.
+            </p>
+          ) : mine.status === "active" ? (
+            <div className="cf-glass-inset px-4 py-3">
+              <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-ink">
+                <b className="font-display text-[32px] leading-none font-bold tabular-nums">{mine.minutes_left} min</b>
+                <span className="text-[14px] text-ink-2">
+                  left on the {mine.gpu_name}
+                  {mine.expires_at ? <span className="tabular-nums"> · until {localDateTime(mine.expires_at)}</span> : null}
+                </span>
+              </p>
+              <p className="mt-1 text-[14px] leading-5 text-ink-2">
+                Launch the {mine.gpu_name} in Coreframe Connect. Each session starts a fresh Windows. Your first top-up gets{" "}
+                {bonus} and opens every GPU.
+              </p>
+              {mine.storage_gb ? (
+                <p className="mt-1 text-[13px] leading-5 text-ink-2">
+                  Files on your N: drive ({mine.storage_gb} GB) are deleted when the Warm-up ends, unless you top up before then.
+                </p>
+              ) : null}
+            </div>
+          ) : (
+            <p className="text-[14px] leading-6 text-ink-2">
+              The Warm-up has ended{mine.files_wiped ? " and its files have been deleted" : ""}. Your first top-up gets {bonus} and opens every GPU, billed by the minute.
+            </p>
+          )}
+        </div>
+      ) : (
+        <div className="mt-3 flex flex-1 flex-col">
+          <p className="text-[14.5px] leading-6 text-ink">{starterHeadline(offer, cur)}, to use within {offer.days} days.</p>
+          <div className="mt-3">
+            <p className="flex flex-wrap items-baseline gap-x-2">
+              {offer.list_value && offer.list_value > offer.price ? (
+                <s className="text-[14px] tabular-nums text-ink-3">{formatMoney(offer.list_value, cur)}</s>
+              ) : null}
+              <span className="text-[24px] leading-none font-semibold tabular-nums text-ink">{formatMoney(offer.price, cur)}</span>
+            </p>
+            <button
+              type="button"
+              className="mt-3 flex min-h-[46px] w-full items-center justify-center rounded-full bg-ink text-[15px] font-semibold text-white transition-[filter,transform] duration-150 hover:brightness-110 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+              onClick={() => onBuy(offer)}
+              data-cf-cta="my_activity_starter_buy"
+            >
+              Get {offer.minutes} minutes for {formatMoney(offer.price, cur)}
+            </button>
+          </div>
+          <details className="group mt-2">
+            <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-1.5 text-[13px] font-medium text-ink-2 underline decoration-rule-strong underline-offset-4 hover:text-ink [&::-webkit-details-marker]:hidden">
+              What&rsquo;s included
+              <span aria-hidden="true" className="transition-transform group-open:rotate-90 motion-reduce:transition-none">›</span>
+            </summary>
+            <ul className="mt-1 list-disc space-y-1 pl-5 text-[13px] leading-5 text-ink-2">
+              {offer.terms.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          </details>
+        </div>
+      )}
     </section>
   );
 }

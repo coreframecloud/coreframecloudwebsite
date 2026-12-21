@@ -5,8 +5,10 @@ import ConnectionCheck from "@/components/my-activity/connection-check";
 import { MonthTile, NowTile, type GlanceSession } from "@/components/my-activity/glance-tiles";
 import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
-import TopUpDialog, { type BulkTier } from "@/components/wallet/top-up-dialog";
+import TopUpDialog, { type BulkTier, type FixedCheckout } from "@/components/wallet/top-up-dialog";
 import { BonusLadder } from "@/components/wallet/bonus-ladder";
+import { NewYearOfferNote } from "@/components/wallet/new-year-offer";
+import { newYearFor, type NewYearOffer } from "@/lib/new-year-offer";
 import ActivityList, {
   type LedgerRow,
   type PaymentRow,
@@ -19,8 +21,9 @@ import MyTeamCard from "@/components/team/my-team-card";
 import PersistentWorkstationCard from "@/components/account/persistent-workstation-card";
 import BuildWorkstationPanel from "@/components/wallet/build-workstation-panel";
 import { PlansNudge, curatedPlans } from "@/components/pricing/curated-plans";
-import { LicenceCard, PassesCard, ProjectPackCard, useGpuExtras } from "@/components/my-activity/gpu-extras";
-import { packSummary, type ProjectPackOffer } from "@/lib/project-pack";
+import { LicenceCard, PassesCard, ProjectPackCard, StarterOfferCard, useGpuExtras } from "@/components/my-activity/gpu-extras";
+import { PACK_NAME, packSummary, type ProjectPackOffer } from "@/lib/project-pack";
+import { starterSummary, WARM_UP_NAME, type StarterOffer } from "@/lib/starter-offer";
 import { apiFetch, forgetLocalSession, isSignedIn, rememberUser, sessionMarker } from "@/lib/session";
 import { trackEvent } from "@/lib/analytics";
 import {
@@ -47,6 +50,8 @@ interface WalletData {
   bulk_topup_tiers?: BulkTier[];
   /** Offer ladder (1 Dec 2026): the open second-top-up offer, else null. */
   second_topup_offer?: { percent?: number | null; cap?: number | null; currency?: string; ends_at?: string; validity_days?: number | null } | null;
+  /** "Hello 2027" New Year bonus (21 Dec 2026): eligible accounts inside the window only, else null. */
+  new_year_offer?: NewYearOffer | null;
   // The whole wallet and the Studio-only part of it (13 Oct 2026).
   wallet_total_rupees?: number;
   studio_only_rupees?: number;
@@ -403,7 +408,8 @@ export default function MyActivityPage() {
   const [topUpNext, setTopUpNext] = useState<TopUpNext | null>(null);
   // Small project pack checkout (5 Dec 2026): the dialog in pack mode. One
   // object per opening, so the dialog's config load does not repeat.
-  const [topUpPack, setTopUpPack] = useState<{ price: number; label: string; summary: string; profile_slug?: string | null } | null>(null);
+  // The starter offer (21 Dec 2026) opens the same mode with purpose "starter_offer".
+  const [topUpPack, setTopUpPack] = useState<FixedCheckout | null>(null);
   // Build your workstation (offer ladder, 1 Dec 2026): the panel is open, and
   // the disk size chosen in it for the payment now in the dialog; once that
   // payment is credited, `diskNext` points the customer to the My disk card.
@@ -529,16 +535,29 @@ export default function MyActivityPage() {
   }
 
   const openPackCheckout = useCallback((o: ProjectPackOffer) => {
-    setTopUpPack({ price: o.price, label: o.label, summary: packSummary(o), profile_slug: o.profile_slug });
+    setTopUpPack({ price: o.price, label: PACK_NAME, summary: packSummary(o), profile_slug: o.profile_slug });
     setTopUpNext({
       label: "Download Connect",
-      text: "Your Small project pack is being set up. It is ready in a minute or two.",
+      text: `${PACK_NAME} is being set up. It is ready in a minute or two.`,
       href: "/download",
     });
     setTopUpMode("fixed");
     setTopUpPreset(o.price);
     setTopUpOpen(true);
     trackEvent("begin_checkout", { value: o.price, currency: cur, location: "my_activity_project_pack" });
+  }, [cur]);
+
+  const openStarterCheckout = useCallback((o: StarterOffer) => {
+    setTopUpPack({ price: o.price, label: WARM_UP_NAME, summary: starterSummary(o), purpose: "starter_offer" });
+    setTopUpNext({
+      label: "Download Connect",
+      text: `Your ${o.minutes} minutes on the ${o.gpu_name} are being set up. They are ready in a minute or two.`,
+      href: "/download",
+    });
+    setTopUpMode("fixed");
+    setTopUpPreset(o.price);
+    setTopUpOpen(true);
+    trackEvent("begin_checkout", { value: o.price, currency: cur, location: "my_activity_starter_offer" });
   }, [cur]);
 
   function closeTopUp() {
@@ -766,6 +785,7 @@ export default function MyActivityPage() {
       ? wallet.second_topup_offer
       : null;
   const tiers = retail && !wallet?.intro_offer_available && !unpaidRetail ? wallet?.bulk_topup_tiers ?? [] : [];
+  const newYear = retail && !wallet?.intro_offer_available ? newYearFor(wallet?.new_year_offer, cur) : null;
   const lastTopup =
     payments
       .filter((p) => String(p.status).toLowerCase() === "paid" || p.paid_at)
@@ -870,8 +890,16 @@ export default function MyActivityPage() {
               ) : null}
             </div>
 
+            {newYear ? (
+              <NewYearOfferNote
+                offer={newYear}
+                currency={cur}
+                onPick={(v) => openTopUp(v, "add_funds")}
+                className="mt-4"
+              />
+            ) : null}
             {tiers.length > 0 ? (
-              <div className="mt-auto pt-4">
+              <div className={newYear ? "pt-4" : "mt-auto pt-4"}>
                 <p className="mb-1.5 text-[13.5px] font-semibold text-ink">Top up more, get more GPU credit</p>
                 <BonusLadder tiers={tiers} currency={cur} onPick={(v) => openTopUp(v, "add_funds")} compact />
                 {second ? (
@@ -921,6 +949,13 @@ export default function MyActivityPage() {
             one row of tiles, straight under the wallet. An only child (no
             pack for this account) spans the row. */}
         <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,2.75fr)] [&>*:only-child]:col-span-full">
+        {/* Starter offer (21 Dec 2026) and Small project pack (5 Dec 2026): each only for an account
+            that may buy it, or has one. Stacked in the first tile column; no column at all when
+            neither shows, so the passes still span the row. */}
+        {gpuExtras?.starter_offer || gpuExtras?.project_pack ? (
+        <div className="flex min-w-0 flex-col gap-4 [&>*]:flex-1">
+        <StarterOfferCard offer={gpuExtras?.starter_offer} onBuy={openStarterCheckout} />
+
         {/* Small project pack (5 Dec 2026): only for an account that may buy it, or has one. */}
         <ProjectPackCard
           pack={gpuExtras?.project_pack}
@@ -940,6 +975,8 @@ export default function MyActivityPage() {
             })
           }
         />
+        </div>
+        ) : null}
 
         {/* Passes (offer ladder): one GPU picker, three packs. Paid from the
             wallet, so buying one re-reads the balance too. */}
