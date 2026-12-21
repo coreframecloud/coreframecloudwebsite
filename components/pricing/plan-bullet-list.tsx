@@ -1,9 +1,11 @@
 /**
  * The bullets on a plan tile (lib/plan-bullets.ts): a blue tick for what is
  * included, a red cross and red text for what is not, a plain dot otherwise.
- * `onBlue` for the featured (filled blue) tile.
+ * `onBlue` for the featured (filled blue) tile. A pass's disk line also gets
+ * the installed-software "i" (software-info.tsx).
  */
 import { Mark } from "@/components/ui/mark";
+import { SoftwareInfo } from "@/components/pricing/software-info";
 import type { PlanBullet } from "@/lib/plan-bullets";
 
 export function PlanBulletList({ bullets, onBlue = false, className = "" }: { bullets: PlanBullet[]; onBlue?: boolean; className?: string }) {
@@ -20,6 +22,7 @@ export function PlanBulletList({ bullets, onBlue = false, className = "" }: { bu
           )}
           <span className={b.mark === "no" ? (onBlue ? "font-medium text-white" : "font-medium text-destructive") : b.mark === "yes" ? "font-medium" : undefined}>
             {b.text}
+            {b.software ? <SoftwareInfo info={b.software} onBlue={onBlue} /> : null}
           </span>
         </li>
       ))}

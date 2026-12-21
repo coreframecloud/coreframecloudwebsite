@@ -477,11 +477,10 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
       "Export and render on the rented machine while your own computer stays usable.",
       "Pay for the busy weeks only. Per-minute billing stops when you end the session.",
     ],
-    // 11 Nov 2026: was "Adobe Creative Cloud is installed on the workstation"; the
-    // cloud image (golden v5) is only confirmed to carry D5, Twinmotion, Unreal and
-    // Blender, so no install claim until the owner confirms (handoff 11 Nov).
+    // 21 Dec 2026 (owner; base image v9, 16 Dec): Adobe is installed on one-time
+    // sessions and on own disks of 350 GB or more, not on a 200 GB own disk.
     licence:
-      "Install Creative Cloud and sign in with your own Adobe account, so After Effects and Premiere Pro run on your own subscription.",
+      "Premiere Pro, After Effects and Media Encoder are installed on one-time sessions and on own disks of 350 GB or more (not on a 200 GB own disk). Sign in with your own Adobe account, so they run on your own subscription.",
     sections: [
       {
         h2: "Two things to check before you move a video project.",

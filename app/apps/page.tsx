@@ -10,6 +10,8 @@ import {
   BRING_YOUR_OWN_LICENCE,
   FREE_TO_INSTALL,
   PREINSTALLED,
+  PREINSTALLED_ADOBE,
+  ADOBE_WHERE,
   type SoftwareItem,
 } from "@/lib/software-catalogue";
 import { FaqList } from "@/components/ui/faq-list";
@@ -17,7 +19,7 @@ import { FaqList } from "@/components/ui/faq-list";
 export const metadata: Metadata = {
   title: "Preinstalled software on the workstations",
   description:
-    "Blender, D5 Render, Twinmotion and Unreal Engine are preinstalled on every Coreframe workstation. Bring your own licence for Lumion, Enscape, Revit and more.",
+    "Blender, D5 Render, Twinmotion, Unreal Engine, Premiere Pro and After Effects come preinstalled. Bring your own licence for Lumion, Enscape, Revit and more.",
   alternates: { canonical: "/apps" },
 };
 
@@ -50,11 +52,11 @@ const preinstalledSentence =
 const faqs = [
   {
     q: "What software is preinstalled on a Coreframe GPU workstation?",
-    a: `Every workstation ships with ${preinstalledSentence}, ready the moment the desktop appears. Everything else you install yourself, with your own licence where the software needs one.`,
+    a: `Every workstation ships with ${preinstalledSentence}, ready the moment the desktop appears. Adobe Premiere Pro, After Effects and Media Encoder are installed on one-time sessions and on own disks of 350 GB or more (not on a 200 GB own disk); you sign in with your own Adobe account. Everything else you install yourself, with your own licence where the software needs one.`,
   },
   {
     q: "Can I install my own software on a Coreframe workstation?",
-    a: "Yes. D5 Render, Twinmotion, Unreal Engine and Blender are already on the machine. Revit, AutoCAD, 3ds Max, V-Ray, Lumion, Enscape and the rest you install from your own vendor account and sign in with your own licence, exactly as on a new PC. Each session starts from a clean machine, so software you install is removed when it ends, unless you choose a persistent workstation (available on selected GPUs), which keeps your own Windows disk between sessions.",
+    a: "Yes. D5 Render, Twinmotion, Unreal Engine and Blender are already on the machine, and Premiere Pro and After Effects on one-time sessions and 350 GB disks. Revit, AutoCAD, 3ds Max, V-Ray, Lumion, Enscape and the rest you install from your own vendor account and sign in with your own licence, exactly as on a new PC. Each session starts from a clean machine, so software you install is removed when it ends, unless you choose a persistent workstation (available on selected GPUs), which keeps your own Windows disk between sessions.",
   },
   {
     q: "Does Coreframe provide licences for D5 Render, Lumion or Autodesk software?",
@@ -132,7 +134,7 @@ export default function AppsPage() {
           <p className="cf-eyebrow mb-5">Software</p>
           <h1 className="cf-display">What&apos;s already on the machine.</h1>
           <p className="cf-lead mt-6">
-            A full Windows desktop ({NODE.os}) with Blender, D5 Render, Twinmotion and Unreal Engine already installed. Install anything else with your own licence.
+            A full Windows desktop ({NODE.os}) with Blender, D5 Render, Twinmotion, Unreal Engine, Premiere Pro and After Effects already installed. Install anything else with your own licence.
           </p>
           <PageByline path="/apps" className="mt-4 opacity-75" />
         </div>
@@ -152,6 +154,14 @@ export default function AppsPage() {
         title="Ready to use, no licence needed."
         blurb="On every workstation the moment the desktop appears. Open it and start working; D5 and Twinmotion sign in with your own free or paid account."
         items={PREINSTALLED}
+      />
+
+      <div className="cf-rule" />
+
+      <Group
+        title="Adobe, installed. Your own account."
+        blurb={`${ADOBE_WHERE} Open the Creative Cloud app and sign in with your own Adobe account; we never supply the Adobe licence.`}
+        items={PREINSTALLED_ADOBE}
       />
 
       <div className="cf-rule" />
