@@ -1,3 +1,5 @@
+import { StartSmallLine } from "@/components/pricing/start-small-line";
+import type { StarterOffer } from "@/lib/starter-offer";
 import Link from "next/link";
 import { GpuPickCards } from "@/components/go/gpu-start";
 import type { Currency } from "@/lib/money";
@@ -149,6 +151,7 @@ export function SoftwarePickSection({
   title,
   footnote,
   className = "",
+  starter,
 }: {
   data: SoftwareStartData;
   currency: Currency;
@@ -156,6 +159,8 @@ export function SoftwarePickSection({
   title: string;
   footnote?: React.ReactNode;
   className?: string;
+  /** The Warm-up from the rate card (null = not on sale): the quiet "start small" line above the builder. */
+  starter?: StarterOffer | null;
 }) {
   if (!data.defaultSlug) return null;
   if (data.builder) {
@@ -168,6 +173,10 @@ export function SoftwarePickSection({
           <p className="mt-3 max-w-[44rem] text-[15px] leading-6 text-ink-2">
             One price per GPU-hour{currency === "USD" ? ", in US dollars" : ", in rupees"}. The recommended card is picked; choose your hours and pay here.
           </p>
+          {/* The smaller start, one quiet line (23 Dec 2026): the builder opens on a full order. */}
+          {starter !== undefined ? (
+            <StartSmallLine offer={starter} currency={currency} location={`${where}_builder`} className="mt-1" />
+          ) : null}
         </div>
         <div id="build" className="mt-5 scroll-mt-24">
           <PayBuilder

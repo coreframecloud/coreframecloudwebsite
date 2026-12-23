@@ -1,3 +1,4 @@
+import { starterOfferFor } from "@/lib/starter-offer";
 import type { Currency } from "@/lib/money";
 import { OfferLadder } from "@/components/pricing/offer-ladder";
 import { QuotesRow } from "@/components/software/quotes-row";
@@ -233,7 +234,7 @@ export default async function D5View({ currency }: { currency: Currency }) {
           Render costs per hour here", the fit panel, "Test it with your own
           scene" and the second Start button. */}
       <div className="cf-band px-5 pt-[clamp(32px,4vw,56px)]">
-        <SoftwarePickSection data={start} currency={currency} where="sw_d5" title="Pick a GPU for D5 Render." />
+        <SoftwarePickSection data={start} currency={currency} where="sw_d5" starter={starterOfferFor(card?.starter_offer, currency)} title="Pick a GPU for D5 Render." />
       </div>
       <div className="px-5">
         <div className="cf-page">

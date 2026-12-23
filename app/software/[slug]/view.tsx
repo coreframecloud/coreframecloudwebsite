@@ -21,6 +21,8 @@ import {
   introPrice,
 } from "@/lib/rate-card";
 import { PayBuilder } from "@/components/pricing/pay-builder";
+import { StartSmallLine } from "@/components/pricing/start-small-line";
+import { starterOfferFor } from "@/lib/starter-offer";
 import { OfferLadder } from "@/components/pricing/offer-ladder";
 import { LicenceNotice } from "@/components/licence/licence-notice";
 import type { Currency } from "@/lib/money";
@@ -430,6 +432,8 @@ export default async function SoftwareView({ slug, currency }: { slug: string; c
       <section id="pick-a-gpu-section" className="cf-band scroll-mt-20 px-5 pt-[clamp(32px,4vw,56px)]" aria-labelledby="pick-a-gpu">
         <div className="cf-page">
           <h2 id="pick-a-gpu" className="cf-section-title scroll-mt-24">Pick a GPU and pay.</h2>
+          {/* The smaller start, one quiet line (23 Dec 2026): the builder opens on a full order. */}
+          <StartSmallLine offer={starterOfferFor(card?.starter_offer, currency)} currency={currency} location={`${where}_builder`} className="mt-2" />
           {start.builder ? (
             <div id="build" className="mt-5 scroll-mt-24">
               <PayBuilder
@@ -448,6 +452,7 @@ export default async function SoftwareView({ slug, currency }: { slug: string; c
       <div className="cf-band px-5 pt-[clamp(32px,4vw,56px)]">
         <SoftwarePickSection
           data={start}
+          starter={starterOfferFor(card?.starter_offer, currency)}
           currency={currency}
           where={where}
           title={`What ${appName} costs per hour here.`}

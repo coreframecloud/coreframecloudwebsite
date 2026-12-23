@@ -1,3 +1,4 @@
+import { starterOfferFor } from "@/lib/starter-offer";
 import type { Currency } from "@/lib/money";
 import { StreamDiagram } from "@/components/visuals/diagrams";
 import { ViewContent } from "@/components/analytics/view-content";
@@ -203,7 +204,7 @@ export default async function LumionView({ currency }: { currency: Currency }) {
             picker in place of the plain ladder (11 Nov 2026). */}
         <section className="cf-section px-5 pt-0">
           <SoftwareFitPanel data={start} />
-          <SoftwarePickSection data={start} currency={currency} where="sw_lumion" title={`Pick a GPU for ${start.fit?.app ?? "it"}.`} className="mt-14" />
+          <SoftwarePickSection data={start} currency={currency} where="sw_lumion" starter={starterOfferFor(card?.starter_offer, currency)} title={`Pick a GPU for ${start.fit?.app ?? "it"}.`} className="mt-14" />
         </section>
 
         <section className="cf-section px-5 pt-0">

@@ -1,5 +1,8 @@
 import Link from "next/link";
 import type { BlogContext } from "@/lib/blog/types";
+import { StartSmallLine } from "@/components/pricing/start-small-line";
+import type { Currency } from "@/lib/money";
+import type { StarterOffer } from "@/lib/starter-offer";
 import { introMoreGpusNote, withArticle } from "@/lib/rate-card";
 
 /**
@@ -9,7 +12,18 @@ import { introMoreGpusNote, withArticle } from "@/lib/rate-card";
  * When no offer is live, the block says what the machine is and stops; it
  * never falls back to a typed "₹1,000 = 8 hours".
  */
-export function BlogCta({ ctx, cta }: { ctx: BlogContext; cta: string }) {
+export function BlogCta({
+  ctx,
+  cta,
+  starter = null,
+  currency = "INR",
+}: {
+  ctx: BlogContext;
+  cta: string;
+  /** The Warm-up, while the rate card lists it (23 Dec 2026). */
+  starter?: StarterOffer | null;
+  currency?: Currency;
+}) {
   const o = ctx.intro;
   return (
     <section className="mt-16 rounded-cf border border-blue/20 bg-blue/[0.05] p-6 sm:p-8">
@@ -34,6 +48,7 @@ export function BlogCta({ ctx, cta }: { ctx: BlogContext; cta: string }) {
           See pricing
         </Link>
       </div>
+      <StartSmallLine offer={starter} currency={currency} location="blog_cta" className="mt-4" />
     </section>
   );
 }
