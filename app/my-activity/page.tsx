@@ -925,12 +925,15 @@ export default function MyActivityPage() {
             </p>
             <TutorialThumb className="mt-3" />
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-              <Link href="/download" className="cf-btn-dl w-full gap-2 px-6 sm:w-auto" data-cf-cta="my_activity_download">
-                <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true">
+              <Link href="/download" className="cf-btn-dl w-full gap-2 whitespace-nowrap px-6 sm:w-auto" data-cf-cta="my_activity_download"
+                aria-label="Download Coreframe Cloud Connect">
+                <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4 shrink-0" aria-hidden="true">
                   <path d="M10 2a1 1 0 0 1 1 1v8.586l2.293-2.293a1 1 0 1 1 1.414 1.414l-4 4a1 1 0 0 1-1.414 0l-4-4a1 1 0 1 1 1.414-1.414L9 11.586V3a1 1 0 0 1 1-1Z" />
                   <path d="M3 15a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1a1 1 0 0 1 1-1Z" />
                 </svg>
-                Download Coreframe Cloud Connect
+                {/* Short label on one line (owner, 23 Dec 2026: the two-line yellow pill looked odd).
+                    The paragraph above already names the app. */}
+                Download Connect
               </Link>
             </div>
             {/* The connection check, folded in (owner, 1 Dec 2026: no tall second card). */}
