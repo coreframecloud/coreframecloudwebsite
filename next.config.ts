@@ -190,7 +190,8 @@ const nextConfig: NextConfig = {
        */
       {
         source: "/ansys-cfd-gpu",
-        destination: "/",
+        // 23 Dec 2026: the run-your-own-solver guide is its natural home now.
+        destination: "/guides/cfd-simulation",
         permanent: true,
       },
       /**

@@ -909,6 +909,99 @@ export const GUIDES: Guide[] = [
       },
     ],
   },
+  {
+    // Owner, 23 Dec 2026: approved a guide for engineers running their own CFD solver.
+    // Not the retired managed CFD service: no results, validation or run times are offered here.
+    slug: "cfd-simulation",
+    name: "CFD and simulation",
+    eyebrow: "Guide · CFD and simulation",
+    h1: "Run your own CFD solver on a cloud workstation",
+    metaTitle: "Cloud Workstation for CFD: Fluent, STAR-CCM+, OpenFOAM",
+    description:
+      "Run Ansys Fluent, STAR-CCM+ or OpenFOAM on a cloud Windows workstation with a dedicated RTX GPU, on your own licence, and post-process in ParaView. What runs and what it costs.",
+    terms: [
+      "cloud workstation for CFD",
+      "run Ansys Fluent in the cloud",
+      "STAR-CCM+ cloud workstation",
+      "OpenFOAM on a cloud PC",
+      "rent a workstation for simulation",
+      "GPU for CFD on rent India",
+      "ParaView cloud workstation",
+      "CFD without a powerful laptop",
+    ],
+    answer: (c) =>
+      `You can run your own CFD solver on a Coreframe workstation: it is ${WHAT}. Windows versions of Ansys Fluent, Simcenter STAR-CCM+ and OpenFOAM install as they do on a local PC, ${OWN_LICENCE}, and ParaView is free for post-processing. ${price(c)}`,
+    points: (c) => [
+      "A full Windows desktop with a dedicated NVIDIA RTX GPU, on one machine per session.",
+      "You install the solver and run it on your own licence; we do not run or check simulations for you.",
+      "Meshes, cases and results stay on your N: drive between sessions.",
+      c.from ? `From ${c.from}, ${c.tax}, billed per minute, so a long solve costs only the minutes it runs.` : "Billed per minute.",
+    ],
+    sections: [
+      {
+        h: "What runs",
+        body: (c) => [
+          "Any CFD or simulation package with a Windows version installs and runs as it does on a local PC. Solvers that support GPU acceleration can use the workstation's RTX GPU; how large a model fits on the GPU depends on its memory.",
+          cards(c),
+          "The workstation is one machine. Jobs that need a cluster of machines working together are not what it is for.",
+        ],
+        links: [{ href: "/compute-nodes", label: "What is in a workstation" }, { href: "/help/software-licences", label: "How software licences work" }],
+      },
+      {
+        h: "Licences",
+        body: () => [
+          "Bring your own licence. A node-locked licence or a network licence your vendor allows on a cloud machine both work the same way they do on any PC; check your licence terms before you move a seat.",
+          "We do not sell or include solver licences.",
+        ],
+      },
+      {
+        h: "Keeping your setup",
+        body: () => [
+          "On a one-time session the workstation is reset to a clean image when the session ends, so an installed solver does not stay.",
+          `With My disk, your own Windows disk keeps the solver, its settings and its licence between sessions. ${FILES}`,
+          HOSTED,
+        ],
+        links: [{ href: "/pricing", label: "My disk and pricing" }],
+      },
+    ],
+    spokes: [
+      {
+        group: "Start here",
+        links: [
+          { href: "/pricing", label: "Pricing" },
+          { href: "/guides/cloud-gpu-workstation", label: "What a cloud GPU workstation is" },
+          { href: "/guides/cad-product-design", label: "CAD and product design" },
+          { href: "/compute-nodes", label: "Workstation specs" },
+        ],
+      },
+    ],
+    faqs: (c) => [
+      {
+        q: "Can I run Ansys Fluent on a cloud workstation?",
+        a: `Yes. A Coreframe workstation is a full Windows desktop with a dedicated NVIDIA RTX GPU, so the Windows version of Fluent installs as it does on a local PC, and ${OWN_LICENCE}. ${price(c)}`,
+      },
+      {
+        q: "Can I run OpenFOAM or STAR-CCM+ in the cloud?",
+        a: `Yes, their Windows versions install on the workstation, and ${OWN_LICENCE} where one is needed. ParaView is free to install for post-processing.`,
+      },
+      {
+        q: "Does Coreframe run or validate my simulation?",
+        a: "No. You run your own solver on your own licence. The workstation is the machine; the case, the mesh and the results are yours.",
+      },
+      {
+        q: "Will my solver stay installed between sessions?",
+        a: "On a one-time session, no: the workstation is reset to a clean image when the session ends. With My disk, your own Windows disk keeps what you installed. Files on your N: drive stay either way.",
+      },
+      {
+        q: "How long will my CFD case take to solve?",
+        a: "That depends on the mesh, the physics and the solver, so we do not quote run times. Billing is per minute, so you can time a real case before committing to a pack or plan.",
+      },
+      {
+        q: "Can I run a solve across several machines?",
+        a: "No. Each session is one workstation. Cases that need a cluster of machines are outside what it is for.",
+      },
+    ],
+  },
 ];
 
 export function guideBySlug(slug: string): Guide | undefined {

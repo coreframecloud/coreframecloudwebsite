@@ -34,7 +34,7 @@ export const afterEffectsRemoteGpu: BlogPost = {
   eyebrow: "Guide · Video",
   hero: {
     src: "/home/connect-1312-05-files.webp",
-    alt: "The Files page in Coreframe Connect: personal files available on the workstation as the project drive, with upload and download buttons for project files and renders.",
+    alt: "The Files page in Coreframe Cloud Connect: personal files available on the workstation as the project drive, with upload and download buttons for project files and renders.",
     width: 2048,
     height: 1152,
     caption: "The project drive in the Connect app. Footage goes up here before a session; finished exports come back down the same way.",
@@ -82,7 +82,7 @@ export const afterEffectsRemoteGpu: BlogPost = {
     },
     {
       type: "p",
-      text: `The fix is to upload before the session. The Files tab in Coreframe Connect works whether or not a workstation is running, and uploading isn't billed, so you can send footage overnight and launch in the morning. If you work with very large originals, cut with proxies on your own machine, upload only what the finish needs, and conform there.`,
+      text: `The fix is to upload before the session. The Files tab in Coreframe Cloud Connect works whether or not a workstation is running, and uploading isn't billed, so you can send footage overnight and launch in the morning. If you work with very large originals, cut with proxies on your own machine, upload only what the finish needs, and conform there.`,
     },
     {
       type: "figure",
@@ -125,7 +125,7 @@ export const afterEffectsRemoteGpu: BlogPost = {
     {
       type: "figure",
       src: `${IMG}/session-held.webp`,
-      alt: "Coreframe Connect showing an active workstation with a notice that the stream disconnected, the workstation is still running, and it can still be reconnected.",
+      alt: "Coreframe Cloud Connect showing an active workstation with a notice that the stream disconnected, the workstation is still running, and it can still be reconnected.",
       width: 923,
       height: 597,
       caption: "After a dropped stream: the workstation keeps running and Connect offers to reconnect. Recorded 30 Sep 2026; account name blurred.",
@@ -158,7 +158,7 @@ export const afterEffectsRemoteGpu: BlogPost = {
   faqs: (ctx) => [
     {
       q: "Can I run After Effects on a cloud PC?",
-      a: `Yes. A Coreframe workstation is a Windows desktop with an NVIDIA ${NODE.gpu} and ${NODE.ram} of RAM, and After Effects, Premiere Pro and Media Encoder run on it under your own Adobe account. You use it through the Coreframe Connect app on a Windows computer.`,
+      a: `Yes. A Coreframe workstation is a Windows desktop with an NVIDIA ${NODE.gpu} and ${NODE.ram} of RAM, and After Effects, Premiere Pro and Media Encoder run on it under your own Adobe account. You use it through the Coreframe Cloud Connect app on a Windows computer.`,
     },
     {
       q: "Does Coreframe supply an Adobe licence?",
@@ -181,7 +181,7 @@ export const afterEffectsRemoteGpu: BlogPost = {
     { href: "/software/after-effects-premiere-cloud-workstation", label: "After Effects and Premiere Pro on Coreframe" },
     { href: "/cloud-workstation-vs-render-farm", label: "Cloud workstation vs render farm" },
     { href: "/how-to-use", label: "How a session works" },
-    { href: "/download", label: "Download Coreframe Connect" },
+    { href: "/download", label: "Download Coreframe Cloud Connect" },
     { href: "/pricing", label: "Pricing" },
   ],
 };
