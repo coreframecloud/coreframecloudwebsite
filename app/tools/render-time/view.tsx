@@ -1,3 +1,5 @@
+import { StartSmallLine } from "@/components/pricing/start-small-line";
+import { starterOfferFor } from "@/lib/starter-offer";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/seo/json-ld";
 import Link from "next/link";
@@ -139,6 +141,10 @@ export default async function RenderTimeView({ currency }: { currency: Currency 
               </Link>
               .
             </p>
+          ) : null}
+          {/* The cheapest way to get that real number (23 Dec 2026): The Warm-up while it is on sale, else the plans. */}
+          {pick.defaultSlug && pick.gpus.length ? (
+            <StartSmallLine offer={starterOfferFor(card?.starter_offer, currency)} currency={currency} location="render_time" />
           ) : null}
         </section>
 
