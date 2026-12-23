@@ -15,6 +15,7 @@
  * email and status, so the header can render before the network answers. It
  * is not a credential: knowing it opens nothing.
  */
+import { clearAccountCurrency } from "@/lib/account-currency";
 import { API_BASE } from "@/lib/api-base";
 
 const USER_KEY = "cf_customer_user";
@@ -136,6 +137,7 @@ export async function apiFetch(input: string, init: RequestInit = {}): Promise<R
 
 /** Forget the signed-in customer in this browser (after a sign-out). */
 export function forgetLocalSession(): void {
+  clearAccountCurrency();
   try {
     localStorage.removeItem(LEGACY_TOKEN_KEY);
     localStorage.removeItem(USER_KEY);

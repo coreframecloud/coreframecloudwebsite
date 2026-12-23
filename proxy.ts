@@ -3,6 +3,7 @@ import { newNonce, pageCsp, staticPageCsp } from "@/lib/csp";
 import { currencyForCountry, parseCurrency } from "@/lib/money";
 import { countryCookieHeader, planPage } from "@/lib/page-policy";
 import { usdTargetPath } from "@/lib/usd-path";
+import { ACCOUNT_CURRENCY_COOKIE, accountCurrencyFromCookieValue } from "@/lib/account-currency";
 
 /**
  * Visitor currency — DISPLAY ONLY (owner, 15 Oct 2026).
@@ -53,7 +54,11 @@ import { usdTargetPath } from "@/lib/usd-path";
  * SEO: Googlebot and most crawlers crawl from the US and so index the dollar
  * copy. Accepted by the owner; do not work around it with visible dual prices.
  *
- * `?currency=USD|INR` overrides the country, for testing. A direct hit on
+ * SIGNED IN (owner, 23 Dec 2026): a signed-in account's currency (cookie
+ * cf_acct_cur, lib/account-currency.ts) overrides the country, so the whole
+ * site follows the account after sign-in and the location before it.
+ *
+ * `?currency=USD|INR` overrides both, for testing. A direct hit on
  * /usd/... is redirected to the public URL with ?currency=USD, so the variant
  * paths never become pages of their own (and they are not in the sitemap).
  */
@@ -107,7 +112,9 @@ export function proxy(request: NextRequest) {
 
   const country = request.headers.get("cf-ipcountry");
   const currency =
-    parseCurrency(request.nextUrl.searchParams.get("currency")) ?? currencyForCountry(country);
+    parseCurrency(request.nextUrl.searchParams.get("currency")) ??
+    accountCurrencyFromCookieValue(request.cookies.get(ACCOUNT_CURRENCY_COOKIE)?.value) ??
+    currencyForCountry(country);
   const plan = planPage(pathname, currency);
   const { headers, csp } = cspFor(request, plan.strict);
   let response: NextResponse;

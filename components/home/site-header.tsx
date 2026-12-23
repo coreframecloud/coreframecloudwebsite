@@ -15,6 +15,7 @@ import { forgetLocalSession, signOutThisSession } from "@/lib/session-cookie";
 import { COOKIE_SESSION, adoptLegacyToken, apiFetch } from "@/lib/session";
 import { OFFERINGS, STUDIO_NOTICE, type OfferingStatus } from "@/lib/offerings";
 import { WALLET_CHANGED_EVENT } from "@/components/wallet/wallet-events";
+import { clearAccountCurrency, syncAccountCurrency } from "@/lib/account-currency";
 
 // True on the client after hydration, false during SSR — without a setState
 // in an effect (react-hooks/set-state-in-effect).
@@ -263,6 +264,8 @@ export function SiteHeader() {
     // here is only the cached user record, so the header can render at once.
     const userRaw = localStorage.getItem("cf_customer_user");
     if (!userRaw) {
+      // Signed out: page prices follow the location again (owner, 23 Dec 2026).
+      clearAccountCurrency();
       // No cached user: nothing to show. An old bearer, if any, is still
       // swapped for a cookie session so the next page load sees it.
       void adoptLegacyToken();
@@ -299,6 +302,11 @@ export function SiteHeader() {
         // Persist updated role so other pages see it
         localStorage.setItem("cf_customer_user", JSON.stringify(user));
         setAuth({ token, user, wallet });
+        // Signed in: every page's prices follow the ACCOUNT's currency, not the
+        // location (owner, 23 Dec 2026; lib/account-currency.ts). Reload once
+        // if this page was rendered in the other currency.
+        const acct = parseCurrency(wallet?.wallet_currency);
+        if (acct && syncAccountCurrency(acct)) window.location.reload();
       })
       .catch(() => {
         // Session ended (expired, revoked, or the refresh chain ran out)
