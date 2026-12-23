@@ -1,3 +1,4 @@
+import { GuideUpLink } from "@/components/guides/guide-up-link";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -241,6 +242,7 @@ export default async function BlogPostView({ slug, currency }: { slug: string; c
           />
 
           <nav className="mt-14 border-t border-rule pt-8" aria-label="Related pages">
+            <GuideUpLink path={`/blog/${post.slug}`} className="mb-4 text-ink" />
             <p className="cf-eyebrow mb-4">Related</p>
             <ul className="space-y-1">
               {post.related.map((r) => (

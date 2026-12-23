@@ -1,3 +1,4 @@
+import { GUIDES as HUB_GUIDES } from "@/lib/guides";
 import Link from "next/link";
 import { SoundToggle } from "@/components/ui-sounds";
 import { CoreframeWordmarkAtlas } from "@/components/brand/coreframe-wordmark-atlas";
@@ -49,6 +50,8 @@ const SOFTWARE_SHOWN = 5;
 
 /** The guides: pages that answer one search each. Anchor text says what the page is. */
 const GUIDES: { label: string; href: string }[] = [
+  // The hub guides (23 Dec 2026): every page links to all of them from here.
+  ...HUB_GUIDES.map((g) => ({ label: `Guide: ${g.name}`, href: `/guides/${g.slug}` })),
   // 2 Dec 2026: site-wide link with the words people search ("gpu on rent").
   { label: "GPU on rent in India", href: "/software/gpu-workstation-rental-india" },
   { label: "Architectural visualization", href: "/architectural-visualization" },

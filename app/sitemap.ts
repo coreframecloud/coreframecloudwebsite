@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SOFTWARE_PAGES } from "@/lib/software-pages";
+import { GUIDES, GUIDES_UPDATED } from "@/lib/guides";
 import { publishedPosts } from "@/lib/blog";
 import { PAGE_UPDATED as UPDATED } from "@/lib/page-dates";
 
@@ -92,6 +93,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // The Connect client's page. People search the app by name, and it had no
     // title, description or canonical of its own until 10 Oct 2026.
     { url: `${BASE}/download`, lastModified: lm("/download"), changeFrequency: "monthly", priority: 0.5 },
+
+    // The guides: the hub pages (owner, 23 Dec 2026), from the data they render from.
+    { url: `${BASE}/guides`, lastModified: new Date(GUIDES_UPDATED), changeFrequency: "monthly" as const, priority: 0.8 },
+    ...GUIDES.map((g) => ({
+      url: `${BASE}/guides/${g.slug}`,
+      lastModified: new Date(GUIDES_UPDATED),
+      changeFrequency: "monthly" as const,
+      priority: 0.9,
+    })),
 
     // Per-application landing pages, generated from the same data the pages
     // render from — so a new page cannot be published and left out of here.

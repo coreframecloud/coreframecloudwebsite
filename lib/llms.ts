@@ -20,6 +20,7 @@
 import { PASS_META, rateCardOffers, sortPacks, windowLabel } from "@/lib/block-bookings";
 import { diskHasAdobe } from "@/lib/disk-adobe";
 import { packOfferFor, packSummary } from "@/lib/project-pack";
+import { GUIDES } from "@/lib/guides";
 import { starterHeadline, starterOfferFor } from "@/lib/starter-offer";
 import {
   getIntroOffer,
@@ -821,6 +822,14 @@ export function buildLlmsTxt(card: RateCard | null): string[] {
   out.push(`- [Enscape cloud workstations](${SITE}/enscape-cloud-gpu)`);
   out.push(`- [Free DWG dimension check](${SITE}/dwg-check): no account needed.`);
   out.push(`- [Team plans for studios and firms](${SITE}/enterprise): monthly plans with a shared pool of GPU workstation hours, shared storage, a login per person and one invoice; in rupees with GST in India, in US dollars elsewhere.`);
+  out.push("");
+  out.push("### Guides by industry");
+  out.push("");
+  out.push("Each guide answers its industry's common questions first, then links to the page for each application, the costs and pricing.");
+  out.push("");
+  for (const g of GUIDES) {
+    out.push(`- [${g.h1}](${SITE}/guides/${g.slug}): ${g.description}`);
+  }
   out.push("");
   out.push("### Per-application guides");
   out.push("");

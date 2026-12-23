@@ -3,6 +3,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { ORG_ID, SITE } from "@/lib/seo";
 import { pageUpdated } from "@/lib/page-dates";
 import { updatedLabel } from "@/lib/cfd-pages";
+import { hubForPath } from "@/lib/guides";
 
 /**
  * Who wrote the page and when it last changed, visibly and in schema (GEO
@@ -31,6 +32,8 @@ export function PageByline({
   const iso = updated ?? pageUpdated(path);
   if (!iso) return null;
   const url = path === "/" ? SITE : `${SITE}${path}`;
+  // The page's hub guide, if it has one (lib/guides.ts): every spoke links up.
+  const hub = hubForPath(path);
   return (
     <>
       <JsonLd
@@ -58,6 +61,14 @@ export function PageByline({
           </>
         ) : null}{" "}
         · Updated <time dateTime={iso}>{updatedLabel(iso)}</time>
+        {hub ? (
+          <>
+            {" "}· Guide:{" "}
+            <Link href={`/guides/${hub.slug}`} data-cf-cta="guide_up" className="underline underline-offset-2">
+              {hub.name}
+            </Link>
+          </>
+        ) : null}
       </p>
     </>
   );

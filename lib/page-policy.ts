@@ -68,6 +68,8 @@ const PAGES = new Set([
   // AEO plan 1 Nov 2026 (A6): both quote the live "from" rate.
   "/vast-ai-alternative-windows-workstation",
   "/best-cloud-workstations-for-architects",
+  // The guides index (23 Dec 2026); each guide is in PAGE_PATTERNS.
+  "/guides",
   "/video-animation-rendering",
   // The sign-up page quotes the intro offer and the hourly rate (18 Oct 2026).
   "/signup",
@@ -112,7 +114,7 @@ const PAGES = new Set([
 
 /** Dynamic routes with a /usd copy: exactly one segment after the prefix, so
  *  a nested file route (/blog/<slug>/opengraph-image) is never rewritten. */
-const PAGE_PATTERNS = [/^\/software\/[^/]+$/, /^\/blog\/[^/]+$/, /^\/pay\/[^/]+$/];
+const PAGE_PATTERNS = [/^\/software\/[^/]+$/, /^\/blog\/[^/]+$/, /^\/pay\/[^/]+$/, /^\/guides\/[^/]+$/];
 
 export function hasUsdCopy(pathname: string): boolean {
   return PAGES.has(pathname) || PAGE_PATTERNS.some((re) => re.test(pathname));
