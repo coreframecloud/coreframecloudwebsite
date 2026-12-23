@@ -219,7 +219,7 @@ export function PackBand({ card, currency }: { card: RateCard | null; currency: 
   const warm = starterOfferFor(card?.starter_offer, currency);
   const others: { href: string; title: string; body: string; icon: React.ReactNode; cta: string }[] = [
     { href: "/pricing", title: "Pay by the hour", body: "Top up your wallet and pay per minute on any GPU.", icon: <Clock size={20} strokeWidth={1.8} />, cta: "home_other_hourly" },
-    { href: "/pricing#plans", title: "Team plans", body: "Monthly GPU hours for a studio or a class.", icon: <Users size={20} strokeWidth={1.8} />, cta: "home_other_teams" },
+    { href: "/pricing#pricing", title: "Team plans", body: "Monthly GPU hours for a studio or a class.", icon: <Users size={20} strokeWidth={1.8} />, cta: "home_other_teams" },
     { href: "/enterprise", title: "Enterprise", body: "Dedicated machines, invoices and a named contact.", icon: <Building2 size={20} strokeWidth={1.8} />, cta: "home_other_enterprise" },
   ];
   return (

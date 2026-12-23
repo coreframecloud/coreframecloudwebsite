@@ -18,15 +18,16 @@
 
 import Link from "next/link";
 import { formatMoney, type Currency } from "@/lib/money";
-import { PASS_META, PASS_PICK, rateCardOffers, sortPacks, type PassMeta } from "@/lib/block-bookings";
-import { packOfferFor } from "@/lib/project-pack";
-import type { RateCard } from "@/lib/rate-card";
+import { DISK_NO, PASS_META, PASS_PICK, rateCardOffers, sortPacks, type PassMeta } from "@/lib/block-bookings";
+import { keepLine, packOfferFor, packOnCard, type ProjectPackOffer } from "@/lib/project-pack";
+import { publicGpus, type RateCard } from "@/lib/rate-card";
 import { starterOfferFor, WARM_UP_BUY_PATH } from "@/lib/starter-offer";
 import { cardLabel, packBullets, passBullets, passExtraTag, saveTag, warmUpBullets, type PlanBullet } from "@/lib/plan-bullets";
 import { OfferGate } from "@/components/pricing/offer-gate";
 import { CardSwitch } from "@/components/pricing/card-switch";
 import { PlanBuyButton } from "@/components/pricing/plan-buy";
 import { PlanBulletList, PlanPill } from "@/components/pricing/plan-bullet-list";
+import { PackIncluded } from "@/components/pricing/pack-included";
 
 export type CuratedPlan = {
   key: string;
@@ -42,6 +43,10 @@ export type CuratedPlan = {
   badge?: string | null;
   /** A short extra under the price: "Once per account". */
   extra: string | null;
+  /** The rest of the plan's terms, folded under "More details" on its tile (23 Dec 2026:
+   *  the tile is the plan's only place on /pricing, so it carries what the old
+   *  sections below said). */
+  more?: PlanBullet[];
   /** My Activity's own buy flow for this plan (PlansNudge there). */
   buyHref: string;
   /** The card a pass is on (the band's switch picks it); absent for plans that ask. */
@@ -79,6 +84,11 @@ export function curatedPlans(card: RateCard | null, currency: Currency, offerInd
       tag: "New accounts",
       save: null,
       extra: "Once per account",
+      more: [
+        { text: DISK_NO, mark: "no" },
+        ...(warm.storage_gb ? [{ text: `${warm.storage_gb} GB file space while it lasts` }] : []),
+        ...(warm.first_topup_bonus_percent > 0 ? [{ text: `First top-up after it: ${warm.first_topup_bonus_percent}% extra` }] : []),
+      ],
       buyHref: WARM_UP_BUY_PATH,
     });
   }
@@ -92,6 +102,11 @@ export function curatedPlans(card: RateCard | null, currency: Currency, offerInd
       tag: "New accounts",
       save: null,
       extra: "For one short project",
+      more: [
+        { text: "Disk locked, not deleted, when it ends" },
+        { text: `Keep it: ${keepLine(pack, currency)}` },
+        { text: "Once per account, before your first top-up" },
+      ],
       buyHref: "/my-activity?pack=1#project-pack",
     });
   }
@@ -169,6 +184,7 @@ export function CuratedPlansStrip({
   title,
   sub,
   starFirst = false,
+  id,
 }: {
   card: RateCard | null;
   currency: Currency;
@@ -180,6 +196,8 @@ export function CuratedPlansStrip({
   sub?: React.ReactNode;
   /** A neutral halo on the entry plan (/pricing, owner 21 Dec 2026). */
   starFirst?: boolean;
+  /** The section's id; /pricing passes "plans" so links to /pricing#plans land here. */
+  id?: string;
 }) {
   const cards = rateCardOffers(card?.block_bookings, currency);
   const planSets = (cards.length ? cards : [null]).map((_, n) => curatedPlans(card, currency, n));
@@ -189,10 +207,15 @@ export function CuratedPlansStrip({
   const best = Math.max(0, ...planSets.flat().map((p) => Number(/(\d+)%/.exec(p.save ?? "")?.[1] ?? 0)));
   const entry = starFirst ? plans[0]?.key : null;
   const titleId = `${where}-plans-title`;
+  // The Side Project's "What's included" pop-up rides on its tile (it sat in the
+  // section below until 23 Dec 2026).
+  const pack = packOfferFor(card?.project_pack, currency);
+  const packOn = pack ? packOnCard(pack) : null;
+  const packGpu = pack ? publicGpus(card).find((g) => g.slug === packOn?.profile_slug) ?? publicGpus(card).find((g) => g.slug === pack.profile_slug) ?? null : null;
   return (
     <section
       className={`relative isolate mt-10 scroll-mt-20 overflow-hidden bg-night py-12 text-white sm:mt-14 sm:py-16 ${className}`}
-      id={`${where === "home" ? "home" : "plans"}-band`}
+      id={id ?? `${where === "home" ? "home" : "plans"}-band`}
       aria-labelledby={titleId}
       data-cf-section="curated-plans"
     >
@@ -243,7 +266,14 @@ export function CuratedPlansStrip({
                 const tile = (
                   // Phone (owner, 21 Dec 2026): the entry plans, then the pick (Pro), then the other passes.
                   <li key={p.key} className={`min-w-0 ${gate ? "max-sm:order-1" : p.key === PASS_PICK ? "max-sm:order-2" : "max-sm:order-3"}`}>
-                    <PlanTile plan={p} where={where} featured={p.key === PASS_PICK} halo={p.key === entry} gpu={p.card ? cardLabels[n] : undefined} />
+                    <PlanTile
+                      plan={p}
+                      where={where}
+                      featured={p.key === PASS_PICK}
+                      halo={p.key === entry}
+                      gpu={p.card ? cardLabels[n] : undefined}
+                      pack={p.key === "project_pack" && pack ? { offer: pack, gpu: packGpu, currency } : undefined}
+                    />
                   </li>
                 );
                 return gate ? (
@@ -270,7 +300,21 @@ export function CuratedPlansStrip({
 }
 
 /** One plan tile in the band: name and pill, who it is for, bullets, price and Buy. */
-function PlanTile({ plan: p, where, featured, halo, gpu }: { plan: CuratedPlan; where: string; featured: boolean; halo: boolean; gpu?: string }) {
+function PlanTile({
+  plan: p,
+  where,
+  featured,
+  halo,
+  gpu,
+  pack,
+}: {
+  plan: CuratedPlan;
+  where: string;
+  featured: boolean;
+  halo: boolean;
+  gpu?: string;
+  pack?: { offer: ProjectPackOffer; gpu: React.ComponentProps<typeof PackIncluded>["gpu"]; currency: Currency };
+}) {
   const pill = (
     <>
       {p.save ? <PlanPill tone={featured ? "hl" : "save"}>{p.save}</PlanPill> : p.tag ? <PlanPill>{p.tag}</PlanPill> : null}
@@ -302,6 +346,17 @@ function PlanTile({ plan: p, where, featured, halo, gpu }: { plan: CuratedPlan; 
       </div>
       {p.audience ? <p className={`text-[13px] leading-5 font-medium sm:min-h-10 ${featured ? "text-white" : "text-blue-ink"}`}>{p.audience}</p> : null}
       <PlanBulletList bullets={p.bullets} onBlue={featured} />
+      {p.more?.length ? (
+        // Collapsed, never hidden: the terms are in the page for readers and crawlers.
+        <details className="group/more -mt-1 text-[13.5px]">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 font-medium text-blue-ink underline decoration-blue/30 underline-offset-4 [&::-webkit-details-marker]:hidden">
+            More details
+            <span aria-hidden className="transition-transform group-open/more:rotate-90">&rsaquo;</span>
+          </summary>
+          <PlanBulletList bullets={p.more} className="mt-1 text-[13.5px]!" />
+          {pack ? <PackIncluded offer={pack.offer} currency={pack.currency} gpu={pack.gpu} className="mt-2" /> : null}
+        </details>
+      ) : null}
       <div className={`mt-auto border-t pt-3 ${featured ? "border-white/25" : "border-rule"}`}>
         {/* Price, then a full-width Buy: the same footer on every tile, so they line up. */}
         <span className={`block font-display text-[26px] leading-8 font-bold whitespace-nowrap tabular-nums ${featured ? "text-white" : "text-ink"}`}>{p.price}</span>

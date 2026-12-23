@@ -3,9 +3,6 @@ import type { Metadata } from "next";
 import { ViewContent } from "@/components/analytics/view-content";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ORG_ID, SITE, breadcrumbList, gpuLadderOffers, planOffers } from "@/lib/seo";
-import { BlockPasses } from "@/components/pricing/block-passes";
-import { ProjectPackOffer } from "@/components/pricing/project-pack";
-import { StarterOfferBand } from "@/components/pricing/starter-offer";
 import { packCards, packOfferFor } from "@/lib/project-pack";
 import { rateCardOffers } from "@/lib/block-bookings";
 import { cardLabel } from "@/lib/plan-bullets";
@@ -14,7 +11,6 @@ import { OfferLadder } from "@/components/pricing/offer-ladder";
 import { CuratedPlansStrip } from "@/components/pricing/curated-plans";
 import { PayBuilder } from "@/components/pricing/pay-builder";
 import { CustomiseToggle } from "@/components/pricing/customise-toggle";
-import { OfferGate } from "@/components/pricing/offer-gate";
 import { visitorBuilderData } from "@/lib/offer-ladder";
 import { PricingSection } from "@/components/home/pricing-section";
 import { ExplainerFaq } from "@/components/home/explainer-faq";
@@ -172,7 +168,12 @@ export default async function PricingView({ currency }: { currency: Currency }) 
         </div>
       </section>
 
+      {/* The anchors of the sections this band replaced (23 Dec 2026). */}
+      <span id="starter-offer" className="block scroll-mt-20" aria-hidden />
+      <span id="project-pack" className="block scroll-mt-20" aria-hidden />
+      <span id="passes" className="block scroll-mt-20" aria-hidden />
       <CuratedPlansStrip
+        id="plans"
         card={rateCard}
         currency={currency}
         where="pricing"
@@ -214,21 +215,12 @@ export default async function PricingView({ currency }: { currency: Currency }) 
           header, the builder and the GPU list, and the pay-as-you-go against
           team-plan comparison is the two cards below. */}
 
-      {/* GPU passes, Steady / Pro / Studio (gpu-product-1110, item 5): only while the
-          rate card carries block_bookings, in this page's currency only. */}
-      {/* Small project pack (5 Dec 2026): new accounts only, this page's currency only. */}
-      {/* Starter offer (21 Dec 2026): new accounts only, while on sale, this page's currency only. */}
-      <div id="plans" className="scroll-mt-20">
-        <OfferGate offer="starter_offer">
-          <StarterOfferBand card={rateCard} currency={currency} />
-        </OfferGate>
-
-        <OfferGate offer="project_pack">
-          <ProjectPackOffer card={rateCard} currency={currency} />
-        </OfferGate>
-
-        <BlockPasses card={rateCard} currency={currency} />
-      </div>
+      {/* 23 Dec 2026 (owner: "pricing is double"): The Warm-up, The Side Project and
+          the passes each had a second, full-size section here, under the tiles
+          that already sell them. Each plan now appears once, as its tile in the
+          band at the top, which carries the old sections' terms under "More
+          details". The old anchors (#plans, #starter-offer, #project-pack,
+          #passes) sit on the band, so every link still lands on the plans. */}
 
       {usdView ? (
         <PricingSection
