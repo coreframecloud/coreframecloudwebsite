@@ -40,7 +40,7 @@ export type CuratedPlan = {
   save: string | null;
   /** The pass's one extra badge: "Own disk included", "350 GB disk + Adobe". */
   badge?: string | null;
-  /** A short extra under the price: "Limited-time offer". */
+  /** A short extra under the price: "Once per account". */
   extra: string | null;
   /** My Activity's own buy flow for this plan (PlansNudge there). */
   buyHref: string;
@@ -78,7 +78,7 @@ export function curatedPlans(card: RateCard | null, currency: Currency, offerInd
       price: formatMoney(warm.price, currency),
       tag: "New accounts",
       save: null,
-      extra: "Limited-time offer",
+      extra: "Once per account",
       buyHref: WARM_UP_BUY_PATH,
     });
   }

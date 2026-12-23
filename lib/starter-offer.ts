@@ -5,7 +5,8 @@
  * One purchase for new accounts: 100 minutes on the RTX 5070 for Rs 99 (GST
  * included) or $1.00, to use within 7 days. No disk: each session starts a
  * fresh Windows. 10 GB of file space (N:) while it lasts, deleted when it ends
-unless the customer tops up first. A limited-time offer (the API sends the end date). The API
+ * unless the customer tops up first. Permanent since 23 Dec 2026: once per new
+ * account, no end date (the API sends ends_at null and ends_label ""). The API
  * sends every number and the terms; this file only names the shapes and words
  * the headline from them. One currency per visitor: the block for the page's
  * currency only.
@@ -53,10 +54,11 @@ export type StarterOffer = {
   hourly_rate: number | null;
   list_value: number | null;
   on_sale: boolean;
-  ends_at: string;
-  /** "31 Jan" */
+  /** null since the offer became permanent (23 Dec 2026). */
+  ends_at: string | null;
+  /** "" since the offer became permanent. */
   ends_label: string;
-  /** "Limited-time offer, ends 31 Jan" */
+  /** "For new accounts, once" */
   limited_label: string;
   disk_included: boolean;
   /** The file space (N:) while it lasts, GB; absent on an older API. */
@@ -84,9 +86,16 @@ export function starterHeadline(o: Pick<StarterOffer, "minutes" | "gpu_name" | "
   return `${o.minutes} minutes on ${o.gpu_name} for ${formatMoney(o.price, cur)}`;
 }
 
-/** "Limited-time offer, ends 31 Jan" (the API's words; built from ends_label for older replies). */
-export function starterLimitedLine(o: Pick<StarterOffer, "limited_label" | "ends_label">): string {
-  return o.limited_label || `Limited-time offer, ends ${o.ends_label}`;
+/** Who the Warm-up is for, when the API sends no words of its own. */
+export const WARM_UP_ONCE_LINE = "For new accounts, once";
+
+/**
+ * "For new accounts, once" (the API's words). The Warm-up has no end date
+ * (owner, 23 Dec 2026), so this never words one: an empty label falls back
+ * to the standing line.
+ */
+export function starterLimitedLine(o: Pick<StarterOffer, "limited_label">): string {
+  return o.limited_label?.trim() || WARM_UP_ONCE_LINE;
 }
 
 /** What the order line in the checkout says. */
