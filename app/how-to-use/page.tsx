@@ -67,7 +67,7 @@ const FAQS = [
   },
   {
     q: "How is Coreframe billed?",
-    a: "Per minute. Billing starts when you connect and stops when you end the session. If you close the stream and leave work running, on the GPU or the CPU, the session keeps running and is billed until you end it in Connect or your wallet runs out. So remember to end it when you're done. Preparing the workstation and uploads are free. If you don't connect within 10 minutes of your workstation being ready, it shuts down and those 10 minutes are charged. If a connection fails on our side, nothing is charged. Prices include GST, and you get a tax invoice for every payment.",
+    a: "Per minute. Billing starts when you connect and stops when you end the session. If you close the stream and leave work running, on the GPU or the CPU, the session keeps running and is billed until you end it in Connect or your wallet runs out. If it sits idle for 2 hours (no stream and almost no GPU or CPU use), we end it for you, with an email 15 minutes before. So remember to end it when you're done. Preparing the workstation and uploads are free. If you don't connect within 10 minutes of your workstation being ready, it shuts down and those 10 minutes are charged. If a connection fails on our side, nothing is charged. Prices include GST, and you get a tax invoice for every payment.",
   },
   {
     q: "Do I need my own software licences?",

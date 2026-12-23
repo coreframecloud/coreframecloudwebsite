@@ -107,7 +107,7 @@ export default async function RentalCostView({ currency }: { currency: Currency 
     },
     {
       q: "Do I pay while the workstation is idle?",
-      a: "Yes. Billing runs from when you connect until you end the session, whether or not the GPU is busy. Preparing the workstation is free. If a session sits idle for a long time we send a reminder with a link to end it.",
+      a: "Yes, until you end the session, for up to 2 hours. After 2 hours with no stream and almost no GPU or CPU use, we end it for you, with an email 15 minutes before. Preparing the workstation is free.",
     },
     {
       q: "Are there hidden costs?",
@@ -294,7 +294,7 @@ export default async function RentalCostView({ currency }: { currency: Currency 
                     ["Is the GPU mine alone?", "Yes. Each workstation has its own dedicated GPU, not a slice of a shared one."],
                     ["Is my software installed?", "Blender, D5 Render, Twinmotion and Unreal Engine are preinstalled. Licensed apps run on your own licence."],
                     ["Where are my files?", "In a Tier II data centre in India, kept for 30 days after your last paid top-up."],
-                    ["Do I pay while it is idle?", "Yes, until you end the session. We send a reminder with a one-tap link to end it."],
+                    ["Do I pay while it is idle?", "Yes, until you end the session, for up to 2 hours. After 2 hours with no stream and almost no GPU or CPU use, we end it for you, with an email 15 minutes before."],
                     [
                       "Do I get an invoice?",
                       usdView ? "Yes, for every top-up, in US dollars." : "Yes, a GST invoice for every top-up.",

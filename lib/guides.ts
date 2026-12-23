@@ -140,7 +140,7 @@ export const GUIDES: Guide[] = [
             : "You are billed for the minutes your session runs, not for a full hour.",
           "Ready-made plans (The Warm-up for new accounts, The Side Project, and the Steady, Pro and Studio passes) put hours up front for less. Team plans give a studio or a class a shared monthly pool of hours.",
           pay(c),
-          "There is no free trial and no contract. A session runs, and bills, until you end it or your credit runs out.",
+          "There is no free trial and no contract. A session runs, and bills, until you end it or your credit runs out, or for up to 2 hours if it sits idle with no stream and almost no GPU or CPU use.",
         ],
         links: [
           { href: "/pricing", label: "Live prices, plans and passes" },

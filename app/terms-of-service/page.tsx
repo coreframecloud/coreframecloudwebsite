@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   },
 };
 
-const LAST_UPDATED = "8 December 2026";
+const LAST_UPDATED = "23 December 2026";
 
 type Block = string | { list: string[] };
 type Part = { id: string; title: string; blocks: Block[] };
@@ -99,7 +99,7 @@ const parts: Part[] = [
           "Billing is per minute, from when you connect (the moment the remote stream starts) until the session ends. Part-minutes count as a full minute. Setting up the machine is not charged.",
           "If you don't connect within 10 minutes of your workstation being ready, it shuts down and those 10 minutes are charged. If a connection fails on our side, nothing is charged.",
           "You need enough balance to start a session (currently at least 15 minutes of credit). We warn you when your balance is running low, and the session may end when it runs out.",
-          "A session keeps running, and is billed, until you end it in Connect or your balance runs out, even if you close the stream or switch off your own computer. It also ends automatically if nobody connects within 10 minutes of the workstation being ready (charged as above), or if the workstation stops responding for 20 minutes (billed only up to its last response). If you choose \"end the session\" in Connect, it ends 15 minutes after the stream stops or when the Connect app loses contact with us and does not reconnect within a few minutes. You are billed only up to that point.",
+          "A session keeps running, and is billed, until you end it in Connect, your balance runs out, or it has been idle for 2 hours (no stream open and almost no GPU or CPU use). We email you 15 minutes before an idle session ends, and work that keeps the GPU or CPU busy, such as a render, keeps the session running, even if you close the stream or switch off your own computer. It also ends automatically if nobody connects within 10 minutes of the workstation being ready (charged as above), or if the workstation stops responding for 20 minutes (billed only up to its last response). If you choose \"end the session\" in Connect, it ends 15 minutes after the stream stops or when the Connect app loses contact with us and does not reconnect within a few minutes. You are billed only up to that point.",
         ],
       },
       "What happens to your files:",
