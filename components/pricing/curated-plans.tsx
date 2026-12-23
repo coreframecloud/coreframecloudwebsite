@@ -300,7 +300,7 @@ function PlanTile({ plan: p, where, featured, halo, gpu }: { plan: CuratedPlan; 
         <p className={`text-[17px] leading-6 font-semibold ${featured ? "text-white" : "text-ink"}`}>{p.name}</p>
         <div className="mt-1.5 flex min-h-6 flex-wrap gap-1.5">{pill}</div>
       </div>
-      {p.audience ? <p className={`text-[13px] leading-5 font-medium sm:min-h-10 ${featured ? "text-white/85" : "text-blue-ink"}`}>{p.audience}</p> : null}
+      {p.audience ? <p className={`text-[13px] leading-5 font-medium sm:min-h-10 ${featured ? "text-white" : "text-blue-ink"}`}>{p.audience}</p> : null}
       <PlanBulletList bullets={p.bullets} onBlue={featured} />
       <div className={`mt-auto border-t pt-3 ${featured ? "border-white/25" : "border-rule"}`}>
         {/* Price, then a full-width Buy: the same footer on every tile, so they line up. */}

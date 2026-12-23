@@ -18,6 +18,7 @@
  */
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 import { playSound, setSoundEnabled, soundEnabled } from "@/lib/ui-sound";
 import { PREF_EVENT } from "@/components/ui-sounds";
 
@@ -44,9 +45,15 @@ function subscribePref(cb: () => void) {
   };
 }
 
+const subscribeNever = () => () => {};
+
 export function HeroRotator() {
   const [active, setActive] = useState(0);
-  const [moving, setMoving] = useState(false);
+  // Motion only after hydration and never under reduced motion; read from the
+  // browser, not set from an effect (23 Dec 2026, the lint rule on main).
+  const hydrated = useSyncExternalStore(subscribeNever, () => true, () => false);
+  const reduced = usePrefersReducedMotion();
+  const moving = hydrated && !reduced;
   const root = useRef<HTMLDivElement>(null);
   const paused = useRef(false);
   const visible = useRef(true);
@@ -59,7 +66,6 @@ export function HeroRotator() {
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    setMoving(true);
     const el = root.current;
     const io = el
       ? new IntersectionObserver(([e]) => {

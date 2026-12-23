@@ -34,7 +34,7 @@ export function PlanBulletList({ bullets, onBlue = false, className = "" }: { bu
 export function PlanPill({ children, tone = "neutral" }: { children: React.ReactNode; tone?: "neutral" | "save" | "hl" | "onBlue" }) {
   const t =
     tone === "onBlue"
-      ? "border-white/35 bg-white/15 text-white"
+      ? "border-white/45 bg-transparent text-white"
       : tone === "hl"
       ? "border-transparent bg-hl text-hl-ink"
       : tone === "save"

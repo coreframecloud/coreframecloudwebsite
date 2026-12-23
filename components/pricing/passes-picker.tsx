@@ -56,7 +56,8 @@ export function PassesPicker({
         <span className="font-heading text-[19px] font-medium text-ink">{gpu}</span>
       )}
 
-      <ul key={o.profile_slug} role="tabpanel" className="mt-5 grid grid-cols-1 items-stretch gap-3 sm:grid-cols-3 sm:gap-4 sm:pt-3">
+      <div key={o.profile_slug} role="tabpanel">
+      <ul className="mt-5 grid grid-cols-1 items-stretch gap-3 sm:grid-cols-3 sm:gap-4 sm:pt-3">
         {sortPacks(o.packs).map((p, _n, packs) => {
           const top = p.key === PASS_PICK;
           const meta = PASS_META[p.key];
@@ -97,7 +98,7 @@ export function PassesPicker({
                 ) : (
                   <div className="mt-2 hidden h-6 sm:block" aria-hidden />
                 )}
-                {meta ? <p className={`mt-2 text-[13px] sm:min-h-10 leading-5 font-medium ${top ? "text-white/85" : "text-blue-ink"}`}>{meta.audience}</p> : null}
+                {meta ? <p className={`mt-2 text-[13px] sm:min-h-10 leading-5 font-medium ${top ? "text-white" : "text-blue-ink"}`}>{meta.audience}</p> : null}
                 <p className={`mt-4 font-display text-[32px] leading-none font-bold tabular-nums ${top ? "text-white" : "text-ink"}`}>
                   {formatMoney(p.price, currency)}
                 </p>
@@ -116,6 +117,7 @@ export function PassesPicker({
           );
         })}
       </ul>
+      </div>
     </div>
   );
 }

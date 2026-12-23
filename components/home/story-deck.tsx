@@ -115,6 +115,8 @@ export function StoryDeck({
                 <span className="relative block h-1.5 overflow-hidden rounded-full bg-rule">
                   <span className={`absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[#38bdf8] via-[#4f46e5] to-[#d946ef] transition-[width] duration-500 ${j < i ? "w-full" : j === i ? "w-full" : "w-0"}`} />
                 </span>
+                {/* The step's name for screen readers on phones, where only the bar shows. */}
+                <span className="sr-only sm:hidden">{j + 1} {l}</span>
                 <span className={`hidden items-center gap-2 text-[13px] sm:flex ${j === i ? "font-medium text-ink" : "text-ink-3 group-hover:text-ink-2"}`}>
                   <span className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px] ${j <= i ? "bg-ink text-white" : "border border-rule text-ink-3"}`}>{j + 1}</span>
                   {l}
