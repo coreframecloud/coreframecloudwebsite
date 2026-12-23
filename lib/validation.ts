@@ -170,7 +170,7 @@ export function validatePhone(raw: string, country: Country): Validation {
     const expected = country.lengths.join(" or ");
     return {
       ok: false,
-      error: `A ${country.country} number needs ${expected} digits — you have entered ${national.length}.`,
+      error: `A ${country.country} number needs ${expected} digits; you have entered ${national.length}.`,
     };
   }
 
@@ -179,7 +179,7 @@ export function validatePhone(raw: string, country: Country): Validation {
   if (country.dial_code === "91" && !INDIA_MOBILE_FIRST.includes(national[0])) {
     return {
       ok: false,
-      error: "Enter a mobile number (starting 6, 7, 8 or 9) — we send a one-time code.",
+      error: "Enter a mobile number (starting 6, 7, 8 or 9). We send a one-time code.",
     };
   }
 
@@ -222,7 +222,7 @@ export function validateGstin(raw: string): Validation {
 
   if (!value) return { ok: false, error: "GSTIN is required for a business account." };
   if (value.length !== 15) {
-    return { ok: false, error: `A GSTIN is 15 characters — you have entered ${value.length}.` };
+    return { ok: false, error: `A GSTIN is 15 characters; you have entered ${value.length}.` };
   }
   if (!GSTIN_RE.test(value)) {
     return {
@@ -237,7 +237,7 @@ export function validateGstin(raw: string): Validation {
   if (!gstinChecksumOk(value)) {
     return {
       ok: false,
-      error: "That GSTIN's check digit does not match — please re-read it from your certificate.",
+      error: "That GSTIN's check digit does not match. Please re-read it from your certificate.",
     };
   }
   return { ok: true, value };

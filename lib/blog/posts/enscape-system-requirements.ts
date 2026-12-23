@@ -49,7 +49,7 @@ function cardTable(ctx: BlogContext): MaybeBlock[] {
   ];
   const rows = tiers.map((t) => {
     const g = ctx.gpuFor(t.vram);
-    return [t.label, g ? `${g.name} (${g.vramGb} GB VRAM, ${g.ramGb} GB RAM)` : "Ask us", g ? g.hourly : "—"];
+    return [t.label, g ? `${g.name} (${g.vramGb} GB VRAM, ${g.ramGb} GB RAM)` : "Ask us", g ? g.hourly : "n/a"];
   });
   return [
     { type: "table", head: ["Enscape asks for", "Coreframe card that meets it", `Price (${ctx.taxShort})`], rows },

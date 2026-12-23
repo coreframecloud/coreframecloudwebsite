@@ -95,7 +95,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
   return [
   {
     slug: "revit-cloud-workstation",
-    title: "Revit Cloud Workstation — run Revit on a rented RTX GPU",
+    title: "Revit Cloud Workstation: run Revit on a rented RTX GPU",
     metaTitle: "Revit Cloud Workstation, rented RTX GPU",
     teamPlansLink: true,
     lastUpdated: "14 December 2026",
@@ -139,7 +139,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
 
   {
     slug: "3ds-max-cloud-workstation",
-    title: "3ds Max Cloud Workstation — GPU rendering by the hour",
+    title: "3ds Max Cloud Workstation: GPU rendering by the hour",
     metaTitle: "3ds Max Cloud Workstation by the hour",
     // 19 Oct 2026: "3ds max cloud rendering (service)" and "cloud rendering
     // for 3ds max" (~64 impressions, no clicks) lead the title now. Was
@@ -267,7 +267,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
   {
     slug: "blender-cloud-workstation",
     lastUpdated: "12 December 2026",
-    title: "Blender Cloud Workstation — Cycles rendering on a rented RTX GPU",
+    title: "Blender Cloud Workstation: Cycles rendering on a rented RTX GPU",
     metaTitle: "Blender Cloud GPU Workstation for Cycles",
     description:
       "Run Blender with Cycles GPU rendering on a rented RTX workstation in India, billed per minute. Blender is preinstalled, so no licence is needed.",
@@ -398,7 +398,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
 
   {
     slug: "rhino-cloud-workstation",
-    title: "Rhino Cloud Workstation — Rhino and Grasshopper on a rented GPU",
+    title: "Rhino Cloud Workstation: Rhino and Grasshopper on a rented GPU",
     metaTitle: "Rhino & Grasshopper Cloud Workstation",
     description:
       "Run Rhino with Grasshopper, V-Ray or Enscape on a rented RTX GPU workstation in India. Per-minute billing, your own Rhino licence.",
@@ -521,7 +521,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
 
   {
     slug: "gpu-workstation-rental-india",
-    title: "GPU Workstation Rental in India — per-minute RTX workstations",
+    title: "GPU Workstation Rental in India: per-minute RTX workstations",
     metaTitle: "Rent a GPU Workstation in India",
     absoluteTitle: "GPU on Rent in India, Workstations by the Minute | Coreframe",
     // 2 Dec 2026: the H1 carries the exact search "gpu on rent" (GSC: position 78, 22 for "rent gpu india").
@@ -625,7 +625,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
     // standard image (owner confirmed 13 Oct 2026; lib/software-catalogue.ts).
     // No render-time or frame-rate claims: they depend on the project.
     slug: "unreal-engine-cloud-workstation",
-    title: "Unreal Engine Cloud Workstation — preinstalled on a rented RTX GPU",
+    title: "Unreal Engine Cloud Workstation: preinstalled on a rented RTX GPU",
     metaTitle: "Unreal Engine Cloud Workstation, by the minute",
     // 22 Oct 2026: the suffix made the title 64 characters; 58 with the short brand.
     absoluteTitle: "Unreal Engine Cloud Workstation by the Minute | Coreframe",
@@ -677,7 +677,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
    */
   {
     slug: "cinema-4d-cloud-workstation",
-    title: "Cinema 4D Cloud Workstation — Redshift and Octane on a rented RTX GPU",
+    title: "Cinema 4D Cloud Workstation: Redshift and Octane on a rented RTX GPU",
     metaTitle: "Cinema 4D Cloud Workstation, Redshift & Octane",
     absoluteTitle: "Cinema 4D Cloud Workstation, Redshift & Octane | Coreframe",
     lastUpdated: "11 November 2026",
@@ -717,7 +717,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
 
   {
     slug: "houdini-cloud-workstation",
-    title: "Houdini Cloud Workstation — Houdini and Karma on a rented RTX GPU",
+    title: "Houdini Cloud Workstation: Houdini and Karma on a rented RTX GPU",
     metaTitle: "Houdini Cloud Workstation, Karma XPU",
     absoluteTitle: "Houdini Cloud Workstation by the Minute | Coreframe",
     lastUpdated: "11 November 2026",
@@ -815,7 +815,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
 
   {
     slug: "archicad-cloud-workstation",
-    title: "Archicad Cloud Workstation — Archicad on a rented RTX GPU",
+    title: "Archicad Cloud Workstation: Archicad on a rented RTX GPU",
     metaTitle: "Archicad Cloud Workstation, by the minute",
     absoluteTitle: "Archicad Cloud Workstation by the Minute | Coreframe",
     lastUpdated: "11 November 2026",
@@ -855,7 +855,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
 
   {
     slug: "chaos-vantage-cloud-workstation",
-    title: "Chaos Vantage Cloud Workstation — real-time ray tracing on a rented RTX GPU",
+    title: "Chaos Vantage Cloud Workstation: real-time ray tracing on a rented RTX GPU",
     metaTitle: "Chaos Vantage Cloud Workstation, RTX GPU",
     absoluteTitle: "Chaos Vantage on a Cloud GPU Workstation | Coreframe",
     lastUpdated: "11 November 2026",
@@ -895,7 +895,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
 
   {
     slug: "keyshot-cloud-workstation",
-    title: "KeyShot Cloud Workstation — GPU rendering on a rented RTX card",
+    title: "KeyShot Cloud Workstation: GPU rendering on a rented RTX card",
     metaTitle: "KeyShot Cloud Workstation, GPU rendering",
     absoluteTitle: "KeyShot Cloud GPU Workstation by the Minute | Coreframe",
     lastUpdated: "11 November 2026",

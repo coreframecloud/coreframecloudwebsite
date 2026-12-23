@@ -363,8 +363,8 @@ function PlanCard({
     { label: "Shared cloud storage", value: storage },
     { label: "Team logins", value: String(raw.named_seats) },
     { label: low ? "Hours / month, one GPU" : "Shared hours / month", value: `${Math.round(raw.included_gpu_hours)} hrs` },
-    { label: "Extra hours", value: quote ? "On request" : low ? "Plan rate" : extraRate ? `${extraRate} / hr` : "—" },
-    { label: "Files kept", value: raw.file_retention_days ? `${raw.file_retention_days} days` : "—" },
+    { label: "Extra hours", value: quote ? "On request" : low ? "Plan rate" : extraRate ? `${extraRate} / hr` : "n/a" },
+    { label: "Files kept", value: raw.file_retention_days ? `${raw.file_retention_days} days` : "n/a" },
     { label: "Minimum term", value: raw.commitment_months ? `${raw.commitment_months} months` : "1 month" },
   ];
   const dark = popular;

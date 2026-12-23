@@ -37,7 +37,7 @@ export interface TeamMember {
 }
 
 function formatBytes(bytes: number | undefined): string {
-  if (!bytes) return "—";
+  if (!bytes) return "n/a";
   if (bytes < 1024 ** 3) return (bytes / 1024 ** 2).toFixed(1) + " MB";
   return (bytes / 1024 ** 3).toFixed(2) + " GB";
 }
@@ -264,7 +264,7 @@ export default function Members({
 
   const spend = (m: TeamMember) =>
     m.status !== "active" && !m.spend_this_month ? (
-      <span className="text-sm text-ink-3">—</span>
+      <span className="text-sm text-ink-3">n/a</span>
     ) : (
       <SpendBar spend={m.spend_this_month} limit={m.monthly_spend_limit} currency={teamCurrency(m.currency, currency)} />
     );

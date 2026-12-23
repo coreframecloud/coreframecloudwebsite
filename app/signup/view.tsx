@@ -49,7 +49,7 @@ export async function signupMetadata(currency: Currency): Promise<Metadata> {
   // The root layout appends " | Coreframe Cloud" via its title template.
   return {
     title: offer
-      ? `Sign up — ${introPrice(offer)} = ${hoursLabel(offer.hours)}${offer.gpuName ? ` on ${withArticle(offer.gpuName)}` : ""}`
+      ? `Sign up: ${introPrice(offer)} = ${hoursLabel(offer.hours)}${offer.gpuName ? ` on ${withArticle(offer.gpuName)}` : ""}`
       : `Create your Coreframe account`,
     description: offer
       ? `Sign up with your email and mobile, no paperwork. Your first top-up of ${introPrice(offer)} buys ${hoursLabel(offer.hours)}${offer.gpuName ? ` on ${withArticle(offer.gpuName)}` : ""}.${hourly ? ` Billed by the minute, ${hourly} after that.` : " Billed by the minute."}`

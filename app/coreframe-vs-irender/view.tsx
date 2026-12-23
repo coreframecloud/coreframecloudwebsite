@@ -115,7 +115,7 @@ export function vsIrenderMetadata(currency: Currency): Metadata {
   alternates: { canonical: "/coreframe-vs-irender" },
   openGraph: {
     images: [OG_IMAGE],
-    title: "Coreframe vs iRender — cloud GPU pricing compared from India",
+    title: "Coreframe vs iRender: cloud GPU pricing compared from India",
     description:
       "Dated, sourced pricing for both, including where iRender wins.",
     url: "https://www.coreframecloud.com/coreframe-vs-irender",

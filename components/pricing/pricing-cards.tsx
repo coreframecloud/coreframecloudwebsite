@@ -46,7 +46,7 @@ export function PricingCards({
       <div className="rounded-[20px] border border-rule bg-paper-2 p-6">
         <div className="mb-3 text-xs uppercase tracking-wider text-ink-3">Ad-hoc</div>
         <div className="text-4xl font-bold text-ink">
-          {adhoc ?? "—"} <span className="text-lg font-normal text-ink-3">/ GPU-hr</span>
+          {adhoc ?? "n/a"} <span className="text-lg font-normal text-ink-3">/ GPU-hr</span>
         </div>
         <BillingPoints card={card} currency={currency} className="mt-3 text-sm leading-6 text-ink-2" />
         {adhocNote ? <PointerText text={adhocNote} className="mt-2 text-sm leading-6 text-ink-2" /> : null}
@@ -57,7 +57,7 @@ export function PricingCards({
           Committed plans from
         </div>
         <div className="text-4xl font-bold text-ink">
-          {overage ?? "—"} <span className="text-lg font-normal text-ink-3">/ GPU-hr</span>
+          {overage ?? "n/a"} <span className="text-lg font-normal text-ink-3">/ GPU-hr</span>
         </div>
         <p className="mt-3 text-sm leading-6 text-ink-2">
           Cheaper per hour than ad-hoc at every tier

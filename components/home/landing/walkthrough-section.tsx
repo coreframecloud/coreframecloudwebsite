@@ -16,7 +16,7 @@ export function walkthroughVideoObject(youtubeId: string) {
     // Must match the published YouTube title character for character. A
     // VideoObject whose name disagrees with the video it points at is a
     // mismatch Google resolves by dropping the rich result, silently.
-    name: "Coreframe Cloud - Renting an RTX 5080 by the minute — a full session, start to finish",
+    name: "Coreframe Cloud - Renting an RTX 5080 by the minute: a full session, start to finish",
     description:
       "A full Coreframe session, uncut: sign in, pick a workstation, upload a scene, render it, pull the result back down and close the machine. Recorded on an RTX 5080 workstation.",
     thumbnailUrl: [`https://i.ytimg.com/vi/${youtubeId}/maxresdefault.jpg`],

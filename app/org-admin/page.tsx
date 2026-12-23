@@ -474,7 +474,7 @@ export default function OrgAdminPage() {
                   refused concludes the platform is broken. */}
               <p className="mb-5 text-[13px] leading-5 text-ink-2">
                 Transfer to the Coreframe account, then enter the details below.
-                Your balance is credited once we confirm the transfer — usually
+                Your balance is credited once we confirm the transfer, usually
                 within one business day.
               </p>
               <form onSubmit={handleTopup} className="space-y-3">
@@ -500,7 +500,7 @@ export default function OrgAdminPage() {
                 </div>
                 <div>
                   {/* Required, not optional. This is the string an admin searches
-                      for in the bank statement — without it the claim cannot be
+                      for in the bank statement. Without it the claim cannot be
                       confirmed and the money cannot be credited. */}
                   <label className="mb-1.5 block cf-eyebrow">UTR / transaction reference</label>
                   <input
@@ -603,7 +603,7 @@ export default function OrgAdminPage() {
                   onChange={(e) => setBillingState(e.target.value)}
                   className="h-11 w-full cursor-pointer rounded-cf border border-rule bg-paper px-3 text-base text-ink outline-none focus:border-blue md:h-10 md:text-sm"
                 >
-                  <option value="">— Select state —</option>
+                  <option value="">Select state</option>
                   {["Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal","Delhi","Jammu and Kashmir","Ladakh","Chandigarh","Puducherry"].map((s) => (
                     <option key={s} value={s}>{s}</option>
                   ))}

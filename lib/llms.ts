@@ -434,7 +434,7 @@ export function buildLlmsTxt(card: RateCard | null): string[] {
       `Prices are in ${card.currency ?? "INR"} and ${
         card.prices_include_gst ? `include ${card.gst_rate_percent}% GST` : "exclude GST"
       }. Billing is ${card.billing_granularity?.replace("_", "-") ?? "per-minute"}; ${
-        card.billing_starts ?? "billing starts when the remote stream begins"
+        (card.billing_starts ?? "billing starts when the remote stream begins").replace(/\s*\u2014\s*/g, "; ")
       }.${noConnectSentence(card) ? ` ${noConnectSentence(card)}` : ""} If a connection fails on our side, nothing is charged.`,
     );
     out.push("");

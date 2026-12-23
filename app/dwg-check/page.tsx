@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   alternates: { canonical: PATH },
   openGraph: {
     images: [OG_IMAGE],
-    title: "Free DWG dimension checker — Coreframe",
+    title: "Free DWG dimension checker | Coreframe",
     description: "Find missing dimensions and dimensions that disagree with the geometry in a DWG or DXF. Free, no signup, read-only.",
     url: PAGE_URL,
     type: "website",

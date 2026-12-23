@@ -403,7 +403,7 @@ export default function ActivityList({
                     i.amount != null && i.amount > 0 ? "text-[#1d6b43]" : "text-ink"
                   }`}
                 >
-                  {i.amount == null ? "—" : `${i.amount > 0 ? "+" : i.amount < 0 ? "−" : ""}${money(i.amount, currency)}`}
+                  {i.amount == null ? "n/a" : `${i.amount > 0 ? "+" : i.amount < 0 ? "−" : ""}${money(i.amount, currency)}`}
                 </p>
                 <p className="mt-0.5 text-[12px] whitespace-nowrap tabular-nums text-ink-3">
                   {i.balance != null ? `Balance ${money(i.balance, currency)}` : " "}

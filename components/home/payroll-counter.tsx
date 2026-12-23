@@ -91,7 +91,7 @@ export function PayrollCounter({ currency = "INR" }: { currency?: Currency }) {
           aria-hidden="true"
         >
           {text == null ? (
-            "\u2014"
+            "\u2013"
           ) : (
             <>
               <span>{"\u2212"}{b.sym}</span>

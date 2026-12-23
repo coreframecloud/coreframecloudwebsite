@@ -191,7 +191,7 @@ export default async function RootLayout({
     // will quote it for all of them.
     ...tiers.map((t) => ({
       "@type": "Offer",
-      name: `Monthly plan — ${t.name}`,
+      name: `Monthly plan: ${t.name}`,
       ...(t.included_gpu_hours
         ? { description: `${t.included_gpu_hours} GPU-hours included per month.` }
         : {}),
@@ -227,7 +227,7 @@ export default async function RootLayout({
     // are in introTexts below, and LayoutJsonLd picks by the page's route.
     intro && {
       "@type": "Offer",
-      name: `Intro offer — first top-up, ${hoursLabel(intro.hours)}${intro.gpuName ? ` of ${intro.gpuName}` : ""}`,
+      name: `Intro offer: first top-up, ${hoursLabel(intro.hours)}${intro.gpuName ? ` of ${intro.gpuName}` : ""}`,
       [DESCRIPTION_KEY]: "intro",
       eligibleRegion: { "@type": "Country", name: "IN" },
       price: String(Math.round(intro.price)),
@@ -236,7 +236,7 @@ export default async function RootLayout({
     },
     introUsd && {
       "@type": "Offer",
-      name: `Intro offer — first top-up, ${hoursLabel(introUsd.hours)}${introUsd.gpuName ? ` of ${introUsd.gpuName}` : ""}`,
+      name: `Intro offer: first top-up, ${hoursLabel(introUsd.hours)}${introUsd.gpuName ? ` of ${introUsd.gpuName}` : ""}`,
       [DESCRIPTION_KEY]: "introUsd",
       eligibleRegion: { "@type": "Place", name: "Worldwide" },
       ineligibleRegion: { "@type": "Country", name: "IN" },

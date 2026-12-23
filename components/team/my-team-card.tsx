@@ -202,7 +202,7 @@ export default function MyTeamCard({
             ))}
           </span>
         ) : (
-          "—"
+          "n/a"
         ),
       ],
       ["Workstation time is paid from", "Company wallet"],

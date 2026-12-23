@@ -56,7 +56,7 @@ function cardTable(ctx: BlogContext): MaybeBlock[] {
     return [
       `${t.name}: ${t.vram} GB VRAM, ${t.ram} GB RAM`,
       g ? `${g.name} (${g.vramGb} GB VRAM, ${g.ramGb} GB RAM)` : "Ask us",
-      g ? g.hourly : "—",
+      g ? g.hourly : "n/a",
     ];
   });
   const roomy = ctx.gpuFor(24);

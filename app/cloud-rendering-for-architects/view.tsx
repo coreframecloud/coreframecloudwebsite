@@ -156,7 +156,7 @@ export default async function ArchitectsView({ currency }: { currency: Currency 
   const plans = [
     {
       name: "Ad-hoc",
-      price: adhocRateHourly(card, currency) ?? "—",
+      price: adhocRateHourly(card, currency) ?? "n/a",
       note:
         `${billingSentence(card, currency)} No commitment. ${storage.paidGb} GB of persistent storage included, ` +
         "kept until 30 days after your last paid top-up. Session scratch is cleared at session end, so " +

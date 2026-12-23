@@ -28,7 +28,7 @@ import { getRateCard, adhocRate, introOfferHeadline, ladderRanges, taxWords } fr
 import type { Currency } from "@/lib/money";
 
 export const linksMetadata = (currency: Currency): Metadata => ({
-  title: "Coreframe Cloud — Links",
+  title: "Coreframe Cloud links",
   // NO PRICE and NO TRIAL TERMS in the metadata. A description is cached by
   // search engines and quoted by answer engines for months, and it is the one
   // string on the page that cannot read the live rate card without making

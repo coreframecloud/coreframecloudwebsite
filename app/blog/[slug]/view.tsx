@@ -149,7 +149,7 @@ export default async function BlogPostView({ slug, currency }: { slug: string; c
 
       {post.draft ? (
         <div className="bg-ink px-5 py-2.5 text-center font-mono text-[12px] tracking-[0.08em] text-white uppercase">
-          Draft — not published. Visible on preview builds only, and not indexed.
+          Draft, not published. Visible on preview builds only, and not indexed.
         </div>
       ) : null}
 

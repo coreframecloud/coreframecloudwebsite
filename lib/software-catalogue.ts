@@ -54,7 +54,7 @@ export const PREINSTALLED: SoftwareItem[] = [
   {
     name: "D5 Render",
     category: "3D & rendering",
-    note: "Installed and ready — sign in with your own D5 account. The free tier covers a lot of individual work.",
+    note: "Installed and ready: sign in with your own D5 account. The free tier covers a lot of individual work.",
     vendorUrl: "https://www.d5render.com/",
   },
 ];
@@ -109,7 +109,7 @@ export const FREE_TO_INSTALL: SoftwareItem[] = [
  */
 export const BRING_YOUR_OWN_LICENCE: SoftwareItem[] = [
   { name: "Lumion", category: "Rendering", note: "Sign in with your Lumion account.", vendorUrl: "https://lumion.com/" },
-  { name: "Enscape", category: "Rendering", note: "A plugin — install its host application (Revit, SketchUp, Rhino or Archicad) first.", vendorUrl: "https://enscape3d.com/" },
+  { name: "Enscape", category: "Rendering", note: "A plugin: install its host application (Revit, SketchUp, Rhino or Archicad) first.", vendorUrl: "https://enscape3d.com/" },
   { name: "Chaos V-Ray", category: "Rendering", note: "Chaos account or your licence server.", vendorUrl: "https://www.chaos.com/vray" },
   { name: "Chaos Vantage", category: "Rendering", note: "Real-time ray tracing for large scenes.", vendorUrl: "https://www.chaos.com/vantage" },
   { name: "Chaos Corona", category: "Rendering", note: "For 3ds Max and Cinema 4D workflows.", vendorUrl: "https://www.chaos.com/corona" },

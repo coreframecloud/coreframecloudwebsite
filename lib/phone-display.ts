@@ -20,7 +20,7 @@ export function showWrongNumberHint(sends: number): boolean {
   return sends >= WRONG_NUMBER_HINT_AFTER_SENDS;
 }
 
-export const WRONG_NUMBER_HINT = "Still nothing? Check the number above — one wrong digit is the usual cause.";
+export const WRONG_NUMBER_HINT = "Still nothing? Check the number above: one wrong digit is the usual cause.";
 
 /**
  * Split "+44 7944 396988" into the dial-code country and the national digits,
