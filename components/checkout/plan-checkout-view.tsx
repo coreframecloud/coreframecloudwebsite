@@ -156,7 +156,7 @@ export default function PlanCheckoutView() {
                 </svg>
               </span>
               <h1 className="mt-4 font-heading text-[24px] leading-8 font-medium text-ink">{plan.ready}</h1>
-              <p className="mt-2 text-[15px] leading-6 text-ink-2">Open Coreframe Connect to start. The invoice is in My Activity.</p>
+              <p className="mt-2 text-[15px] leading-6 text-ink-2">Open Coreframe Cloud Connect to start. The invoice is in My Activity.</p>
               <div className="mt-5 grid gap-2">
                 <Link href="/my-activity" className={`${link} bg-ink text-white`}>
                   Go to My Activity
@@ -197,7 +197,7 @@ export default function PlanCheckoutView() {
           checkout="fixed"
           presetAmount={plan.order.price}
           pack={plan.order}
-          next={{ label: "Go to My Activity", text: `${plan.ready} Open Coreframe Connect to start.`, href: "/my-activity" }}
+          next={{ label: "Go to My Activity", text: `${plan.ready} Open Coreframe Cloud Connect to start.`, href: "/my-activity" }}
         />
       ) : null}
     </main>

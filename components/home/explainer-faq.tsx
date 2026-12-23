@@ -65,7 +65,7 @@ export function buildFaq(
     },
     {
       q: "Do I need to install anything?",
-      a: "One small app: Coreframe Connect, for Windows or Mac.\n- Download it after sign-up\n- Sign in, pick a GPU, launch",
+      a: "One small app: Coreframe Cloud Connect, for Windows or Mac.\n- Download it after sign-up\n- Sign in, pick a GPU, launch",
     },
     {
       q: "How am I charged?",
@@ -74,7 +74,7 @@ export function buildFaq(
     // Real customer questions (owner, 7 Dec 2026): files in and out, and what a dropped connection costs.
     {
       q: "How do I move files between my PC and the workstation?",
-      a: `With the Files page in the Coreframe Connect app.\n- Uploads go to your Coreframe drive, N: inside every workstation\n- Download from the same page\n- No size limit per file; big files resume if your connection drops\n- ${storage.paidGb} GB included${storageRate ? `, more at ${storageRate} per TB a month` : ""}`,
+      a: `With the Files page in the Coreframe Cloud Connect app.\n- Uploads go to your Coreframe drive, N: inside every workstation\n- Download from the same page\n- No size limit per file; big files resume if your connection drops\n- ${storage.paidGb} GB included${storageRate ? `, more at ${storageRate} per TB a month` : ""}`,
     },
     {
       q: "Does billing stop if my connection drops or I close the app?",

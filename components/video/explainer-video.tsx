@@ -45,7 +45,7 @@ const VIDEOS: Record<ExplainerId, { label: string; length: string; poster: strin
     length: "1 min",
     poster: `${MEDIA}/faq-poster-hd.webp`,
     src: () => `${MEDIA}/setup-faq-hd.mp4`,
-    aria: "Setting up Coreframe in six steps: create your account, confirm your mobile, add credit, install Coreframe Connect, press Connect, save to drive N. Then quick answers: not a render farm, what is installed, keeping your apps with a disk, privacy, internet speed.",
+    aria: "Setting up Coreframe in six steps: create your account, confirm your mobile, add credit, install Coreframe Cloud Connect, press Connect, save to drive N. Then quick answers: not a render farm, what is installed, keeping your apps with a disk, privacy, internet speed.",
   },
 };
 

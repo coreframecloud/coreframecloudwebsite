@@ -204,7 +204,7 @@ function rentalFaqs(card: RateCard | null, currency: Currency): { q: string; a: 
       q: "Is it a render farm, or do I get a full desktop?",
       a: pts("A full desktop.", [
         "A Windows PC with a dedicated NVIDIA RTX GPU",
-        "Streamed to your own computer through the Coreframe Connect app",
+        "Streamed to your own computer through the Coreframe Cloud Connect app",
         "Open your own applications, work in the viewport, render",
         "A render farm only takes a finished file and sends back images",
       ]),
@@ -232,7 +232,7 @@ function rentalFaqs(card: RateCard | null, currency: Currency): { q: string; a: 
     },
     {
       q: "Do I need to install anything? Does it work on a Mac?",
-      a: pts("One app: Coreframe Connect.", [
+      a: pts("One app: Coreframe Cloud Connect.", [
         "For Windows or Mac",
         "Download it after signing up",
         "Sign in with the same email and start a workstation from it",

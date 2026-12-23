@@ -129,7 +129,7 @@ export const costWorkstationFarmBuy: BlogPost = {
       {
         type: "figure",
         src: "/home/connect-1312-03-starting.webp",
-        alt: "Coreframe Connect starting a workstation, each step ticking off: reserving the workstation, starting the machine, setting up Windows, starting the streaming service.",
+        alt: "Coreframe Cloud Connect starting a workstation, each step ticking off: reserving the workstation, starting the machine, setting up Windows, starting the streaming service.",
         width: 2048,
         height: 1152,
         caption: "Launching a workstation from the Connect app. The wallet is prepaid and the session draws from it by the minute.",

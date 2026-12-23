@@ -561,7 +561,7 @@ export default function DownloadPage() {
             ) : (
               <>
                 <button onClick={handleDownload} className="cf-btn-go cf-btn-flash w-full">
-                  {`Download Coreframe Connect v${info.version}`}
+                  {`Download Coreframe Cloud Connect v${info.version}`}
                 </button>
                 <p className="mt-1 text-center text-xs leading-5 text-ink-3">
                   v{info.version} · Windows

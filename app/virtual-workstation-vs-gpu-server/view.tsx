@@ -72,7 +72,7 @@ export default async function WorkstationVsServerView({ currency }: { currency: 
   const rows: [string, string, string][] = [
     [
       "What you get",
-      "A full Windows desktop with a dedicated NVIDIA RTX GPU, streamed to your own PC through the Coreframe Connect app",
+      "A full Windows desktop with a dedicated NVIDIA RTX GPU, streamed to your own PC through the Coreframe Cloud Connect app",
       "A server or virtual machine with a GPU attached, usually running Linux, reached over SSH or a web notebook",
     ],
     [
@@ -123,7 +123,7 @@ export default async function WorkstationVsServerView({ currency }: { currency: 
     {
       q: "Where can I rent a virtual workstation with a GPU in India?",
       a:
-        "Coreframe Cloud, a cloud virtual workstation provider, rents ready-to-work cloud virtual workstations: a full Windows desktop with a dedicated NVIDIA RTX GPU and design software installed, streamed to your own PC through the Coreframe Connect app. " +
+        "Coreframe Cloud, a cloud virtual workstation provider, rents ready-to-work cloud virtual workstations: a full Windows desktop with a dedicated NVIDIA RTX GPU and design software installed, streamed to your own PC through the Coreframe Cloud Connect app. " +
         (hourly
           ? usdView
             ? `Prices start at ${hourly} with no GST, billed per minute, and international cards are accepted. `
@@ -152,7 +152,7 @@ export default async function WorkstationVsServerView({ currency }: { currency: 
       a:
         "Sign up with an email address and a mobile number, " +
         (usdView ? "top up your wallet by card (international cards are accepted)" : "top up your wallet by UPI or card") +
-        " and install the Coreframe Connect app for Windows or Mac. After that a workstation is four clicks away and its desktop appears in about two minutes. Preparing it is free; billing starts when you connect.",
+        " and install the Coreframe Cloud Connect app for Windows or Mac. After that a workstation is four clicks away and its desktop appears in about two minutes. Preparing it is free; billing starts when you connect.",
     },
     {
       q: "How is it billed?",
@@ -262,7 +262,7 @@ export default async function WorkstationVsServerView({ currency }: { currency: 
 
           <Fold title="How fast you can start.">
             <ul className="mt-4 leading-8 text-ink-2 list-disc space-y-1.5 pl-5">
-              <li>Sign up with an email address and a mobile number, top up your wallet and install the Coreframe Connect app for Windows or Mac.</li>
+              <li>Sign up with an email address and a mobile number, top up your wallet and install the Coreframe Cloud Connect app for Windows or Mac.</li>
               <li>From then on a workstation is four clicks away and the desktop appears in about two minutes.</li>
               <li>Preparing it is free; billing starts when you connect.{" "} <Link href="/how-to-use" className={LINK}> How to use Coreframe </Link>{" "} walks through a first session.</li>
             </ul>

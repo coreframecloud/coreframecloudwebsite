@@ -50,7 +50,7 @@ export const runComfyuiFluxWithoutAPowerfulPc: BlogPost = {
   eyebrow: "Guide · Generative AI",
   hero: {
     src: "/home/connect-1312-03-starting.webp",
-    alt: "Coreframe Connect starting a workstation, each step ticking off: reserving the workstation, starting the machine, setting up Windows, starting the streaming service.",
+    alt: "Coreframe Cloud Connect starting a workstation, each step ticking off: reserving the workstation, starting the machine, setting up Windows, starting the streaming service.",
     width: 2048,
     height: 1152,
     caption: "Launching a workstation from the Connect app. ComfyUI then runs on that machine's GPU, not on your laptop.",
@@ -246,7 +246,7 @@ export const runComfyuiFluxWithoutAPowerfulPc: BlogPost = {
         : null,
       {
         q: "Can I use ComfyUI on a cloud GPU from a Mac?",
-        a: "Yes. The Coreframe Connect app runs on Windows and Mac, and ComfyUI runs on the Windows workstation it opens, on the NVIDIA card.",
+        a: "Yes. The Coreframe Cloud Connect app runs on Windows and Mac, and ComfyUI runs on the Windows workstation it opens, on the NVIDIA card.",
       },
     ];
   },
@@ -255,7 +255,7 @@ export const runComfyuiFluxWithoutAPowerfulPc: BlogPost = {
     { href: "/software/blender-cloud-workstation", label: "Blender on a cloud GPU workstation" },
     { href: "/apps", label: "What is preinstalled" },
     { href: "/how-to-use", label: "How a session works" },
-    { href: "/download", label: "Download Coreframe Connect" },
+    { href: "/download", label: "Download Coreframe Cloud Connect" },
     { href: "/pricing", label: "GPUs and pricing" },
   ],
 };

@@ -15,7 +15,7 @@ import { ExplainerVideo } from "@/components/video/explainer-video";
 export const metadata: Metadata = {
   title: "How to use Coreframe Cloud, step by step",
   description:
-    "Sign up with email and mobile, add credit, install Coreframe Connect and launch a Windows RTX workstation. Files stay on persistent storage. Billed per minute.",
+    "Sign up with email and mobile, add credit, install Coreframe Cloud Connect and launch a Windows RTX workstation. Files stay on persistent storage. Billed per minute.",
   alternates: { canonical: "/how-to-use" },
 };
 
@@ -47,7 +47,7 @@ const STEPS = [
     body: "Top up your wallet from the website or the app by card, UPI or netbanking. International cards work too. New customers get an intro offer on their first top-up, and the current terms are on the Pricing page. Pay-as-you-go has no setup fee and no monthly minimum. Business accounts can be invoiced monthly instead of prepaying.",
   },
   {
-    title: "4. Install Coreframe Connect.",
+    title: "4. Install Coreframe Cloud Connect.",
     body: "Connect is the desktop app for Windows and Mac. It handles the private network link and the stream, so there's nothing else to set up. Download it from your account, install it and sign in. The Windows installer and the Mac app are signed by Coreframe Compute Labs Private Limited, so Windows and macOS show our name as the publisher; on a Mac, open the .dmg and drag Coreframe Cloud Connect to Applications.",
   },
   {
@@ -63,7 +63,7 @@ const STEPS = [
 const FAQS = [
   {
     q: "What is Coreframe?",
-    a: `Coreframe rents Windows GPU workstations by the minute, hosted in India. You stream a real Windows desktop, with Blender, D5 Render, Twinmotion and Unreal Engine already installed, to the laptop you already own through the Coreframe Connect app (no browser, no terminal) and use it like a workstation under your desk, for D5 Render, Lumion, Enscape, Revit, 3ds Max, Blender, CFD work or anything else that needs a GPU. You drive the machine yourself. There's no job queue, because it isn't a render farm, and it isn't a Linux GPU server you reach over SSH: if you need root, SSH or Linux, a GPU cloud built for AI is the better fit.`,
+    a: `Coreframe rents Windows GPU workstations by the minute, hosted in India. You stream a real Windows desktop, with Blender, D5 Render, Twinmotion and Unreal Engine already installed, to the laptop you already own through the Coreframe Cloud Connect app (no browser, no terminal) and use it like a workstation under your desk, for D5 Render, Lumion, Enscape, Revit, 3ds Max, Blender, CFD work or anything else that needs a GPU. You drive the machine yourself. There's no job queue, because it isn't a render farm, and it isn't a Linux GPU server you reach over SSH: if you need root, SSH or Linux, a GPU cloud built for AI is the better fit.`,
   },
   {
     q: "How is Coreframe billed?",
@@ -109,7 +109,7 @@ export default function HowToUsePage() {
     "@type": "HowTo",
     name: "How to use Coreframe GPU workstations",
     description:
-      "Sign up with email and mobile, add credit, install Coreframe Connect and launch a Windows RTX GPU workstation for 3D rendering, billed per minute.",
+      "Sign up with email and mobile, add credit, install Coreframe Cloud Connect and launch a Windows RTX GPU workstation for 3D rendering, billed per minute.",
     step: STEPS.map((s, i) => ({
       "@type": "HowToStep",
       position: i + 1,
@@ -146,7 +146,7 @@ export default function HowToUsePage() {
               is no longer charged. */}
           {/* 15 Nov 2026: the catalogue capture showed retired cards (A5000, 6000 Ada); this frame
               names no GPU until a fresh capture of the two-card catalogue replaces it. */}
-          <OwnImage src="/home/connect-1312-03-starting.webp" alt="Coreframe Connect starting a workstation, each step ticking off: reserving, starting the machine, setting up Windows" width={2048} height={1152} caption="Pick your GPU, press Launch, and your workstation starts." sizes="(max-width: 1024px) 100vw, 480px" />
+          <OwnImage src="/home/connect-1312-03-starting.webp" alt="Coreframe Cloud Connect starting a workstation, each step ticking off: reserving, starting the machine, setting up Windows" width={2048} height={1152} caption="Pick your GPU, press Launch, and your workstation starts." sizes="(max-width: 1024px) 100vw, 480px" />
         </div>
     </section>
       <section className="cf-section px-5 pb-0">

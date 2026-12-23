@@ -54,7 +54,7 @@ export const davinciResolvePremiereLaptopCloudGpu: BlogPost = {
   eyebrow: "Guide · Video",
   hero: {
     src: "/home/connect-1312-05-files.webp",
-    alt: "The Files page in Coreframe Connect: personal files available on the workstation as the project drive, with upload and download buttons for project files and renders.",
+    alt: "The Files page in Coreframe Cloud Connect: personal files available on the workstation as the project drive, with upload and download buttons for project files and renders.",
     width: 2048,
     height: 1152,
     caption: "The project drive in the Connect app. Footage goes up here before a session; finished exports come back down the same way.",
@@ -162,7 +162,7 @@ export const davinciResolvePremiereLaptopCloudGpu: BlogPost = {
       {
         type: "figure",
         src: `${IMG}/session-held.webp`,
-        alt: "Coreframe Connect showing an active workstation with a notice that the stream disconnected, the workstation is still running, and it can still be reconnected.",
+        alt: "Coreframe Cloud Connect showing an active workstation with a notice that the stream disconnected, the workstation is still running, and it can still be reconnected.",
         width: 923,
         height: 597,
         caption: "After a dropped stream the workstation keeps running, and Connect holds it for 15 minutes so you can reconnect. Recorded 30 Sep 2026; account name blurred.",
@@ -209,7 +209,7 @@ export const davinciResolvePremiereLaptopCloudGpu: BlogPost = {
       },
       {
         q: "Does it work from a Mac?",
-        a: "Yes. The Coreframe Connect app runs on Windows and Mac, and the editing software runs on the Windows workstation it opens.",
+        a: "Yes. The Coreframe Cloud Connect app runs on Windows and Mac, and the editing software runs on the Windows workstation it opens.",
       },
     ];
   },

@@ -188,7 +188,7 @@ export const lumionSystemRequirements: BlogPost = {
     { type: "h2", text: "If your laptop falls short" },
     {
       type: "p",
-      text: `The alternative to buying a new machine is to run Lumion on a remote workstation and stream it to the laptop you have. ${ctx.billing} Your project files stay on Coreframe storage between sessions, so the 115 GB install and your assets don't fill your laptop. You connect from the Coreframe Connect app on a Windows laptop. ${BANDWIDTH_SENTENCE}`,
+      text: `The alternative to buying a new machine is to run Lumion on a remote workstation and stream it to the laptop you have. ${ctx.billing} Your project files stay on Coreframe storage between sessions, so the 115 GB install and your assets don't fill your laptop. You connect from the Coreframe Cloud Connect app on a Windows laptop. ${BANDWIDTH_SENTENCE}`,
     },
     ctx.hourly
       ? { type: "p", text: `Cards start at ${ctx.hourly} ${ctx.taxIncl}. More on the setup is on [Lumion on a cloud GPU](/lumion-cloud-gpu).` }

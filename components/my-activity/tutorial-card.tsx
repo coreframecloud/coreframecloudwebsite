@@ -39,7 +39,7 @@ function Player({ id }: { id: string }) {
     <iframe
       className="absolute inset-0 h-full w-full"
       src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`}
-      title="Coreframe Connect tutorial"
+      title="Coreframe Cloud Connect tutorial"
       allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
       allowFullScreen
     />

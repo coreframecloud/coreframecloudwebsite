@@ -42,7 +42,7 @@ export function enscapeMetadata(currency: Currency): Metadata {
 /**
  * Hardware comes from lib/node-spec and nowhere else. The hand-typed array
  * this replaced sold remote-desktop access as a feature, which is wrong twice
- * over: the machine is reached through the Coreframe Connect app, and remote
+ * over: the machine is reached through the Coreframe Cloud Connect app, and remote
  * desktop is the thing the homepage positions against.
  */
 /** The GPU, VRAM, CPU and RAM rows come from the live rate card's ladder
@@ -50,7 +50,7 @@ export function enscapeMetadata(currency: Currency): Metadata {
 const FIXED_SPECS: [string, string][] = [
   ["Disk", NODE.disk],
   ["OS", NODE.osShort],
-  ["Access", `Coreframe Connect app, streamed at ${NODE.stream}`],
+  ["Access", `Coreframe Cloud Connect app, streamed at ${NODE.stream}`],
   ["Display driver", "WDDM, which Enscape requires"],
   ["Host apps", "Revit, SketchUp, Rhino, Archicad"],
   ["Location", NODE.locationShort],
@@ -82,7 +82,7 @@ export default async function EnscapeView({ currency }: { currency: Currency }) 
   const faqs: { q: string; a: string }[] = [
     {
       q: "Does Enscape work on a cloud GPU?",
-      a: `Yes, on a card with a WDDM display driver and RT cores. A Coreframe workstation is a Windows machine (${NODE.os}) with a dedicated NVIDIA RTX GPU and the full WDDM driver, so Enscape installs, finds the RT cores and ray-traces the way it does on a desktop machine. You reach it through the Coreframe Connect app, streamed at ${NODE.stream}.`,
+      a: `Yes, on a card with a WDDM display driver and RT cores. A Coreframe workstation is a Windows machine (${NODE.os}) with a dedicated NVIDIA RTX GPU and the full WDDM driver, so Enscape installs, finds the RT cores and ray-traces the way it does on a desktop machine. You reach it through the Coreframe Cloud Connect app, streamed at ${NODE.stream}.`,
     },
     {
       q: "Can I use Enscape with Revit or SketchUp on a cloud workstation?",
@@ -152,7 +152,7 @@ export default async function EnscapeView({ currency }: { currency: Currency }) 
             An Enscape workstation in the cloud. Enscape needs VRAM your modelling laptop doesn&rsquo;t have. Run it on a workstation-class RTX GPU and walk the client through the building.
           </p>
             <p className="cf-section-copy mt-5">
-              You reach it through the Coreframe Connect app, streamed at{" "}
+              You reach it through the Coreframe Cloud Connect app, streamed at{" "}
               {NODE.stream}. The viewport moves when you move the mouse, which is
               what you want from a real-time renderer.
             </p>

@@ -10,7 +10,7 @@ import { forgetLocalSession, signOutEverywhere } from "@/lib/session-cookie";
  * The API has had POST /auth/sign-out-everywhere since September; no page
  * called it, so a customer who left a session open on a shared computer, or
  * lost a laptop, had no way to end it. This is that button. It ends every
- * session: this browser, other browsers, Studio and Coreframe Connect.
+ * session: this browser, other browsers, Studio and Coreframe Cloud Connect.
  * Asks once before doing it, because a running GPU session in Connect is
  * signed out too.
  */
@@ -39,7 +39,7 @@ export default function SignInSecurity() {
       </h2>
       <p className="mt-2 text-[13px] leading-5 text-ink-2">
         <span className="font-medium text-ink">Lost a device?</span> End every session at once: this browser, other
-        browsers and Coreframe Connect.
+        browsers and Coreframe Cloud Connect.
       </p>
       {!confirming ? (
         <button

@@ -102,7 +102,7 @@ const SPECS = [
   // (<GpuLadder/>; owner, 21 Oct 2026). These are the fixed facts of every node.
   ["System disk", NODE.disk],
   ["Operating system", `${NODE.osShort}, a full interactive desktop`],
-  ["Stream", `${NODE.stream}, through the Coreframe Connect app`],
+  ["Stream", `${NODE.stream}, through the Coreframe Cloud Connect app`],
   ["Where it runs", NODE.locationShort],
 ];
 

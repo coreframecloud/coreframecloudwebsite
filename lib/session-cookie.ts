@@ -50,7 +50,7 @@ export async function signOutThisSession(legacyToken?: string | null): Promise<v
 
 /**
  * End every session on every device: this browser, other browsers, Studio and
- * Coreframe Connect. Returns false when the API refused (e.g. the session had
+ * Coreframe Cloud Connect. Returns false when the API refused (e.g. the session had
  * already ended).
  */
 export async function signOutEverywhere(): Promise<boolean> {

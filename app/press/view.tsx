@@ -44,7 +44,7 @@ const FACTS: { k: string; v: string }[] = [
   { k: "GPUs", v: "NVIDIA RTX 5080 and RTX A4000, one GPU per user" },
   { k: "Hosting", v: "Tier II data centre in India; data stays in India" },
   { k: "Used by", v: "Architects, interior designers, 3D artists, studios and colleges" },
-  { k: "App", v: "Coreframe Connect, signed, for Windows" },
+  { k: "App", v: "Coreframe Cloud Connect, signed, for Windows" },
 ];
 
 const LOGOS = [

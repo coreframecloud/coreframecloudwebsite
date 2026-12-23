@@ -197,7 +197,7 @@ export const d5RenderSystemRequirementsLaptop: BlogPost = {
     },
     {
       type: "p",
-      text: `D5 Render is preinstalled; you sign in with your own D5 account. Your project files live on a drive that persists between sessions, so the 40 GB of workspace and your assets aren't on your laptop at all. You connect from the Coreframe Connect app, which runs on Windows laptops and Macs. ${BANDWIDTH_SENTENCE}`,
+      text: `D5 Render is preinstalled; you sign in with your own D5 account. Your project files live on a drive that persists between sessions, so the 40 GB of workspace and your assets aren't on your laptop at all. You connect from the Coreframe Cloud Connect app, which runs on Windows laptops and Macs. ${BANDWIDTH_SENTENCE}`,
     },
     ctx.hourly
       ? {

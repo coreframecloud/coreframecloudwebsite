@@ -52,7 +52,7 @@ export const blenderInteriorRender: BlogPost = {
     { type: "h2", text: "What you need before you start" },
     {
       type: "p",
-      text: `A Windows PC or a Mac with the [Coreframe Connect app](/download) installed, a Coreframe account, and a .blend file. Connect runs on Windows 10 and 11 and on macOS (Apple silicon or Intel). Your own machine doesn't do any rendering, so its graphics card doesn't matter. What matters is the connection: ${BANDWIDTH_SENTENCE}`,
+      text: `A Windows PC or a Mac with the [Coreframe Cloud Connect app](/download) installed, a Coreframe account, and a .blend file. Connect runs on Windows 10 and 11 and on macOS (Apple silicon or Intel). Your own machine doesn't do any rendering, so its graphics card doesn't matter. What matters is the connection: ${BANDWIDTH_SENTENCE}`,
     },
     {
       type: "p",
@@ -67,7 +67,7 @@ export const blenderInteriorRender: BlogPost = {
     {
       type: "figure",
       src: "/home/connect-1312-03-starting.webp",
-      alt: "Coreframe Connect starting a workstation, each step ticking off: reserving the workstation, starting the machine, setting up Windows, starting the streaming service.",
+      alt: "Coreframe Cloud Connect starting a workstation, each step ticking off: reserving the workstation, starting the machine, setting up Windows, starting the streaming service.",
       width: 2048,
       height: 1152,
       caption: "Connect on the laptop: pick a GPU, press Launch, and the workstation starts.",
@@ -200,7 +200,7 @@ export const blenderInteriorRender: BlogPost = {
     {
       type: "figure",
       src: "/home/connect-1312-05-files.webp",
-      alt: "The Files page in Coreframe Connect: personal files available on the workstation as the project drive, with upload and download buttons for project files and renders.",
+      alt: "The Files page in Coreframe Cloud Connect: personal files available on the workstation as the project drive, with upload and download buttons for project files and renders.",
       width: 2048,
       height: 1152,
       caption: "The same drive seen from Connect on the laptop. Finished renders are ready to download.",

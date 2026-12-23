@@ -83,7 +83,7 @@ export function PlanMobile({ currency }: { currency: Currency }) {
   const steps = [
     { t: "Sign up", d: "Email or Google, one minute.", icon: <UserPlus size={18} strokeWidth={2} /> },
     { t: "Pick a pack or top up", d: "Start small, no subscription.", icon: <Wallet size={18} strokeWidth={2} /> },
-    { t: "Launch in Coreframe Connect", d: "Your workstation opens on your laptop.", icon: <Rocket size={18} strokeWidth={2} /> },
+    { t: "Launch in Coreframe Cloud Connect", d: "Your workstation opens on your laptop.", icon: <Rocket size={18} strokeWidth={2} /> },
   ];
   return (
     <div className={`${WRAP} py-4`}>

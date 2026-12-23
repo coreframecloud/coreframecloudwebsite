@@ -49,13 +49,13 @@ const SPECS: { label: string; value: string }[] = [
  *
  * RDP is the thing the rest of the site positions against — it is what you get
  * from a GPU you rent somewhere else, and it is not a viewport you can model
- * in. The machine is reached through the Coreframe Connect app and streamed at
+ * in. The machine is reached through the Coreframe Cloud Connect app and streamed at
  * 4K/60. Saying RDP here sold the competitor's product on our own page.
  */
 const GOOD_FOR = [
   {
     title: "Design and visualisation.",
-    text: `D5 Render, Lumion, Enscape, Revit, AutoCAD, 3ds Max and SolidWorks on a real Windows desktop (${NODE.os}). You open it in the Coreframe Connect app and it streams at ${NODE.stream}, so the viewport moves when you move it.`,
+    text: `D5 Render, Lumion, Enscape, Revit, AutoCAD, 3ds Max and SolidWorks on a real Windows desktop (${NODE.os}). You open it in the Coreframe Cloud Connect app and it streams at ${NODE.stream}, so the viewport moves when you move it.`,
   },
   {
     title: "Long renders and animation output.",

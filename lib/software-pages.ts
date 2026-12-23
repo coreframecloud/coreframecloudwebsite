@@ -154,7 +154,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
       {
         // AEO plan 1 Nov 2026, A11: "cloud desktop for 3ds max rendering", "3ds max cloud vdi provider".
         h2: "3ds Max cloud rendering and cloud desktop (VDI)",
-        body: "A Coreframe workstation is a cloud desktop, the kind of thing IT teams call VDI: a full Windows desktop with a dedicated RTX GPU, streamed to your own PC through the Coreframe Connect app. 3ds Max, V-Ray and Vantage run on it with your own licences, you render on it directly, and billing is per minute. There is no VDI server for your IT team to build or run.",
+        body: "A Coreframe workstation is a cloud desktop, the kind of thing IT teams call VDI: a full Windows desktop with a dedicated RTX GPU, streamed to your own PC through the Coreframe Cloud Connect app. 3ds Max, V-Ray and Vantage run on it with your own licences, you render on it directly, and billing is per minute. There is no VDI server for your IT team to build or run.",
         link: { href: "/virtual-workstation-vs-gpu-server", label: "Cloud virtual workstation vs a GPU server" },
       },
     ],
@@ -250,7 +250,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
       },
       {
         q: "Is a cloud workstation fast enough for real-time rendering?",
-        a: `Yes. The rendering happens on the workstation's GPU and only the resulting video comes back to you, streamed at ${NODE.stream} through the Coreframe Connect app. So what your own laptop can do makes almost no difference to the image. A steady connection matters more than a fast one, and latency matters more than bandwidth.`,
+        a: `Yes. The rendering happens on the workstation's GPU and only the resulting video comes back to you, streamed at ${NODE.stream} through the Coreframe Cloud Connect app. So what your own laptop can do makes almost no difference to the image. A steady connection matters more than a fast one, and latency matters more than bandwidth.`,
       },
       { q: "Do my models persist between sessions?", a: RESET_ANSWER },
     ],
@@ -343,7 +343,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
       {
         // 12 Dec 2026 AEO check: "Twinmotion on a cloud computer from a MacBook" named no provider.
         q: "Can I run Twinmotion from a MacBook?",
-        a: "Yes. Twinmotion runs on the Windows workstation with its NVIDIA RTX GPU, where it is preinstalled; your MacBook only shows the stream through Coreframe Connect for macOS (Apple silicon or Intel). Nothing else is installed on the Mac.",
+        a: "Yes. Twinmotion runs on the Windows workstation with its NVIDIA RTX GPU, where it is preinstalled; your MacBook only shows the stream through Coreframe Cloud Connect for macOS (Apple silicon or Intel). Nothing else is installed on the Mac.",
       },
       {
         q: "What workstation do I need for Twinmotion?",
@@ -500,7 +500,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
     faqs: [
       {
         q: "Can I run After Effects and Premiere Pro on a cloud PC in India?",
-        a: `Yes. A Coreframe workstation is a full Windows desktop (${NODE.os}) with a dedicated NVIDIA RTX GPU, hosted in ${NODE.location}, and After Effects, Premiere Pro and Media Encoder run on it with your own Adobe account. You reach it through the Coreframe Connect app and it is billed per minute of streaming.`,
+        a: `Yes. A Coreframe workstation is a full Windows desktop (${NODE.os}) with a dedicated NVIDIA RTX GPU, hosted in ${NODE.location}, and After Effects, Premiere Pro and Media Encoder run on it with your own Adobe account. You reach it through the Coreframe Cloud Connect app and it is billed per minute of streaming.`,
       },
       {
         q: "Does Coreframe provide an Adobe licence?",
@@ -697,7 +697,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
     faqs: [
       {
         q: "Can I run Cinema 4D on a cloud GPU workstation?",
-        a: `Yes. A Coreframe workstation is a full Windows desktop (${NODE.os}) with a dedicated NVIDIA RTX GPU, so Cinema 4D installs and runs as it does on a PC under your desk. You install it with your own Maxon account and stream the desktop through the Coreframe Connect app.`,
+        a: `Yes. A Coreframe workstation is a full Windows desktop (${NODE.os}) with a dedicated NVIDIA RTX GPU, so Cinema 4D installs and runs as it does on a PC under your desk. You install it with your own Maxon account and stream the desktop through the Coreframe Cloud Connect app.`,
       },
       {
         q: "Does Redshift or Octane work on a Coreframe workstation?",
@@ -746,7 +746,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
     faqs: [
       {
         q: "Can I run Houdini on a cloud workstation?",
-        a: `Yes. A Coreframe workstation is a full Windows desktop (${NODE.os}) with a dedicated NVIDIA RTX GPU, and Houdini runs on it with your own SideFX licence. You reach it through the Coreframe Connect app and pay per minute.`,
+        a: `Yes. A Coreframe workstation is a full Windows desktop (${NODE.os}) with a dedicated NVIDIA RTX GPU, and Houdini runs on it with your own SideFX licence. You reach it through the Coreframe Cloud Connect app and pay per minute.`,
       },
       {
         q: "Does Karma XPU work on a Coreframe workstation?",
@@ -787,7 +787,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
     faqs: [
       {
         q: "Can I run AutoCAD on a cloud workstation?",
-        a: `Yes. A Coreframe workstation is a full Windows desktop (${NODE.os}), so the Windows version of AutoCAD installs and runs as it does on a local PC. You install it from your own Autodesk account and reach the desktop through the Coreframe Connect app.`,
+        a: `Yes. A Coreframe workstation is a full Windows desktop (${NODE.os}), so the Windows version of AutoCAD installs and runs as it does on a local PC. You install it from your own Autodesk account and reach the desktop through the Coreframe Cloud Connect app.`,
       },
       {
         q: "What is a good cloud workstation for AutoCAD?",
@@ -795,7 +795,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
       },
       {
         q: "Can I run AutoCAD on a low-end laptop?",
-        a: "Yes. AutoCAD runs on the workstation, and your laptop only shows the stream through the Coreframe Connect app for Windows or Mac, so a modest laptop with a steady connection is enough.",
+        a: "Yes. AutoCAD runs on the workstation, and your laptop only shows the stream through the Coreframe Cloud Connect app for Windows or Mac, so a modest laptop with a steady connection is enough.",
       },
       {
         q: "Does Coreframe provide an AutoCAD licence?",
@@ -835,7 +835,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
     faqs: [
       {
         q: "Can I run Archicad on a cloud workstation?",
-        a: `Yes. A Coreframe workstation is a full Windows desktop (${NODE.os}) with a dedicated NVIDIA RTX GPU, and Archicad installs and runs on it with your own Graphisoft licence. You stream it through the Coreframe Connect app and pay per minute.`,
+        a: `Yes. A Coreframe workstation is a full Windows desktop (${NODE.os}) with a dedicated NVIDIA RTX GPU, and Archicad installs and runs on it with your own Graphisoft licence. You stream it through the Coreframe Cloud Connect app and pay per minute.`,
       },
       {
         q: "Which Archicad licence works on a remote workstation?",
@@ -875,7 +875,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
     faqs: [
       {
         q: "Can I run Chaos Vantage on a cloud GPU?",
-        a: `Yes, on an NVIDIA RTX card with a display driver, which every Coreframe workstation has. It is a full Windows desktop (${NODE.os}), so you install Vantage with your Chaos account and use it as you would locally, streamed through the Coreframe Connect app.`,
+        a: `Yes, on an NVIDIA RTX card with a display driver, which every Coreframe workstation has. It is a full Windows desktop (${NODE.os}), so you install Vantage with your Chaos account and use it as you would locally, streamed through the Coreframe Cloud Connect app.`,
       },
       {
         q: "How much VRAM does Chaos Vantage need?",
@@ -915,7 +915,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
     faqs: [
       {
         q: "Can I run KeyShot on a cloud GPU workstation?",
-        a: `Yes. A Coreframe workstation is a full Windows desktop (${NODE.os}) with a dedicated NVIDIA RTX GPU, so KeyShot installs and runs in CPU or GPU mode. You activate your own KeyShot licence and stream the desktop through the Coreframe Connect app.`,
+        a: `Yes. A Coreframe workstation is a full Windows desktop (${NODE.os}) with a dedicated NVIDIA RTX GPU, so KeyShot installs and runs in CPU or GPU mode. You activate your own KeyShot licence and stream the desktop through the Coreframe Cloud Connect app.`,
       },
       {
         q: "Does KeyShot GPU mode work on Coreframe?",

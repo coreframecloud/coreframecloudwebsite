@@ -920,7 +920,7 @@ export default function MyActivityPage() {
           <section className="cf-glass flex min-w-0 flex-col p-4 sm:p-5" aria-labelledby="launch-heading" data-cf-section="launch">
             <h2 id="launch-heading" className="font-heading text-[20px] leading-7 font-medium text-ink">Launch in Connect</h2>
             <p className="mt-1 text-[14px] leading-6 text-ink-2">
-              Install the Coreframe Connect app once, sign in, launch.{" "}
+              Install the Coreframe Cloud Connect app once, sign in, launch.{" "}
               <a href="/how-to-use" className="font-medium whitespace-nowrap text-blue underline-offset-4 hover:underline">How it works</a>
             </p>
             <TutorialThumb className="mt-3" />
@@ -930,7 +930,7 @@ export default function MyActivityPage() {
                   <path d="M10 2a1 1 0 0 1 1 1v8.586l2.293-2.293a1 1 0 1 1 1.414 1.414l-4 4a1 1 0 0 1-1.414 0l-4-4a1 1 0 1 1 1.414-1.414L9 11.586V3a1 1 0 0 1 1-1Z" />
                   <path d="M3 15a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1a1 1 0 0 1 1-1Z" />
                 </svg>
-                Download Coreframe Connect
+                Download Coreframe Cloud Connect
               </Link>
             </div>
             {/* The connection check, folded in (owner, 1 Dec 2026: no tall second card). */}

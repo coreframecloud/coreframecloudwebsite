@@ -168,7 +168,7 @@ export const laptopD5Lumion: BlogPost = {
     },
     {
       q: "Does it work on a Mac?",
-      a: "Yes. The Coreframe Connect app runs on Mac (Apple silicon or Intel) as well as Windows, and D5 and Lumion run on the Windows workstation it opens.",
+      a: "Yes. The Coreframe Cloud Connect app runs on Mac (Apple silicon or Intel) as well as Windows, and D5 and Lumion run on the Windows workstation it opens.",
     },
     ctx.introPrice && ctx.introHours
       ? {

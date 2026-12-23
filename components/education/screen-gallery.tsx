@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { track } from "@/lib/web-events";
 
 /**
- * "A peek inside" on /education (owner, 1 Dec 2026): real Coreframe Connect
+ * "A peek inside" on /education (owner, 1 Dec 2026): real Coreframe Cloud Connect
  * screens, rendered from the app's own demo mode (control-plane
  * apps/desktop-client, main) with demo data only — "Demo College of Design",
  * addresses on democollege.example. Coreframe branding only, no white-label.

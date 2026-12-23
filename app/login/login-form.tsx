@@ -306,7 +306,7 @@ export default function LoginForm({
   offer?: string;
 }) {
   const isStart = variant === "start";
-  // When opened from Coreframe Connect (?source=connect), default to "code" tab.
+  // When opened from Coreframe Cloud Connect (?source=connect), default to "code" tab.
   // Magic-link emails open in the system browser and can't complete inside the app.
   const [tab, setTab] = useState<Tab>("link");
   const [error, setError] = useState("");

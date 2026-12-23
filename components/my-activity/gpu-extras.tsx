@@ -430,7 +430,7 @@ export function ProjectPackCard({
 
 /**
  * The starter offer (owner, 21 Dec 2026): 100 minutes on the RTX 5070 for new
- * accounts, a limited-time offer. Shown only when the API returns it (an
+ * accounts, once per account (no end date). Shown only when the API returns it (an
  * account that may buy it, or that has one). Buying opens the top-up dialog in
  * its fixed-price checkout (purpose "starter_offer"); every number is the API's.
  */
@@ -486,7 +486,7 @@ export function StarterOfferCard({
                 </span>
               </p>
               <p className="mt-1 text-[14px] leading-5 text-ink-2">
-                Launch the {mine.gpu_name} in Coreframe Connect. Each session starts a fresh Windows. Your first top-up gets{" "}
+                Launch the {mine.gpu_name} in Coreframe Cloud Connect. Each session starts a fresh Windows. Your first top-up gets{" "}
                 {bonus} and opens every GPU.
               </p>
               {mine.storage_gb ? (

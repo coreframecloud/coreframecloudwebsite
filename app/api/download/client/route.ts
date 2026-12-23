@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
         available: false,
         paused: true,
         message:
-          "Coreframe Connect downloads are paused while we finish onboarding. " +
+          "Coreframe Cloud Connect downloads are paused while we finish onboarding. " +
           "Your account is unaffected, and we will email you as soon as it is available.",
       },
       { status: 503 },

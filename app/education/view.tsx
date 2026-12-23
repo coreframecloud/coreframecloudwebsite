@@ -71,8 +71,8 @@ function groups(currency: Currency): ShotGroup[] {
       title: "Your admin view",
       line: "Invite students by email, approve who joins, set each one's monthly limit.",
       shots: [
-        { name: `admin-invite-${c}`, label: "Invite students, with a spending limit", alt: "Coreframe Connect Team screen: member count, hours this month, who is live, shared storage, and an invite form with email, monthly spending limit and role" },
-        { name: `admin-manage-${c}`, label: "Approve, change limits, remove", alt: "Coreframe Connect Team screen: a join request waiting for approval and the member list with a menu to make admin, edit the spending limit or remove" },
+        { name: `admin-invite-${c}`, label: "Invite students, with a spending limit", alt: "Coreframe Cloud Connect Team screen: member count, hours this month, who is live, shared storage, and an invite form with email, monthly spending limit and role" },
+        { name: `admin-manage-${c}`, label: "Approve, change limits, remove", alt: "Coreframe Cloud Connect Team screen: a join request waiting for approval and the member list with a menu to make admin, edit the spending limit or remove" },
       ],
     },
     {
@@ -80,7 +80,7 @@ function groups(currency: Currency): ShotGroup[] {
       title: "A student's session",
       line: "Sign in, pick a workstation, launch, work, end. Billing stops at the end.",
       shots: [
-        { name: "student-signin", label: "Sign in with a one-time code", alt: "Coreframe Connect sign-in screen: email, then a one-time code" },
+        { name: "student-signin", label: "Sign in with a one-time code", alt: "Coreframe Cloud Connect sign-in screen: email, then a one-time code" },
         { name: "student-pick", label: "Pick a workstation", alt: "Choosing between an RTX A4000 and an RTX 5080 workstation, both 16 GB of graphics memory, then Launch workstation" },
         { name: "student-starting", label: "Starting up", alt: "The workstation starting: reserving, starting the machine, setting up Windows, streaming, ready" },
         { name: "student-session", label: "Connected and working", alt: "In session: the Windows desktop streams to the student's computer, with the session timer and End session" },
@@ -123,7 +123,7 @@ function faqs(currency: Currency) {
   return [
     {
       q: "What do students need on their side?",
-      a: "A laptop or lab PC and a steady internet connection.\n- The Coreframe Connect app for Windows or Mac\n- The heavy work runs on our workstations",
+      a: "A laptop or lab PC and a steady internet connection.\n- The Coreframe Cloud Connect app for Windows or Mac\n- The heavy work runs on our workstations",
     },
     {
       q: "Which GPUs do students get?",
@@ -220,7 +220,7 @@ export default function EducationView({ currency }: { currency: Currency }) {
         <section id="inside" className="cf-section scroll-mt-16 px-5 pt-0">
           <div className="cf-wide">
             <h2 className="cf-section-title">A peek inside the app.</h2>
-            <p className="cf-section-copy mt-3">Real Coreframe Connect screens, demo data. Click any screen to enlarge.</p>
+            <p className="cf-section-copy mt-3">Real Coreframe Cloud Connect screens, demo data. Click any screen to enlarge.</p>
             <div className="mt-10">
               <ScreenGallery groups={groups(currency)} />
             </div>

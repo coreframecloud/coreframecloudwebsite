@@ -72,7 +72,7 @@ export default function EndSessions() {
     } catch {
       setState({
         kind: "error",
-        message: "We couldn't end your sessions. Please try again, or end them in Coreframe Connect.",
+        message: "We couldn't end your sessions. Please try again, or end them in Coreframe Cloud Connect.",
       });
     } finally {
       setBusy(false);

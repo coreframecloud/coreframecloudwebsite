@@ -12,8 +12,8 @@ import { fetchMacRelease } from "@/lib/client-release";
  * on /releases/ and this server cannot see the site's session.
  */
 export const metadata: Metadata = {
-  title: { absolute: "Download Coreframe Connect for Mac" },
-  description: "Choose your Mac's chip to download Coreframe Connect.",
+  title: { absolute: "Download Coreframe Cloud Connect for Mac" },
+  description: "Choose your Mac's chip to download Coreframe Cloud Connect.",
   alternates: { canonical: "/download" },
   robots: { index: false, follow: true },
 };
@@ -30,7 +30,7 @@ export default async function MacChooser() {
   return (
     <main className="cf-section px-5">
       <div className="mx-auto w-full max-w-[520px]">
-        <h1 className="cf-display">Coreframe Connect for Mac</h1>
+        <h1 className="cf-display">Coreframe Cloud Connect for Mac</h1>
         <p className="mt-2 text-sm leading-6 text-ink-2">
           Pick your Mac&apos;s chip. The download starts straight away.
         </p>

@@ -83,7 +83,7 @@ export default async function VastAlternativeView({ currency }: { currency: Curr
     ],
     [
       "How you connect",
-      "The Coreframe Connect app for Windows or Mac streams the desktop; four clicks to launch",
+      "The Coreframe Cloud Connect app for Windows or Mac streams the desktop; four clicks to launch",
       "SSH, Jupyter or a custom entrypoint (virtual machines by SSH)",
     ],
     [
@@ -148,7 +148,7 @@ export default async function VastAlternativeView({ currency }: { currency: Curr
     },
     {
       q: "Is Coreframe a Vast.ai alternative?",
-      a: "For Windows design work, yes. Vast.ai rents GPU containers and virtual machines, mostly Linux, that you reach by SSH or Jupyter and set up yourself. Coreframe rents a ready-to-work Windows desktop with a dedicated NVIDIA RTX GPU and design software installed, streamed to your own PC through the Coreframe Connect app. For AI training and containers, Vast.ai is the better fit.",
+      a: "For Windows design work, yes. Vast.ai rents GPU containers and virtual machines, mostly Linux, that you reach by SSH or Jupyter and set up yourself. Coreframe rents a ready-to-work Windows desktop with a dedicated NVIDIA RTX GPU and design software installed, streamed to your own PC through the Coreframe Cloud Connect app. For AI training and containers, Vast.ai is the better fit.",
     },
     {
       q: "Can I run Revit, 3ds Max or SketchUp on Vast.ai?",
@@ -167,7 +167,7 @@ export default async function VastAlternativeView({ currency }: { currency: Curr
     },
     {
       q: "Do I need a Linux or command-line background to use Coreframe?",
-      a: "No. You install the Coreframe Connect app for Windows or Mac, sign in, pick a GPU and launch. The desktop appears in about two minutes. There is no SSH, no terminal and no image to build.",
+      a: "No. You install the Coreframe Cloud Connect app for Windows or Mac, sign in, pick a GPU and launch. The desktop appears in about two minutes. There is no SSH, no terminal and no image to build.",
     },
   ];
 

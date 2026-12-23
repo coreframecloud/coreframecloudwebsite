@@ -1132,7 +1132,7 @@ export default function TopUpDialog({
             ) : (
               <>
                 <Link href={downloadHref} className="cf-btn-dl mt-6 w-full px-6">
-                  {forGpu ? `Download Connect for your ${forGpu.name}` : "Download Coreframe Connect"}
+                  {forGpu ? `Download Connect for your ${forGpu.name}` : "Download Coreframe Cloud Connect"}
                 </Link>
                 {leaving ? (
                   <p className="mt-3 text-[13px] leading-5 text-ink-2">

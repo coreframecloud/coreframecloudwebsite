@@ -1,5 +1,5 @@
 /**
- * The Coreframe Connect release feed, read in one place.
+ * The Coreframe Cloud Connect release feed, read in one place.
  *
  * The installer, its checksum and its version all come from the release feed
  * nginx serves out of /home/coreframe/releases on the control server. That is

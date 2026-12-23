@@ -114,7 +114,7 @@ const WORK: Card[] = [
 const PLAN: [string, string][] = [
   [
     "Get the footage up first",
-    "Footage travels over your own internet connection to your persistent project drive, so your upload speed is the limit: 100 GB at a steady 50 Mbps takes about four and a half hours. The Files tab in Coreframe Connect works without a workstation running and uploading is not billed, so send it the night before.",
+    "Footage travels over your own internet connection to your persistent project drive, so your upload speed is the limit: 100 GB at a steady 50 Mbps takes about four and a half hours. The Files tab in Coreframe Cloud Connect works without a workstation running and uploading is not billed, so send it the night before.",
   ],
   [
     "Judge colour on the export",
@@ -148,7 +148,7 @@ function specRows(card: RateCard | null): [string, string][] {
   return [
     ["Storage", gpu ? `${storageSpec(gpu.storage_gb)} NVMe` : NODE.disk],
     ["Operating system", NODE.osShort],
-    ["Streamed to you", `${NODE.stream}, through the Coreframe Connect app`],
+    ["Streamed to you", `${NODE.stream}, through the Coreframe Cloud Connect app`],
     ["Location", NODE.locationShort],
   ];
 }
@@ -176,7 +176,7 @@ export default async function VideoView({ currency }: { currency: Currency }) {
     },
     {
       q: "How do I get my footage onto the workstation?",
-      a: "Upload it to your persistent project drive with the Files tab in Coreframe Connect, which works without a workstation running. It travels over your own connection, so large camera originals take time: plan the upload before the deadline.",
+      a: "Upload it to your persistent project drive with the Files tab in Coreframe Cloud Connect, which works without a workstation running. It travels over your own connection, so large camera originals take time: plan the upload before the deadline.",
     },
     {
       q: "Where do my renders go, and do they stay?",

@@ -189,7 +189,7 @@ export const unrealEngineUnityLaptopCloudGpu: BlogPost = {
         : null,
       {
         q: "Can I use it from a Mac?",
-        a: "Yes. The Coreframe Connect app runs on Windows and Mac, and Unreal or Unity runs on the Windows workstation it opens.",
+        a: "Yes. The Coreframe Cloud Connect app runs on Windows and Mac, and Unreal or Unity runs on the Windows workstation it opens.",
       },
     ];
   },

@@ -342,7 +342,7 @@ export default async function RootLayout({
                    */
                   hasMap: COMPANY_MAPS_URL,
                   description:
-                    "Coreframe Cloud provides ready-to-work cloud virtual workstations worldwide: a Windows desktop with an NVIDIA RTX GPU and design software preinstalled, streamed through the Coreframe Connect app and billed per minute. Workstations are hosted in a Tier II data centre in India, and all customer data stays in India.",
+                    "Coreframe Cloud provides ready-to-work cloud virtual workstations worldwide: a Windows desktop with an NVIDIA RTX GPU and design software preinstalled, streamed through the Coreframe Cloud Connect app and billed per minute. Workstations are hosted in a Tier II data centre in India, and all customer data stays in India.",
                   slogan: "Ready-to-work cloud virtual workstations",
                   currenciesAccepted: "INR, USD",
                   email: "support@coreframecloud.com",
@@ -430,7 +430,7 @@ export default async function RootLayout({
                 {
                   "@type": "SoftwareApplication",
                   "@id": "https://www.coreframecloud.com/#connect-app",
-                  name: "Coreframe Connect",
+                  name: "Coreframe Cloud Connect",
                   applicationCategory: "BusinessApplication",
                   operatingSystem: "Windows 10, Windows 11, macOS",
                   url: "https://www.coreframecloud.com/download",

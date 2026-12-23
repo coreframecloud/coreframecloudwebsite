@@ -51,7 +51,7 @@ export function lumionMetadata(currency: Currency): Metadata {
 const FIXED_SPECS: [string, string][] = [
   ["Disk", NODE.disk],
   ["OS", NODE.osShort],
-  ["Access", `Coreframe Connect app, streamed at ${NODE.stream}`],
+  ["Access", `Coreframe Cloud Connect app, streamed at ${NODE.stream}`],
   ["Display driver", "WDDM, which Lumion requires"],
   ["Location", NODE.locationShort],
 ];
@@ -86,7 +86,7 @@ export default async function LumionView({ currency }: { currency: Currency }) {
   const faqs: { q: string; a: string }[] = [
     {
       q: "Does Lumion work on a cloud GPU?",
-      a: `Yes, on a card with a WDDM display driver. That rules out the compute-only datacentre cards most GPU rentals hand you, because Lumion won't start on them. A Coreframe workstation is a Windows machine (${NODE.os}) with a dedicated NVIDIA RTX GPU and the full WDDM driver, so Lumion installs and runs the way it does on a desktop under your table. You reach the machine through the Coreframe Connect app, streamed to you at ${NODE.stream}.`,
+      a: `Yes, on a card with a WDDM display driver. That rules out the compute-only datacentre cards most GPU rentals hand you, because Lumion won't start on them. A Coreframe workstation is a Windows machine (${NODE.os}) with a dedicated NVIDIA RTX GPU and the full WDDM driver, so Lumion installs and runs the way it does on a desktop under your table. You reach the machine through the Coreframe Cloud Connect app, streamed to you at ${NODE.stream}.`,
     },
     {
       q: "What is in the workstation?",
@@ -156,7 +156,7 @@ export default async function LumionView({ currency }: { currency: Currency }) {
             A Lumion workstation in the cloud. Lumion needs a strong GPU: run your own Lumion licence on a workstation-class RTX GPU while your laptop stays free.
           </p>
             <p className="cf-section-copy mt-5">
-              You reach it through the Coreframe Connect app, streamed at{" "}
+              You reach it through the Coreframe Cloud Connect app, streamed at{" "}
               {NODE.stream}. It isn&rsquo;t a remote desktop, and there&rsquo;s no render
               queue to submit a file to and wait on.
             </p>

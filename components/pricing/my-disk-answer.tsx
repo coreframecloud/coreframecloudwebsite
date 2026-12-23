@@ -85,13 +85,13 @@ export function myDiskFaq(card: RateCard | null, currency: Currency): { q: strin
           <span className="mt-3 block">
             <Image
               src={currency === "USD" ? "/home/connect-my-disk-choice-4-usd.webp" : "/home/connect-my-disk-choice-4.webp"}
-              alt="The launch step in the Coreframe Connect app: a choice between One-time disk, a clean Windows every launch, and My disk, your own Windows kept, with its four sizes and monthly prices."
+              alt="The launch step in the Coreframe Cloud Connect app: a choice between One-time disk, a clean Windows every launch, and My disk, your own Windows kept, with its four sizes and monthly prices."
               width={1436}
               height={528}
               sizes="(max-width: 480px) 100vw, 440px"
               className="h-auto w-full max-w-[440px] rounded-[12px] border border-rule"
             />
-            <span className="mt-1.5 block text-[13px] leading-5 text-ink-3">You choose it when you launch, in the Coreframe Connect app.</span>
+            <span className="mt-1.5 block text-[13px] leading-5 text-ink-3">You choose it when you launch, in the Coreframe Cloud Connect app.</span>
           </span>
         ) : null}
       </>

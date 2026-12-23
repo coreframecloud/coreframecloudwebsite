@@ -150,7 +150,7 @@ export const enscapeSystemRequirements: BlogPost = {
     { type: "h2", text: "If your laptop falls short" },
     {
       type: "p",
-      text: `Instead of buying a new laptop for Enscape, you can run Revit, SketchUp or Rhino with Enscape on a remote workstation and stream it. ${ctx.billing} Project files stay on Coreframe storage between sessions. You connect from the Coreframe Connect app on a Windows laptop. ${BANDWIDTH_SENTENCE}`,
+      text: `Instead of buying a new laptop for Enscape, you can run Revit, SketchUp or Rhino with Enscape on a remote workstation and stream it. ${ctx.billing} Project files stay on Coreframe storage between sessions. You connect from the Coreframe Cloud Connect app on a Windows laptop. ${BANDWIDTH_SENTENCE}`,
     },
     ctx.hourly
       ? { type: "p", text: `Cards start at ${ctx.hourly} ${ctx.taxIncl}. More on the setup is on [Enscape on a cloud GPU](/enscape-cloud-gpu).` }
