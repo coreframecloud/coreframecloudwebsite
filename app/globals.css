@@ -149,6 +149,15 @@ body {
   box-sizing: border-box;
 }
 
+/* Edge fades of .cf-scroll-x (see the components layer). Registered so they interpolate. */
+@property --cf-fade-l { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --cf-fade-r { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes cf-scroll-x-fade {
+  0% { --cf-fade-l: 0px; --cf-fade-r: 36px; }
+  8%, 92% { --cf-fade-l: 36px; --cf-fade-r: 36px; }
+  100% { --cf-fade-l: 36px; --cf-fade-r: 0px; }
+}
+
 /* ── Layout rhythm ──────────────────────────────────────────────────────
    Two widths and nothing else. `cf-col` is a reading measure — prose must
    never run wider than this. `cf-wide` is for the blocks and grids that
@@ -417,6 +426,19 @@ body {
     @apply m-0 whitespace-pre;
   }
 
+  /* A fact block inside an article, on a phone (site review, 23 Dec 2026):
+     the padded two-column <pre> ran off the right edge, so the value, which
+     is the fact, was cut mid-number. Under 640 px each row stacks: the label,
+     then its value on its own wrapping line. Same markup, same text. */
+  @media (max-width: 639px) {
+    .cf-term--stack { @apply px-5 py-5 leading-[1.6]; }
+    .cf-term--stack pre { @apply whitespace-normal; }
+    .cf-term--stack .row { @apply block; }
+    .cf-term--stack .row + .row { @apply mt-3; }
+    .cf-term--stack .k { @apply block text-[12px] tracking-[0.02em]; }
+    .cf-term--stack .v { @apply block break-words; }
+  }
+
   .cf-term .k { @apply text-term-dim; }
   .cf-term .v { @apply text-white; }
   .cf-term .b { @apply text-term-key; }
@@ -445,6 +467,23 @@ body {
   /* A quiet call-out, for the one caveat a section cannot do without. */
   .cf-note {
     @apply rounded-[20px] bg-tint-blue px-7 py-6;
+    /* Links on the blue tint use the darker blue: the FRAME blue is 4.2:1 there (23 Dec 2026). */
+    --cf-link: var(--color-blue-ink);
+  }
+
+  /* ── Sideways scrollers (detail rule 6, owner 16 Nov 2026) ────────────────
+     A wide table inside a narrow column scrolls sideways; the edge it can
+     still scroll towards fades out, so a cut-off column reads as "there is
+     more" and not as a broken layout. Driven by the scroller's own scroll
+     position: when nothing overflows the timeline is inactive and there is
+     no fade at all. Browsers without scroll timelines show the plain table. */
+  @supports (animation-timeline: scroll()) {
+    .cf-scroll-x {
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--cf-fade-l), #000 calc(100% - var(--cf-fade-r)), transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 var(--cf-fade-l), #000 calc(100% - var(--cf-fade-r)), transparent);
+      animation: cf-scroll-x-fade linear both;
+      animation-timeline: scroll(self inline);
+    }
   }
 
   /* ── Logo motion (unchanged) ───────────────────────────────────────────── */

@@ -193,7 +193,7 @@ export function SiteFooter() {
         {/* Bottom row: the legal links and the registered identity, which must
             match the GST certificate exactly (lib/company.ts). */}
         <div className="flex flex-col gap-x-8 gap-y-3 border-t border-rule pt-4 lg:flex-row lg:items-start lg:justify-between lg:pr-44">
-          <div className="min-w-0 text-[12.5px] leading-5 text-ink-2">
+          <div className="min-w-0 text-[13px] leading-5 text-ink-2">
             <p>
               © {new Date().getFullYear()} {COMPANY.displayName} · CIN {COMPANY.cin} · GSTIN {COMPANY.gstin}
             </p>
@@ -201,7 +201,7 @@ export function SiteFooter() {
               Registered office: {COMPANY_ADDRESS_LINE} · <FooterTaxNote />
             </p>
           </div>
-          <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-5 text-[12.5px] lg:max-w-[27rem] lg:shrink-0 lg:justify-end">
+          <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-4 lg:gap-x-5 text-[13px] lg:max-w-[27rem] lg:shrink-0 lg:justify-end">
             {[
               { label: "Privacy", href: "/privacy-policy" },
               { label: "Terms", href: "/terms-of-service" },

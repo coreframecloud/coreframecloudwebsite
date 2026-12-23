@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { getRateCard } from "@/lib/rate-card";
 import { BLOG_AUTHOR, formatDate, getVisiblePost, visiblePosts } from "@/lib/blog";
 import { blogContext } from "@/lib/blog/context";
+import { starterOfferFor } from "@/lib/starter-offer";
 import type { BlogContext, BlogPost, Block, Faq } from "@/lib/blog/types";
 import { JsonLd } from "@/components/seo/json-ld";
 import { SITE, breadcrumbList, faqPage } from "@/lib/seo";
@@ -102,7 +103,8 @@ export default async function BlogPostView({ slug, currency }: { slug: string; c
   const post = getVisiblePost(slug);
   if (!post) notFound();
 
-  const ctx = blogContext(await getRateCard(), currency);
+  const rateCard = await getRateCard();
+  const ctx = blogContext(rateCard, currency);
   const answer = post.answer(ctx);
   const faqs = post.faqs(ctx).filter((f): f is Faq => Boolean(f));
   const words = articleWords(post, ctx);
@@ -164,7 +166,7 @@ export default async function BlogPostView({ slug, currency }: { slug: string; c
         }
       >
         <div className="cf-col">
-              <nav aria-label="Breadcrumb" className="mb-6 font-mono text-[12px] tracking-[0.06em] text-ink-3">
+              <nav aria-label="Breadcrumb" className="mb-6 font-mono text-[13px] tracking-[0.04em] text-ink-3">
                 <Link href="/blog" className="hover:text-ink">
                   Blog
                 </Link>
@@ -174,15 +176,22 @@ export default async function BlogPostView({ slug, currency }: { slug: string; c
           
               <h1 className="cf-display">{post.title}</h1>
           
-              <p className="mt-5 font-mono text-[12px] tracking-[0.06em] text-ink-3">
-                {BLOG_AUTHOR} · <time dateTime={post.datePublished}>{formatDate(post.datePublished)}</time> ·{" "}
-                {minutes} min read
+              {/* 13 px (phone rule, 31 Oct 2026) and the "Updated" date when the post has one
+                  (site review, 23 Dec 2026): readers and answer engines both look for how fresh a page is. */}
+              <p className="mt-5 font-mono text-[13px] leading-6 tracking-[0.04em] text-ink-3">
+                {BLOG_AUTHOR} · <time dateTime={post.datePublished}>{formatDate(post.datePublished)}</time>
+                {post.dateModified && post.dateModified.slice(0, 10) !== post.datePublished.slice(0, 10) ? (
+                  <>
+                    {" "}· Updated <time dateTime={post.dateModified}>{formatDate(post.dateModified)}</time>
+                  </>
+                ) : null}{" "}
+                · {minutes} min read
               </p>
         </div>
       </section>
       <main className="cf-section px-5">
         <article className="cf-col">
-          <figure className="mt-8">
+          <figure>
             <Image
               src={post.hero.src}
               alt={post.hero.alt}
@@ -224,7 +233,12 @@ export default async function BlogPostView({ slug, currency }: { slug: string; c
             </section>
           ) : null}
 
-          <BlogCta ctx={ctx} cta={`to_home_blog:${post.slug}`.slice(0, 40)} />
+          <BlogCta
+            ctx={ctx}
+            cta={`to_home_blog:${post.slug}`.slice(0, 40)}
+            starter={starterOfferFor(rateCard?.starter_offer, currency)}
+            currency={currency}
+          />
 
           <nav className="mt-14 border-t border-rule pt-8" aria-label="Related pages">
             <p className="cf-eyebrow mb-4">Related</p>

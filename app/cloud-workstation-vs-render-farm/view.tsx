@@ -135,7 +135,7 @@ export default async function WorkstationVsFarmView({ currency }: { currency: Cu
         <div className="cf-col">
           <section className="mt-14">
             <h2 className="cf-section-title">Side by side.</h2>
-            <div className="mt-6 overflow-x-auto rounded-cf border border-rule bg-paper-2">
+            <div className="cf-scroll-x mt-6 overflow-x-auto rounded-cf border border-rule bg-paper-2">
               <table className="w-full min-w-[560px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-rule">

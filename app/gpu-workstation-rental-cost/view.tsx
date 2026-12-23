@@ -173,7 +173,7 @@ export default async function RentalCostView({ currency }: { currency: Currency 
               <p className="mt-3 leading-7 text-ink-2">
                 Live prices {tax}, multiplied out. You pay only for the minutes you are connected.
               </p>
-              <div className="mt-6 overflow-x-auto rounded-cf border border-rule bg-paper-2">
+              <div className="cf-scroll-x mt-6 overflow-x-auto rounded-cf border border-rule bg-paper-2">
                 <table className="w-full min-w-[520px] text-left text-sm">
                   <thead>
                     <tr className="border-b border-rule">
@@ -213,7 +213,7 @@ export default async function RentalCostView({ currency }: { currency: Currency 
                 A machine you own costs the same each month whether it renders or sits idle. Divide that by the hours you
                 really use it and the picture changes.
               </p>
-              <div className="mt-6 overflow-x-auto rounded-cf border border-rule bg-paper-2">
+              <div className="cf-scroll-x mt-6 overflow-x-auto rounded-cf border border-rule bg-paper-2">
                 <table className="w-full min-w-[480px] text-left text-sm">
                   <thead>
                     <tr className="border-b border-rule">
@@ -278,7 +278,7 @@ export default async function RentalCostView({ currency }: { currency: Currency 
 
           <section className="mt-14">
             <h2 className="cf-section-title">What to ask before you rent.</h2>
-            <div className="mt-6 overflow-x-auto rounded-cf border border-rule bg-paper-2">
+            <div className="cf-scroll-x mt-6 overflow-x-auto rounded-cf border border-rule bg-paper-2">
               <table className="w-full min-w-[480px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-rule">

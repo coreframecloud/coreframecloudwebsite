@@ -114,10 +114,10 @@ function renderBlock(b: Block, i: number) {
       return (
         <div key={i} className="mt-7">
           {b.label ? <p className="cf-eyebrow mb-4">{b.label}</p> : null}
-          <div className="cf-term">
+          <div className="cf-term cf-term--stack">
             <pre>
               {b.rows.map(([k, v], j) => (
-                <span key={j}>
+                <span key={j} className="row">
                   <span className="k">{k.padEnd(w, " ")}</span>
                   <span className="v">{v}</span>
                   {j < b.rows.length - 1 ? "\n" : null}
@@ -168,7 +168,7 @@ function renderBlock(b: Block, i: number) {
       );
     case "table":
       return (
-        <div key={i} className="mt-7 overflow-x-auto rounded-cf border border-rule bg-paper-2">
+        <div key={i} className="cf-scroll-x mt-7 overflow-x-auto rounded-cf border border-rule bg-paper-2">
           <table className="w-full min-w-[560px] text-left text-sm">
             <thead>
               <tr className="border-b border-rule">

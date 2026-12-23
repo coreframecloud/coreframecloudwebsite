@@ -28,7 +28,7 @@ export function RichText({ text }: { text: string }) {
     }
     out.push(
       href.startsWith("/") ? (
-        <Link key={at} href={href} className="text-blue underline underline-offset-4 hover:text-blue-ink">
+        <Link key={at} href={href} className="text-[color:var(--cf-link,var(--color-blue))] underline underline-offset-4 hover:text-blue-ink">
           {label}
         </Link>
       ) : (
@@ -37,7 +37,7 @@ export function RichText({ text }: { text: string }) {
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-blue underline underline-offset-4 hover:text-blue-ink"
+          className="text-[color:var(--cf-link,var(--color-blue))] underline underline-offset-4 hover:text-blue-ink"
         >
           {label}
         </a>

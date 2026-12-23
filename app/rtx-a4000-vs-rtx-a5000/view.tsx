@@ -250,7 +250,7 @@ export default async function CompareView({ currency }: { currency: Currency }) 
         <section className="cf-section px-5" data-cf-section="specs">
           <div className="cf-col">
             <h2 className="cf-title">The published specs</h2>
-            <div className="mt-6 overflow-x-auto rounded-[16px] border border-rule">
+            <div className="cf-scroll-x mt-6 overflow-x-auto rounded-[16px] border border-rule">
               <table className="w-full min-w-[320px] text-left text-[14px] leading-5">
                 <thead className="bg-paper-2 text-[12.5px] tracking-[0.04em] text-ink-3 uppercase">
                   <tr>
