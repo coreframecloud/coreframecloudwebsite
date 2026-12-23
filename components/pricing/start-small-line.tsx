@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
 import { TrackedLink } from "@/components/analytics/tracked-link";
 import { useWarmUpHref } from "@/components/home/warm-up-cta";
 import type { Currency } from "@/lib/money";
@@ -38,7 +37,13 @@ export function StartSmallLine({
   // vertical padding keeps its tap height at 44 px.
   const link =
     "inline-block py-2.5 font-semibold text-ink underline decoration-rule-strong underline-offset-4 transition hover:decoration-ink";
-  const arrow = "ml-1 inline-block align-[-2px]";
+  // Glued to the last word with a no-break space, so it never wraps alone.
+  const arrow = (
+    <>
+      {"\u00A0"}
+      <span aria-hidden>→</span>
+    </>
+  );
   return (
     <p className={`text-[14.5px] leading-6 text-ink-2 ${className}`}>
       {offer && href ? (
@@ -50,8 +55,7 @@ export function StartSmallLine({
             params={{ offering: "starter_offer", label: "start_small", location }}
             className={link}
           >
-            {WARM_UP_NAME}: {starterHeadline(offer, currency)}
-            <ArrowRight size={16} strokeWidth={2.2} aria-hidden className={arrow} />
+            {WARM_UP_NAME}: {starterHeadline(offer, currency)}{arrow}
           </TrackedLink>
           <span className="block text-[13px] leading-5 text-ink-3 sm:ml-2 sm:inline">{starterLimitedLine(offer)}</span>
         </>
@@ -64,8 +68,7 @@ export function StartSmallLine({
             params={{ offering: "plans", label: "ready_made_plans", location }}
             className={link}
           >
-            See the ready-made plans and passes
-            <ArrowRight size={16} strokeWidth={2.2} aria-hidden className={arrow} />
+            See the ready-made plans and passes{arrow}
           </TrackedLink>
         </>
       )}
