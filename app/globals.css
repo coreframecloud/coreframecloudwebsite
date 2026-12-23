@@ -877,6 +877,18 @@ body {
 @media (min-width: 640px) {
   .cf-pagehero { border-bottom-left-radius: 64px; border-bottom-right-radius: 64px; }
 }
+/* Phones and small tablets get a 1080 px copy of the faint picture (site
+   review, 23 Dec 2026): it sits under a 70 to 96% dark wash, and the 2560 px
+   file was 280 KB on every subpage, discovered late because it is a CSS
+   background. Same picture, same position. */
+@media (max-width: 899px) {
+  .cf-pagehero {
+    background:
+      linear-gradient(100deg in oklch, rgb(11 13 17 / 0.96) 0%, rgb(11 13 17 / 0.86) 55%, rgb(11 13 17 / 0.7) 100%),
+      url("/heroes/default-hero-pro-1080.webp") center 40% / cover no-repeat,
+      var(--color-night);
+  }
+}
 /* Software pages (1 Dec 2026): a shorter hero, so the builder under it starts
    inside the first screen on a desktop. */
 .cf-pagehero.cf-pagehero--tight {
