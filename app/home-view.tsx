@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { PageByline } from "@/components/seo/page-byline";
+import { JsonLd } from "@/components/seo/json-ld";
+import { faqPage } from "@/lib/seo";
 import { PayrollBand } from "@/components/home/payroll-band";
 import { GuideBand, PACK_BUY_HREF, PackBand, ProblemBand, QUOTES, StakesBand } from "@/components/home/story-brand";
 import { GuideMobile, PlanMobile, ProblemMobile } from "@/components/home/story-mobile";
@@ -75,8 +77,20 @@ export default async function HomeView({ currency }: { currency: Currency }) {
     ...(mine ? [{ q: mine.q, a: mine.node }] : []),
   ];
 
+  // The same questions as FAQPage structured data (site review, 23 Dec 2026):
+  // the home page showed them but, alone among the pages with a question
+  // list, carried no markup for them. Plain-text answers in this copy's
+  // currency, exactly what the visible list says.
+  const faqLd: { q: string; a: string }[] = [
+    ...HOME_FAQ_QUESTIONS.flatMap((q) => allFaq.filter((f) => f.q === q)).flatMap((f) =>
+      typeof f.a === "string" ? [{ q: f.q, a: f.a }] : [],
+    ),
+    ...(mine ? [{ q: mine.q, a: mine.a }] : []),
+  ];
+
   return (
     <main className="text-ink">
+      {faqLd.length ? <JsonLd data={faqPage(faqLd)} /> : null}
       {/* The story as full-screen steps (owner, 20 Dec 2026): want, how it
           feels, the guide, the plan, then the choice. Each step logs
           section_seen story_<n>_<key> so the drop-off is visible per step. */}

@@ -10,6 +10,9 @@
 import { gpuSpecLine, hourlyValue, publicGpus, usdHourlyValue, type RateCard } from "@/lib/rate-card";
 import { plainAnswer } from "@/lib/faq-text";
 import { SOFTWARE_FACTS } from "@/lib/software-facts";
+import { passLine, rateCardOffers, sortPacks } from "@/lib/block-bookings";
+import { packOfferFor, packSummary } from "@/lib/project-pack";
+import { starterOfferFor, starterSummary } from "@/lib/starter-offer";
 
 export const SITE = "https://www.coreframecloud.com";
 
@@ -197,4 +200,61 @@ export function howTo(name: string, steps: { title: string; body: string }[], ex
     ...extra,
     step: steps.map((s, i) => ({ "@type": "HowToStep", position: i + 1, name: s.title, text: s.body })),
   };
+}
+
+/**
+ * The ready-made plans on /pricing as Offers (site review, 23 Dec 2026): GPU
+ * passes, The Side Project and The Warm-up. The catalog used to list only the
+ * hourly ladder, so an answer engine asked "what does a Coreframe pass cost"
+ * had prose to parse and nothing structured. Every name, price and term is
+ * read from the rate card, in both currencies like the ladder above; an item
+ * the rate card does not publish (or a starter offer that is not on sale) is
+ * left out.
+ */
+export function planOffers(card: RateCard | null, url: string) {
+  const out: ReturnType<typeof regionalOffers> = [];
+  const inrPasses = rateCardOffers(card?.block_bookings, "INR");
+  const usdPasses = rateCardOffers(card?.block_bookings, "USD");
+  for (const offer of inrPasses) {
+    const usdOffer = usdPasses.find((o) => o.profile_slug === offer.profile_slug);
+    for (const pack of sortPacks(offer.packs)) {
+      const usd = usdOffer?.packs.find((p) => p.key === pack.key)?.price ?? null;
+      out.push(
+        ...regionalOffers({
+          name: `${pack.label}, ${offer.profile_name}`,
+          inr: pack.price,
+          usd,
+          url,
+          description: passLine(pack, offer.profile_name),
+        }),
+      );
+    }
+  }
+  const packInr = packOfferFor(card?.project_pack, "INR");
+  const packUsd = packOfferFor(card?.project_pack, "USD");
+  if (packInr) {
+    out.push(
+      ...regionalOffers({
+        name: packInr.label,
+        inr: packInr.price,
+        usd: packUsd?.price ?? null,
+        url,
+        description: packSummary(packInr),
+      }),
+    );
+  }
+  const startInr = starterOfferFor(card?.starter_offer, "INR");
+  const startUsd = starterOfferFor(card?.starter_offer, "USD");
+  if (startInr && startInr.on_sale !== false) {
+    out.push(
+      ...regionalOffers({
+        name: startInr.label,
+        inr: startInr.price,
+        usd: startUsd && startUsd.on_sale !== false ? startUsd.price : null,
+        url,
+        description: starterSummary(startInr),
+      }),
+    );
+  }
+  return out;
 }

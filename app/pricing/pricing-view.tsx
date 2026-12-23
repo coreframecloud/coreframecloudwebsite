@@ -2,7 +2,7 @@ import { PageByline } from "@/components/seo/page-byline";
 import type { Metadata } from "next";
 import { ViewContent } from "@/components/analytics/view-content";
 import { JsonLd } from "@/components/seo/json-ld";
-import { ORG_ID, SITE, breadcrumbList, gpuLadderOffers } from "@/lib/seo";
+import { ORG_ID, SITE, breadcrumbList, gpuLadderOffers, planOffers } from "@/lib/seo";
 import { BlockPasses } from "@/components/pricing/block-passes";
 import { ProjectPackOffer } from "@/components/pricing/project-pack";
 import { StarterOfferBand } from "@/components/pricing/starter-offer";
@@ -121,6 +121,8 @@ export default async function PricingView({ currency }: { currency: Currency }) 
     itemListElement: [
       // One Offer pair per public GPU on the ladder (owner, 21 Oct 2026).
       ...gpuLadderOffers(rateCard, `${SITE}/pricing`),
+      // The ready-made plans: passes, The Side Project, The Warm-up (23 Dec 2026).
+      ...planOffers(rateCard, `${SITE}/pricing`),
     ],
   };
 
