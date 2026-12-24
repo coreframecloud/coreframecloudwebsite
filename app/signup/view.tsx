@@ -100,7 +100,7 @@ export default async function SignupView({ currency }: { currency: Currency }) {
           {/* The 1-minute setup reel (funnel review, owner approved 30 Nov
               2026): the six steps and the questions people ask, under the
               form so nothing moves the email field down. No price in it. */}
-          <ExplainerVideoButton video="faq" currency={currency} where="signup" label="What happens after sign-up" className="mt-6" />
+          <ExplainerVideoButton video="first" currency={currency} where="signup" label="What happens after sign-up" className="mt-6" />
 
           {/* The three steps in full, collapsed (27 Nov 2026): the strip in the
               card names them, so the detail waits behind one tap. Still in the

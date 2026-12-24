@@ -114,7 +114,7 @@ export function PlanMobile({ currency }: { currency: Currency }) {
           </li>
         ))}
       </ol>
-      <ExplainerVideoButton video="faq" currency={currency} where="home_setup_tile_phone" label="Watch it: sign-up to first session (1 min)" className="mt-4" />
+      <ExplainerVideoButton video="first" currency={currency} where="home_setup_tile_phone" label="Watch it: your first session, start to finish" className="mt-4" />
     </div>
   );
 }

@@ -12,6 +12,7 @@ import { MacHelp, formatMacSize } from "@/components/download/mac-help";
 import { PersistentDiskTip } from "@/components/account/persistent-disk-tip";
 import { SignupSteps } from "@/components/ui/signup-steps";
 import { chipClass } from "@/lib/ui-states";
+import { ExplainerVideoButton } from "@/components/video/explainer-video";
 
 const noopSubscribe = () => () => {};
 
@@ -217,6 +218,10 @@ function StartedPanel({
           )}
         </ol>
       </div>
+
+      {/* 24 Dec 2026 (owner): while Connect downloads and installs, the
+          first-session walkthrough shows what comes next. */}
+      <ExplainerVideoButton video="first" where="download_started" label="While it installs: your first session, start to finish" className="mt-6" />
 
       {/* The deliberate retry, right under it. Real links: 24 before them,
           per the form spacing system. */}

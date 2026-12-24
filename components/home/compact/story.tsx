@@ -91,7 +91,7 @@ export function WhatIsCoreframe({ currency, fromRate }: { currency: Currency; fr
             <ExplainerVideo video="how" currency={currency} where="home_reel_phone" autoPlay={false} caption="Who it is for, in 30 seconds" widthClass="max-w-[360px]" />
           </div>
           {/* The one-minute setup reel, one tap away: how it works, start to finish. */}
-          <ExplainerVideoButton video="faq" currency={currency} where="home_setup_tile" label="How it works: sign-up to first session (1 min)" className="mt-5 max-w-[26rem]" />
+          <ExplainerVideoButton video="first" currency={currency} where="home_setup_tile" label="How it works: your first session, start to finish" className="mt-5 max-w-[26rem]" />
           <div className="mt-2 flex flex-wrap items-center gap-x-5 text-[14px] leading-6 text-ink-2">
             <Link href="/apps" className={`inline-flex min-h-11 items-center ${underline}`}>Everything installed</Link>
             <Link href="/trust" className={`inline-flex min-h-11 items-center ${underline}`}>Security and data</Link>

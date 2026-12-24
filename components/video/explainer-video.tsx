@@ -29,8 +29,10 @@ import type { Currency } from "@/lib/money";
 
 /** Hosted on R2 (media.coreframecloud.com), not in public/, to keep each Vercel deploy small (6 Dec 2026). New file = new folder (v2), the objects are cached as immutable. */
 const MEDIA = "https://media.coreframecloud.com/site/video/v1";
+/** 24 Dec 2026: Bala's first-session walkthrough (owner approved). Not re-encoded (full-quality rule), only faststart. */
+const MEDIA_V2 = "https://media.coreframecloud.com/site/video/v2";
 
-export type ExplainerId = "how" | "faq";
+export type ExplainerId = "how" | "faq" | "first";
 
 const VIDEOS: Record<ExplainerId, { label: string; length: string; poster: string; src: (c: Currency) => string; aria: string }> = {
   how: {
@@ -46,6 +48,13 @@ const VIDEOS: Record<ExplainerId, { label: string; length: string; poster: strin
     poster: `${MEDIA}/faq-poster-hd.webp`,
     src: () => `${MEDIA}/setup-faq-hd.mp4`,
     aria: "Setting up Coreframe in six steps: create your account, confirm your mobile, add credit, install Coreframe Cloud Connect, press Connect, save to drive N. Then quick answers: not a render farm, what is installed, keeping your apps with a disk, privacy, internet speed.",
+  },
+  first: {
+    label: "Your first session, start to finish",
+    length: "75 sec",
+    poster: `${MEDIA_V2}/first-session-poster.webp`,
+    src: () => `${MEDIA_V2}/first-session.mp4`,
+    aria: "Your first Coreframe session, start to finish: sign in to Coreframe Connect, pick a GPU and a disk, check your hours, upload your files first, launch at up to 4K, work on a machine with your software already installed, save to the project drive, and what happens when you close.",
   },
 };
 

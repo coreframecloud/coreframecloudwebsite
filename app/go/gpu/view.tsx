@@ -192,7 +192,7 @@ export default async function GpuLandingView({ currency }: { currency: Currency 
         {faq.length ? (
           <section className="mt-12 max-w-[760px]" data-cf-section="faq">
             <h2 className="font-heading text-[22px] leading-tight font-medium text-ink">Questions</h2>
-            <ExplainerVideoButton video="faq" currency={currency} where="go_gpu_faq" className="mt-4 sm:max-w-[380px]" />
+            <ExplainerVideoButton video="first" currency={currency} where="go_gpu_first" className="mt-4 sm:max-w-[380px]" />
             <FaqList items={faq} className="mt-4" />
           </section>
         ) : null}

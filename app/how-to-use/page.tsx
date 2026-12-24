@@ -10,7 +10,7 @@ import { Fold } from "@/components/visuals/fold";
 import { NODE } from "@/lib/node-spec";
 import { BANDWIDTH_SENTENCE } from "@/lib/streaming-terms";
 import { FaqList } from "@/components/ui/faq-list";
-import { ExplainerVideo } from "@/components/video/explainer-video";
+import { ExplainerVideo, ExplainerVideoButton } from "@/components/video/explainer-video";
 
 export const metadata: Metadata = {
   title: "How to use Coreframe Cloud, step by step",
@@ -163,9 +163,11 @@ export default function HowToUsePage() {
       <div className="cf-col">
         <section className="mt-14">
           <h2 className="cf-section-title">Six steps.</h2>
-          {/* The six steps as a 1-minute reel, then the quick answers (owner
-              approved 30 Nov 2026). No price in it, so one copy serves all. */}
-          <ExplainerVideo video="faq" where="how_to_use" className="mt-8" />
+          {/* 24 Dec 2026 (owner): Bala's first-session walkthrough leads; the
+              older 1-minute setup + quick answers reel stays as a button. No
+              price in either, so one copy serves all. */}
+          <ExplainerVideo video="first" where="how_to_use" className="mt-8" />
+          <ExplainerVideoButton video="faq" where="how_to_use_faq" label="Setup in 6 steps + quick answers" className="mx-auto mt-4 max-w-[26rem]" />
           <ol className="mt-8 space-y-8">
             {STEPS.map((step) => (
               <li key={step.title} className="cf-card">
