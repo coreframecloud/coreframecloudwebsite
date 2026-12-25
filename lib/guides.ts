@@ -62,7 +62,7 @@ export type Guide = {
 };
 
 /** ISO content date of every guide (sitemap lastmod and the byline). */
-export const GUIDES_UPDATED = "2026-12-23";
+export const GUIDES_UPDATED = "2026-12-25";
 
 const price = (c: GuideCtx) =>
   c.from ? `Prices start at ${c.from}, ${c.tax}, billed per minute.` : "Billing is per minute; live prices are on the pricing page.";
@@ -839,6 +839,7 @@ export const GUIDES: Guide[] = [
           BLOG("enscape-system-requirements", "Enscape system requirements"),
           BLOG("can-my-laptop-run-d5-render-or-lumion", "Can my laptop run D5 Render or Lumion?"),
           { href: "/vram-for-architectural-rendering", label: "Is 8 GB of VRAM enough?" },
+          { href: "/guides/best-computer-for-rendering", label: "Best computer for rendering" },
         ],
       },
       {
@@ -906,6 +907,234 @@ export const GUIDES: Guide[] = [
       {
         q: "Do I need fast internet to work on a cloud workstation?",
         a: "You need a steady connection, because the desktop is streamed to you like video. The files and the rendering stay on the workstation.",
+      },
+    ],
+  },
+  {
+    // Owner, 25 Dec 2026: topic map, one page per search intent. This is the "compare" page.
+    slug: "cloud-vs-render-farm-vs-buying",
+    name: "Cloud, render farm or buying: compared",
+    eyebrow: "Guide · Compare",
+    h1: "Cloud workstation vs render farm vs buying a PC: which one fits how you work",
+    metaTitle: "Cloud Workstation vs Render Farm vs Buying a PC (2026)",
+    description:
+      "Cloud workstation, render farm, GPU server or a PC of your own: what each is for, how each is billed, and when renting beats buying, with live prices.",
+    terms: [
+      "cloud vs workstation rendering",
+      "cloud vs local rendering",
+      "cloud workstation vs render farm",
+      "render farm vs buying a PC",
+      "rent or buy a workstation",
+      "virtual workstation vs GPU server",
+      "cloud rendering cost vs owning",
+      "iRender alternative",
+      "Vast.ai alternative for Windows",
+      "RTX A4000 vs RTX A5000",
+    ],
+    answer: (c) =>
+      `A cloud workstation, a render farm and a PC of your own solve different problems. A cloud workstation is a whole Windows desktop you work on, billed for the time you use it. A render farm takes a finished scene and renders the frames for you, billed by the compute the job uses. A PC you buy costs the most up front and the least per hour once it is busy most days. On Coreframe Cloud the workstation is ${WHAT}. ${price(c)}`,
+    points: () => [
+      "Still building the scene, changing materials, moving the camera? You need a workstation, at your desk or in the cloud. A render farm only helps once the scene is finished.",
+      "Heavy work comes in bursts around deadlines? Renting by the minute usually costs less than a machine that sits idle between them.",
+      "Rendering most of the day, most days? Owning usually wins over time. The cost pages below show where the line falls.",
+      "A bare GPU server is a Linux machine you set up yourself. A ready workstation is a Windows desktop with the software already on it.",
+    ],
+    sections: [
+      {
+        h: "Cloud workstation vs render farm",
+        body: () => [
+          "A render farm is a queue. You upload a finished file, the farm splits the frames across many machines, and you download the result. It suits a long animation that is already final.",
+          "A cloud workstation is a desktop. You open your software, change the scene, preview it and render it yourself, the same way you would at your desk. It suits the work before the final render, plus stills and short walkthroughs.",
+          "Plenty of studios use both: a workstation while they design, and a farm for a very long final animation.",
+        ],
+        links: [
+          { href: "/cloud-workstation-vs-render-farm", label: "Cloud workstation vs render farm" },
+          BLOG("cloud-workstation-vs-render-farm-vs-buying-cost-india", "Workstation, render farm or a new PC: what each costs"),
+        ],
+      },
+      {
+        h: "Rent or buy?",
+        body: (c) => [
+          "Buying puts the whole cost up front, and the machine costs the same whether it is busy or idle. Renting costs nothing up front and charges only for the minutes you are connected.",
+          price(c),
+          "Where the two meet depends on your own hardware quote and your hours. The pages below work it out with live prices, and the calculator estimates a single job.",
+        ],
+        links: [
+          BLOG("is-cloud-rendering-cheaper-than-buying-a-workstation", "Is cloud rendering cheaper than buying a workstation?"),
+          { href: "/d5-render-vs-local-gpu", label: "Renting a workstation vs buying one" },
+          { href: "/gpu-workstation-rental-cost", label: "What a GPU workstation costs to rent in 2026" },
+          { href: "/tools/render-time", label: "Render time calculator" },
+        ],
+      },
+      {
+        h: "Workstation vs GPU server, and other GPU rentals",
+        body: () => [
+          "Some GPU rentals give you a bare Linux server by the hour. That suits training models or running scripts, and you install and set up everything yourself.",
+          `Design software such as D5 Render, Lumion, Enscape and 3ds Max needs Windows and a desktop you can see and click. A cloud workstation gives you that: ${PREINSTALLED}.`,
+        ],
+        links: [
+          { href: "/virtual-workstation-vs-gpu-server", label: "Cloud workstation vs GPU server" },
+          { href: "/vast-ai-alternative-windows-workstation", label: "A Vast.ai alternative for Windows design work" },
+          { href: "/coreframe-vs-irender", label: "iRender alternative: prices side by side" },
+        ],
+      },
+      {
+        h: "Comparing graphics cards",
+        body: (c) => [
+          "For real-time rendering, the graphics card and its video memory (VRAM) decide most of what you feel. More VRAM lets bigger scenes and sharper textures load without stalling.",
+          cards(c),
+        ],
+        links: [
+          { href: "/rtx-a4000-vs-rtx-a5000", label: "RTX A4000 vs RTX A5000" },
+          { href: "/vram-for-architectural-rendering", label: "Is 8 GB of VRAM enough?" },
+          { href: "/guides/best-computer-for-rendering", label: "Best computer for rendering" },
+        ],
+      },
+    ],
+    spokes: [
+      {
+        group: "Related guides",
+        links: [
+          { href: "/guides/cloud-gpu-workstation", label: "What a cloud GPU workstation is" },
+          { href: "/guides/laptop-too-slow-for-rendering", label: "Laptop too slow for rendering?" },
+          { href: "/guides/architecture-interior-rendering", label: "Architecture and interior rendering" },
+          { href: "/guides/3d-animation-vfx", label: "3D, animation and VFX" },
+        ],
+      },
+    ],
+    faqs: (c) => [
+      {
+        q: "Is a cloud workstation the same as a render farm?",
+        a: "No. A render farm renders a finished scene for you and usually bills by the compute the job uses. A cloud workstation is a Windows desktop you work on yourself, billed per minute while you are connected. You can design, preview and render on it.",
+      },
+      {
+        q: "Is cloud rendering cheaper than buying a workstation?",
+        a: `It depends on your hours. Renting has no up-front cost and is billed per minute, so it is cheaper when heavy work comes in bursts. A machine you own is cheaper per hour once it is busy most working days. ${price(c)}`,
+      },
+      {
+        q: "When should I use a render farm instead?",
+        a: "When the scene is final and the job is long, such as an animation with thousands of frames. A farm spreads the frames over many machines at once. While you are still changing the scene, a workstation is the right tool.",
+      },
+      {
+        q: "What is the difference between a cloud workstation and a GPU server?",
+        a: "A GPU server is usually a Linux machine you reach from a terminal and set up yourself. A cloud workstation is a full Windows desktop with a dedicated GPU, streamed to your laptop, with design software ready to use.",
+      },
+      {
+        q: "Do my files stay between sessions?",
+        a: FILES,
+      },
+      {
+        q: "Where are the workstations?",
+        a: HOSTED,
+      },
+    ],
+  },
+  {
+    // Owner, 25 Dec 2026: topic map, one page per search intent. This is the "best" page.
+    slug: "best-computer-for-rendering",
+    name: "Best computer for rendering",
+    eyebrow: "Guide · Best for rendering",
+    h1: "Best computer for Lumion, D5 Render, Enscape and Twinmotion in 2026",
+    metaTitle: "Best PC or Laptop for Lumion, D5 Render and Enscape (2026)",
+    description:
+      "What to look for in a PC, laptop or cloud workstation for real-time rendering: the graphics card, its VRAM, cooling, and how to choose for D5 Render, Lumion, Enscape and Twinmotion.",
+    terms: [
+      "best laptop for Lumion",
+      "best laptop for D5 Render",
+      "best PC for Enscape",
+      "best desktop for Lumion",
+      "best computer for architectural rendering",
+      "best workstation for architects",
+      "how much VRAM for Enscape",
+      "laptop or desktop for rendering",
+      "best cloud workstation for architects",
+      "best computer for Twinmotion",
+    ],
+    answer: (c) =>
+      `The best computer for real-time rendering is the one with a strong dedicated graphics card and enough video memory (VRAM) for your scenes. D5 Render, Lumion, Enscape and Twinmotion do nearly all their work on the GPU, so a faster processor or a bigger drive helps far less than a better card. If you would rather not buy one, a cloud workstation gives you ${WHAT}, billed by the minute. ${price(c)}`,
+    points: () => [
+      "Start with the graphics card: a dedicated NVIDIA RTX card, not integrated graphics.",
+      "Then the VRAM. Enscape recommends 8 GB, Chaos asks for 12 GB for Enscape VR, and big site models with dense trees want more.",
+      "A desktop usually beats a laptop with the same card name, because a laptop gives the GPU less power and less cooling.",
+      "Measure your own scene: in Task Manager, read Dedicated GPU memory while you render, then add about 2 GB.",
+    ],
+    sections: [
+      {
+        h: "What matters, in order",
+        body: () => [
+          "The graphics card. Real-time renderers draw every frame on the GPU, so the card decides how smooth the viewport feels and how fast a frame comes out.",
+          "Video memory (VRAM). The scene, its textures and its lighting all have to fit. When they don't, the app stalls or refuses to load the scene, so leave headroom.",
+          "Memory and processor. You need enough system memory to open the model and the apps beside it, and a processor that keeps up with the card. Both matter less than the card itself.",
+          "Cooling. A machine that runs hot slows itself down a few minutes into a long render. Thin laptops feel this most.",
+        ],
+        links: [
+          { href: "/vram-for-architectural-rendering", label: "Is 8 GB of VRAM enough?" },
+          { href: "/rtx-a4000-vs-rtx-a5000", label: "RTX A4000 vs RTX A5000" },
+        ],
+      },
+      {
+        h: "App by app",
+        body: () => [
+          "Each vendor publishes its own requirements, and they change with new versions. These guides list them and show you how to check your own machine.",
+        ],
+        links: [
+          BLOG("lumion-system-requirements", "Lumion system requirements"),
+          BLOG("d5-render-system-requirements-laptop", "D5 Render system requirements for laptops"),
+          BLOG("enscape-system-requirements", "Enscape system requirements"),
+          SW("twinmotion-cloud-workstation", "Twinmotion on a cloud workstation"),
+          BLOG("can-my-laptop-run-d5-render-or-lumion", "Can my laptop run D5 Render or Lumion?"),
+        ],
+      },
+      {
+        h: "Laptop, desktop or cloud",
+        body: (c) => [
+          "A laptop suits you if you present at client sites and render lighter scenes. A desktop gives you more graphics power for the money and stays cooler through long renders.",
+          "A cloud workstation suits bursts of heavy work, or a laptop that already does everything else well. Your laptop only shows the stream, so its own card stops mattering. A steady internet connection does matter.",
+          cards(c),
+        ],
+        links: [
+          { href: "/best-cloud-workstations-for-architects", label: "Cloud workstations for architects: 5 options compared" },
+          { href: "/guides/cloud-vs-render-farm-vs-buying", label: "Cloud, render farm or buying: compared" },
+          { href: "/gpu-workstation-rental-cost", label: "What a GPU workstation costs to rent in 2026" },
+          { href: "/pricing", label: "Pricing" },
+        ],
+      },
+    ],
+    spokes: [
+      {
+        group: "Related guides",
+        links: [
+          { href: "/guides/laptop-too-slow-for-rendering", label: "Laptop too slow for rendering?" },
+          { href: "/guides/architecture-interior-rendering", label: "Architecture and interior rendering" },
+          { href: "/guides/students-colleges", label: "Students and colleges" },
+          { href: "/guides/cloud-gpu-workstation", label: "What a cloud GPU workstation is" },
+        ],
+      },
+    ],
+    faqs: (c) => [
+      {
+        q: "What is the best laptop for Lumion?",
+        a: "One with a dedicated NVIDIA RTX graphics card and as much VRAM as you can afford, because Lumion renders on the GPU. Check Lumion's own requirements for the version you use; the Lumion guide on this site lists them. If your laptop falls short, Lumion runs on a cloud workstation with your own licence.",
+      },
+      {
+        q: "What is the best graphics card for D5 Render?",
+        a: "D5 Render does its work on the graphics card and publishes no VRAM figure, so your scene decides. Open it, render, and read Dedicated GPU memory in Task Manager, then add about 2 GB of headroom. D5 Render comes installed on Coreframe workstations.",
+      },
+      {
+        q: "How much VRAM do I need for Enscape?",
+        a: "Enscape recommends 8 GB, and Chaos asks for 12 GB for Enscape VR. Large site models with dense vegetation need more headroom than that.",
+      },
+      {
+        q: "Is a laptop or a desktop better for rendering?",
+        a: "A desktop, for the same money: it gives the graphics card more power and better cooling, so long renders stay fast. A laptop makes sense when you need to carry your work to clients.",
+      },
+      {
+        q: "Should I buy a rendering PC or rent a cloud workstation?",
+        a: `Buy if you render most of the day, most days. Rent if the heavy work comes in bursts, because you pay only for the minutes you use. ${price(c)}`,
+      },
+      {
+        q: "What makes a good cloud workstation for architects?",
+        a: `A full Windows desktop, a dedicated GPU for each user, your design software ready to use, files that stay between sessions, and billing by the minute. A Coreframe workstation is ${WHAT}. ${price(c)}`,
       },
     ],
   },
@@ -1014,9 +1243,9 @@ export function guideBySlug(slug: string): Guide | undefined {
  */
 const HUB_OF: Record<string, string> = {
   // Core
-  "/virtual-workstation-vs-gpu-server": "cloud-gpu-workstation",
+  "/virtual-workstation-vs-gpu-server": "cloud-vs-render-farm-vs-buying",
   "/gpu-workstation-rental-cost": "cloud-gpu-workstation",
-  "/vast-ai-alternative-windows-workstation": "cloud-gpu-workstation",
+  "/vast-ai-alternative-windows-workstation": "cloud-vs-render-farm-vs-buying",
   "/compute-nodes": "cloud-gpu-workstation",
   "/how-to-use": "cloud-gpu-workstation",
   "/apps": "cloud-gpu-workstation",
@@ -1024,13 +1253,13 @@ const HUB_OF: Record<string, string> = {
   "/enterprise": "cloud-gpu-workstation",
   "/software/gpu-workstation-rental-india": "cloud-gpu-workstation",
   "/blog/what-to-look-for-in-a-cloud-workstation": "cloud-gpu-workstation",
-  "/blog/cloud-workstation-vs-render-farm-vs-buying-cost-india": "cloud-gpu-workstation",
+  "/blog/cloud-workstation-vs-render-farm-vs-buying-cost-india": "cloud-vs-render-farm-vs-buying",
   // Architecture and interiors
   "/architectural-visualization": "architecture-interior-rendering",
   "/cloud-rendering-for-architects": "architecture-interior-rendering",
-  "/best-cloud-workstations-for-architects": "architecture-interior-rendering",
-  "/cloud-workstation-vs-render-farm": "architecture-interior-rendering",
-  "/coreframe-vs-irender": "architecture-interior-rendering",
+  "/best-cloud-workstations-for-architects": "best-computer-for-rendering",
+  "/cloud-workstation-vs-render-farm": "cloud-vs-render-farm-vs-buying",
+  "/coreframe-vs-irender": "cloud-vs-render-farm-vs-buying",
   "/d5-render-cloud-workstation": "architecture-interior-rendering",
   "/lumion-cloud-gpu": "architecture-interior-rendering",
   "/enscape-cloud-gpu": "architecture-interior-rendering",
@@ -1067,10 +1296,10 @@ const HUB_OF: Record<string, string> = {
   "/blog/d5-render-system-requirements-laptop": "laptop-too-slow-for-rendering",
   "/blog/enscape-system-requirements": "laptop-too-slow-for-rendering",
   "/blog/can-my-laptop-run-d5-render-or-lumion": "laptop-too-slow-for-rendering",
-  "/blog/is-cloud-rendering-cheaper-than-buying-a-workstation": "laptop-too-slow-for-rendering",
+  "/blog/is-cloud-rendering-cheaper-than-buying-a-workstation": "cloud-vs-render-farm-vs-buying",
   "/vram-for-architectural-rendering": "laptop-too-slow-for-rendering",
-  "/rtx-a4000-vs-rtx-a5000": "laptop-too-slow-for-rendering",
-  "/d5-render-vs-local-gpu": "laptop-too-slow-for-rendering",
+  "/rtx-a4000-vs-rtx-a5000": "cloud-vs-render-farm-vs-buying",
+  "/d5-render-vs-local-gpu": "cloud-vs-render-farm-vs-buying",
   "/tools/render-time": "laptop-too-slow-for-rendering",
 };
 

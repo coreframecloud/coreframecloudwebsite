@@ -47,7 +47,7 @@ export const PAGE_UPDATED: Record<string, string> = {
   "/refund-policy": "2026-10-18",
   "/support": "2026-10-26",
   // The guides (lib/guides.ts carries each guide's own date, GUIDES_UPDATED).
-  "/guides": "2026-12-23",
+  "/guides": "2026-12-25",
 };
 
 /** The ISO content date of a page, or null if it has none listed. */

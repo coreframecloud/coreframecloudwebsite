@@ -167,7 +167,7 @@ export default async function GuideView({ slug, currency }: { slug: string; curr
           <nav className="mt-14 border-t border-rule pt-8" aria-label="Other guides">
             <p className="cf-eyebrow mb-2">Other guides</p>
             <LinkList
-              links={[...others.map((x) => ({ href: `/guides/${x.slug}`, label: x.name })), { href: "/pricing", label: "Pricing" }]}
+              links={[...others.map((x) => ({ href: `/guides/${x.slug}`, label: x.name })), { href: "/gpu-workstation-rental-cost", label: "What it costs to rent" }, { href: "/pricing", label: "Pricing" }]}
               where={`${g.slug}_hub`}
             />
           </nav>
