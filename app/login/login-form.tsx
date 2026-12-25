@@ -1071,14 +1071,14 @@ export default function LoginForm({
                         className="cf-btn-primary min-h-11"
                         onClick={() => { indiaConfirmed.current = true; }}
                       >
-                        Yes, I&apos;m in India
+                        Continue in US dollars
                       </Button>
                       <button
                         type="button"
                         className="inline-flex min-h-11 items-center text-[13px] text-ink-2 hover:text-ink"
                         onClick={() => { setAskIndia(false); setError("Choose the country you're in."); }}
                       >
-                        No, change my country
+                        Change my country
                       </button>
                     </div>
                   </div>

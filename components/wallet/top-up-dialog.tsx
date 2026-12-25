@@ -1208,13 +1208,13 @@ export default function TopUpDialog({
                         disabled={savingCountry}
                         className="cf-btn-primary disabled:opacity-50"
                       >
-                        {savingCountry ? "Saving…" : "Yes, I'm in India"}
+                        {savingCountry ? "Saving…" : "Continue in US dollars"}
                       </button>
                       <button
                         onClick={() => { setAskIndia(false); setCountryIso(""); setCountryTouched(true); }}
                         className="min-h-11 px-3 text-[13px] text-ink-2 hover:text-ink"
                       >
-                        No, change my country
+                        Change my country
                       </button>
                     </div>
                   </div>

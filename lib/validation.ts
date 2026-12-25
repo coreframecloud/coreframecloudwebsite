@@ -348,10 +348,10 @@ export async function fetchIpCountry(apiBase: string): Promise<string | null> {
   }
 }
 
-/** "Your connection looks like it's from <country>..." for India chosen from elsewhere. */
+/** India chosen from a connection elsewhere: the API moves the account to US dollars (owner, 25 Dec 2026). */
 export function ipMismatchMessage(ipCountry: string): string {
   const name = ipCountry === "T1" ? "the Tor network" : countryByIso(ipCountry)?.country ?? ipCountry;
-  return `Your connection looks like it's from ${name}. Accounts outside India are billed in US dollars. Are you in India?`;
+  return `Your connection looks like it's from ${name}. Accounts used from outside India are billed in US dollars, so this account will be in US dollars.`;
 }
 
 /* ── Company bank account (BAV penny drop, 30 Oct 2026) ──────────────────────
