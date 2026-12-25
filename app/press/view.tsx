@@ -109,6 +109,29 @@ export default function PressView({ currency }: { currency: Currency }) {
           </div>
         </section>
 
+        {/* NASA India listed us on its Collaborations page, 21 Dec 2026 (owner, 25 Dec 2026). */}
+        <section className="cf-section px-5 pb-0" aria-labelledby="partnerships">
+          <div className="cf-wide">
+            <h2 id="partnerships" className="cf-section-title scroll-mt-24">Partnerships.</h2>
+            <div className="mt-8 border-t border-rule pt-4">
+              <p className="text-[16px] leading-6 font-semibold text-ink">
+                Official Cloud Workstation Partner, NASA India 72 Hour Design Trophy (2026)
+              </p>
+              <p className="mt-1 text-[15px] leading-6 text-ink-2">
+                NASA India is the National Association of Students of Architecture.{" "}
+                <a
+                  href="https://www.nasaindia.co/Index/Collaborations"
+                  target="_blank"
+                  rel="noopener"
+                  className="text-ink underline decoration-rule underline-offset-4 transition hover:decoration-ink"
+                >
+                  See NASA India&rsquo;s collaborations page
+                </a>
+              </p>
+            </div>
+          </div>
+        </section>
+
         <section className="cf-section px-5" aria-labelledby="writers">
           <div className="cf-wide grid grid-cols-1 gap-5 md:grid-cols-2">
             <div className="cf-card">

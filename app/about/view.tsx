@@ -86,6 +86,7 @@ const COMPANY = [
   ["Office", COMPANY_VISITING_ADDRESS_LINE],
   ["Data centre", "Tier II data centre, India"],
   ["Customer data", "All infrastructure and customer data stay in India"],
+  ["Partnerships", "Official Cloud Workstation Partner, NASA India (National Association of Students of Architecture) 72 Hour Design Trophy, 2026"],
   ["Contact", "support@coreframecloud.com · WhatsApp +91 86603 29019"],
 ];
 
