@@ -95,7 +95,7 @@ export function passDiskLine(d: PassDisk | null | undefined, cur: Currency): str
 /** The longer sentence for the confirm step, from the numbers. */
 export function passDiskTerms(d: PassDisk, o: PassDiskOption, cur: Currency): string {
   if (d.included) {
-    return `Included${d.included_days ? ` for ${d.included_days} days` : ""}. After that it continues only if you keep it, at ${formatMoney(o.price, cur)}/month.`;
+    return `Included${d.included_days ? ` for ${d.included_days} days` : ""}. After that it renews at ${formatMoney(o.price, cur)}/month from your wallet balance. To stop, remove it from My disk before then.`;
   }
   if (passDiskDiscounted(o)) return `${formatMoney(o.first_month_price!, cur)} first month, then ${formatMoney(o.price, cur)}/month from your wallet.`;
   return `${formatMoney(o.price, cur)}/month from your wallet; remove it any time.`;
