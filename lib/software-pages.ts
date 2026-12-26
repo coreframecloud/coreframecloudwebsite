@@ -688,7 +688,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
     why: [
       "MetaHuman Creator Core Data is already installed. A default Unreal install leaves it out, and the Creator warns you until it is added.",
       "Every GPU we offer has more than the 8 GB of VRAM Epic recommends for MetaHuman Creator.",
-      "Work from a Mac: the Connect app runs on Apple Silicon and opens the same Windows workstation, where hair strands render on the RTX card.",
+      "Work from a Mac: the Connect app runs on Apple Silicon and opens the same Windows workstation.",
       "Quixel Bridge and Fab are in the same Unreal install for the rest of your scene.",
       "Characters and projects stay on your project drive between sessions, or on My disk with your whole Windows set-up.",
     ],
@@ -708,7 +708,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
         body: [
           "Epic's hardware page for MetaHuman Creator recommends at least 32 GB of RAM, at least 16 physical, high-performance CPU cores, and a GPU with 8 GB of VRAM. It adds that assembling characters with large textures, or in projects with Virtual Textures enabled, can use more than 32 GB.",
           `Our base workstation has an ${NODE.gpu} with ${NODE.vram}, ${NODE.ram} of RAM and an ${NODE.cpu} with 14 vCPU. The VRAM and RAM are above Epic's recommendation. The CPU has fewer cores than Epic's 16, so CPU-heavy steps take the time they take; we don't quote times for them because they depend on your character and settings.`,
-          "Epic also notes that Macs with an M1 chip can't render hair strands in MetaHuman Creator. On the workstation the Creator runs on Windows with an RTX card, so strands render; as Epic says, the project needs SM6 rendering enabled for them.",
+          "Epic also notes that Macs with an M1 chip can't render hair strands in MetaHuman Creator. On the workstation the Creator runs on Windows, not on your Mac.",
         ],
       },
       {

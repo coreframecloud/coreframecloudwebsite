@@ -133,7 +133,7 @@ export const metahumanCreatorCoreDataMissing: BlogPost = {
       type: "ul",
       items: [
         "Every GPU we offer has more than Epic's recommended 8 GB of VRAM.",
-        "On a Mac, the Creator runs on the Windows workstation, so hair strands render on the RTX card even if your Mac has an M1.",
+        "On a Mac, the Creator runs on the Windows workstation, not on your Mac.",
         "You sign in with your own Epic account; Epic's licence terms apply to your characters exactly as on your own PC.",
         "Save the project to your project drive (N:) and it's there next session. My disk keeps your whole Windows disk, caches included.",
       ],
