@@ -630,14 +630,15 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
     // 22 Oct 2026: the suffix made the title 64 characters; 58 with the short brand.
     absoluteTitle: "Unreal Engine Cloud Workstation by the Minute | Coreframe",
     description:
-      "Unreal Engine 5.8 with Quixel Bridge, preinstalled on a Windows GPU workstation in India and billed per minute. Sign in with your Epic account.",
+      "Unreal Engine 5.8 with Quixel Bridge and MetaHuman Creator, preinstalled on a Windows GPU workstation in India and billed per minute. Sign in with your Epic account.",
     intro:
-      `Unreal Engine 5.8 with Quixel Bridge is preinstalled on every Coreframe workstation. You sign in with your own Epic account, open your project from persistent storage and work on a ${GPU_CLASS}, billed by the minute.`,
+      `Unreal Engine 5.8 with Quixel Bridge and MetaHuman Creator is preinstalled on every Coreframe workstation. You sign in with your own Epic account, open your project from persistent storage and work on a ${GPU_CLASS}, billed by the minute.`,
     problem:
       "Unreal wants a strong GPU and a lot of VRAM, and the laptop you take to client meetings has neither.",
     why: [
       "Preinstalled: no multi-gigabyte engine download before you can start.",
       "Workstation-class VRAM for Nanite geometry, Lumen lighting and high-resolution textures.",
+      "MetaHuman Creator is ready inside Unreal, with its Core Data installed: no extra download before you build a character.",
       "Datasmith imports from Revit and SketchUp, and Twinmotion is on the same machine.",
       "Project files stay on persistent NAS storage between sessions.",
       "Rent it for the weeks a project needs it and stop paying when it ships.",
@@ -650,6 +651,10 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
         a: "Yes. Unreal Engine 5.8 with Quixel Bridge is part of the standard image, so it is there when your session starts. Sign in with your own Epic account.",
       },
       {
+        q: "Is MetaHuman Creator included?",
+        a: "Yes. MetaHuman Creator and its Core Data are installed with Unreal Engine 5.8, so creating a MetaHuman Character opens the Creator without a separate download. Our MetaHuman Creator page explains how it works.",
+      },
+      {
         q: "Can I bring a Revit or SketchUp model into Unreal on the workstation?",
         a: "Yes, with Datasmith, as you would locally. Install Revit or SketchUp with your own licence in the same session if you need the source application too.",
       },
@@ -659,8 +664,96 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
       },
       { q: "Do my Unreal projects persist between sessions?", a: RESET_ANSWER },
     ],
-    related: ["video-animation-rendering", "twinmotion-cloud-workstation", "d5-render-cloud-workstation", "blender-cloud-workstation", "houdini-cloud-workstation", "gpu-workstation-rental-india"],
-    lastUpdated: "11 November 2026",
+    related: ["metahuman-creator-cloud-workstation", "video-animation-rendering", "twinmotion-cloud-workstation", "d5-render-cloud-workstation", "blender-cloud-workstation", "houdini-cloud-workstation"],
+    lastUpdated: "26 December 2026",
+  },
+  {
+    // Added 26 Dec 2026 (owner: promote MetaHuman). Base image v10 installs
+    // Unreal Engine 5.8.4 through the Epic Games Launcher with the optional
+    // "MetaHuman Creator Core Data" component, which a default Unreal install
+    // leaves out (Epic: dev.epicgames.com/documentation/en-us/metahuman/
+    // getting-started-with-metahuman-creator). Hardware figures are Epic's
+    // (metahuman-hardware-requirements-in-unreal-engine, read 26 Dec 2026).
+    // No render-time, frame-rate or "faster than" claims: none measured.
+    slug: "metahuman-creator-cloud-workstation",
+    title: "MetaHuman Creator on a cloud workstation: ready in Unreal, from any laptop or Mac",
+    absoluteTitle: "MetaHuman Creator Cloud Workstation | Coreframe",
+    h1: "Build MetaHumans from any laptop or Mac, with MetaHuman Creator already installed",
+    description:
+      "MetaHuman Creator with its Core Data, preinstalled in Unreal Engine 5.8 on a rented Windows GPU workstation. Open it from a laptop or Mac and pay per minute.",
+    intro:
+      `MetaHuman Creator, with the Core Data it needs, is installed in Unreal Engine 5.8 on every Coreframe workstation. Open Unreal, create a MetaHuman Character and the Creator opens: no extra download, no "Core Data is missing" warning. You work on a ${GPU_CLASS} in a data centre in India, streamed to the laptop or Mac you already own, and pay for the minutes you use.`,
+    problem:
+      "MetaHuman Creator wants a strong GPU, a lot of RAM and an extra engine download, and the laptop or MacBook you have is short on all three.",
+    why: [
+      "MetaHuman Creator Core Data is already installed. A default Unreal install leaves it out, and the Creator warns you until it is added.",
+      "Every GPU we offer has more than the 8 GB of VRAM Epic recommends for MetaHuman Creator.",
+      "Work from a Mac: the Connect app runs on Apple Silicon and opens the same Windows workstation.",
+      "Quixel Bridge and Fab are in the same Unreal install for the rest of your scene.",
+      "Characters and projects stay on your project drive between sessions, or on My disk with your whole Windows set-up.",
+    ],
+    licence:
+      "MetaHuman Creator runs inside Unreal Engine, which is preinstalled. Sign in with your own Epic account; Epic's licence terms apply to your MetaHumans and your project exactly as they would on your own PC. We don't supply or resell Epic licences.",
+    sections: [
+      {
+        h2: "Open MetaHuman Creator in three steps",
+        body: [
+          "1. Start a workstation from the Connect app on Windows or Mac, and open the Epic Games Launcher. Sign in with your own Epic account.",
+          "2. Launch Unreal Engine 5.8 and open your project, or create a blank one. If the MetaHuman Creator plugin isn't enabled in that project yet, turn it on under Edit, Plugins.",
+          "3. In the Content Browser, right-click and choose MetaHuman, then MetaHuman Character. Double-click it and the Creator opens with the Core Data already in place.",
+        ],
+      },
+      {
+        h2: "What Epic recommends, and what the workstation has",
+        body: [
+          "Epic's hardware page for MetaHuman Creator recommends at least 32 GB of RAM, at least 16 physical, high-performance CPU cores, and a GPU with 8 GB of VRAM. It adds that assembling characters with large textures, or in projects with Virtual Textures enabled, can use more than 32 GB.",
+          `Our base workstation has an ${NODE.gpu} with ${NODE.vram}, ${NODE.ram} of RAM and an ${NODE.cpu} with 14 vCPU. The VRAM and RAM are above Epic's recommendation. The CPU has fewer cores than Epic's 16, so CPU-heavy steps take the time they take; we don't quote times for them because they depend on your character and settings.`,
+          "Epic also notes that Macs with an M1 chip can't render hair strands in MetaHuman Creator. On the workstation the Creator runs on Windows, not on your Mac.",
+        ],
+      },
+      {
+        h2: "If you saw \"MetaHuman Creator Core Data is missing\"",
+        body: [
+          "That message means Unreal is installed without the optional Core Data component. On your own PC the fix is in the Epic Games Launcher: Library, the arrow next to your engine version, Options, tick MetaHuman Creator Core Data, then Apply. It is a large download, and it needs space on the engine's drive.",
+          "On a Coreframe workstation it is already installed, so there is nothing to download before you start.",
+        ],
+      },
+    ],
+    callouts: [
+      {
+        h2: "Step-by-step fix for the Core Data error",
+        body: "The full guide to the \"Core Data is missing\" warning, what causes it and how to install it on your own PC, or skip the download entirely.",
+        link: { href: "/blog/metahuman-creator-core-data-missing", label: "Read the guide" },
+      },
+    ],
+    faqs: [
+      {
+        q: "Is MetaHuman Creator preinstalled on Coreframe?",
+        a: "Yes. MetaHuman Creator and its Core Data are installed with Unreal Engine 5.8 on every workstation. Sign in with your own Epic account, create a MetaHuman Character and the Creator opens without a separate download.",
+      },
+      {
+        q: "Can I use MetaHuman Creator on a Mac?",
+        a: "Yes, through the workstation. The Coreframe Cloud Connect app runs on Mac, including Apple Silicon, and opens a Windows workstation with an RTX card where MetaHuman Creator runs. Your Mac only shows the stream, so its own GPU and RAM don't limit the Creator.",
+      },
+      {
+        q: "Why does MetaHuman Creator say the Core Data is missing?",
+        a: "Because the optional MetaHuman Creator Core Data component wasn't installed with Unreal Engine. On your own PC, add it in the Epic Games Launcher under the engine version's Options. On a Coreframe workstation it's already installed.",
+      },
+      {
+        q: "How much VRAM does MetaHuman Creator need?",
+        a: "Epic recommends a GPU with 8 GB of VRAM, plus 32 GB of RAM and at least 16 physical CPU cores. Every GPU we offer has more than 8 GB of VRAM.",
+      },
+      {
+        q: "Do I need my own Epic account?",
+        a: "Yes. You sign in to the Epic Games Launcher with your own account, and Epic's licence terms apply to your characters and project exactly as on your own PC.",
+      },
+      {
+        q: "Will my MetaHumans still be there next session?",
+        a: "Save your Unreal project to your project drive (N:) and it is there every session. With My disk, your whole Windows disk, including Unreal's caches and your projects on C:, is kept between sessions.",
+      },
+    ],
+    related: ["unreal-engine-cloud-workstation", "blender-cloud-workstation", "video-animation-rendering", "twinmotion-cloud-workstation"],
+    lastUpdated: "26 December 2026",
   },
 
   /**

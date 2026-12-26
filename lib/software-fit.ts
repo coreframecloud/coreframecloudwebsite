@@ -120,6 +120,13 @@ export const SOFTWARE_FIT: Record<string, SoftwareFit> = {
     licenceNote: "Sign in with your own Epic account; Epic's licence terms apply to your project as on your own PC.",
     gpu: { minVram: 16, prefer: "rtx-5080", why: "Nanite, Lumen and high-resolution textures fill VRAM quickly; 16 GB holds a typical archviz level, and the RTX 5080 has the most CUDA cores we offer." },
   }),
+  "metahuman-creator-cloud-workstation": fit({
+    app: "MetaHuman Creator",
+    preinstalled: ["Unreal Engine with MetaHuman Creator", "Twinmotion", "D5 Render", "Blender"],
+    byol: [],
+    licenceNote: "Sign in with your own Epic account; Epic's licence terms apply to your MetaHumans as on your own PC.",
+    gpu: { minVram: 12, why: "Epic recommends 8 GB of VRAM for MetaHuman Creator; extra VRAM leaves room for high-resolution textures and the rest of your scene." },
+  }),
   "d5-render-cloud-workstation": fit({
     app: "D5 Render",
     preinstalled: ["D5 Render", "Twinmotion", "Unreal Engine", "Blender"],

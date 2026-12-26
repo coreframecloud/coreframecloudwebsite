@@ -204,7 +204,7 @@ export default async function ArchvizView({ currency }: { currency: Currency }) 
   const faqs = [
     {
       q: "Which architectural visualization software is preinstalled?",
-      a: "D5 Render, Twinmotion, Unreal Engine 5.8 with Quixel Bridge and Blender are installed on every Coreframe workstation. D5 and Unreal sign in with your own account; Twinmotion's free tier covers most individual users; Blender needs no licence.",
+      a: "D5 Render, Twinmotion, Unreal Engine 5.8 with Quixel Bridge and MetaHuman Creator, and Blender are installed on every Coreframe workstation. D5 and Unreal sign in with your own account; Twinmotion's free tier covers most individual users; Blender needs no licence.",
     },
     {
       q: "Do I need my own licence for Lumion, Enscape, V-Ray or Revit?",

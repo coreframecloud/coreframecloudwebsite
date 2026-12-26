@@ -422,13 +422,14 @@ export const GUIDES: Guide[] = [
       {
         h: "What is installed, and what you bring",
         body: () => [
-          "Installed: Blender, Unreal Engine 5.8 with the Epic Games Launcher and the Visual Studio 2022 C++ tools, Twinmotion and D5 Render.",
+          "Installed: Blender, Unreal Engine 5.8 with MetaHuman Creator (Core Data included), the Epic Games Launcher and the Visual Studio 2022 C++ tools, Twinmotion and D5 Render.",
           "On your own licence: Maxon Cinema 4D and Redshift, SideFX Houdini, Autodesk 3ds Max and Maya, KeyShot, Chaos V-Ray and Corona.",
           "The workstation is a full Windows desktop, so plugins and tools install as they do on a PC. With My disk they stay for the next session.",
         ],
         links: [
           SW("blender-cloud-workstation", "Blender"),
           SW("unreal-engine-cloud-workstation", "Unreal Engine"),
+          SW("metahuman-creator-cloud-workstation", "MetaHuman Creator"),
           SW("cinema-4d-cloud-workstation", "Cinema 4D"),
           SW("houdini-cloud-workstation", "Houdini"),
           SW("3ds-max-cloud-workstation", "3ds Max"),
@@ -487,7 +488,7 @@ export const GUIDES: Guide[] = [
       },
       {
         q: "Is there a cloud desktop with Unreal Engine preinstalled?",
-        a: `Yes. Coreframe workstations come with Unreal Engine 5.8, the Epic Games Launcher and the Visual Studio 2022 C++ tools installed. You sign in with your own Epic account. ${cards(c)}`,
+        a: `Yes. Coreframe workstations come with Unreal Engine 5.8 (with MetaHuman Creator and its Core Data), the Epic Games Launcher and the Visual Studio 2022 C++ tools installed. You sign in with your own Epic account. ${cards(c)}`,
       },
       {
         q: "Can I run Cinema 4D, Redshift or Houdini on a cloud workstation?",
@@ -1275,6 +1276,8 @@ const HUB_OF: Record<string, string> = {
   // 3D, animation and VFX
   "/software/blender-cloud-workstation": "3d-animation-vfx",
   "/software/unreal-engine-cloud-workstation": "3d-animation-vfx",
+  "/software/metahuman-creator-cloud-workstation": "3d-animation-vfx",
+  "/blog/metahuman-creator-core-data-missing": "3d-animation-vfx",
   "/software/cinema-4d-cloud-workstation": "3d-animation-vfx",
   "/software/houdini-cloud-workstation": "3d-animation-vfx",
   "/blog/blender-interior-render-on-cloud-rtx-5080": "3d-animation-vfx",

@@ -192,7 +192,7 @@ export default async function AboutView({ currency }: { currency: Currency }) {
     },
     {
       q: "What software is already installed on a Coreframe workstation?",
-      a: "Blender, D5 Render, Twinmotion and Unreal Engine with Quixel Bridge. Licensed apps like Lumion, Enscape, V-Ray, Revit, 3ds Max, Rhino and SketchUp run on the machine but need your own licence: you install them from your own vendor account, as on a new PC.",
+      a: "Blender, D5 Render, Twinmotion and Unreal Engine with Quixel Bridge and MetaHuman Creator. Licensed apps like Lumion, Enscape, V-Ray, Revit, 3ds Max, Rhino and SketchUp run on the machine but need your own licence: you install them from your own vendor account, as on a new PC.",
     },
     ...(hourly
       ? [

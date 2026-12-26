@@ -31,7 +31,7 @@ export const TESTIMONIALS: Testimonial[] = [
   },
   {
     lead: "Blender and After Effects all day, often for two clients at once.",
-    rest: "On Coreframe, 64 GB of RAM keeps long After Effects comps smooth, and Blender renders finish far sooner than on my laptop. It costs more than a basic cloud VM, but a basic VM can't run this.",
+    rest: "On Coreframe, long After Effects comps stay smooth, and Blender renders finish far sooner than on my laptop. It costs more than a basic cloud VM, but a basic VM can't run this.",
     name: "Sai",
     role: "Motion designer · Blender & After Effects",
   },

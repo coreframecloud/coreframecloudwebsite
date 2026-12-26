@@ -48,8 +48,16 @@ export const PREINSTALLED: SoftwareItem[] = [
   {
     name: "Unreal Engine",
     category: "3D & rendering",
-    note: "Unreal Engine 5.8 with Quixel Bridge, installed and ready. Datasmith imports models from Revit and SketchUp.",
+    note: "Unreal Engine 5.8 with Quixel Bridge and Fab, installed and ready. Datasmith imports models from Revit and SketchUp.",
     vendorUrl: "https://www.unrealengine.com/",
+  },
+  {
+    // Base image v10 (26 Dec 2026): the launcher's optional MetaHuman Creator
+    // Core Data is installed with Unreal Engine 5.8.4.
+    name: "MetaHuman Creator",
+    category: "3D & rendering",
+    note: "Inside Unreal Engine 5.8, with its Core Data already installed, so the Creator opens without a separate download. Sign in with your own Epic account.",
+    vendorUrl: "https://www.metahuman.com/",
   },
   {
     name: "D5 Render",
