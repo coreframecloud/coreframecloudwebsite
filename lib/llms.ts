@@ -562,7 +562,8 @@ export function buildLlmsTxt(card: RateCard | null): string[] {
   out.push("");
   out.push(
     "- **Preinstalled and ready:** Blender, D5 Render, Twinmotion and Unreal Engine 5.8 with " +
-      "Quixel Bridge. D5 Render and Twinmotion sign in with your own D5 / Epic account.",
+      "Quixel Bridge and MetaHuman Creator (its Core Data included). D5 Render, Twinmotion and " +
+      "Unreal sign in with your own D5 / Epic account.",
   );
   out.push(
     "- **Bring your own licence:** Lumion, Enscape, V-Ray, Chaos Vantage, Corona, " +

@@ -390,6 +390,7 @@ export default async function VideoView({ currency }: { currency: Currency }) {
                 ["/software/after-effects-premiere-cloud-workstation", "After Effects and Premiere Pro on a rented RTX workstation"],
                 ["/software/blender-cloud-workstation", "Blender cloud workstation for Cycles"],
                 ["/software/unreal-engine-cloud-workstation", "Unreal Engine, preinstalled"],
+                ["/software/metahuman-creator-cloud-workstation", "MetaHuman Creator, ready in Unreal"],
                 ["/d5-render-cloud-workstation", "D5 Render cloud workstation"],
                 ["/cloud-workstation-vs-render-farm", "Cloud workstation vs render farm"],
                 ["/how-to-use", "How a Coreframe session works"],

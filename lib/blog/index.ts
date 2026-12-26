@@ -15,9 +15,12 @@ import { davinciResolvePremiereLaptopCloudGpu } from "./posts/davinci-resolve-pr
 import { unrealEngineUnityLaptopCloudGpu } from "./posts/unreal-engine-unity-laptop-cloud-gpu";
 import { solidworksFusionKeyshotSystemRequirements } from "./posts/solidworks-fusion-keyshot-system-requirements";
 import { whatToLookForInACloudWorkstation } from "./posts/what-to-look-for-in-a-cloud-workstation";
+import { metahumanCreatorCoreDataMissing } from "./posts/metahuman-creator-core-data-missing";
 
 /** Newest first; posts with the same date keep this editorial order. */
 export const POSTS: BlogPost[] = [
+  // 26 Dec 2026 (owner: promote MetaHuman Creator, base image v10). Publishes with the merge.
+  metahumanCreatorCoreDataMissing,
   // Published 5 Dec 2026 (owner: buyer's checklist, no competitor named).
   whatToLookForInACloudWorkstation,
   // DRAFTS, segment batch 1 (29 Nov 2026, plans/blog-calendar-segments-20261129.md).

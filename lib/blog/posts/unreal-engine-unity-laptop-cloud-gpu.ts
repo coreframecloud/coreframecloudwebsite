@@ -71,7 +71,7 @@ export const unrealEngineUnityLaptopCloudGpu: BlogPost = {
       },
       {
         type: "p",
-        text: "Unreal Engine 5.8 with Quixel Bridge is already installed, so there's no engine download before you start. How it's set up is on [Unreal Engine on a cloud workstation](/software/unreal-engine-cloud-workstation); each card's VRAM, RAM and price is on the [GPU pricing page](/pricing).",
+        text: "Unreal Engine 5.8 with Quixel Bridge and MetaHuman Creator (its Core Data included) is already installed, so there's no engine download before you start. How it's set up is on [Unreal Engine on a cloud workstation](/software/unreal-engine-cloud-workstation); each card's VRAM, RAM and price is on the [GPU pricing page](/pricing).",
       },
 
       { type: "h2", text: "Unreal Engine 5 system requirements" },
@@ -195,6 +195,7 @@ export const unrealEngineUnityLaptopCloudGpu: BlogPost = {
   },
   related: [
     { href: "/software/unreal-engine-cloud-workstation", label: "Unreal Engine on a cloud workstation" },
+    { href: "/software/metahuman-creator-cloud-workstation", label: "MetaHuman Creator on a cloud workstation" },
     { href: "/software/twinmotion-cloud-workstation", label: "Twinmotion on a cloud workstation" },
     { href: "/software/blender-cloud-workstation", label: "Blender on a cloud workstation" },
     { href: "/how-to-use", label: "How a session works" },

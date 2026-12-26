@@ -236,6 +236,19 @@ export const SOFTWARE_FACTS: Record<string, SoftwareFacts> = {
       { label: "Workstation ready after Launch (sign-in to desktop)", value: null },
     ],
   },
+  // 26 Dec 2026: base image v10, Core Data installed with Unreal Engine 5.8.4.
+  "metahuman-creator-cloud-workstation": {
+    app: "MetaHuman Creator",
+    short: "MetaHuman",
+    vendorUrl: "https://www.metahuman.com/",
+    preinstalled: true,
+    href: "/software/metahuman-creator-cloud-workstation",
+    measured: [
+      // TODO(owner): time in a customer-image session if we ever quote it.
+      { label: "Time to open MetaHuman Creator on a new MetaHuman Character", value: null },
+      { label: "Workstation ready after Launch (sign-in to desktop)", value: null },
+    ],
+  },
   // New pages, 11 Nov 2026: all bring your own licence, nothing measured yet.
   "cinema-4d-cloud-workstation": {
     app: "Cinema 4D",

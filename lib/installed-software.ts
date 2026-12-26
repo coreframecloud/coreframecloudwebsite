@@ -2,7 +2,8 @@
  * What is installed on a workstation, in ONE place (owner, 21 Dec 2026).
  *
  * Verified on the Proxmox cluster (RTX 5070 / RTX 5080), base image v9 of
- * 16 Dec 2026:
+ * 16 Dec 2026 (v10, 26 Dec 2026: Unreal Engine 5.8.4 reinstalled by the Epic
+ * Games Launcher with MetaHuman Creator Core Data, Fab and Quixel Bridge):
  *   cf-base-win11-20261216-v9-vsreg               250 GB, WITH Adobe
  *   cf-base-win11-200g-20261216-v9-vsreg-noadobe  200 GB, WITHOUT Adobe
  *
@@ -22,7 +23,7 @@ import { passDiskOptions, type BlockOfferPack } from "@/lib/block-bookings";
 
 export const WINDOWS_EDITION = "Windows 11 Pro";
 
-export const BASE_APPS = ["Blender", "Unreal Engine 5.8", "Epic Games Launcher", "Twinmotion", "D5 Render", "Visual Studio 2022 C++ tools"];
+export const BASE_APPS = ["Blender", "Unreal Engine 5.8", "MetaHuman Creator (Core Data included)", "Epic Games Launcher", "Twinmotion", "D5 Render", "Visual Studio 2022 C++ tools"];
 export const ADOBE_APPS = ["Adobe Premiere Pro", "Adobe After Effects", "Adobe Media Encoder", "Adobe Creative Cloud app"];
 
 /** The one short licence line wherever the Adobe apps are listed. */
