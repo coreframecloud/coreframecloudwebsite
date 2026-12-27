@@ -70,26 +70,41 @@ export function BuildSection({
  * builder right below carries each card's spec. The full answer stays in the
  * server HTML in a closed <details> (AEO, 30 Oct 2026).
  */
-export function WhatIsCoreframe({ currency, fromRate }: { currency: Currency; fromRate?: string }) {
+export function WhatIsCoreframe({
+  currency,
+  fromRate,
+  reel = true,
+  title = "What is Coreframe?",
+}: {
+  currency: Currency;
+  fromRate?: string;
+  /** False where the page already showed the 30-second reel (a home layout with the reel in its hero). */
+  reel?: boolean;
+  title?: string;
+}) {
   const rate = fromRate?.replace(/^from /, "");
   const price = rate ? ` ${fromRate?.startsWith("from ") ? "from" : "at"} ${rate} an hour${currency === "USD" ? "" : " including GST"}` : "";
   return (
     <section className="mt-8 bg-tint-blue sm:mt-10" aria-labelledby="what-is-coreframe" data-cf-section="what-is">
-      <div className={`${WRAP} grid items-center gap-8 py-9 sm:py-12 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)] lg:gap-12`}>
+      <div className={`${WRAP} grid items-center gap-8 py-9 sm:py-12 lg:gap-12 ${reel ? "lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]" : ""}`}>
         {/* The 30-second ad reel says who Coreframe is for (owner, 1 Dec 2026);
             the rupee cut for India, the dollar cut elsewhere. */}
-        <div className="hidden lg:block">
-          <ExplainerVideo video="how" currency={currency} where="home_reel" preload="metadata" caption="Who it is for, in 30 seconds" widthClass="max-w-[400px]" />
-        </div>
-        <div className="min-w-0">
-          <h2 id="what-is-coreframe" className="cf-section-title">What is Coreframe?</h2>
+        {reel ? (
+          <div className="hidden lg:block">
+            <ExplainerVideo video="how" currency={currency} where="home_reel" preload="metadata" caption="Who it is for, in 30 seconds" widthClass="max-w-[400px]" />
+          </div>
+        ) : null}
+        <div className={`min-w-0 ${reel ? "" : "lg:max-w-[54rem]"}`}>
+          <h2 id="what-is-coreframe" className="cf-section-title">{title}</h2>
           <p className="mt-3 max-w-[36rem] text-[16px] leading-[1.6] text-ink sm:text-[17px]">
             A full Windows desktop with a dedicated NVIDIA RTX GPU and your design software installed, streamed to your own computer. Your renders run on our GPU, so you get your time back.
           </p>
           <HowGraphic className="mt-6" />
-          <div className="mt-6 lg:hidden">
-            <ExplainerVideo video="how" currency={currency} where="home_reel_phone" autoPlay={false} caption="Who it is for, in 30 seconds" widthClass="max-w-[360px]" />
-          </div>
+          {reel ? (
+            <div className="mt-6 lg:hidden">
+              <ExplainerVideo video="how" currency={currency} where="home_reel_phone" autoPlay={false} caption="Who it is for, in 30 seconds" widthClass="max-w-[360px]" />
+            </div>
+          ) : null}
           {/* The one-minute setup reel, one tap away: how it works, start to finish. */}
           <ExplainerVideoButton video="first" currency={currency} where="home_setup_tile" label="How it works: your first session, start to finish" className="mt-5 max-w-[26rem]" />
           <div className="mt-2 flex flex-wrap items-center gap-x-5 text-[14px] leading-6 text-ink-2">

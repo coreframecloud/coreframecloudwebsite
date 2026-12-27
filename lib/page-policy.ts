@@ -116,7 +116,8 @@ const PAGES = new Set([
 
 /** Dynamic routes with a /usd copy: exactly one segment after the prefix, so
  *  a nested file route (/blog/<slug>/opengraph-image) is never rewritten. */
-const PAGE_PATTERNS = [/^\/software\/[^/]+$/, /^\/blog\/[^/]+$/, /^\/pay\/[^/]+$/, /^\/guides\/[^/]+$/];
+const PAGE_PATTERNS = [/^\/software\/[^/]+$/, /^\/blog\/[^/]+$/, /^\/pay\/[^/]+$/, /^\/guides\/[^/]+$/, /^\/preview\/home-[abc]$/];
+// ^ /preview/home-a|b|c: the three home layouts under review (27 Dec 2026, noindex, not in the sitemap).
 
 export function hasUsdCopy(pathname: string): boolean {
   return PAGES.has(pathname) || PAGE_PATTERNS.some((re) => re.test(pathname));

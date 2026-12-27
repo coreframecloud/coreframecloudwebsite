@@ -23,18 +23,10 @@ import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 import { playSound, setSoundEnabled, soundEnabled } from "@/lib/ui-sound";
 import { PREF_EVENT } from "@/components/ui-sounds";
 
-type Statement = { who: string; how: string };
+// The words live in lib/save-time.ts (27 Dec 2026) so server components can read them too.
+import { SAVE_TIME_STATEMENTS } from "@/lib/save-time";
 
-// "We save time for (who): (how)." (owner, 27 Dec 2026, brand line
-// "Render faster. Get your time back."). No prices and no render-time claims.
-export const HERO_STATEMENTS: Statement[] = [
-  { who: "architects", how: "show client changes in the meeting, not the next day" },
-  { who: "graphic designers", how: "open the heaviest files without the wait" },
-  { who: "animators", how: "render the whole shot while they keep working" },
-  { who: "VFX artists", how: "finish simulations and renders sooner" },
-  { who: "video editors", how: "export 4K timelines without the wait" },
-  { who: "game developers", how: "build and test in Unreal without waiting on their PC" },
-];
+export const HERO_STATEMENTS = SAVE_TIME_STATEMENTS;
 
 const HOLD_MS = 2800;
 

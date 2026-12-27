@@ -23,7 +23,8 @@ const BASIS = {
 const PEOPLE = 3;
 const HOURS_PER_MONTH = 176;
 
-function startOfWorkday(now: Date, cur: Currency): number {
+/** Milliseconds since 09:30 today (also the base of the time counter in components/home/variants). */
+export function startOfWorkday(now: Date, cur: Currency): number {
   // INR: 09:30 IST. USD: 09:30 in the visitor's own time zone.
   if (cur === "INR") {
     const ist = new Date(now.getTime() + (330 + now.getTimezoneOffset()) * 60000);
