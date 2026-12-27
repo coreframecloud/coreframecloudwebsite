@@ -265,11 +265,20 @@
 /* Easing per part (27 Dec 2026): menus and dialogs open with ease-out (fast start,
    soft landing) and close at once, faster than they opened. Linear stays only on
    spinners, marquees and scroll-linked effects. */
+/* Close faster than you open (owner, 27 Dec 2026): open 250 ms ease-out, close
+   150 ms. lib/use-exit.ts sets data-closing="true" for those 150 ms, then the
+   element unmounts. Under reduced motion nothing animates and closing is instant. */
 @keyframes cf-open-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes cf-open-drop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes cf-close-fade { from { opacity: 1; } to { opacity: 0; } }
+@keyframes cf-close-drop { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-6px); } }
 @media (prefers-reduced-motion: no-preference) {
-  [aria-modal="true"] { animation: cf-open-fade 180ms cubic-bezier(0.23, 1, 0.32, 1) both; }
-  .cf-menu-open { animation: cf-open-drop 220ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+  [aria-modal="true"] { animation: cf-open-fade 250ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+  .cf-menu-open { animation: cf-open-drop 250ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+  [data-closing="true"],
+  [aria-modal="true"][data-closing="true"],
+  .cf-lightbox[data-closing="true"] { animation: cf-close-fade 150ms cubic-bezier(0.4, 0, 1, 1) both; pointer-events: none; }
+  .cf-menu-open[data-closing="true"] { animation: cf-close-drop 150ms cubic-bezier(0.4, 0, 1, 1) both; pointer-events: none; }
 }
 
 /* Blog card picture -> post header morph (React <ViewTransition share="cf-morph">).

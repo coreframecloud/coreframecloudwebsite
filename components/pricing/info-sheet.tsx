@@ -11,13 +11,15 @@
 
 import { useEffect, useId, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { useExit } from "@/lib/use-exit";
 
 const noSubscribe = () => () => {};
 export function useIsClient(): boolean {
   return useSyncExternalStore(noSubscribe, () => true, () => false);
 }
 
-export function InfoSheet({ title, onClose, children }: { title: React.ReactNode; onClose: () => void; children: React.ReactNode }) {
+export function InfoSheet({ title, onClose: closeNow, children }: { title: React.ReactNode; onClose: () => void; children: React.ReactNode }) {
+  const { closing, requestClose: onClose } = useExit(closeNow);
   const isClient = useIsClient();
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -42,6 +44,7 @@ export function InfoSheet({ title, onClose, children }: { title: React.ReactNode
   return createPortal(
     <div
       className="fixed inset-0 z-[120] flex items-end justify-center bg-ink/40 backdrop-blur-sm sm:items-center sm:p-4"
+      data-closing={closing || undefined}
       onClick={onClose}
     >
       <div

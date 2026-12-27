@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { track } from "@/lib/web-events";
+import { useExit } from "@/lib/use-exit";
 
 /**
  * "A peek inside" on /education (owner, 1 Dec 2026): real Coreframe Cloud Connect
@@ -105,13 +106,14 @@ function Lightbox({
   shots,
   index,
   onIndex,
-  onClose,
+  onClose: closeNow,
 }: {
   shots: (Shot & { group: string })[];
   index: number;
   onIndex: (i: number) => void;
   onClose: () => void;
 }) {
+  const { closing, requestClose: onClose } = useExit(closeNow);
   const s = shots[index];
   const closeRef = useRef<HTMLButtonElement>(null);
   const go = useCallback((d: number) => onIndex((index + d + shots.length) % shots.length), [index, onIndex, shots.length]);
@@ -139,6 +141,7 @@ function Lightbox({
       role="dialog"
       aria-modal="true"
       aria-label={`${s.group}: ${s.label}`}
+      data-closing={closing || undefined}
       className="cf-lightbox fixed inset-0 z-[1000] flex flex-col bg-[rgb(8_9_12/0.92)] backdrop-blur-sm"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >

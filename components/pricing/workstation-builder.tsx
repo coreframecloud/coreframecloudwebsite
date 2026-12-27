@@ -45,6 +45,7 @@ import {
 } from "@/lib/offer-ladder";
 import { chipClass } from "@/lib/ui-states";
 import { StepTick } from "@/components/ui/step-tick";
+import { useExit } from "@/lib/use-exit";
 
 export type BuilderResult = { amount: number; gpuSlug: string; hours: number; diskGb: number | null };
 
@@ -174,6 +175,7 @@ export function WorkstationBuilder({
   // (owner, 1 Dec 2026). Neutral wording and an equal "no" (India's 2023
   // dark-pattern guidelines: no pre-ticked paid add-ons, no confirm-shaming).
   const [askDisk, setAskDisk] = useState(false);
+  const { closing: askClosing, requestClose: closeAsk } = useExit(() => setAskDisk(false));
   const askedDisk = useRef(false);
   const today = useToday();
   const isClient = useIsClient();
@@ -697,7 +699,8 @@ export function WorkstationBuilder({
               role="dialog"
               aria-modal="true"
               aria-labelledby="disk-ask-title"
-              onClick={() => setAskDisk(false)}
+              data-closing={askClosing || undefined}
+              onClick={() => closeAsk()}
             >
               <div
                 className="w-full max-w-md rounded-t-[22px] bg-paper p-6 shadow-xl sm:rounded-[22px]"
@@ -726,7 +729,7 @@ export function WorkstationBuilder({
                     className={`${payBtn} w-full justify-center`}
                     onClick={() => {
                       setDiskOn(true);
-                      setAskDisk(false);
+                      closeAsk();
                     }}
                   >
                     Sure, keep my setup

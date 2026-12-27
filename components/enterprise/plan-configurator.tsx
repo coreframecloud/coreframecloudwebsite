@@ -12,6 +12,7 @@ import type { DiskOffer } from "@/lib/offer-ladder";
 import { PlanCheckout, usePlanCheckout } from "@/components/enterprise/plan-checkout";
 import { parseCurrency } from "@/lib/money";
 import { chipClass } from "@/lib/ui-states";
+import { useExit } from "@/lib/use-exit";
 
 const subscribe = (cb: () => void) => {
   window.addEventListener("storage", cb);
@@ -45,6 +46,7 @@ export function PlanConfigurator({
   popular: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const { closing, requestClose: closeSheet } = useExit(() => setOpen(false));
   // Signed in? From this browser's cached account (the pay-builder pattern); the
   // action only renders inside the sheet, after a click, so there is no flash.
   const signedIn = useSyncExternalStore(subscribe, isSignedIn, () => false);
@@ -120,7 +122,7 @@ export function PlanConfigurator({
     document.body.style.overflow = "hidden";
     closeBtn.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !topUpOpen.current) setOpen(false);
+      if (e.key === "Escape" && !topUpOpen.current) closeSheet();
     };
     window.addEventListener("keydown", onKey);
     const back = opener.current;
@@ -129,7 +131,7 @@ export function PlanConfigurator({
       window.removeEventListener("keydown", onKey);
       back?.focus();
     };
-  }, [open]);
+  }, [open, closeSheet]);
 
   if (!classes.length) return null;
   const chosen: RateCardPlanClass = classes.find((c) => c.gpu_slug === slug) ?? classes[0];
@@ -218,7 +220,8 @@ export function PlanConfigurator({
         ? createPortal(
             <div
               className="fixed inset-0 z-[100] flex items-end justify-center bg-ink/40 backdrop-blur-sm sm:items-center sm:p-4"
-              onClick={() => setOpen(false)}
+              data-closing={closing || undefined}
+              onClick={() => closeSheet()}
             >
               <div
                 role="dialog"
@@ -237,7 +240,7 @@ export function PlanConfigurator({
                   <button
                     ref={closeBtn}
                     type="button"
-                    onClick={() => setOpen(false)}
+                    onClick={() => closeSheet()}
                     aria-label="Close"
                     className="-mr-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[18px] text-ink-2 transition hover:bg-paper-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-blue"
                   >

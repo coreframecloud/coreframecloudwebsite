@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { PayBuilder } from "@/components/pricing/pay-builder";
 import type { VisitorBuilderData } from "@/lib/offer-ladder";
+import { useExit } from "@/lib/use-exit";
 
 /**
  * "Pick a GPU" on the home page's GPU card (owner, 1 Dec 2026: pay on the
@@ -26,6 +27,7 @@ export function BuilderSheetButton({
   where: string;
 }) {
   const [open, setOpen] = useState(false);
+  const { closing, requestClose: closeSheet } = useExit(() => setOpen(false));
   const opener = useRef<HTMLButtonElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
 
@@ -35,7 +37,7 @@ export function BuilderSheetButton({
     document.body.style.overflow = "hidden";
     closeBtn.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") closeSheet();
     };
     window.addEventListener("keydown", onKey);
     const back = opener.current;
@@ -44,7 +46,7 @@ export function BuilderSheetButton({
       window.removeEventListener("keydown", onKey);
       back?.focus();
     };
-  }, [open]);
+  }, [open, closeSheet]);
 
   return (
     <>
@@ -55,7 +57,8 @@ export function BuilderSheetButton({
         ? createPortal(
             <div
               className="fixed inset-0 z-[100] flex items-end justify-center bg-ink/40 backdrop-blur-sm sm:items-center sm:p-4"
-              onClick={() => setOpen(false)}
+              data-closing={closing || undefined}
+              onClick={() => closeSheet()}
             >
               <div
                 role="dialog"
@@ -74,7 +77,7 @@ export function BuilderSheetButton({
                   <button
                     ref={closeBtn}
                     type="button"
-                    onClick={() => setOpen(false)}
+                    onClick={() => closeSheet()}
                     aria-label="Close"
                     className="-mr-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[18px] text-ink-2 transition hover:bg-paper-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-blue"
                   >

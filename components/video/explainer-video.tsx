@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { track } from "@/lib/web-events";
 import type { Currency } from "@/lib/money";
+import { useExit } from "@/lib/use-exit";
 
 /**
  * The two explainer videos (owner, 30 Nov 2026, after the funnel review in
@@ -286,13 +287,14 @@ function VideoModal({
   video,
   currency,
   where,
-  onClose,
+  onClose: closeNow,
 }: {
   video: ExplainerId;
   currency: Currency;
   where: string;
   onClose: () => void;
 }) {
+  const { closing, requestClose: onClose } = useExit(closeNow);
   const v = VIDEOS[video];
   const ref = useRef<HTMLVideoElement>(null);
   const sent = useRef(false);
@@ -314,6 +316,7 @@ function VideoModal({
       role="dialog"
       aria-modal="true"
       aria-label={v.label}
+      data-closing={closing || undefined}
       className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/90 p-4"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >

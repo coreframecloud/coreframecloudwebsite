@@ -16,6 +16,7 @@ import { COOKIE_SESSION, adoptLegacyToken, apiFetch } from "@/lib/session";
 import { OFFERINGS, STUDIO_NOTICE, type OfferingStatus } from "@/lib/offerings";
 import { WALLET_CHANGED_EVENT } from "@/components/wallet/wallet-events";
 import { clearAccountCurrency, syncAccountCurrency } from "@/lib/account-currency";
+import { useExit } from "@/lib/use-exit";
 
 // True on the client after hydration, false during SSR — without a setState
 // in an effect (react-hooks/set-state-in-effect).
@@ -217,6 +218,7 @@ function UserAvatar({ initials, accountNumber, onSignOut }: { initials: string; 
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const { closing: menuClosing, requestClose: closeMenu } = useExit(() => setOpen(false));
   // publicPath: "/usd/pricing" while a dollar copy is prerendered, "/pricing"
   // in the browser; both must read as "/pricing" (8 Dec 2026).
   const pathname = publicPath(usePathname());
@@ -536,7 +538,8 @@ export function SiteHeader() {
           type="button"
           aria-label={open ? "Close menu" : "Open menu"}
           onClick={() => {
-            setOpen((p) => !p);
+            if (open) closeMenu();
+            else setOpen(true);
             trackEvent("mobile_menu_toggle", { open: !open });
           }}
           className={`inline-flex h-11 w-11 items-center justify-center rounded-full border xl:hidden ${
@@ -554,7 +557,7 @@ export function SiteHeader() {
 
       {/* Mobile menu */}
       {open && (
-        <div className="cf-menu-open border-t border-rule bg-paper-2 xl:hidden">
+        <div className="cf-menu-open border-t border-rule bg-paper-2 xl:hidden" data-closing={menuClosing || undefined}>
           <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4 sm:px-6">
             <p className="px-3 pt-1 pb-1 text-[12.5px] font-semibold tracking-[0.1em] text-ink-3 uppercase">Services</p>
             {serviceLinks.map((item) => (

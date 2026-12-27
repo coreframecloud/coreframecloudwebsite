@@ -87,6 +87,7 @@ import { starterBuyable, starterLimitedLine, starterSummary, warmUpTitle, WARM_U
 import { StepTick } from "@/components/ui/step-tick";
 import { NewYearOfferNote } from "@/components/wallet/new-year-offer";
 import { newYearBonusFor, newYearFor, type NewYearOffer } from "@/lib/new-year-offer";
+import { useExit } from "@/lib/use-exit";
 
 export { bulkBonusFor, type BulkTier };
 
@@ -193,7 +194,7 @@ export type FixedCheckout = {
 
 export default function TopUpDialog({
   open,
-  onClose,
+  onClose: closeNow,
   onCredited,
   onPending,
   user,
@@ -267,6 +268,7 @@ export default function TopUpDialog({
    *  here, and "Download Connect" for it once paid. */
   forGpu?: { name: string; href: string } | null;
 }) {
+  const { closing, requestClose: onClose } = useExit(closeNow);
   const [config, setConfig] = useState<PaymentsConfig | null>(null);
   // The account's currency once /payments/config has answered. An older
   // control plane does not report one and is INR-only.
@@ -1092,6 +1094,7 @@ export default function TopUpDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby="cf-topup-title"
+      data-closing={closing || undefined}
     >
       <div
         className="cf-glass bg-paper min-h-dvh w-full overflow-y-auto p-5 max-sm:overflow-visible max-sm:rounded-none max-sm:border-0 max-sm:bg-paper max-sm:shadow-none sm:min-h-0 sm:max-h-[calc(100dvh-2rem)] sm:max-w-[620px] sm:p-6"

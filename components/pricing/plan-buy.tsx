@@ -21,6 +21,7 @@ import { isSignedIn } from "@/lib/session";
 import { rememberReturnPath } from "@/lib/return-path";
 import { trackEvent } from "@/lib/analytics";
 import { cleanCardSlug, cleanPlanKey, isNewAccountPlan, planCheckoutPath, planResumePath } from "@/lib/plan-checkout";
+import { useExit } from "@/lib/use-exit";
 
 export type ChoiceView = { name: string; options: { slug: string; label: string; detail: string; price: string }[] };
 
@@ -125,7 +126,7 @@ export function GpuChoice({
   view,
   preferSlug,
   onPick,
-  onClose,
+  onClose: closeNow,
 }: {
   view: ChoiceView;
   preferSlug?: string;
@@ -133,6 +134,7 @@ export function GpuChoice({
   onClose: () => void;
 }) {
   const first = useRef<HTMLButtonElement>(null);
+  const { closing, requestClose: onClose } = useExit(closeNow);
   useEffect(() => {
     first.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -146,6 +148,7 @@ export function GpuChoice({
       role="dialog"
       aria-modal="true"
       aria-labelledby="cf-gpu-choice-title"
+      data-closing={closing || undefined}
       onClick={onClose}
       data-cf-section="gpu-choice"
     >
