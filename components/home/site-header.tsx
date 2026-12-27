@@ -13,7 +13,7 @@ import { useRateCard } from "@/lib/use-rate-card";
 import { API_BASE } from "@/lib/api-base";
 import { forgetLocalSession, signOutThisSession } from "@/lib/session-cookie";
 import { COOKIE_SESSION, adoptLegacyToken, apiFetch } from "@/lib/session";
-import { OFFERINGS, STUDIO_NOTICE, type OfferingStatus } from "@/lib/offerings";
+import { OFFERINGS, type OfferingStatus } from "@/lib/offerings";
 import { WALLET_CHANGED_EVENT } from "@/components/wallet/wallet-events";
 import { clearAccountCurrency, syncAccountCurrency } from "@/lib/account-currency";
 import { useExit } from "@/lib/use-exit";
@@ -71,9 +71,8 @@ const navLinks: NavLink[] = [
   ...serviceLinks,
   { label: "Pricing", href: "/pricing" },
   { label: "Enterprise", href: "/enterprise" },
-  // Owner, 1 Dec 2026: Studio stays visible by name with an "Under
-  // development" tag. Not for sale: it links to the notice page, last in the bar.
-  { label: STUDIO_NOTICE.label, href: STUDIO_NOTICE.href, note: STUDIO_NOTICE.tag },
+  // Studio left the bar on 27 Dec 2026 (owner: the "Under development" item
+  // cluttered the header). /studio and the footer link stay.
 ];
 
 /** The neutral tag: ink tint, never the yellow (the primary action's) or the blue. */

@@ -149,6 +149,25 @@ body {
   box-sizing: border-box;
 }
 
+/* Wrapping (27 Dec 2026, owner: "awkward spaces"): headings break into even
+   lines, paragraphs never end on a one-word line. In the base layer, so any
+   text-wrap utility on an element still wins. */
+@layer base {
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p, li, dd, blockquote {
+    text-wrap: pretty;
+  }
+}
+
+/* Home layout B (27 Dec 2026): Instrument Serif on the H1 and the section
+   titles only; everything else inside stays Inter (VariantShell "titles"). */
+.cf-serif-titles :is(h1, h2) {
+  font-family: var(--font-instrument), Georgia, serif;
+  font-weight: 400;
+}
+
 /* Edge fades of .cf-scroll-x (see the components layer). Registered so they interpolate. */
 @property --cf-fade-l { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @property --cf-fade-r { syntax: "<length>"; inherits: false; initial-value: 0px; }

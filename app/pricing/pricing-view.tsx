@@ -156,12 +156,12 @@ export default async function PricingView({ currency }: { currency: Currency }) 
       {/* 21 Dec 2026 (owner): the page opened on a ₹4,000 builder order, "too much
           to ask". Ready-made plans now come first, and the builder is folded
           behind "Customise your own" (it opens by itself for links to #build). */}
-      <section className="px-5 pt-6 sm:pt-7" data-cf-section="hero">
-        <div className="mx-auto w-full max-w-[1180px] 2xl:max-w-[1400px]">
+      <section className="pt-6 sm:pt-7" data-cf-section="hero">
+        <div className="cfh-wrap">
           <h1 className="font-heading text-[26px] leading-[1.15] font-medium tracking-[-0.015em] text-ink sm:text-[34px]">
             Pricing
           </h1>
-          <p className="mt-1.5 text-[15px] leading-6 text-ink-2 sm:text-[16px]">
+          <p className="mt-2 text-[15px] leading-6 text-ink-2 sm:text-[16px]">
             {adhocLabel ? `GPU workstations ${adhocLabel} an hour, ` : "GPU workstations "}
             {usdView ? "no GST" : "GST included"}, billed per minute. Start with a ready-made plan, or customise your own.
           </p>

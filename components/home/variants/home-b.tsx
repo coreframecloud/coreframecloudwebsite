@@ -17,7 +17,8 @@ import { WarmUpAction } from "./warm-up-action";
  * itself on the right (the 30-second reel already on the home page). The page
  * then answers in the order a careful buyer asks: what changes for me, how it
  * works, why trust you, how do I start.
- * Type: Instrument Serif for headings (roman, italic for the promise), Inter for body.
+ * Type: Instrument Serif only for the H1 and the section titles (roman, italic
+ * for the promise), Inter for everything else.
  */
 const FACTS = ["Your own RTX GPU every session", "Pay by the minute", "Your files stay in India"];
 
@@ -25,15 +26,15 @@ export default async function HomeLayoutB({ currency, live = false }: { currency
   const { rateCard, adhocRate, warmUp, faq, faqLd } = await loadHomeData(currency);
   return (
     // font-synthesis: the serif has one weight; a heading that asks for bold stays regular, never smeared.
-    <VariantShell fontVariable={instrumentSerif.variable} fontVar="--font-instrument" className="[font-synthesis:none]">
+    <VariantShell fontVariable={instrumentSerif.variable} fontVar="--font-instrument" mode="titles" className="[font-synthesis:none]">
       {live && faqLd.length ? <JsonLd data={faqPage(faqLd)} /> : null}
-      <section className="pt-7 pb-10 lg:pt-10 lg:pb-12" aria-labelledby="home-b-title" data-cf-section="hero">
+      <section className="pt-8 pb-12 lg:pt-12 lg:pb-16" aria-labelledby="home-b-title" data-cf-section="hero">
         <div className="cfh-wrap grid items-center gap-9 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-14">
           <div className="min-w-0">
-            <p className="font-heading text-[22px] leading-none text-ink-2 italic sm:text-[28px]">{BRAND_KICKER}</p>
+            <p className="text-[13px] leading-5 font-semibold tracking-[0.12em] text-ink-2 uppercase sm:text-[14px]">{BRAND_KICKER}</p>
             <h1
               id="home-b-title"
-              className="mt-2 font-heading text-[clamp(40px,11.4vw,50px)] leading-[1] font-normal tracking-[-0.015em] text-ink sm:mt-3 sm:text-[76px] lg:text-[96px] lg:leading-[0.96]"
+              className="mt-4 text-[clamp(40px,11.4vw,50px)] leading-[1] tracking-[-0.015em] text-ink sm:text-[76px] lg:text-[96px] lg:leading-[0.96]"
             >
               <span className="block">{BRAND_LINE_A}</span>
               <span className="block italic">
@@ -41,10 +42,10 @@ export default async function HomeLayoutB({ currency, live = false }: { currency
               </span>
               <span className="sr-only"> {BRAND_SR_LINE}</span>
             </h1>
-            <div className="mt-5 sm:mt-6">
-              <SaveTimeRotator className="max-w-[36rem] text-[18px] leading-[1.35] font-medium text-ink sm:text-[22px]" />
+            <div className="mt-6">
+              <SaveTimeRotator className="max-w-[36rem] text-[18px] leading-[1.35] font-medium tracking-[-0.01em] text-ink sm:text-[22px]" />
             </div>
-            <p className="mt-3 max-w-[34rem] text-[15.5px] leading-[1.6] text-ink-2 sm:text-[16.5px]">
+            <p className="mt-4 max-w-[34rem] text-[16px] leading-6 text-ink-2 sm:text-[17px] sm:leading-7">
               A full Windows workstation with an RTX GPU and your software ready, opened from the laptop you already have.
             </p>
             <WarmUpAction offer={warmUp} currency={currency} location="home_b_hero" align="start" className="mt-6" />
@@ -57,7 +58,7 @@ export default async function HomeLayoutB({ currency, live = false }: { currency
               ))}
             </ul>
             {/* Phones: the reel is one row that opens it, so the button stays on the first screen. */}
-            <ExplainerVideoButton video="how" currency={currency} where="home_b_hero_phone" label="Who it is for, in 30 seconds" className="mt-5 lg:hidden" />
+            <ExplainerVideoButton video="how" currency={currency} where="home_b_hero_phone" label="Who it is for, in 30 seconds" className="mt-6 lg:hidden" />
           </div>
           <div className="hidden lg:block">
             <ExplainerVideo video="how" currency={currency} where="home_b_hero" preload="metadata" caption="Who it is for, in 30 seconds" widthClass="max-w-[320px]" />

@@ -28,10 +28,21 @@ export function previewMetadata(letter: "A" | "B" | "C"): Metadata {
   };
 }
 
-/** Sets the layout's display face for every heading inside it (cf-section-title, font-heading, font-display). */
+/**
+ * One design language per layout (27 Dec 2026, owner: "I want the design
+ * language to be clear"). Two typefaces at most, plus the header's.
+ * - "display" (A): the layout's face for every heading and statement line,
+ *   Inter for body text.
+ * - "titles" (B): the layout's face only on the H1 and the section titles
+ *   (h1, h2; see .cf-serif-titles in globals.css). Labels, cards, quotes and
+ *   body stay Inter.
+ * --font-serif (the italic statement lines and quotes in the story bands)
+ * follows the same rule, so no third face slips in.
+ */
 export function VariantShell({
   fontVariable,
   fontVar,
+  mode = "display",
   className = "",
   children,
 }: {
@@ -39,14 +50,16 @@ export function VariantShell({
   fontVariable: string;
   /** The CSS variable that class defines, e.g. "--font-inter-tight". */
   fontVar: string;
+  mode?: "display" | "titles";
   className?: string;
   children: ReactNode;
 }) {
-  const stack = `var(${fontVar}), var(--font-inter), -apple-system, "Segoe UI", sans-serif`;
+  const sans = `var(--font-inter), -apple-system, "Segoe UI", sans-serif`;
+  const stack = mode === "display" ? `var(${fontVar}), ${sans}` : sans;
   return (
     <main
-      className={`text-ink ${fontVariable} ${className}`}
-      style={{ "--font-heading": stack, "--font-display": stack } as CSSProperties}
+      className={`text-ink ${fontVariable} ${mode === "titles" ? "cf-serif-titles" : ""} ${className}`}
+      style={{ "--font-heading": stack, "--font-display": stack, "--font-serif": stack } as CSSProperties}
     >
       {children}
     </main>

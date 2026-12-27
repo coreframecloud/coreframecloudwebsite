@@ -167,7 +167,7 @@ export function StakesBand({ currency }: { card?: RateCard | null; currency: Cur
   ];
   return (
     <section className={`${WRAP} py-4 md:py-12`} aria-labelledby="home-stakes" data-cf-section="stakes">
-      <h2 id="home-stakes" className="cf-section-title md:text-center">The same week: waiting, or done</h2>
+      <h2 id="home-stakes" className="cf-section-title">The same week: waiting, or done</h2>
       <div className="mt-4 grid gap-3 md:mt-8 md:grid-cols-2 md:gap-5">
         <div className="cf-art-rise rounded-3xl border border-rule bg-[#f8fafc] p-4 md:p-7">
           <div className="flex items-center gap-3">

@@ -123,10 +123,11 @@ export function warmUpCta(o: Pick<StarterOffer, "price">, cur: Currency): string
 
 /** "an RTX 5070", "a GTX ..." by how the first letter is said. */
 function withArticle(name: string): string {
-  return `${/^[aefhilmnorsx8]/i.test(name.trim()) ? "an" : "a"} ${name}`;
+  // A non-breaking space keeps "RTX 5070" on one line wherever it wraps.
+  return `${/^[aefhilmnorsx8]/i.test(name.trim()) ? "an" : "a"} ${name.trim().replace(/ (?=\d)/g, "\u00a0")}`;
 }
 
-const SETUP_LINE = "Upgrade and your setup comes with you.";
+export const SETUP_LINE = "Upgrade and your setup comes with you.";
 
 export function warmUpSubline(
   o: Pick<StarterOffer, "minutes" | "gpu_name"> & Partial<Pick<StarterOffer, "disk_included" | "disk_gb">>,
