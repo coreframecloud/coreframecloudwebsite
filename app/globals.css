@@ -1750,7 +1750,7 @@ body[data-cf-sticky] a[aria-label*="WhatsApp" i] { bottom: 5.5rem; }
   .cf-reveal .cf-bubble {
     transition:
       opacity var(--cf-dur-2) var(--cf-ease) calc(var(--i, 0) * var(--cf-stagger) + 0.1s),
-      transform var(--cf-dur-2) cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--i, 0) * var(--cf-stagger) + 0.1s);
+      transform var(--cf-dur-2) cubic-bezier(0.23, 1, 0.32, 1) calc(var(--i, 0) * var(--cf-stagger) + 0.1s);
   }
   .cf-reveal:not(.cf-in) .cf-bubble { opacity: 0; transform: scale(0.6); }
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
 import { BLOG_AUTHOR, formatDate, publishedPosts, visiblePosts } from "@/lib/blog";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -55,6 +56,8 @@ export default function BlogIndexPage() {
             {posts.map((p) => (
               <li key={p.slug} className="cf-card cfh-lift">
                 <Link href={`/blog/${p.slug}`} className="group block">
+                  {/* "Don't cut, carry" (owner, 27 Dec 2026): the card's picture grows into the post's header. */}
+                  <ViewTransition name={`blog-hero-${p.slug}`} share="cf-morph">
                   <div className="overflow-hidden rounded-cf border border-rule bg-paper-2">
                     <Image
                       src={p.hero.src}
@@ -65,6 +68,7 @@ export default function BlogIndexPage() {
                       className="aspect-[16/9] h-auto w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                     />
                   </div>
+                  </ViewTransition>
                   <p className="cf-card-label mt-5">
                     {p.eyebrow}
                     {p.draft ? <span className="ml-2 rounded-cf bg-ink px-1.5 py-0.5 text-white">Draft</span> : null}

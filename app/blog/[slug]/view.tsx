@@ -1,6 +1,7 @@
 import { GuideUpLink } from "@/components/guides/guide-up-link";
 import type { Metadata } from "next";
 import Image from "next/image";
+import { ViewTransition } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getRateCard } from "@/lib/rate-card";
@@ -194,6 +195,7 @@ export default async function BlogPostView({ slug, currency }: { slug: string; c
       <main className="cf-section px-5">
         <article className="cf-col">
           <figure>
+            <ViewTransition name={`blog-hero-${post.slug}`} share="cf-morph">
             <Image
               src={post.hero.src}
               alt={post.hero.alt}
@@ -203,6 +205,7 @@ export default async function BlogPostView({ slug, currency }: { slug: string; c
               sizes="(max-width: 720px) 100vw, 680px"
               className="h-auto w-full rounded-cf border border-rule bg-paper-2"
             />
+            </ViewTransition>
             {post.hero.caption ? (
               <figcaption className="mt-2.5 text-[13px] leading-5 text-ink-3">{post.hero.caption}</figcaption>
             ) : null}
