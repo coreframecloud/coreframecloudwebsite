@@ -24,6 +24,7 @@
  */
 import { API_BASE } from "@/lib/api-base";
 import { landingSource } from "@/lib/attribution";
+import { HOME_VARIANT_COOKIE } from "@/lib/page-policy";
 import { hasConsent, onConsentChange } from "@/lib/consent";
 
 type Props = Record<string, string | number | boolean | undefined>;
@@ -165,7 +166,13 @@ export function track(n: string, props?: Props, landing = false): void {
   try {
     // Before a choice, keep funnel events in the queue for a moment: an
     // Accept within the 5 s window sends them; otherwise flush drops them.
-    const ev: Ev = { n, p: location.pathname, props, t: Date.now() };
+    // The home A/B test (27 Dec 2026): every event carries the layout this
+    // browser was shown (cookie cf_home, set by proxy.ts), so clicks, sign-ups
+    // and payments can be split by variant. The API keeps it only on the
+    // events whose whitelist has "home"; without consent no props leave.
+    const hv = readCookie(HOME_VARIANT_COOKIE);
+    const withHome = hv === "a" || hv === "b" ? { ...(props ?? {}), home: hv } : props;
+    const ev: Ev = { n, p: location.pathname, props: withHome, t: Date.now() };
     if (landing && n === "page_view") ev.l = 1;
     queue.push(ev);
     if (queue.length >= 25) flush();

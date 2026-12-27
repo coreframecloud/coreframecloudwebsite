@@ -5,6 +5,7 @@ import { HomeFaq, SoftwareLine, WhatIsCoreframe } from "@/components/home/compac
 import { GuideBand, ProblemBand, QUOTES } from "@/components/home/story-brand";
 import { GuideMobile, PlanMobile, ProblemMobile } from "@/components/home/story-mobile";
 import type { FaqItem } from "@/components/ui/faq-list";
+import { PageByline } from "@/components/seo/page-byline";
 import type { Currency } from "@/lib/money";
 import { BRAND_LINE_A, BRAND_LINE_B, SAVE_TIME_STATEMENTS } from "@/lib/save-time";
 
@@ -81,7 +82,19 @@ export function How({ currency, fromRate, reel = true }: { currency: Currency; f
 }
 
 /** Questions, the application links, and the way to the other two layouts. */
-export function Tail({ faq, current }: { faq: FaqItem[]; current: "a" | "b" | "c" }) {
+export function Tail({ faq, current, live = false }: { faq: FaqItem[]; current: "a" | "b" | "c"; live?: boolean }) {
+  if (live) {
+    // The live home page (A/B test, 27 Dec 2026): who and when, no preview links.
+    return (
+      <>
+        <HomeFaq items={faq} />
+        <SoftwareLine />
+        <div className="cfh-wrap py-6">
+          <PageByline path="/" className="text-ink-3" />
+        </div>
+      </>
+    );
+  }
   return (
     <>
       <HomeFaq items={faq} />

@@ -3,7 +3,7 @@
 import { TrackedLink } from "@/components/analytics/tracked-link";
 import { useWarmUpHref } from "@/components/home/warm-up-cta";
 import type { Currency } from "@/lib/money";
-import { starterHeadline, starterLimitedLine, WARM_UP_NAME, type StarterOffer } from "@/lib/starter-offer";
+import { starterLimitedLine, warmUpOneLine, type StarterOffer } from "@/lib/starter-offer";
 
 /**
  * One quiet line beside a full order (site review, 23 Dec 2026).
@@ -55,7 +55,7 @@ export function StartSmallLine({
             params={{ offering: "starter_offer", label: "start_small", location }}
             className={link}
           >
-            {WARM_UP_NAME}: {starterHeadline(offer, currency)}{arrow}
+            {warmUpOneLine(offer, currency)}{arrow}
           </TrackedLink>
           <span className="block text-[13px] leading-5 text-ink-3 sm:ml-2 sm:inline">{starterLimitedLine(offer)}</span>
         </>

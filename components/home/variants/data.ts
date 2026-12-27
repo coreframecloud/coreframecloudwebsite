@@ -25,7 +25,14 @@ export async function loadHomeData(currency: Currency) {
     ...HOME_FAQ_QUESTIONS.flatMap((q) => allFaq.filter((f) => f.q === q)),
     ...(mine ? [{ q: mine.q, a: mine.node }] : []),
   ];
-  return { rateCard, adhocRate, warmUp, faq };
+  // The same questions as FAQPage structured data, plain-text answers only (as app/home-view.tsx).
+  const faqLd: { q: string; a: string }[] = [
+    ...HOME_FAQ_QUESTIONS.flatMap((q) => allFaq.filter((f) => f.q === q)).flatMap((f) =>
+      typeof f.a === "string" ? [{ q: f.q, a: f.a }] : [],
+    ),
+    ...(mine ? [{ q: mine.q, a: mine.a }] : []),
+  ];
+  return { rateCard, adhocRate, warmUp, faq, faqLd };
 }
 
 export type HomeData = Awaited<ReturnType<typeof loadHomeData>>;

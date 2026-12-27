@@ -8,7 +8,9 @@ import { formatMoney, type Currency } from "@/lib/money";
 import { apiFetch } from "@/lib/session";
 import { useSignedIn } from "@/lib/use-signed-in";
 import {
-  starterHeadline,
+  warmUpCta,
+  warmUpOneLine,
+  warmUpSubline,
   starterLimitedLine,
   WARM_UP_BUY_PATH,
   WARM_UP_NAME,
@@ -75,11 +77,12 @@ export function WarmUpHeroButton({ offer, currency }: { offer: StarterOffer | nu
         params={{ offering: "starter_offer", label: "warm_up", location: "home_hero" }}
         className="cf-press inline-flex min-h-12 items-center gap-2.5 rounded-full bg-[#fcd34d] pr-2 pl-5 text-[15px] font-semibold text-ink transition hover:brightness-95"
       >
-        {WARM_UP_NAME}: {starterHeadline(offer, currency)}
+        {warmUpCta(offer, currency)}
         <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-ink text-[#fcd34d]">
           <ArrowRight size={18} strokeWidth={2.4} />
         </span>
       </TrackedLink>
+      <p className="text-[14px] leading-5 text-ink-2 text-balance">{warmUpSubline(offer)}</p>
       <p className="text-[13px] text-ink-2">
         {starterLimitedLine(offer)} ·{" "}
         <TrackedLink
@@ -128,7 +131,7 @@ export function WarmUpOrPack({
             {WARM_UP_NAME}
           </h2>
           <p className="mt-2 max-w-[36rem] text-[14.5px] leading-[1.5] text-white/85 md:mt-3 md:text-[17px] md:leading-[1.6]">
-            {starterHeadline(offer, currency)}.<span className="hidden md:inline"> Open your own file, render it, and see if it works for you.</span>
+            {warmUpOneLine(offer, currency)}
           </p>
           <ul className="mt-3 space-y-1.5 text-[14px] leading-[1.45] text-white/90 md:mt-5 md:space-y-2.5 md:text-[15px] md:leading-[1.5]">
             <li className="flex gap-3"><Check size={18} strokeWidth={2.6} className="mt-0.5 shrink-0 text-[#86efac]" />Use the minutes within {offer.days} days. Your software is ready.</li>

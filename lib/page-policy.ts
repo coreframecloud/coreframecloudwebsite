@@ -116,7 +116,7 @@ const PAGES = new Set([
 
 /** Dynamic routes with a /usd copy: exactly one segment after the prefix, so
  *  a nested file route (/blog/<slug>/opengraph-image) is never rewritten. */
-const PAGE_PATTERNS = [/^\/software\/[^/]+$/, /^\/blog\/[^/]+$/, /^\/pay\/[^/]+$/, /^\/guides\/[^/]+$/, /^\/preview\/home-[abc]$/];
+const PAGE_PATTERNS = [/^\/software\/[^/]+$/, /^\/blog\/[^/]+$/, /^\/pay\/[^/]+$/, /^\/guides\/[^/]+$/, /^\/preview\/home-[abc]$/, /^\/home-ab\/[ab]$/];
 // ^ /preview/home-a|b|c: the three home layouts under review (27 Dec 2026, noindex, not in the sitemap).
 
 export function hasUsdCopy(pathname: string): boolean {
@@ -210,4 +210,28 @@ export function isConsentDeniedCountry(country: string): boolean {
 /** The Set-Cookie value proxy.ts sends on every page response. */
 export function countryCookieHeader(country: string, secure: boolean): string {
   return `${COUNTRY_COOKIE}=${cleanCountry(country)}; Path=/; Max-Age=86400; SameSite=Lax${secure ? "; Secure" : ""}`;
+}
+
+/* ------------------------------------------------------------------ */
+/* Home A/B test (owner, 27 Dec 2026): layout A "The clock" vs B "See it". */
+/* ------------------------------------------------------------------ */
+
+/** Which home layout this browser sees; sticky, readable by the page's analytics (lib/web-events.ts). */
+export const HOME_VARIANT_COOKIE = "cf_home";
+export type HomeVariant = "a" | "b";
+export const HOME_VARIANTS: readonly HomeVariant[] = ["a", "b"];
+
+export function parseHomeVariant(v: string | null | undefined): HomeVariant | null {
+  const x = (v ?? "").trim().toLowerCase();
+  return x === "a" || x === "b" ? x : null;
+}
+
+/** The route each variant is rendered at; proxy.ts rewrites / to it. */
+export function homeVariantPath(v: HomeVariant): string {
+  return `/home-ab/${v}`;
+}
+
+/** 60 days, the whole page (the home page reads it, the funnel events carry it). Not HttpOnly: the beacon reads it. */
+export function homeVariantCookieHeader(v: HomeVariant, secure: boolean): string {
+  return `${HOME_VARIANT_COOKIE}=${v}; Path=/; Max-Age=${60 * 24 * 3600}; SameSite=Lax${secure ? "; Secure" : ""}`;
 }

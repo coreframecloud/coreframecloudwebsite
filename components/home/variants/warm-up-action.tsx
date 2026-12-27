@@ -5,7 +5,7 @@
  * The same rule as components/home/warm-up-cta.tsx: The Warm-up for a visitor
  * who is not signed in or has never paid; everyone else gets the plain way to
  * pricing. Until the browser knows which, the space is held so nothing jumps.
- * The price and the words come from the live rate card (starterHeadline).
+ * The price and the words come from the live rate card (warmUpCta, warmUpSubline).
  */
 
 import { ArrowRight } from "lucide-react";
@@ -13,10 +13,10 @@ import { TrackedLink } from "@/components/analytics/tracked-link";
 import type { Currency } from "@/lib/money";
 import { useWarmUpState } from "@/components/home/warm-up-cta";
 import {
-  starterHeadline,
+  warmUpCta,
+  warmUpSubline,
   starterLimitedLine,
   WARM_UP_BUY_PATH,
-  WARM_UP_NAME,
   WARM_UP_PAGE_PATH,
   WARM_UP_SIGNUP_HREF,
   type StarterOffer,
@@ -51,12 +51,13 @@ export function WarmUpAction({
             className="cf-press inline-flex min-h-12 max-w-full items-center gap-3 rounded-[26px] bg-[#fcd34d] py-2 pr-2 pl-5 text-left text-[14px] leading-[1.3] font-semibold text-ink transition hover:brightness-95 sm:rounded-full sm:text-[16px]"
           >
             <span className="min-w-0 text-balance">
-              {WARM_UP_NAME}: {starterHeadline(offer, currency)}
+              {warmUpCta(offer, currency)}
             </span>
             <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-[#fcd34d]">
               <ArrowRight size={18} strokeWidth={2.4} />
             </span>
           </TrackedLink>
+          <p className="max-w-[34rem] text-[14px] leading-5 text-ink-2 text-balance">{warmUpSubline(offer)}</p>
           <p className="text-[13px] leading-5 text-ink-2">
             {starterLimitedLine(offer)} ·{" "}
             <TrackedLink

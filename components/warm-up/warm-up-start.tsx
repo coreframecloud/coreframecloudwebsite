@@ -35,7 +35,7 @@ export function WarmUpStart({ location, dark = false }: { location: string; dark
       params={{ offering: "starter_offer", label: "start_warm_up", location }}
       className="cf-press inline-flex min-h-14 shrink-0 items-center gap-3 rounded-full bg-[#fcd34d] pr-2 pl-6 whitespace-nowrap text-[16px] font-semibold text-ink transition hover:brightness-95"
     >
-      Start {WARM_UP_NAME}
+      See if it fits
       <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-ink text-[#fcd34d]">
         <ArrowRight size={20} strokeWidth={2.4} />
       </span>

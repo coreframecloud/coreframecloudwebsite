@@ -11,6 +11,8 @@ import { formatMoney, type Currency } from "@/lib/money";
 import { keepLine, packOfferFor, PACK_NAME } from "@/lib/project-pack";
 import {
   starterHeadline,
+  warmUpOneLine,
+  warmUpSubline,
   starterLimitedLine,
   starterOfferFor,
   WARM_UP_NAME,
@@ -96,7 +98,7 @@ export default async function WarmUpView({ currency }: { currency: Currency }) {
             <p className="inline-flex rounded-full bg-[#fcd34d] px-3 py-1 text-[12.5px] font-semibold text-ink">{starterLimitedLine(o)}</p>
             <h1 className="mt-4 font-display text-[clamp(30px,5vw,52px)] leading-[1.08] font-bold">{WARM_UP_NAME}</h1>
             <p className="mt-3 max-w-[38rem] text-[17px] leading-[1.5] text-white/90 sm:text-[19px]">
-              {starterHeadline(o, currency)}. Open your own project on a real GPU workstation and see if it works for you, before you spend more.
+              {warmUpOneLine(o, currency)} Open your own project on a real GPU workstation before you spend more.
             </p>
             <div className="mt-6 flex flex-wrap items-end gap-x-6 gap-y-4">
               <div>
@@ -217,7 +219,7 @@ export default async function WarmUpView({ currency }: { currency: Currency }) {
         <div className="mx-auto flex w-full max-w-[880px] flex-col items-start gap-4 rounded-[28px] border border-rule bg-white p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>
             <p className="font-heading text-[20px] font-medium text-ink sm:text-[24px]">{WARM_UP_NAME}: {price}</p>
-            <p className="mt-1 text-[14.5px] text-ink-2">{starterHeadline(o, currency)}. {taxLine}</p>
+            <p className="mt-1 text-[14.5px] text-ink-2">{warmUpSubline(o)} {taxLine}</p>
           </div>
           <WarmUpStart location="warm_up_footer" />
         </div>

@@ -7,7 +7,7 @@ import { TrackedLink } from "@/components/analytics/tracked-link";
 import { useWarmUpState } from "@/components/home/warm-up-cta";
 import { usePageCurrency } from "@/components/layout/page-currency";
 import { publicPath } from "@/lib/page-policy";
-import { starterHeadline, WARM_UP_NAME, WARM_UP_PAGE_PATH, type StarterOffer } from "@/lib/starter-offer";
+import { warmUpOneLine, WARM_UP_NAME, WARM_UP_PAGE_PATH, type StarterOffer } from "@/lib/starter-offer";
 
 /**
  * The thin offer bar above the header (owner, 27 Dec 2026: the Warm-up was "a
@@ -85,7 +85,7 @@ export function WarmUpBar({ offers }: { offers: { INR: StarterOffer | null; USD:
           className="min-w-0 flex-1 text-center text-[13px] leading-5 sm:text-[13.5px]"
         >
           <span className="hidden sm:inline">New here? </span>
-          <span className="font-semibold text-[#fcd34d]">{WARM_UP_NAME}:</span> {starterHeadline(offer, currency)}.{" "}
+          {warmUpOneLine(offer, currency)}{" "}
           <span className="font-medium whitespace-nowrap underline decoration-white/40 underline-offset-4">See what&apos;s included</span>
         </TrackedLink>
         <button

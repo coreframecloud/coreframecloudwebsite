@@ -1,3 +1,5 @@
+import { JsonLd } from "@/components/seo/json-ld";
+import { faqPage } from "@/lib/seo";
 import { Check } from "lucide-react";
 import { PackBand, StakesBand } from "@/components/home/story-brand";
 import { ExplainerVideo, ExplainerVideoButton } from "@/components/video/explainer-video";
@@ -19,11 +21,12 @@ import { WarmUpAction } from "./warm-up-action";
  */
 const FACTS = ["Your own RTX GPU every session", "Pay by the minute", "Your files stay in India"];
 
-export default async function HomeLayoutB({ currency }: { currency: Currency }) {
-  const { rateCard, adhocRate, warmUp, faq } = await loadHomeData(currency);
+export default async function HomeLayoutB({ currency, live = false }: { currency: Currency; live?: boolean }) {
+  const { rateCard, adhocRate, warmUp, faq, faqLd } = await loadHomeData(currency);
   return (
     // font-synthesis: the serif has one weight; a heading that asks for bold stays regular, never smeared.
     <VariantShell fontVariable={instrumentSerif.variable} fontVar="--font-instrument" className="[font-synthesis:none]">
+      {live && faqLd.length ? <JsonLd data={faqPage(faqLd)} /> : null}
       <section className="pt-7 pb-10 lg:pt-10 lg:pb-12" aria-labelledby="home-b-title" data-cf-section="hero">
         <div className="cfh-wrap grid items-center gap-9 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-14">
           <div className="min-w-0">
@@ -65,7 +68,7 @@ export default async function HomeLayoutB({ currency }: { currency: Currency }) 
       <How currency={currency} fromRate={adhocRate} reel={false} />
       <Guide />
       <PackBand card={rateCard} currency={currency} />
-      <Tail faq={faq} current="b" />
+      <Tail faq={faq} current="b" live={live} />
     </VariantShell>
   );
 }

@@ -1,7 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { newNonce, pageCsp, staticPageCsp } from "@/lib/csp";
 import { currencyForCountry, parseCurrency } from "@/lib/money";
-import { countryCookieHeader, planPage } from "@/lib/page-policy";
+import {
+  countryCookieHeader,
+  HOME_VARIANT_COOKIE,
+  homeVariantCookieHeader,
+  homeVariantPath,
+  parseHomeVariant,
+  planPage,
+  type HomeVariant,
+} from "@/lib/page-policy";
 import { usdTargetPath } from "@/lib/usd-path";
 import { ACCOUNT_CURRENCY_COOKIE, accountCurrencyFromCookieValue } from "@/lib/account-currency";
 
@@ -110,17 +118,40 @@ export function proxy(request: NextRequest) {
     return redirect;
   }
 
+  // The home page A/B test (owner, 27 Dec 2026): / is served as layout A or B,
+  // 50/50, sticky per browser (cookie cf_home). ?home=a|b forces one (and
+  // sticks, for checking). A direct hit on a variant route goes back to /.
+  const variantHit = /^\/home-ab\/([ab])$/.exec(pathname);
+  if (variantHit) {
+    const target = request.nextUrl.clone();
+    target.pathname = "/";
+    target.searchParams.set("home", variantHit[1]);
+    const redirect = NextResponse.redirect(target, 307);
+    redirect.headers.set("Content-Security-Policy", staticPageCsp());
+    return redirect;
+  }
+  let homeVariant: HomeVariant | null = null;
+  let setHomeCookie = false;
+  if (pathname === "/") {
+    const forced = parseHomeVariant(request.nextUrl.searchParams.get("home"));
+    const kept = parseHomeVariant(request.cookies.get(HOME_VARIANT_COOKIE)?.value);
+    homeVariant = forced ?? kept ?? (Math.random() < 0.5 ? "a" : "b");
+    setHomeCookie = homeVariant !== kept;
+  }
+  const pagePath = homeVariant ? homeVariantPath(homeVariant) : pathname;
+
   const country = request.headers.get("cf-ipcountry");
   const currency =
     parseCurrency(request.nextUrl.searchParams.get("currency")) ??
     accountCurrencyFromCookieValue(request.cookies.get(ACCOUNT_CURRENCY_COOKIE)?.value) ??
     currencyForCountry(country);
-  const plan = planPage(pathname, currency);
+  const plan = planPage(pagePath, currency);
   const { headers, csp } = cspFor(request, plan.strict);
   let response: NextResponse;
-  if (plan.rewriteTo) {
+  const rewriteTo = plan.rewriteTo ?? (pagePath !== pathname ? pagePath : null);
+  if (rewriteTo) {
     const target = request.nextUrl.clone();
-    target.pathname = plan.rewriteTo;
+    target.pathname = rewriteTo;
     response = NextResponse.rewrite(target, { request: { headers } });
   } else {
     response = NextResponse.next({ request: { headers } });
@@ -130,6 +161,7 @@ export function proxy(request: NextRequest) {
   // COUNTRY_COOKIE), always overwritten. Static pages cannot read the request,
   // so the browser reads this before any tag starts.
   response.headers.append("Set-Cookie", countryCookieHeader(country ?? "", secure));
+  if (homeVariant && setHomeCookie) response.headers.append("Set-Cookie", homeVariantCookieHeader(homeVariant, secure));
   return response;
 }
 

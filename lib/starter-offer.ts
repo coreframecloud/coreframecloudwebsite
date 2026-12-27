@@ -109,6 +109,41 @@ export function starterHeadline(
   return `${o.minutes} minutes on ${o.gpu_name}${disk} for ${formatMoney(o.price, cur)}`;
 }
 
+/**
+ * The short Warm-up wording (owner, 27 Dec 2026, option 1): crisp and casual.
+ * Button: "See if it fits: ₹99". Small line: "100 minutes on an RTX 5070.
+ * Upgrade and your setup comes with you." The setup line only when the offer
+ * really includes a disk. Every figure from the live rate card; the long
+ * descriptive headline (starterHeadline) stays for checkout, My Activity and
+ * llms.txt, where the detail matters.
+ */
+export function warmUpCta(o: Pick<StarterOffer, "price">, cur: Currency): string {
+  return `See if it fits: ${formatMoney(o.price, cur)}`;
+}
+
+/** "an RTX 5070", "a GTX ..." by how the first letter is said. */
+function withArticle(name: string): string {
+  return `${/^[aefhilmnorsx8]/i.test(name.trim()) ? "an" : "a"} ${name}`;
+}
+
+const SETUP_LINE = "Upgrade and your setup comes with you.";
+
+export function warmUpSubline(
+  o: Pick<StarterOffer, "minutes" | "gpu_name"> & Partial<Pick<StarterOffer, "disk_included" | "disk_gb">>,
+): string {
+  const setup = o.disk_included && o.disk_gb ? ` ${SETUP_LINE}` : "";
+  return `${o.minutes} minutes on ${withArticle(o.gpu_name)}.${setup}`;
+}
+
+/** One sentence for the offer bar and inline links: "See if it fits: 100 minutes on an RTX 5070 for ₹99. Upgrade and ..." */
+export function warmUpOneLine(
+  o: Pick<StarterOffer, "minutes" | "gpu_name" | "price"> & Partial<Pick<StarterOffer, "disk_included" | "disk_gb">>,
+  cur: Currency,
+): string {
+  const setup = o.disk_included && o.disk_gb ? ` ${SETUP_LINE}` : "";
+  return `See if it fits: ${o.minutes} minutes on ${withArticle(o.gpu_name)} for ${formatMoney(o.price, cur)}.${setup}`;
+}
+
 /** Who the Warm-up is for, when the API sends no words of its own. */
 export const WARM_UP_ONCE_LINE = "For new accounts, once";
 

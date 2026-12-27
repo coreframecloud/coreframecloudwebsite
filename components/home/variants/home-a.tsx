@@ -1,3 +1,5 @@
+import { JsonLd } from "@/components/seo/json-ld";
+import { faqPage } from "@/lib/seo";
 import { PackBand, StakesBand } from "@/components/home/story-brand";
 import type { Currency } from "@/lib/money";
 import { BRAND_KICKER, BRAND_LINE_A, BRAND_LINE_B, BRAND_SR_LINE } from "@/lib/save-time";
@@ -15,10 +17,11 @@ import { WarmUpAction } from "./warm-up-action";
  * no step strip. The story follows as a plain scroll in today's order.
  * Type: Inter Tight for headings, Inter for body, the monospace for the clock.
  */
-export default async function HomeLayoutA({ currency }: { currency: Currency }) {
-  const { rateCard, adhocRate, warmUp, faq } = await loadHomeData(currency);
+export default async function HomeLayoutA({ currency, live = false }: { currency: Currency; live?: boolean }) {
+  const { rateCard, adhocRate, warmUp, faq, faqLd } = await loadHomeData(currency);
   return (
     <VariantShell fontVariable={interTight.variable} fontVar="--font-inter-tight">
+      {live && faqLd.length ? <JsonLd data={faqPage(faqLd)} /> : null}
       <section className="px-5 pt-9 pb-10 sm:pt-12 sm:pb-14" aria-labelledby="home-a-title" data-cf-section="hero">
         <div className="cf-wide text-center">
           <p className="mx-auto text-[13px] font-semibold tracking-[0.12em] text-ink-2 uppercase sm:text-[14px]">{BRAND_KICKER}</p>
@@ -47,7 +50,7 @@ export default async function HomeLayoutA({ currency }: { currency: Currency }) 
       <How currency={currency} fromRate={adhocRate} />
       <StakesBand card={rateCard} currency={currency} />
       <PackBand card={rateCard} currency={currency} />
-      <Tail faq={faq} current="a" />
+      <Tail faq={faq} current="a" live={live} />
     </VariantShell>
   );
 }

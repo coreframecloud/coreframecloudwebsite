@@ -66,7 +66,7 @@ export type CuratedPlan = {
    passes' lines live with the passes (PASS_META), so /pricing's pass tiles say
    the same. */
 const AUDIENCE: Record<string, PassMeta> = {
-  warm_up: { audience: "For trying Coreframe before you commit" },
+  warm_up: { audience: "See if it fits. Upgrade and your setup comes with you." },
   project_pack: { audience: "For new creators and one-off projects", ribbon: "Most chosen by new creators" },
   ...PASS_META,
 };
