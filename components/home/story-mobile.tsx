@@ -21,7 +21,7 @@ export function ProblemMobile() {
   ];
   return (
     <div className={`${WRAP} py-4`}>
-      <h2 className="cf-section-title">You know the feeling.</h2>
+      <h2 className="cf-section-title">You know the wait.</h2>
       <div className="cf-art-rise mt-4">
         <ArtSlowRender />
       </div>
@@ -35,7 +35,7 @@ export function ProblemMobile() {
         ))}
       </ul>
       <p className="mt-4 font-[family-name:var(--font-serif)] text-[19px] leading-[1.3] text-ink italic">
-        It&rsquo;s not your skill. It&rsquo;s your hardware.
+        It&rsquo;s not your skill. It&rsquo;s time lost to your hardware.
       </p>
     </div>
   );
@@ -50,10 +50,10 @@ export function GuideMobile({ quote }: { quote?: { text: string; who: string } }
   ];
   return (
     <div className={`${WRAP} py-4`}>
-      <h2 className="cf-section-title">We hear this every week.</h2>
+      <h2 className="cf-section-title">We give you that time back.</h2>
       <p className="mt-2 text-[15px] leading-[1.5] text-ink-2">
         So we put a powerful GPU workstation in the cloud, with your software ready. Open it from the laptop you
-        already have.
+        already have, and your renders finish sooner.
       </p>
       <ul className="mt-4 grid grid-cols-2 gap-2">
         {facts.map((f, j) => (

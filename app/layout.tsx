@@ -80,12 +80,14 @@ import { gpuLadderOffers } from "@/lib/seo";
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.coreframecloud.com"),
   title: {
-    default: "Coreframe Cloud: Cloud Virtual Workstations with a GPU",
+    default: "Coreframe Cloud: Render Faster, Get Your Time Back",
     template: "%s | Coreframe Cloud",
   },
   description:
-    "Ready-to-work cloud virtual workstations: Windows, an RTX GPU and your design software preinstalled, billed per minute. Tier II data centre, data in India.",
+    "Render faster. Get your time back. A cloud GPU workstation with Windows, an RTX GPU and your design software ready, from any laptop, billed per minute. Data in India.",
   keywords: [
+    "how to speed up my render",
+    "render faster",
     "cloud virtual workstation",
     "ready-to-use Windows cloud workstation",
     "remote GPU workstation",
@@ -137,9 +139,9 @@ export const metadata: Metadata = {
   // their own `openGraph` object, which used to replace this one and leave
   // them with no image at all.
   openGraph: {
-    title: "Coreframe Cloud: ready-to-work cloud virtual workstations",
+    title: "Coreframe Cloud: render faster, get your time back",
     description:
-      "A ready-to-work cloud virtual workstation in four clicks: a Windows desktop with a GPU and your design software installed, billed per minute. Hosted in a Tier II data centre in India; customers worldwide.",
+      "Running out of time? Render on a cloud GPU workstation: a Windows desktop with an RTX GPU and your design software installed, from any laptop, billed per minute. Hosted in India; customers worldwide.",
     url: "https://www.coreframecloud.com",
     siteName: "Coreframe Cloud",
     locale: "en_IN",
@@ -150,9 +152,9 @@ export const metadata: Metadata = {
   // Coreframe does not sell.
   twitter: {
     card: "summary_large_image",
-    title: "Coreframe Cloud",
+    title: "Coreframe Cloud: render faster, get your time back",
     description:
-      "Ready-to-work cloud virtual workstations in four clicks: Windows, a GPU and design software, billed per minute. Tier II data centre in India; customers worldwide.",
+      "Running out of time? Render on a cloud GPU workstation with your design software ready, from any laptop, billed per minute. Hosted in India; customers worldwide.",
   },
   other: {
     "contact:email": "support@coreframecloud.com",
@@ -345,7 +347,7 @@ export default async function RootLayout({
                   hasMap: COMPANY_MAPS_URL,
                   description:
                     "Coreframe Cloud provides ready-to-work cloud virtual workstations worldwide: a Windows desktop with an NVIDIA RTX GPU and design software preinstalled, streamed through the Coreframe Cloud Connect app and billed per minute. Workstations are hosted in a Tier II data centre in India, and all customer data stays in India.",
-                  slogan: "Ready-to-work cloud virtual workstations",
+                  slogan: "Render faster. Get your time back.",
                   currenciesAccepted: "INR, USD",
                   email: "support@coreframecloud.com",
                   address: {
