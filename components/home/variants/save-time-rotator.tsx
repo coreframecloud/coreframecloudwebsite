@@ -8,9 +8,8 @@
  *
  * Two lines, always: "We save time for (who):" and, tight under it, the
  * (how). Only the shown statement takes up space (the others sit on top of it,
- * hidden), so the block is never taller than the words in it: no reserved
- * empty line under a short statement. When the next statement is a line
- * taller or shorter (phones), the block's height eases to it in 250 ms.
+ * hidden). The block takes the height of the tallest statement at the
+ * current width, so nothing under it moves as the statements change.
  * Who and how change together, so the second line is never left empty.
  *
  * The block is aria-hidden: the H1
@@ -46,16 +45,23 @@ export function SaveTimeRotator({
   const items = useRef<(HTMLParagraphElement | null)[]>([]);
   const [height, setHeight] = useState<number | null>(null);
 
-  // The block's height follows the shown statement (it is the one in the flow).
+  // The block is as tall as the tallest statement at the current width, so the
+  // counter and button under it never move when a statement wraps to one more
+  // line (phones: 2 vs 3 lines made the button jump ~25 px every 2.8 s, a
+  // layout shift; 27 Dec 2026). On wide screens every statement is two lines,
+  // so nothing is reserved there.
   useLayoutEffect(() => {
-    const el = items.current[active];
+    const el = root.current;
     if (!el) return;
-    const measure = () => setHeight(el.offsetHeight);
+    const measure = () =>
+      setHeight(Math.max(0, ...items.current.map((p) => (p ? p.offsetHeight : 0))));
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
+    // Web fonts arriving change line breaks without changing the block's width.
+    items.current.forEach((p) => p && ro.observe(p));
     return () => ro.disconnect();
-  }, [active]);
+  }, []);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -89,7 +95,6 @@ export function SaveTimeRotator({
       className="relative"
       style={{
         height: height ?? undefined,
-        transition: moving ? "height 250ms cubic-bezier(.2,.7,.2,1)" : "none",
       }}
       onMouseEnter={() => (paused.current = true)}
       onMouseLeave={() => (paused.current = false)}
