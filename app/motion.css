@@ -261,3 +261,13 @@
 @keyframes cf-art-shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 @keyframes cf-art-spin { to { transform: rotate(360deg); } }
 @keyframes cf-art-flow { from { background-position: 12px 0; } to { background-position: 0 0; } }
+
+/* Easing per part (27 Dec 2026): menus and dialogs open with ease-out (fast start,
+   soft landing) and close at once, faster than they opened. Linear stays only on
+   spinners, marquees and scroll-linked effects. */
+@keyframes cf-open-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cf-open-drop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  [aria-modal="true"] { animation: cf-open-fade 180ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+  .cf-menu-open { animation: cf-open-drop 220ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+}

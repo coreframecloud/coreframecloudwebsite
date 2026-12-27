@@ -554,7 +554,7 @@ export function SiteHeader() {
 
       {/* Mobile menu */}
       {open && (
-        <div className="border-t border-rule bg-paper-2 xl:hidden">
+        <div className="cf-menu-open border-t border-rule bg-paper-2 xl:hidden">
           <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4 sm:px-6">
             <p className="px-3 pt-1 pb-1 text-[12.5px] font-semibold tracking-[0.1em] text-ink-3 uppercase">Services</p>
             {serviceLinks.map((item) => (

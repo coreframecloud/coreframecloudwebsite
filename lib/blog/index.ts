@@ -91,7 +91,11 @@ export function getVisiblePost(slug: string): BlogPost | undefined {
   return visiblePosts().find((p) => p.slug === slug);
 }
 
-export const BLOG_AUTHOR = "Coreframe team";
+/** Owner, 27 Dec 2026: posts are signed by the founder, not "Coreframe team". */
+export const BLOG_AUTHOR = "Sowjanya Pandala";
+export const BLOG_AUTHOR_ROLE = "Founder & CEO";
+export const BLOG_AUTHOR_BIO =
+  "Sowjanya Pandala is the founder and CEO of Coreframe Cloud, which runs RTX workstations in India for architects, designers and 3D artists.";
 
 /** "10 October 2026", in India time. */
 export function formatDate(iso: string): string {

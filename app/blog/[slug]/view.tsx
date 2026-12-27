@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getRateCard } from "@/lib/rate-card";
-import { BLOG_AUTHOR, formatDate, getVisiblePost, visiblePosts } from "@/lib/blog";
+import { BLOG_AUTHOR, BLOG_AUTHOR_BIO, BLOG_AUTHOR_ROLE, formatDate, getVisiblePost, visiblePosts } from "@/lib/blog";
 import { blogContext } from "@/lib/blog/context";
 import { starterOfferFor } from "@/lib/starter-offer";
 import type { BlogContext, BlogPost, Block, Faq } from "@/lib/blog/types";
@@ -126,10 +126,11 @@ export default async function BlogPostView({ slug, currency }: { slug: string; c
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
     url,
     author: {
-      "@type": "Organization",
-      "@id": `${SITE}/#organization`,
-      name: "Coreframe Cloud",
-      url: SITE,
+      "@type": "Person",
+      name: BLOG_AUTHOR,
+      jobTitle: BLOG_AUTHOR_ROLE,
+      url: `${SITE}/about`,
+      worksFor: { "@type": "Organization", "@id": `${SITE}/#organization`, name: "Coreframe Cloud" },
     },
     publisher: {
       "@type": "Organization",
@@ -180,7 +181,7 @@ export default async function BlogPostView({ slug, currency }: { slug: string; c
               {/* 13 px (phone rule, 31 Oct 2026) and the "Updated" date when the post has one
                   (site review, 23 Dec 2026): readers and answer engines both look for how fresh a page is. */}
               <p className="mt-5 font-mono text-[13px] leading-6 tracking-[0.04em] text-ink-3">
-                {BLOG_AUTHOR} · <time dateTime={post.datePublished}>{formatDate(post.datePublished)}</time>
+                {BLOG_AUTHOR}, {BLOG_AUTHOR_ROLE} · <time dateTime={post.datePublished}>{formatDate(post.datePublished)}</time>
                 {post.dateModified && post.dateModified.slice(0, 10) !== post.datePublished.slice(0, 10) ? (
                   <>
                     {" "}· Updated <time dateTime={post.dateModified}>{formatDate(post.dateModified)}</time>
@@ -241,7 +242,15 @@ export default async function BlogPostView({ slug, currency }: { slug: string; c
             currency={currency}
           />
 
-          <nav className="mt-14 border-t border-rule pt-8" aria-label="Related pages">
+          {/* Author note (owner, 27 Dec 2026): a named person, for readers and for search. */}
+          <aside className="mt-14 border-t border-rule pt-8" aria-label="About the author">
+            <p className="cf-eyebrow mb-2">About the author</p>
+            <p className="text-[15px] leading-6 text-ink-2">
+              <Link href="/about" className="font-semibold text-ink hover:underline">{BLOG_AUTHOR}</Link>, {BLOG_AUTHOR_ROLE}. {BLOG_AUTHOR_BIO.replace(`${BLOG_AUTHOR} is `, "").replace(/^the/, "The")}
+            </p>
+          </aside>
+
+          <nav className="mt-10 border-t border-rule pt-8" aria-label="Related pages">
             <GuideUpLink path={`/blog/${post.slug}`} className="mb-4 text-ink" />
             <p className="cf-eyebrow mb-4">Related</p>
             <ul className="space-y-1">

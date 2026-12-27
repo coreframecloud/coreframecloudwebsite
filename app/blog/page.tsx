@@ -19,7 +19,7 @@ const hasPublished = publishedPosts().length > 0;
 export const metadata: Metadata = {
   title: "Blog: rendering and cloud GPUs",
   description:
-    "Guides from the Coreframe team: rendering hardware, cloud workstation costs, and D5, Lumion and Blender on a remote GPU.",
+    "Guides by Sowjanya Pandala, founder of Coreframe Cloud: rendering hardware, cloud workstation costs, and D5, Lumion and Blender on a remote GPU.",
   alternates: { canonical: "/blog" },
   ...(hasPublished ? {} : { robots: { index: false, follow: false } }),
   openGraph: {
@@ -45,7 +45,7 @@ export default function BlogIndexPage() {
               <h1 className="cf-display max-w-[16ch]">Notes on rendering and remote GPUs.</h1>
               <p className="cf-lead mt-5 max-w-[60ch]">
                 What actually needs a GPU, what it costs to own one or rent one in India, and step-by-step
-                sessions on a cloud RTX workstation. Written by the {BLOG_AUTHOR.toLowerCase()}.
+                sessions on a cloud RTX workstation. Written by {BLOG_AUTHOR}, founder of Coreframe Cloud.
               </p>
         </div>
       </section>
