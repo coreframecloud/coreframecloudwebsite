@@ -134,7 +134,7 @@ export function DwgChecker() {
         <input ref={input} type="file" accept=".dwg,.dxf" hidden onChange={(e) => pick(e.target.files?.[0])} data-testid="dwg-file" />
         {file ? (
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <button type="button" className="cf-btn-primary disabled:opacity-40" disabled={busy} onClick={go}>
+            <button type="button" className="cf-btn-primary disabled:opacity-40" disabled={busy} aria-busy={busy} onClick={go}>
               Check this drawing
             </button>
             <button type="button" className="cf-btn-secondary" onClick={clear}>

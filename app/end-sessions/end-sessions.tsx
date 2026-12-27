@@ -92,7 +92,7 @@ export default function EndSessions() {
           <p className="text-muted-foreground">
             Sign in to see and end any workstation session that is still running.
           </p>
-          <Button asChild size="lg" className="px-5">
+          <Button asChild size="lg">
             <Link href="/login?next=%2Fend-sessions">Sign in</Link>
           </Button>
         </div>
@@ -101,7 +101,7 @@ export default function EndSessions() {
       {state.kind === "error" && (
         <div className="mt-6 space-y-5">
           <p className="text-muted-foreground">{state.message}</p>
-          <Button size="lg" variant="outline" className="px-5" onClick={() => void load()}>
+          <Button size="lg" variant="outline" onClick={() => void load()}>
             Try again
           </Button>
         </div>
@@ -110,7 +110,7 @@ export default function EndSessions() {
       {state.kind === "list" && state.rows.length === 0 && (
         <div className="mt-6 space-y-5">
           <p className="text-muted-foreground">You have no sessions running, so nothing is being billed.</p>
-          <Button asChild size="lg" variant="outline" className="px-5">
+          <Button asChild size="lg" variant="outline">
             <Link href="/my-activity">Go to My activity</Link>
           </Button>
         </div>
@@ -136,7 +136,7 @@ export default function EndSessions() {
             Save your work first. Ending a session closes the workstation; files on your project drive and My disk
             are kept.
           </p>
-          <Button size="lg" variant="destructive" className="px-5" disabled={busy} onClick={() => void endAll()}>
+          <Button size="lg" variant="destructive" disabled={busy} onClick={() => void endAll()}>
             {busy ? "Ending…" : one ? "End session" : "End all sessions"}
           </Button>
         </div>
@@ -148,7 +148,7 @@ export default function EndSessions() {
             Done. {state.count === 1 ? "Your session has ended" : `${state.count} sessions have ended`} and billing has
             stopped.
           </p>
-          <Button asChild size="lg" variant="outline" className="px-5">
+          <Button asChild size="lg" variant="outline">
             <Link href="/my-activity">Go to My activity</Link>
           </Button>
         </div>

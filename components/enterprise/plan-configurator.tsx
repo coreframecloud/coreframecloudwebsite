@@ -159,7 +159,7 @@ export function PlanConfigurator({
                             the request (POST /me/team/plan-request). */}
                         <button
                           type="button"
-                          disabled={sending}
+                          disabled={sending} aria-busy={sending}
                           className="cf-btn-primary mt-5 w-full !bg-hl !text-hl-ink hover:brightness-95 disabled:opacity-60"
                           onClick={async () => {
                             setSending(true);

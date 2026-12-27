@@ -509,10 +509,10 @@ export default function PersistentWorkstationCard({
                     Ready in {group?.backup_available === false ? "a few minutes" : "about 10 minutes"}.
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <button type="button" className="cf-btn-primary" disabled={busy} onClick={() => void setup()} data-cf-cta="my_disk_confirm">
+                    <button type="button" className="cf-btn-primary" disabled={busy} aria-busy={busy} onClick={() => void setup()} data-cf-cta="my_disk_confirm">
                       {busy ? "Setting up…" : `Confirm · ${formatMoney(firstTotal, cur)}`}
                     </button>
-                    <button type="button" className="cf-btn-secondary" disabled={busy} onClick={() => setConfirmSetup(false)}>
+                    <button type="button" className="cf-btn-secondary" disabled={busy} aria-busy={busy} onClick={() => setConfirmSetup(false)}>
                       Not now
                     </button>
                   </div>

@@ -1083,7 +1083,7 @@ export default function VerifyFlow() {
           <button
             type="button"
             onClick={recheck}
-            disabled={busy}
+            disabled={busy} aria-busy={busy}
             className="cf-btn-secondary min-h-11 w-full disabled:opacity-60"
           >
             I have opened it
@@ -1154,7 +1154,7 @@ export default function VerifyFlow() {
             <button
               type="button"
               onClick={keepNumber}
-              disabled={busy}
+              disabled={busy} aria-busy={busy}
               className="cf-btn-secondary min-h-11 w-full disabled:opacity-60"
             >
               Keep {shownNumber(status) ?? "the number on file"}
@@ -1223,7 +1223,7 @@ export default function VerifyFlow() {
             <button
               type="button"
               onClick={() => sendCode(otherChannel)}
-              disabled={busy}
+              disabled={busy} aria-busy={busy}
               className="cf-btn-secondary min-h-11 w-full disabled:opacity-60"
             >
               {switchLabel}

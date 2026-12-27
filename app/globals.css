@@ -325,7 +325,7 @@ body {
   .cf-live-dot { background: #fff; }
   /* The main CTA on a dark band: a solid yellow pill with ink text. */
   .cfh-pill-hl {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[14px] font-semibold tracking-[0.02em] uppercase transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-white;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-3 text-[14px] font-semibold tracking-[0.02em] uppercase transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-white;
     background: var(--color-hl-on-dark);
     color: var(--color-hl-ink);
   }
@@ -384,6 +384,45 @@ body {
     :is(.cf-btn-primary, .cf-btn-secondary, .cfh-pill-dark, .cfh-pill-light, .cfh-pill-ghost, .cfh-pill-hl):active {
       transform: none;
     }
+  }
+
+  /* Six states for every pill (owner, 27 Dec 2026): default, hover (above,
+     pointer devices only), pressed (scale 0.97), keyboard focus, disabled and
+     loading. Sizes follow the same rule: 12 px top and bottom, 24 px sides,
+     44 px tall at least (48 px for the main action). */
+  :is(.cfh-pill, .cfh-pill-dark, .cfh-pill-ghost):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+  :is(.cf-btn-primary, .cf-btn-secondary, .cfh-pill, .cfh-pill-dark, .cfh-pill-light, .cfh-pill-ghost, .cfh-pill-hl):is(:disabled, [aria-disabled="true"]) {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+  @media (hover: hover) {
+    .cf-btn-primary:is(:disabled, [aria-disabled="true"]):hover { background: var(--color-ink); }
+    .cf-btn-secondary:is(:disabled, [aria-disabled="true"]):hover { background: transparent; }
+  }
+  /* Loading: set aria-busy="true" (and disabled) while the action runs. A
+     small ring appears before the label; it holds still under reduced motion. */
+  :is(.cf-btn-primary, .cf-btn-secondary, .cfh-pill, .cfh-pill-dark, .cfh-pill-light, .cfh-pill-ghost, .cfh-pill-hl)[aria-busy="true"] {
+    cursor: progress;
+    opacity: 0.85;
+  }
+  :is(.cf-btn-primary, .cf-btn-secondary, .cfh-pill, .cfh-pill-dark, .cfh-pill-light, .cfh-pill-ghost, .cfh-pill-hl)[aria-busy="true"]::before {
+    content: "";
+    width: 14px;
+    height: 14px;
+    margin-right: 8px;
+    border-radius: 9999px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    animation: cf-btn-spin 700ms linear infinite;
+    flex: none;
+  }
+  @keyframes cf-btn-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    :is(.cf-btn-primary, .cf-btn-secondary, .cfh-pill, .cfh-pill-dark, .cfh-pill-light, .cfh-pill-ghost, .cfh-pill-hl)[aria-busy="true"]::before { animation: none; }
   }
 
   .cf-btn-primary:focus-visible,
@@ -850,11 +889,11 @@ body {
     @apply font-heading text-[22px] leading-[1.25] font-medium sm:text-[26px];
   }
   .cfh-pill {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[14px] font-semibold tracking-[0.02em] uppercase transition-colors duration-200;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-3 text-[14px] font-semibold tracking-[0.02em] uppercase transition-colors duration-200;
   }
-  .cfh-pill-dark { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[14px] font-semibold tracking-[0.02em] uppercase transition-colors duration-200 bg-ink text-white hover:bg-[#2a2d33]; }
-  .cfh-pill-light { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[14px] font-semibold tracking-[0.02em] uppercase transition-colors duration-200 bg-white text-ink hover:bg-hl focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-hl-on-dark; }
-  .cfh-pill-ghost { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[14px] font-semibold tracking-[0.02em] uppercase transition-colors duration-200 border border-white/40 text-white hover:bg-white/10; }
+  .cfh-pill-dark { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-3 text-[14px] font-semibold tracking-[0.02em] uppercase transition-colors duration-200 bg-ink text-white hover:bg-[#2a2d33]; }
+  .cfh-pill-light { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-3 text-[14px] font-semibold tracking-[0.02em] uppercase transition-colors duration-200 bg-white text-ink hover:bg-hl focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-hl-on-dark; }
+  .cfh-pill-ghost { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-3 text-[14px] font-semibold tracking-[0.02em] uppercase transition-colors duration-200 border border-white/40 text-white hover:bg-white/10; }
   .cfh-link {
     @apply inline-flex min-h-11 items-center gap-1.5 text-[13px] font-semibold tracking-[0.04em] uppercase hover:underline;
   }

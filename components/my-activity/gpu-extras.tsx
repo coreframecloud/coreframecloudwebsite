@@ -301,7 +301,7 @@ export function ProjectPackCard({
         <button
           type="button"
           className="cf-btn-primary min-h-[44px] w-full sm:w-auto"
-          disabled={busy}
+          disabled={busy} aria-busy={busy}
           onClick={() => void keep()}
           data-cf-cta="my_activity_pack_keep"
         >
@@ -561,7 +561,7 @@ export function StarterOfferCard({
                   <button
                     type="button"
                     className="cf-btn-primary min-h-[44px] w-full sm:w-auto"
-                    disabled={busy}
+                    disabled={busy} aria-busy={busy}
                     onClick={() => void keep()}
                     data-cf-cta="my_activity_starter_keep"
                   >
