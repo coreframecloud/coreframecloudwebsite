@@ -124,7 +124,7 @@ export default async function WarmUpView({ currency }: { currency: Currency }) {
           </Tick>
           {disk ? (
             <Tick>
-              <strong className="font-semibold text-ink">Your own {disk} GB disk</strong> for the same {o.days} days. Apps you install and files you save stay on it between sessions, so you set up once.
+              <strong className="font-semibold text-ink">Your own {disk} GB disk</strong> for the same {o.days} days. Apps you install and files you save stay on it between sessions, so you set up once, and you keep that setup if you upgrade.
             </Tick>
           ) : null}
           {o.storage_gb ? (
@@ -159,14 +159,14 @@ export default async function WarmUpView({ currency }: { currency: Currency }) {
       </Section>
 
       {disk ? (
-        <Section id="after-day" title={`After ${o.days} days: keep your disk, or let it go`}>
+        <Section id="after-day" title={`After ${o.days} days: upgrade and keep your setup`}>
           <p>
-            Your disk is yours for {o.days} days. To keep it, with everything you installed and saved, do one of these before day {o.days}:
+            Everything you install and save during the Warm-up stays on your disk. Upgrade before day {o.days} and you carry on exactly where you left off:
           </p>
           <ul className="mt-3 space-y-2.5">
             <Tick>
               <strong className="font-semibold text-ink">Buy {PACK_NAME}</strong>
-              {pack ? ` (${formatMoney(pack.price, currency)})` : ""}. It takes over the same disk, with more GPU hours.{" "}
+              {pack ? ` (${formatMoney(pack.price, currency)})` : ""}. It takes over your setup as it is, with more GPU hours.{" "}
               <Link href="/pricing#project-pack" className="font-medium text-ink underline underline-offset-4">See {PACK_NAME}</Link>
             </Tick>
             <Tick>
@@ -174,7 +174,7 @@ export default async function WarmUpView({ currency }: { currency: Currency }) {
             </Tick>
           </ul>
           <p className="mt-4 rounded-2xl border border-rule bg-white px-4 py-3 text-ink">
-            If you do neither, the disk and everything on it is deleted on day {o.days}. We email you before that happens.
+            If you don&apos;t upgrade, your setup and everything on it is deleted on day {o.days}. We email you before that happens.
           </p>
         </Section>
       ) : null}
