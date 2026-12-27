@@ -18,6 +18,9 @@ import { formatMoney, type Currency } from "@/lib/money";
 /** The customer-facing name (owner, 21 Dec 2026). */
 export const WARM_UP_NAME = "The Warm-up";
 
+/** The page that explains the Warm-up in full (owner, 27 Dec 2026). */
+export const WARM_UP_PAGE_PATH = "/warm-up";
+
 /** Where the Warm-up is bought: My Activity opens its checkout. */
 export const WARM_UP_BUY_PATH = "/my-activity?starter=1#starter-offer";
 

@@ -48,6 +48,8 @@ const PAGES = new Set([
   "/end-sessions",
   "/",
   "/pricing",
+  // The Warm-up explained in full (owner, 27 Dec 2026): quotes its live price.
+  "/warm-up",
   "/enterprise",
   "/about",
   "/links",

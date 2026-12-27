@@ -12,6 +12,7 @@ import {
   starterLimitedLine,
   WARM_UP_BUY_PATH,
   WARM_UP_NAME,
+  WARM_UP_PAGE_PATH,
   WARM_UP_SIGNUP_HREF,
   type StarterOffer,
 } from "@/lib/starter-offer";
@@ -27,7 +28,10 @@ import {
  * already bought). Not known yet (server render, first client pass): the
  * current action, so a paid customer never sees the Warm-up flash past.
  */
-export function useWarmUpHref(onSale: boolean): string | null {
+export type WarmUpState = "unknown" | "signup" | "buy" | "not_eligible";
+
+/** Where this visitor stands with the Warm-up: "unknown" until the browser (and, signed in, the API) has answered. */
+export function useWarmUpState(onSale: boolean): WarmUpState {
   const signedIn = useSignedIn();
   const [eligible, setEligible] = useState<boolean | null>(null);
   useEffect(() => {
@@ -46,9 +50,17 @@ export function useWarmUpHref(onSale: boolean): string | null {
       live = false;
     };
   }, [onSale, signedIn]);
-  if (!onSale || signedIn === null) return null;
-  if (!signedIn) return WARM_UP_SIGNUP_HREF;
-  return eligible === true ? WARM_UP_BUY_PATH : null;
+  if (!onSale) return "not_eligible";
+  if (signedIn === null) return "unknown";
+  if (!signedIn) return "signup";
+  if (eligible === null) return "unknown";
+  return eligible ? "buy" : "not_eligible";
+}
+
+export function useWarmUpHref(onSale: boolean): string | null {
+  const state = useWarmUpState(onSale);
+  if (state === "signup") return WARM_UP_SIGNUP_HREF;
+  return state === "buy" ? WARM_UP_BUY_PATH : null;
 }
 
 /** The hero's button: only for the Warm-up's audience (the hero has no button otherwise). */
@@ -68,7 +80,17 @@ export function WarmUpHeroButton({ offer, currency }: { offer: StarterOffer | nu
           <ArrowRight size={18} strokeWidth={2.4} />
         </span>
       </TrackedLink>
-      <p className="text-[13px] text-ink-2">{starterLimitedLine(offer)}</p>
+      <p className="text-[13px] text-ink-2">
+        {starterLimitedLine(offer)} ·{" "}
+        <TrackedLink
+          href={WARM_UP_PAGE_PATH}
+          event="offering_cta_click"
+          params={{ offering: "starter_offer", label: "see_included", location: "home_hero" }}
+          className="font-medium text-ink underline decoration-ink/30 underline-offset-4 transition hover:decoration-ink"
+        >
+          See what&apos;s included
+        </TrackedLink>
+      </p>
     </div>
   );
 }

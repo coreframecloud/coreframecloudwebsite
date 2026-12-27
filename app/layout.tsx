@@ -53,6 +53,8 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ConsentBanner } from "@/components/consent/consent-banner";
 import "./globals.css";
 import { SiteHeader } from "@/components/home/site-header";
+import { WarmUpBar } from "@/components/layout/warm-up-bar";
+import { starterOfferFor } from "@/lib/starter-offer";
 import { BareOnLanding, FloatOffOnSignup, NoFooterOnAdPages } from "@/components/layout/bare-on-landing";
 import { SiteFooter } from "@/components/home/site-footer";
 import { ScrollReveal } from "@/components/scroll-reveal";
@@ -469,6 +471,13 @@ export default async function RootLayout({
             1 Dec 2026 (owner). The offer it carried is in the builder's
             receipt and the offers line on every page that sells. */}
         <BareOnLanding>
+          {/* The Warm-up offer bar (owner, 27 Dec 2026), for its audience only. */}
+          <WarmUpBar
+            offers={{
+              INR: starterOfferFor(rateCard?.starter_offer, "INR"),
+              USD: starterOfferFor(rateCard?.starter_offer, "USD"),
+            }}
+          />
           <SiteHeader />
         </BareOnLanding>
         <CouponCatcher />
