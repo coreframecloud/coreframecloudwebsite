@@ -46,7 +46,7 @@ const D5_LITE_CHECKED = "6 November 2026";
 export const d5RenderSystemRequirementsLaptop: BlogPost = {
   slug: SLUG,
   title: "D5 Render system requirements for a laptop, and how much space it needs",
-  metaTitle: "D5 Render System Requirements: Laptop & PC",
+  metaTitle: "D5 Render System Requirements 2026: GPU, RAM & Size",
   // CTR rewrite (AEO plan 1 Nov 2026, A10): 1,231 impressions at 0.2 % CTR.
   // Second pass 6 Nov 2026 (week report): 1,923 impressions at 0.2 %; adds the
   // new "d5 pc requirements" and "d5 lite system requirements" searches.
@@ -61,7 +61,7 @@ export const d5RenderSystemRequirementsLaptop: BlogPost = {
   // the title no longer carried. "D5 Render" still leads (23 Nov lesson).
   absoluteTitle: "D5 Render System Requirements 2026: Minimum & Laptop",
   description:
-    "D5 Render system requirements for 2026, minimum and recommended, and a 30-second check of your own laptop's GPU, VRAM and RAM. Falls short? What to do next.",
+    "D5 recommends an RTX 2060 or 3060 or better, 32 GB RAM and 40 GB free. We measured the install on our machines: 5.3 GB plus a 0.55 GB launcher. Check your laptop in 30 seconds.",
   targetQueries: [
     "d5 render system requirements laptop",
     "d5 render requirements laptop",
@@ -77,7 +77,7 @@ export const d5RenderSystemRequirementsLaptop: BlogPost = {
     "d5 compatibility",
   ],
   datePublished: "2026-10-19",
-  dateModified: "2026-12-14",
+  dateModified: "2026-12-27",
   draft: false,
   eyebrow: "Guide · Hardware",
   hero: {
@@ -158,6 +158,10 @@ export const d5RenderSystemRequirementsLaptop: BlogPost = {
     {
       type: "p",
       text: `D5 doesn't publish the size of the installer on its download or requirements pages (as of ${CHECKED}). What it does say is about space to work in. Its rendering-settings guide recommends putting the D5 workspace on a drive with at least 40 GB free, because the local cache grows as you pull models and materials from the asset library. Its Quick Start guide says D5 installs to the C: drive by default, that you can choose another path, and that you should reserve a larger installation space.`,
+    },
+    {
+      type: "p",
+      text: "We measured it on our own workstations (27 Dec 2026): D5 Render 3.1.1 takes 5.3 GB on the C: drive, and the D5 Launcher another 0.55 GB, so about 5.9 GB before you open a project or pull anything from the asset library.",
     },
     {
       type: "p",

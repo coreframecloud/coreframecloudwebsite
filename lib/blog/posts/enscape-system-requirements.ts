@@ -63,10 +63,11 @@ function cardTable(ctx: BlogContext): MaybeBlock[] {
 export const enscapeSystemRequirements: BlogPost = {
   slug: SLUG,
   title: "Enscape system requirements 2026: graphics card, VRAM and laptops",
+  metaTitle: "Enscape System Requirements 2026: 4 GB or 8 GB VRAM?",
   // 23 Nov 2026 (week report): 881 impressions at 0.1 %.
   absoluteTitle: "Enscape System Requirements 2026: Will Your GPU Run It?",
   description:
-    "Enscape system requirements for 2026: the GPU and VRAM Chaos asks for, a quick check of your own laptop, Mac options, and what to do if it falls short.",
+    "Enscape needs a GPU with 4 GB VRAM and Vulkan 1.2 at minimum; Chaos recommends 8 GB (RTX 3070 Ti class) and 12 GB for VR. Check your laptop in 30 seconds, plus Mac options.",
   targetQueries: [
     "enscape system requirements",
     "enscape requirements",
@@ -77,7 +78,7 @@ export const enscapeSystemRequirements: BlogPost = {
     "enscape workstation",
   ],
   datePublished: "2026-11-11",
-  dateModified: "2026-12-14",
+  dateModified: "2026-12-27",
   draft: false,
   eyebrow: "Guide · Hardware",
   hero: {

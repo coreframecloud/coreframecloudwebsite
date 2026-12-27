@@ -78,11 +78,12 @@ function cardTable(ctx: BlogContext): MaybeBlock[] {
 export const lumionSystemRequirements: BlogPost = {
   slug: SLUG,
   title: "Lumion system requirements 2026: PC, laptop and graphics card",
+  metaTitle: "Lumion 2026 System Requirements: 6, 10 or 16 GB VRAM?",
   // 23 Nov 2026 (week report): 1,527 impressions at 0.5 %; new searches
   // "lumion graphics card requirements", "lumion latest version system requirements".
   absoluteTitle: "Lumion System Requirements 2026 (Latest Version): GPU & Laptop",
   description:
-    "Lumion graphics card requirements for the latest version, minimum to high-end, and how to check your laptop in 30 seconds. Not enough VRAM? Your options.",
+    "Lumion asks for 6 GB VRAM and 16 GB RAM at minimum, 10 GB and 32 GB recommended, 16 GB and 64 GB for high-end work, and about 115 GB of disk. Check your laptop in 30 seconds.",
   targetQueries: [
     "lumion system requirements",
     "lumion 2026 system requirements",
@@ -98,7 +99,7 @@ export const lumionSystemRequirements: BlogPost = {
     "lumion system requirements official 2026",
   ],
   datePublished: "2026-11-11",
-  dateModified: "2026-12-14",
+  dateModified: "2026-12-27",
   draft: false,
   eyebrow: "Guide · Hardware",
   hero: {
