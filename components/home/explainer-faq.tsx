@@ -44,6 +44,11 @@ export function buildFaq(
   const usdView = currency === "USD";
   const items: QA[] = [
     {
+      // The brand question (owner, 27 Dec 2026: "Render faster. Get your time back.").
+      q: "How do I speed up my render?",
+      a: "Render on a faster GPU with more video memory. It is usually the biggest single gain.\n- On Coreframe you rent a Windows workstation with an RTX 5080 (16 GB) or RTX 5070 (12 GB) by the minute\n- Blender, D5 Render, Twinmotion and Unreal Engine are already installed\n- Your own computer stays free while the render runs\n- Settings help too: see our guide on how to speed up your render",
+    },
+    {
       q: "Is this a render farm?",
       a: "No. You get the whole machine, live.\n- Open D5, Lumion or Blender and work in the viewport\n- Change lighting and see it instantly\n- Only need unattended batch renders? A render farm is cheaper",
     },
