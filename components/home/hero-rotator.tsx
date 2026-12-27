@@ -1,7 +1,8 @@
 "use client";
 
 /**
- * The rotating "We help (who) get (result) without (pain)" hero (owner, 17 Dec 2026).
+ * The rotating "We save time for (who): (how)" line under the brand line (owner, 27 Dec 2026;
+ * was "We help (who) get (result) without (pain)", 17 Dec 2026).
  *
  * Every statement sits in the same grid cell, so the block is as tall as the
  * longest one and nothing below it jumps. Only the active statement is
@@ -22,16 +23,17 @@ import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 import { playSound, setSoundEnabled, soundEnabled } from "@/lib/ui-sound";
 import { PREF_EVENT } from "@/components/ui-sounds";
 
-type Statement = { who: string; result: string; pain: string };
+type Statement = { who: string; how: string };
 
-// No prices (one sentence for every currency) and no render-time claims.
+// "We save time for (who): (how)." (owner, 27 Dec 2026, brand line
+// "Render faster. Get your time back."). No prices and no render-time claims.
 export const HERO_STATEMENTS: Statement[] = [
-  { who: "architects", result: "show clients their changes in the meeting", pain: "buying a new workstation" },
-  { who: "graphic designers", result: "open their heaviest files on any laptop", pain: "a hardware upgrade" },
-  { who: "animators", result: "render the whole shot on an RTX 5080", pain: "tying up their own machine" },
-  { who: "VFX artists", result: "run big simulations and renders", pain: "a studio-sized hardware budget" },
-  { who: "video editors", result: "cut 4K timelines smoothly", pain: "waiting on proxies" },
-  { who: "game developers", result: "build and play-test in Unreal Engine", pain: "a gaming PC on every desk" },
+  { who: "architects", how: "show client changes in the meeting, not the next day" },
+  { who: "graphic designers", how: "open the heaviest files without the wait" },
+  { who: "animators", how: "render the whole shot while they keep working" },
+  { who: "VFX artists", how: "finish simulations and renders sooner" },
+  { who: "video editors", how: "export 4K timelines without the wait" },
+  { who: "game developers", how: "build and test in Unreal without waiting on their PC" },
 ];
 
 const HOLD_MS = 2800;
@@ -108,16 +110,15 @@ export function HeroRotator() {
         {HERO_STATEMENTS.map((s, i) => (
           <p
             key={s.who}
-            className="mx-auto max-w-[54rem] font-heading text-[26px] leading-[1.15] font-medium tracking-[-0.02em] text-ink text-balance sm:text-[40px] lg:text-[46px]"
+            className="mx-auto max-w-[54rem] font-heading text-[21px] leading-[1.2] font-medium tracking-[-0.015em] text-ink text-balance sm:text-[28px] lg:text-[32px]"
             style={{ gridArea: "1 / 1", visibility: i === active ? "visible" : "hidden" }}
           >
-            We help{" "}
+            We save time for{" "}
             <span style={part(i, 0)} className="inline-block">
-              <span className="cf-hl-marker">{s.who}</span>
+              <span className="font-semibold">{s.who}</span>:
             </span>{" "}
-            <span style={part(i, 90)}>{s.result},</span>{" "}
-            <span style={part(i, 180)} className="text-ink-2">
-              without {s.pain}.
+            <span style={part(i, 120)} className="text-ink-2">
+              {s.how}.
             </span>
           </p>
         ))}

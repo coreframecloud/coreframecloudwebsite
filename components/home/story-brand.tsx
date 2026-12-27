@@ -74,7 +74,7 @@ export function ProblemBand() {
       <div aria-hidden className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-[#fde68a]/40 blur-3xl" />
       <div aria-hidden className="pointer-events-none absolute -right-24 bottom-0 h-72 w-72 rounded-full bg-[#c7d2fe]/50 blur-3xl" />
       <div className={`${WRAP} relative`}>
-        <h2 id="home-problem" className="cf-section-title">You know the feeling.</h2>
+        <h2 id="home-problem" className="cf-section-title">You know the wait.</h2>
         <ul className="mt-6 grid gap-4 md:grid-cols-2">
           {moments.map((m, j) => (
             <li
@@ -88,7 +88,7 @@ export function ProblemBand() {
           ))}
         </ul>
         <p className="mt-8 max-w-[44rem] font-[family-name:var(--font-serif)] text-[clamp(21px,2.6vw,28px)] leading-[1.3] italic text-ink">
-          None of this is about your skill. Your ideas just shouldn&rsquo;t have to wait for your hardware.
+          None of this is about your skill. Your deadline just shouldn&rsquo;t wait on your hardware.
         </p>
       </div>
     </section>
@@ -107,13 +107,13 @@ export function GuideBand() {
       <div className={`${WRAP} grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:gap-14`}>
         <div>
           <h2 id="home-guide" className="cf-section-title max-w-[34rem]">
-            We hear this story every week. That&rsquo;s why Coreframe exists.
+            We built Coreframe to give you that time back.
           </h2>
           <p className="mt-3 max-w-[38rem] text-[16px] leading-[1.6] text-ink-2 sm:text-[17px]">
             Architects, video editors, animators and students write to us with the same problem: a laptop that is fine
             for email and hopeless the night before a deadline. So we put a powerful GPU workstation in the cloud, with
-            your software ready, and made it open from the computer you already have. You keep designing. We look after
-            the machine.
+            your software ready, and made it open from the computer you already have. Your renders finish sooner, you keep
+            designing, and we look after the machine.
           </p>
           <dl className="mt-7 grid gap-4 sm:grid-cols-2">
             {facts.map((f, j) => (
@@ -167,12 +167,12 @@ export function StakesBand({ currency }: { card?: RateCard | null; currency: Cur
   ];
   return (
     <section className={`${WRAP} py-4 md:py-12`} aria-labelledby="home-stakes" data-cf-section="stakes">
-      <h2 id="home-stakes" className="cf-section-title md:text-center">The same week, two ways</h2>
+      <h2 id="home-stakes" className="cf-section-title md:text-center">The same week: waiting, or done</h2>
       <div className="mt-4 grid gap-3 md:mt-8 md:grid-cols-2 md:gap-5">
         <div className="cf-art-rise rounded-3xl border border-rule bg-[#f8fafc] p-4 md:p-7">
           <div className="flex items-center gap-3">
             <IconTile tone="grey"><Hourglass size={22} strokeWidth={1.8} /></IconTile>
-            <h3 className="text-[15.5px] font-medium text-ink-2 md:text-[17px]">Without a cloud workstation</h3>
+            <h3 className="text-[15.5px] font-medium text-ink-2 md:text-[17px]">Waiting on your own machine</h3>
           </div>
           <ul className="mt-3 space-y-2 md:mt-5 md:space-y-3.5">
             {without.map((t) => (
@@ -187,7 +187,7 @@ export function StakesBand({ currency }: { card?: RateCard | null; currency: Cur
           <div aria-hidden className="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-[#86efac]/40 blur-2xl" />
           <div className="relative flex items-center gap-3">
             <IconTile tone="mint"><Zap size={22} strokeWidth={1.8} /></IconTile>
-            <h3 className="text-[15.5px] font-medium text-ink md:text-[17px]">With Coreframe</h3>
+            <h3 className="text-[15.5px] font-medium text-ink md:text-[17px]">With Coreframe: your time back</h3>
           </div>
           <ul className="relative mt-3 space-y-2 md:mt-5 md:space-y-3.5">
             {withUs.map((t) => (
@@ -237,7 +237,7 @@ export function PackBand({ card, currency }: { card: RateCard | null; currency: 
             <div className="min-w-0">
               <p className="inline-flex rounded-full bg-[#fcd34d] px-3 py-1 text-[12.5px] font-semibold text-ink">Start small · for new accounts</p>
               <h2 id="home-pack" className="mt-3 font-display text-[clamp(25px,4vw,44px)] leading-[1.12] font-bold md:mt-4">
-                Try it on one real project first.
+                Stop waiting on renders. Try it on one real project.
               </h2>
               <p className="mt-2 max-w-[36rem] text-[14.5px] leading-[1.5] text-white/85 md:mt-3 md:text-[17px] md:leading-[1.6]">
                 {PACK_NAME}: {packSummary(o)}<span className="hidden md:inline"> Open your own file, render it, and see if it works for you.</span>
@@ -269,7 +269,7 @@ export function PackBand({ card, currency }: { card: RateCard | null; currency: 
           </div>
         </div>
       ) : (
-        <h2 id="home-pack" className="cf-section-title">Choose how to start</h2>
+        <h2 id="home-pack" className="cf-section-title">Start saving time</h2>
       )}
       />
 

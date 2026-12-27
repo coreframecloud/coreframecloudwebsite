@@ -62,7 +62,7 @@ export type Guide = {
 };
 
 /** ISO content date of every guide (sitemap lastmod and the byline). */
-export const GUIDES_UPDATED = "2026-12-25";
+export const GUIDES_UPDATED = "2026-12-27";
 
 const price = (c: GuideCtx) =>
   c.from ? `Prices start at ${c.from}, ${c.tax}, billed per minute.` : "Billing is per minute; live prices are on the pricing page.";
@@ -86,6 +86,161 @@ const SW = (slug: string, label: string, note?: string): GuideLink => ({ href: `
 const BLOG = (slug: string, label: string, note?: string): GuideLink => ({ href: `/blog/${slug}`, label, note });
 
 export const GUIDES: Guide[] = [
+  {
+    // Owner, 27 Dec 2026: the brand line is "Render faster. Get your time back."
+    // This is the answer page for "how do I speed up my render?" and its cousins.
+    slug: "speed-up-render",
+    name: "How to speed up your render",
+    eyebrow: "Guide · Render faster",
+    h1: "How to speed up your render",
+    metaTitle: "How to Speed Up Your Render: Settings, VRAM and GPUs",
+    description:
+      "Running out of time? How to make renders finish sooner in Blender, D5 Render, Twinmotion, Unreal Engine, Lumion and Enscape: the settings that matter, when video memory is the limit, and when to render on a faster cloud GPU.",
+    terms: [
+      "how to speed up my render",
+      "how to render faster",
+      "why is my render so slow",
+      "render faster without a new PC",
+      "speed up Blender render",
+      "speed up Cycles render",
+      "D5 Render slow",
+      "Twinmotion render faster",
+      "Unreal Engine render faster",
+      "Lumion render slow",
+      "does more VRAM speed up rendering",
+      "render out of memory",
+      "is cloud rendering worth it",
+      "render before a client meeting",
+    ],
+    answer: (c) =>
+      `The biggest speedup usually comes from a faster GPU with more video memory (VRAM); settings help, but they cannot make a weak graphics card fast. If your own machine is the bottleneck, render on a cloud GPU workstation such as Coreframe Cloud: ${WHAT}, with an RTX 5080 (16 GB) or RTX 5070 (12 GB), paid by the minute. ${PREINSTALLED}, so you open your file and render while your own computer stays free. ${price(c)}`,
+    points: () => [
+      "Render on the GPU, not the CPU, and make sure the right card is selected.",
+      "Turn on denoising and lower the sample count: most scenes need fewer samples than the default.",
+      "If the scene does not fit in video memory, the render slows down or fails. More VRAM fixes that; settings only work around it.",
+      "When your own machine is the limit, a cloud GPU workstation renders the same file and frees your computer.",
+    ],
+    sections: [
+      {
+        h: "First, find out what is slowing you down",
+        body: () => [
+          "Watch the render once with the task manager open. If the GPU sits near full use, the graphics card is the limit. If GPU memory is full, the scene does not fit in VRAM. If the CPU is busy and the GPU is idle, the renderer is not using your graphics card at all.",
+          "Each of those has a different fix, so it is worth the two minutes to check before changing settings.",
+        ],
+      },
+      {
+        h: "Blender (Cycles)",
+        body: () => [
+          "In Preferences, under System, set Cycles render devices to OptiX on an NVIDIA RTX card, then set Device to GPU Compute in the render properties. Rendering on the CPU by mistake is the most common reason a Cycles render is slow.",
+          "Turn on denoising (OpenImageDenoise or OptiX) and lower the max samples. Keep adaptive sampling on and raise the noise threshold a little: the render stops early where the image is already clean.",
+          "Lower the light path bounces (total, diffuse, glossy, transmission) to what the scene needs, and turn off caustics if you do not need them.",
+          "For animations, turn on Persistent Data so Blender keeps the scene in memory between frames instead of rebuilding it every frame.",
+          "Simplify heavy scenes: limit texture size and subdivision levels under Simplify, and hide objects the camera cannot see.",
+        ],
+        links: [
+          SW("blender-cloud-workstation", "Blender on a cloud workstation"),
+          BLOG("blender-interior-render-on-cloud-rtx-5080", "A Blender interior render on a cloud RTX 5080"),
+        ],
+      },
+      {
+        h: "D5 Render, Twinmotion, Lumion and Enscape",
+        body: () => [
+          "These real-time renderers do almost all their work on the graphics card, so the card and its video memory decide how fast they feel and how big a still or video you can export.",
+          "Purge unused materials and models, use lighter proxy versions of trees and furniture, and lower texture resolution on things far from the camera.",
+          "Preview at a lower quality while you set up views, and only export final stills and videos at full quality.",
+          "Export videos in parts or overnight batches if the whole sequence would tie up your machine during working hours.",
+          "D5 Render and Twinmotion are installed on Coreframe workstations. Lumion and Enscape are not installed; you can install them yourself on your own licence.",
+        ],
+        links: [
+          { href: "/d5-render-cloud-workstation", label: "D5 Render on a cloud workstation" },
+          SW("twinmotion-cloud-workstation", "Twinmotion on a cloud workstation"),
+          { href: "/lumion-cloud-gpu", label: "Lumion on a cloud GPU" },
+          { href: "/enscape-cloud-gpu", label: "Enscape on a cloud GPU" },
+        ],
+      },
+      {
+        h: "Unreal Engine",
+        body: () => [
+          "Render final frames with the Movie Render Queue rather than recording the viewport. Use the path tracer only for shots that need it; Lumen with good settings is far quicker for most frames.",
+          "In the Movie Render Queue, keep anti-aliasing and warm-up samples only as high as the shot needs, and render image sequences so a crash costs one frame, not the whole video.",
+          "Close other editor windows and stop the viewport from rendering in the background while a sequence renders.",
+        ],
+        links: [SW("unreal-engine-cloud-workstation", "Unreal Engine on a cloud workstation")],
+      },
+      {
+        h: "When video memory is the limit",
+        body: () => [
+          "A render runs out of memory when the scene, its textures and the render buffers do not fit in the graphics card's VRAM. Depending on the software it then slows to a crawl, falls back to the CPU, or stops with an error.",
+          "You can shrink the scene: smaller textures, fewer high-poly objects, lower output resolution. Or you can render on a card with more VRAM. A 16 GB card fits scenes and 4K or larger outputs that an 8 GB card cannot.",
+        ],
+        links: [{ href: "/vram-for-architectural-rendering", label: "Is 8 GB of VRAM enough for rendering?" }],
+      },
+      {
+        h: "When to render in the cloud",
+        body: (c) => [
+          "When your own computer is the bottleneck and a deadline is close, buying new hardware takes days. A cloud GPU workstation is ready in minutes.",
+          `On Coreframe Cloud you get ${WHAT}. ${cards(c)} You upload your file, render, download the result, and stop paying when you close the session.`,
+          `Your own computer is free the whole time, so you can keep working or go into the client meeting while the render runs.${warm(c)}`,
+          price(c),
+        ],
+        links: [
+          { href: "/warm-up", label: "The Warm-up: try it on one real file" },
+          { href: "/pricing", label: "Pricing" },
+          { href: "/tools/render-time", label: "Render time calculator" },
+        ],
+      },
+    ],
+    spokes: [
+      {
+        group: "Related guides",
+        links: [
+          { href: "/guides/laptop-too-slow-for-rendering", label: "Laptop too slow for rendering?" },
+          { href: "/guides/best-computer-for-rendering", label: "Best computer for rendering" },
+          { href: "/guides/architecture-interior-rendering", label: "Architecture and interior rendering" },
+          { href: "/guides/3d-animation-vfx", label: "3D, animation and VFX" },
+          { href: "/guides/cloud-vs-render-farm-vs-buying", label: "Cloud, render farm or buying" },
+        ],
+      },
+    ],
+    faqs: (c) => [
+      {
+        q: "How do I speed up my render?",
+        a: `Render on the GPU, turn on denoising, lower the samples and light bounces, and simplify what the camera cannot see. If it is still slow, your graphics card is the limit: render on a faster GPU with more video memory. On Coreframe Cloud you can rent a Windows workstation with an RTX 5080 (16 GB) or RTX 5070 (12 GB) by the minute, with Blender, D5 Render, Twinmotion and Unreal Engine installed. ${price(c)}`,
+      },
+      {
+        q: "Why is my render so slow?",
+        a: "Usually one of three things: the renderer is using the CPU instead of the GPU, the scene does not fit in the graphics card's video memory, or the card itself is too slow for the scene. Watch GPU use and GPU memory in the task manager during a render to see which.",
+      },
+      {
+        q: "How can I render faster without buying a new PC?",
+        a: `Tune the settings first (GPU rendering, denoising, fewer samples), then render on a cloud GPU workstation when your machine is the limit. Your laptop only shows the stream, and you pay for the minutes you use.${warm(c)}`,
+      },
+      {
+        q: "Does more VRAM make rendering faster?",
+        a: "More video memory does not make a card faster on its own, but it stops a scene from slowing down or failing when it does not fit. Heavy scenes, big textures and 4K or larger outputs need more VRAM, and a faster card with more VRAM helps both ways.",
+      },
+      {
+        q: "Is cloud rendering worth it?",
+        a: "It is worth it when the heavy work comes in bursts, such as a deadline, a walkthrough or a client change, and your own machine is too slow. You pay per minute with nothing to buy. If your machine is busy rendering all day, every day, owning one can cost less.",
+      },
+      {
+        q: "How do I render faster in Blender?",
+        a: "Set Cycles to OptiX and GPU Compute, turn on denoising, lower max samples with adaptive sampling on, cut light bounces to what the scene needs, and use Persistent Data for animations. Blender is installed on every Coreframe workstation.",
+      },
+      {
+        q: "How do I render faster in D5 Render or Twinmotion?",
+        a: "Purge unused assets, use lighter models for trees and furniture, preview at lower quality, and export final images and videos at full quality only at the end. Both run on the graphics card, so a stronger GPU with more VRAM makes the biggest difference. Both are installed on Coreframe workstations.",
+      },
+      {
+        q: "How do I render faster in Unreal Engine?",
+        a: "Use the Movie Render Queue for final frames, keep anti-aliasing samples as low as the shot allows, use the path tracer only where you need it, and render image sequences. Unreal Engine 5.8 is installed on Coreframe workstations.",
+      },
+      {
+        q: "My client meeting is soon and the render will not finish. What can I do?",
+        a: "Render a lower resolution or fewer samples for the meeting and the final later, or move the render to a faster GPU now. A Coreframe workstation is ready in minutes from the laptop you have, so the render runs there while you get ready for the meeting.",
+      },
+    ],
+  },
   {
     slug: "cloud-gpu-workstation",
     name: "Cloud GPU workstations",
@@ -1303,7 +1458,7 @@ const HUB_OF: Record<string, string> = {
   "/vram-for-architectural-rendering": "laptop-too-slow-for-rendering",
   "/rtx-a4000-vs-rtx-a5000": "cloud-vs-render-farm-vs-buying",
   "/d5-render-vs-local-gpu": "cloud-vs-render-farm-vs-buying",
-  "/tools/render-time": "laptop-too-slow-for-rendering",
+  "/tools/render-time": "speed-up-render",
 };
 
 /** The hub a page belongs to, or null. */

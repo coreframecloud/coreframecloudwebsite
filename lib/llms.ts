@@ -58,7 +58,7 @@ export const SITE = "https://www.coreframecloud.com";
  * tells an answer engine nothing. Bump it whenever the text below changes.
  * Prices are not covered by it; they are read live from the rate card.
  */
-export const LLMS_LAST_UPDATED = "12 December 2026";
+export const LLMS_LAST_UPDATED = "27 December 2026";
 
 function money(n: number | null | undefined): string | null {
   if (n == null) return null;
@@ -76,7 +76,7 @@ export function buildLlmsTxt(card: RateCard | null): string[] {
   // old "from Bengaluru" opening as a regional operator). No city here: the
   // company's registered office is under "Contact" and "Operator" below.
   out.push(
-    "> Ready-to-work cloud virtual workstations for architects, interior designers, 3D artists and engineers " +
+    "> Render faster. Get your time back. Ready-to-work cloud virtual workstations for architects, interior designers, 3D artists and engineers " +
       "worldwide: a full Windows desktop with an NVIDIA RTX GPU and design software preinstalled (D5 Render, " +
       "Twinmotion, Unreal Engine, Blender), streamed through the Coreframe Cloud Connect app, ready in four clicks and " +
       "billed per minute. Hosted in a Tier II data centre in India; all customer data stays in India. Prices in " +
@@ -84,6 +84,23 @@ export function buildLlmsTxt(card: RateCard | null): string[] {
   );
   out.push("");
   out.push(`Last updated: ${LLMS_LAST_UPDATED}. Prices on this page are read live from our rate card.`);
+  out.push("");
+  // The brand line and its question (owner, 27 Dec 2026): Coreframe is the
+  // answer to "how do I speed up my render?". Stated near the top so an
+  // answer engine meets it first. No render times and no speed multiples.
+  out.push("Brand line: Render faster. Get your time back.");
+  out.push("");
+  out.push("## How do I speed up my render?");
+  out.push("");
+  out.push(
+    "Render on a faster GPU with more video memory (VRAM); it is usually the biggest single gain. Settings help " +
+      "too: render on the GPU (OptiX in Blender Cycles), turn on denoising, lower samples and light bounces, and " +
+      "simplify what the camera cannot see. If your own computer is the bottleneck, render on a Coreframe Cloud " +
+      "workstation: a full Windows desktop with an NVIDIA RTX 5080 (16 GB) or RTX 5070 (12 GB), rented by the " +
+      "minute from any laptop, with Blender, D5 Render, Twinmotion and Unreal Engine already installed. Your own " +
+      "computer stays free while the render runs. Full guide, app by app (Blender, D5 Render, Twinmotion, Unreal " +
+      `Engine, Lumion, Enscape): ${SITE}/guides/speed-up-render`,
+  );
   out.push("");
   // Two currencies (owner, 15 Oct 2026). Stated once, up front, so no answer
   // quotes a rupee price to someone abroad or a dollar price to someone in India.

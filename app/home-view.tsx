@@ -10,10 +10,10 @@ import { WarmUpHeroButton } from "@/components/home/warm-up-cta";
 import { starterOfferFor, WARM_UP_NAME } from "@/lib/starter-offer";
 
 // Six steps (owner, 20 Dec 2026): the last one is the Small project pack, with "Other options" linking out.
-const STORY_LABELS = ["Your work", "The feeling", "Why us", "How it works", "Two ways", "Start small"];
+const STORY_LABELS = ["Your time", "The wait", "Why us", "How it works", "Two ways", "Start small"];
 const STORY_KEYS = ["hero", "feeling", "guide", "plan", "choice", "pack"];
 // What each Next button says: a reason to keep going, not a section name.
-const STORY_NEXT = ["Sound familiar?", "How we help", "How it works", "Compare", "Start small"];
+const STORY_NEXT = ["Sound familiar?", "How we save time", "How it works", "Compare", "Start small"];
 import { HomeFaq, HOME_FAQ_QUESTIONS, SoftwareLine, WhatIsCoreframe } from "@/components/home/compact/story";
 import { buildFaq } from "@/components/home/explainer-faq";
 import { myDiskFaq } from "@/components/pricing/my-disk-answer";
@@ -31,9 +31,9 @@ import { getRateCard, adhocRate as adhocRateFrom, introOfferFor, ladderRanges } 
  * cloud workstation").
  */
 export const homeMetadata: Metadata = {
-  title: { absolute: "Cloud Virtual Workstations, Ready in 4 Clicks | Coreframe" },
+  title: { absolute: "Coreframe Cloud: Render Faster, Get Your Time Back" },
   description:
-    "Ready-to-work cloud virtual workstations: Windows, an RTX GPU and your design software preinstalled, billed per minute. Tier II data centre, data in India.",
+    "Running out of time? Render faster on a cloud GPU workstation: Windows, an RTX GPU and your design software ready, from any laptop. Billed per minute, data in India.",
   alternates: { canonical: "/" },
   other: { "contact:email": "support@coreframecloud.com" },
 };

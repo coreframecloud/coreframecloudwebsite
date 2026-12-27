@@ -84,7 +84,7 @@ export function WhatIsCoreframe({ currency, fromRate }: { currency: Currency; fr
         <div className="min-w-0">
           <h2 id="what-is-coreframe" className="cf-section-title">What is Coreframe?</h2>
           <p className="mt-3 max-w-[36rem] text-[16px] leading-[1.6] text-ink sm:text-[17px]">
-            A full Windows desktop with a dedicated NVIDIA RTX GPU and your design software installed, streamed to your own computer.
+            A full Windows desktop with a dedicated NVIDIA RTX GPU and your design software installed, streamed to your own computer. Your renders run on our GPU, so you get your time back.
           </p>
           <HowGraphic className="mt-6" />
           <div className="mt-6 lg:hidden">
@@ -126,6 +126,7 @@ export function WhatIsCoreframe({ currency, fromRate }: { currency: Currency; fr
 
 /** The home FAQ: a short pick from the site's own FAQ (buildFaq), answers unchanged. */
 export const HOME_FAQ_QUESTIONS = [
+  "How do I speed up my render?",
   "Is this a render farm?",
   "How am I charged?",
   "Where do my files live, and who can see them?",
