@@ -25,7 +25,7 @@ export default async function HomeLayoutA({ currency, live = false }: { currency
       {live && faqLd.length ? <JsonLd data={faqPage(faqLd)} /> : null}
       <section className="px-5 pt-8 pb-12 sm:pt-12 sm:pb-16" aria-labelledby="home-a-title" data-cf-section="hero">
         <div className="cf-wide text-center">
-          <p className="text-[13px] leading-5 font-semibold tracking-[0.12em] text-ink-2 uppercase sm:text-[14px]">{BRAND_KICKER}</p>
+          <p className="mx-auto text-[13px] leading-5 font-semibold tracking-[0.12em] text-ink-2 uppercase sm:text-[14px]">{BRAND_KICKER}</p>
           <h1
             id="home-a-title"
             className="mx-auto mt-4 font-heading text-[clamp(34px,9.4vw,44px)] leading-[1.02] font-semibold tracking-[-0.035em] text-ink sm:text-[72px] lg:text-[88px] lg:leading-[0.98]"
