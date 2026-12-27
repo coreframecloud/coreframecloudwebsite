@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmAction } from "@/lib/confirm-action";
 import { Fragment, useId, useState } from "react";
 import type { Currency } from "@/lib/money";
 import SpendBar from "@/components/team/spend-bar";
@@ -107,9 +108,14 @@ function ManagePanel({
     }
   }
 
-  function changeRole() {
+  async function changeRole() {
     const role = isAdmin ? "member" : "org_admin";
-    if (isSelf && isAdmin && !window.confirm("Make yourself a member? You will lose access to this portal.")) return;
+    if (isSelf && isAdmin && !(await confirmAction({
+      title: "Make yourself a member?",
+      body: "You will lose access to this portal.",
+      action: "Make me a member",
+      danger: true,
+    }))) return;
     void run(
       "role",
       `/org-admin/members/${m.id}/role`,
@@ -138,13 +144,13 @@ function ManagePanel({
   // Remove from the team, not "Deactivate" (review M9, 21 Oct 2026): deactivating disabled
   // the person's whole Coreframe account, their own wallet and files included. Removing ends
   // their team session and moves them to a personal account they keep.
-  function removeFromTeam() {
-    if (
-      !window.confirm(
-        `Remove ${name} from the team? They can no longer use the company wallet or files drive. Their own account, wallet and personal files stay theirs.`,
-      )
-    )
-      return;
+  async function removeFromTeam() {
+    if (!(await confirmAction({
+      title: `Remove ${name} from the team?`,
+      body: "They can no longer use the company wallet or files drive. Their own account, wallet and personal files stay theirs.",
+      action: "Remove from team",
+      danger: true,
+    }))) return;
     void run(
       "status",
       `/org-admin/members/${m.id}/remove`,
@@ -154,8 +160,8 @@ function ManagePanel({
     );
   }
 
-  function activate() {
-    if (!window.confirm(`Activate ${name}?`)) return;
+  async function activate() {
+    if (!(await confirmAction({ title: `Activate ${name}?`, action: `Activate ${name}` }))) return;
     void run(
       "status",
       `/org-admin/members/${m.id}/status`,

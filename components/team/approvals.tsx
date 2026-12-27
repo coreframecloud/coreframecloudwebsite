@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmAction } from "@/lib/confirm-action";
 import { useId, useState } from "react";
 import type { Currency } from "@/lib/money";
 import {
@@ -55,7 +56,12 @@ export default function Approvals({
       }
       body = { monthly_spend_limit: lim };
     } else if (
-      !window.confirm(`Decline ${who}? They keep their own account and pay for their own use.`)
+      !(await confirmAction({
+        title: `Decline ${who}?`,
+        body: "They keep their own account and pay for their own use.",
+        action: "Decline request",
+        danger: true,
+      }))
     ) {
       return;
     }

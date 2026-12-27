@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmAction } from "@/lib/confirm-action";
 import { useId, useState } from "react";
 import { FormField } from "@/components/ui/form-field";
 import type { Currency } from "@/lib/money";
@@ -80,7 +81,12 @@ export default function AddPeople({
   }
 
   async function revoke(inv: TeamInvite) {
-    if (!window.confirm(`Revoke the invite to ${inv.email}?`)) return;
+    if (!(await confirmAction({
+      title: `Revoke the invite to ${inv.email}?`,
+      body: "The link in their email stops working. You can invite them again later.",
+      action: "Revoke invite",
+      danger: true,
+    }))) return;
     setRevoking(inv.id);
     setListErr(null);
     try {
