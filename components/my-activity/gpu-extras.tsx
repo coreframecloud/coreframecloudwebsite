@@ -437,12 +437,45 @@ export function ProjectPackCard({
 export function StarterOfferCard({
   offer,
   onBuy,
+  onChanged,
+  onTopUp,
 }: {
   offer: StarterOffer | null | undefined;
   /** Opens the checkout for the starter (the top-up dialog in pack mode). */
   onBuy: (offer: StarterOffer) => void;
+  onChanged?: () => void;
+  /** Wallet short for "Keep my disk": top up this much, then `resume`. */
+  onTopUp?: (amount: number, resume: () => void) => void;
 }) {
   const askedRef = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [short, setShort] = useState(false);
+  const [done, setDone] = useState<string | null>(null);
+
+  // "Keep my disk" (owner, 27 Dec 2026): the Warm-up disk becomes a normal monthly disk.
+  const keep = async () => {
+    setBusy(true);
+    setError(null);
+    setShort(false);
+    try {
+      const res = await apiFetch(`${API_BASE}/customer/starter-offer/keep`, jsonBody("POST", {}));
+      const body = await readJson(res);
+      if (!res.ok) {
+        setShort(res.status === 402);
+        const d = (body as { detail?: { message?: string } } | null)?.detail;
+        setError(d?.message || errorText(body, "The disk could not be kept. Please try again."));
+        return;
+      }
+      setDone("Your disk is kept. It renews monthly from your wallet.");
+      confettiBurst();
+      onChanged?.();
+    } catch {
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
 
   // /pricing links here with ?starter=1: open the checkout once the offer loads.
   useEffect(() => {
@@ -486,10 +519,11 @@ export function StarterOfferCard({
                 </span>
               </p>
               <p className="mt-1 text-[14px] leading-5 text-ink-2">
-                Launch the {mine.gpu_name} in Coreframe Cloud Connect. Each session starts a fresh Windows. Your first top-up gets{" "}
-                {bonus} and opens every GPU.
+                Launch the {mine.gpu_name} in Coreframe Cloud Connect.{" "}
+                {mine.disk_gb ? `Your own ${mine.disk_gb} GB disk keeps your apps and files between sessions.` : "Each session starts a fresh Windows."}{" "}
+                Your first top-up gets {bonus} and opens every GPU.
               </p>
-              {mine.storage_gb ? (
+              {mine.storage_gb && !mine.disk_gb ? (
                 <p className="mt-1 text-[13px] leading-5 text-ink-2">
                   Files on your N: drive ({mine.storage_gb} GB) are deleted when the Warm-up ends, unless you top up before then.
                 </p>
@@ -500,6 +534,56 @@ export function StarterOfferCard({
               The Warm-up has ended{mine.files_wiped ? " and its files have been deleted" : ""}. Your first top-up gets {bonus} and opens every GPU, billed by the minute.
             </p>
           )}
+          {mine.can_keep && typeof mine.keep_price === "number" ? (
+            <div className="cf-glass-inset px-4 py-3">
+              <p className="text-[14px] leading-6 text-ink">
+                <b>Keep your setup.</b> Your {mine.disk_gb} GB disk is deleted
+                {mine.disk_removes_at ? <span className="tabular-nums"> on {localDateTime(mine.disk_removes_at)}</span> : " when the Warm-up ends"}{" "}
+                unless you keep it. Buy {PACK_NAME}, which takes over the same disk, or keep it for{" "}
+                {formatMoney(mine.keep_price, cur)} for the first month
+                {typeof mine.monthly_price === "number" ? `, then ${formatMoney(mine.monthly_price, cur)} a month` : ""}. Once kept, you can
+                also move up to the RTX 5080 with the same disk.
+              </p>
+              <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                {short && onTopUp ? (
+                  <button
+                    type="button"
+                    className="cf-btn-primary min-h-[44px] w-full sm:w-auto"
+                    onClick={() => {
+                      setShort(false);
+                      setError(null);
+                      onTopUp(mine.keep_price ?? 0, () => void keep());
+                    }}
+                  >
+                    Top up, then keep it
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="cf-btn-primary min-h-[44px] w-full sm:w-auto"
+                    disabled={busy}
+                    onClick={() => void keep()}
+                    data-cf-cta="my_activity_starter_keep"
+                  >
+                    {busy ? "Keeping…" : `Keep my disk · ${formatMoney(mine.keep_price, cur)}`}
+                  </button>
+                )}
+              </div>
+              {error ? (
+                <p className="mt-3 rounded-cf border border-destructive/30 bg-destructive/5 px-3 py-2 text-[13px] leading-5 break-words text-destructive" role="alert">
+                  {error}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+          {done ? (
+            <p className="rounded-cf border border-blue/25 bg-blue-soft px-3 py-2 text-[13px] leading-5 break-words text-blue" role="status">
+              {done}
+            </p>
+          ) : null}
+          {mine.disk_removed ? (
+            <p className="text-[13px] leading-5 text-ink-2">Your Warm-up disk was not kept and has been deleted.</p>
+          ) : null}
         </div>
       ) : (
         <div className="mt-3 flex flex-1 flex-col">

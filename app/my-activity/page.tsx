@@ -957,7 +957,24 @@ export default function MyActivityPage() {
             neither shows, so the passes still span the row. */}
         {gpuExtras?.starter_offer || gpuExtras?.project_pack ? (
         <div className="flex min-w-0 flex-col gap-4 [&>*]:flex-1">
-        <StarterOfferCard offer={gpuExtras?.starter_offer} onBuy={openStarterCheckout} />
+        <StarterOfferCard
+          offer={gpuExtras?.starter_offer}
+          onBuy={openStarterCheckout}
+          onChanged={() => {
+            void reloadGpuExtras();
+            void refresh();
+          }}
+          onTopUp={(amount, resume) =>
+            openTopUp(amount, "add_funds", "fixed", {
+              label: "Keep my disk",
+              text: "Your wallet is topped up. Next, keep your Warm-up disk.",
+              onClick: () => {
+                closeTopUp();
+                resume();
+              },
+            })
+          }
+        />
 
         {/* Small project pack (5 Dec 2026): only for an account that may buy it, or has one. */}
         <ProjectPackCard

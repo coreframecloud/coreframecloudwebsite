@@ -1261,7 +1261,11 @@ export default function TopUpDialog({
                         {starter ? (
                           <span className="text-[13px] leading-[18px] text-ink-2">
                             <span className="block">{warmUpTitle(starter, currency)}</span>
-                            <span className="block">Use within {starter.days} days. Each session starts a fresh Windows.</span>
+                            <span className="block">
+                              {starter.disk_included && starter.disk_gb
+                                ? `Your own ${starter.disk_gb} GB disk for ${starter.days} days. Upgrade within ${starter.days} days to keep it.`
+                                : `Use within ${starter.days} days. Each session starts a fresh Windows.`}
+                            </span>
                             <span className="mt-1 block font-semibold text-blue-ink">{starterLimitedLine(starter)}</span>
                           </span>
                         ) : offer ? (

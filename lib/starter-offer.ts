@@ -3,9 +3,10 @@
  * services/starter_offer.py). Keys stay "starter_offer".
  *
  * One purchase for new accounts: 100 minutes on the RTX 5070 for Rs 99 (GST
- * included) or $1.00, to use within 7 days. No disk: each session starts a
- * fresh Windows. 10 GB of file space (N:) while it lasts, deleted when it ends
- * unless the customer tops up first. Permanent since 23 Dec 2026: once per new
+ * included) or $1.00, to use within 7 days. Since 27 Dec 2026 (owner) it comes
+ * with its own My disk (350 GB, disk_gb), kept by buying The Side Project or by
+ * "Keep my disk" after a top-up, else deleted on day 7 (no grace). 10 GB of file
+ * space (N:), deleted 30 days after it ends unless the customer tops up. Permanent since 23 Dec 2026: once per new
  * account, no end date (the API sends ends_at null and ends_label ""). The API
  * sends every number and the terms; this file only names the shapes and words
  * the headline from them. One currency per visitor: the block for the page's
@@ -40,6 +41,16 @@ export type StarterOfferMine = {
   activating: boolean;
   storage_gb?: number;
   files_wiped?: boolean;
+  /** The Warm-up's own disk (27 Dec 2026); 0 / absent on an older API. */
+  disk_gb?: number;
+  disk_status?: string | null;
+  disk_kept?: boolean;
+  disk_removed?: boolean;
+  /** When the disk is deleted unless kept (ISO, UTC). */
+  disk_removes_at?: string | null;
+  keep_price?: number;
+  monthly_price?: number;
+  can_keep?: boolean;
 };
 
 export type StarterOffer = {
@@ -61,6 +72,10 @@ export type StarterOffer = {
   /** "For new accounts, once" */
   limited_label: string;
   disk_included: boolean;
+  /** The disk size when disk_included (27 Dec 2026). */
+  disk_gb?: number;
+  /** Days the N: files stay after the end (27 Dec 2026). */
+  files_keep_days?: number;
   /** The file space (N:) while it lasts, GB; absent on an older API. */
   storage_gb?: number;
   for_new_accounts: boolean;
@@ -99,7 +114,12 @@ export function starterLimitedLine(o: Pick<StarterOffer, "limited_label">): stri
 }
 
 /** What the order line in the checkout says. */
-export function starterSummary(o: Pick<StarterOffer, "minutes" | "gpu_name" | "days" | "storage_gb">): string {
+export function starterSummary(
+  o: Pick<StarterOffer, "minutes" | "gpu_name" | "days" | "storage_gb" | "disk_included" | "disk_gb">,
+): string {
+  if (o.disk_included && o.disk_gb) {
+    return `${o.minutes} minutes on the ${o.gpu_name} and your own ${o.disk_gb} GB disk, for ${o.days} days. Upgrade within ${o.days} days to keep the disk; otherwise it is deleted on day ${o.days}.`;
+  }
   const files = o.storage_gb ? ` ${o.storage_gb} GB of file space while it lasts.` : "";
   return `${o.minutes} minutes on the ${o.gpu_name}, to use within ${o.days} days. Each session starts a fresh Windows.${files}`;
 }
@@ -110,8 +130,19 @@ export function warmUpTitle(o: Pick<StarterOffer, "minutes" | "gpu_name" | "pric
 }
 
 /** The file-space line, or null on an older API. */
-export function warmUpFilesLine(o: Pick<StarterOffer, "storage_gb">): string | null {
-  return o.storage_gb ? `${o.storage_gb} GB of file space (your N: drive) while it lasts. Its files are deleted when it ends, unless you top up before then.` : null;
+export function warmUpFilesLine(o: Pick<StarterOffer, "storage_gb" | "files_keep_days">): string | null {
+  if (!o.storage_gb) return null;
+  if (o.files_keep_days) {
+    return `${o.storage_gb} GB of file space (your N: drive). If you don't top up, its files are deleted ${o.files_keep_days} days after the Warm-up ends.`;
+  }
+  return `${o.storage_gb} GB of file space (your N: drive) while it lasts. Its files are deleted when it ends, unless you top up before then.`;
+}
+
+/** "Your own 350 GB disk: apps and files stay between sessions", or null without a disk. */
+export function warmUpDiskLine(o: Pick<StarterOffer, "disk_included" | "disk_gb" | "days">): string | null {
+  return o.disk_included && o.disk_gb
+    ? `Your own ${o.disk_gb} GB disk: apps you install and files you save stay between sessions. Upgrade within ${o.days} days to keep it.`
+    : null;
 }
 
 /** Eligible to buy now, in this currency (the API decides; the page only checks the currency matches). */
