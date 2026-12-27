@@ -96,9 +96,14 @@ export function starterOfferFor(block: RateCardStarterOffer | null | undefined, 
   return o && typeof o.price === "number" && o.price > 0 && o.minutes > 0 ? { ...o, label: WARM_UP_NAME } : null;
 }
 
-/** "100 minutes on RTX 5070 for ₹99" (the owner's words). */
-export function starterHeadline(o: Pick<StarterOffer, "minutes" | "gpu_name" | "price">, cur: Currency): string {
-  return `${o.minutes} minutes on ${o.gpu_name} for ${formatMoney(o.price, cur)}`;
+/** "100 minutes on RTX 5070 for ₹99" (the owner's words); since the disk went live (owner, 27 Dec 2026)
+ *  "100 minutes on RTX 5070 + your own 350 GB disk for ₹99", so the disk is in every place the offer is named. */
+export function starterHeadline(
+  o: Pick<StarterOffer, "minutes" | "gpu_name" | "price"> & Partial<Pick<StarterOffer, "disk_included" | "disk_gb">>,
+  cur: Currency,
+): string {
+  const disk = o.disk_included && o.disk_gb ? ` + your own ${o.disk_gb} GB disk` : "";
+  return `${o.minutes} minutes on ${o.gpu_name}${disk} for ${formatMoney(o.price, cur)}`;
 }
 
 /** Who the Warm-up is for, when the API sends no words of its own. */
@@ -125,7 +130,10 @@ export function starterSummary(
 }
 
 /** "The Warm-up: 100 minutes on RTX 5070 for ₹99". */
-export function warmUpTitle(o: Pick<StarterOffer, "minutes" | "gpu_name" | "price">, cur: Currency): string {
+export function warmUpTitle(
+  o: Pick<StarterOffer, "minutes" | "gpu_name" | "price"> & Partial<Pick<StarterOffer, "disk_included" | "disk_gb">>,
+  cur: Currency,
+): string {
   return `${WARM_UP_NAME}: ${starterHeadline(o, cur)}`;
 }
 

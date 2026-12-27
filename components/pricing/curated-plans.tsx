@@ -85,8 +85,17 @@ export function curatedPlans(card: RateCard | null, currency: Currency, offerInd
       save: null,
       extra: "Once per account",
       more: [
-        { text: DISK_NO, mark: "no" },
-        ...(warm.storage_gb ? [{ text: `${warm.storage_gb} GB file space while it lasts` }] : []),
+        ...(warm.disk_included && warm.disk_gb
+          ? [
+              { text: `Apps you install and files you save stay on your disk between sessions` },
+              { text: `Keep the disk by upgrading within ${warm.days} days; otherwise it is deleted on day ${warm.days}` },
+            ]
+          : [{ text: DISK_NO, mark: "no" as const }]),
+        ...(warm.storage_gb
+          ? [{ text: warm.files_keep_days
+              ? `${warm.storage_gb} GB file space (N: drive), files kept ${warm.files_keep_days} days after it ends`
+              : `${warm.storage_gb} GB file space while it lasts` }]
+          : []),
         ...(warm.first_topup_bonus_percent > 0 ? [{ text: `First top-up after it: ${warm.first_topup_bonus_percent}% extra` }] : []),
       ],
       buyHref: WARM_UP_BUY_PATH,

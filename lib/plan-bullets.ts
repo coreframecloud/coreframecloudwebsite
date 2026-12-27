@@ -63,8 +63,15 @@ export function packBullets(o: ProjectPackOffer): PlanBullet[] {
 }
 
 /** The Warm-up: minutes on its card, the days. */
-export function warmUpBullets(o: Pick<StarterOffer, "minutes" | "gpu_name" | "days">): PlanBullet[] {
-  return [{ text: `${o.minutes} minutes on ${nb(shortGpuName(o.gpu_name))}` }, { text: `Valid for ${o.days} days` }];
+export function warmUpBullets(
+  o: Pick<StarterOffer, "minutes" | "gpu_name" | "days"> & Partial<Pick<StarterOffer, "disk_included" | "disk_gb">>,
+): PlanBullet[] {
+  return [
+    { text: `${o.minutes} minutes on ${nb(shortGpuName(o.gpu_name))}` },
+    // The Warm-up's own disk (owner, 27 Dec 2026), ticked like The Side Project's.
+    ...(o.disk_included && o.disk_gb ? [{ text: `My disk ${o.disk_gb} GB for ${o.days} days`, mark: "yes" as const }] : []),
+    { text: `Valid for ${o.days} days` },
+  ];
 }
 
 /** "Save 24%" from the API's discount_pct, rounded down (owner, 21 Dec 2026); null without one. */

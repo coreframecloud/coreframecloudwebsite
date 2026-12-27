@@ -110,9 +110,12 @@ export function WarmUpOrPack({
           </p>
           <ul className="mt-3 space-y-1.5 text-[14px] leading-[1.45] text-white/90 md:mt-5 md:space-y-2.5 md:text-[15px] md:leading-[1.5]">
             <li className="flex gap-3"><Check size={18} strokeWidth={2.6} className="mt-0.5 shrink-0 text-[#86efac]" />Use the minutes within {offer.days} days. Your software is ready.</li>
+            {offer.disk_included && offer.disk_gb ? (
+              <li className="flex gap-3"><Check size={18} strokeWidth={2.6} className="mt-0.5 shrink-0 text-[#86efac]" />Your own {offer.disk_gb} GB disk: what you install and save stays between sessions. Upgrade within {offer.days} days to keep it.</li>
+            ) : null}
             <li className="flex gap-3"><Check size={18} strokeWidth={2.6} className="mt-0.5 shrink-0 text-[#86efac]" />One payment, for new accounts. Nothing renews.</li>
             {offer.storage_gb ? (
-              <li className="hidden gap-3 md:flex"><Check size={18} strokeWidth={2.6} className="mt-0.5 shrink-0 text-[#86efac]" />{offer.storage_gb} GB for your files while it lasts.</li>
+              <li className="hidden gap-3 md:flex"><Check size={18} strokeWidth={2.6} className="mt-0.5 shrink-0 text-[#86efac]" />{offer.storage_gb} GB for your files{offer.files_keep_days ? `, kept ${offer.files_keep_days} days after it ends` : " while it lasts"}.</li>
             ) : null}
           </ul>
           {packLine ? (
