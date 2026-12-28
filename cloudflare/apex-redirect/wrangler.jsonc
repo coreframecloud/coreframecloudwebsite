@@ -1,0 +1,8 @@
+{
+  "name": "coreframe-apex-redirect",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "coreframecloud.com/*", "zone_name": "coreframecloud.com" }]
+}

@@ -49,7 +49,6 @@ import { ConsentedTags } from "@/components/analytics/consented-tags";
 import { LayoutJsonLd } from "@/components/seo/layout-json-ld";
 import { DESCRIPTION_KEY } from "@/lib/json-ld-currency";
 import { WhatsAppButton } from "@/components/home/whatsapp-button";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ConsentBanner } from "@/components/consent/consent-banner";
 import "./globals.css";
 import { SiteHeader } from "@/components/home/site-header";
@@ -521,7 +520,6 @@ export default async function RootLayout({
         <FloatOffOnSignup>
         <WhatsAppButton />
         </FloatOffOnSignup>
-        <SpeedInsights />
       </body>
     </html>
   );

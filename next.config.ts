@@ -125,7 +125,7 @@ const RETIRED_REDIRECTS = [
 
 const nextConfig: NextConfig = {
   // Shared-element page transitions (owner, 27 Dec 2026): blog card picture -> post header.
-  experimental: { viewTransition: true },
+  // Next 16.5: view transitions need no flag (node_modules/next/dist/docs/app/guides/view-transitions.md).
   // Marketing images the owner hosts on our own R2 bucket (custom domain),
   // e.g. the workstation frames in lib/workstation-frames.ts.
   images: {

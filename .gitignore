@@ -40,3 +40,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 _to_delete/
+
+# Cloudflare Workers build
+.open-next/
+.wrangler/
+.dev.vars*
