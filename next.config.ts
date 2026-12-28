@@ -181,10 +181,15 @@ const nextConfig: NextConfig = {
       // below, and the shared-report view, which is data-driven (each report
       // is a row in the control plane's database, rendered there with the old
       // tools.html and its script at /tools/app.js -- hence that one file).
-      { source: "/r/:token", destination: `${CONTROL_PLANE}/r/:token` },
+      // EXACT paths only (security audit run-3, 29 Dec 2026): a catch-all forwarded an encoded
+      // "..%2F" unchanged, so /api/tools/..%2F..%2F<x> on www reached ANY control-plane path.
+      // Share tokens are secrets.token_urlsafe(12) -> base64url only, which a "%" can never match.
+      { source: "/r/:token([A-Za-z0-9_-]{8,64})", destination: `${CONTROL_PLANE}/r/:token` },
       { source: "/tools/app.js", destination: `${CONTROL_PLANE}/tools/app.js` },
-      // its API. Scoped to /api/tools so nothing else on /api is proxied.
-      { source: "/api/tools/:path*", destination: `${CONTROL_PLANE}/api/tools/:path*` },
+      // its API: the three endpoints the /tools and /dwg-check pages call, nothing else.
+      { source: "/api/tools/ifc-check", destination: `${CONTROL_PLANE}/api/tools/ifc-check` },
+      { source: "/api/tools/ifc-check/share", destination: `${CONTROL_PLANE}/api/tools/ifc-check/share` },
+      { source: "/api/tools/dwg-check", destination: `${CONTROL_PLANE}/api/tools/dwg-check` },
       // Studio was proxied here until 1 Dec 2026; CFD and Studio are retired
       // from the website (owner), see redirects() below.
     ];

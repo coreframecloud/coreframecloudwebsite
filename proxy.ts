@@ -180,5 +180,9 @@ export const config = {
       source:
         "/((?!api/|_next/static|_next/image|studio|tools/(?!render-time)|r/|favicon\\.ico|.*\\.[a-zA-Z0-9]+$).*)",
     },
+    // Payment links (/pay/<token>) ALWAYS get the strict nonce CSP (security audit run-3, 29 Dec 2026):
+    // about 60% of tokens contain a dot, which the "file extension" exclusion above skipped, so the
+    // Razorpay page was served with no CSP at all.
+    { source: "/pay/:token*" },
   ],
 };
