@@ -41,10 +41,10 @@ const FACTS: { k: string; v: string }[] = [
   { k: "Company", v: COMPANY.displayName },
   { k: "Founded", v: "2026, Bengaluru, India" },
   { k: "Founder", v: "Sowjanya Pandala, Founder & CEO" },
-  { k: "GPUs", v: "NVIDIA RTX 5080 and RTX A4000, one GPU per user" },
+  { k: "GPUs", v: "NVIDIA RTX 5070 12 GB and RTX 5080 16 GB, one GPU per user" },
   { k: "Hosting", v: "Tier II data centre in India; data stays in India" },
   { k: "Used by", v: "Architects, interior designers, 3D artists, studios and colleges" },
-  { k: "App", v: "Coreframe Cloud Connect, signed, for Windows" },
+  { k: "App", v: "Coreframe Cloud Connect, signed, for Windows and macOS" },
 ];
 
 const LOGOS = [

@@ -154,7 +154,7 @@ export function GuideBand() {
 }
 
 export function StakesBand({ currency }: { card?: RateCard | null; currency: Currency }) {
-  const hardware = currency === "INR" ? "₹5 lakh goes into a workstation" : "Thousands go into a workstation";
+  const hardware = currency === "INR" ? "₹6 lakh goes into a workstation" : "Thousands go into a workstation";
   const without = [
     "The team waits while one machine renders.",
     "A client asks for a change, and it waits for the next meeting.",

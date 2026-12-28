@@ -50,7 +50,7 @@ export function buildFaq(
     },
     {
       q: "Is this a render farm?",
-      a: "No. You get the whole machine, live.\n- Open D5, Lumion or Blender and work in the viewport\n- Change lighting and see it instantly\n- Only need unattended batch renders? A render farm is cheaper",
+      a: "No. You get the whole machine, live.\n- Open D5, Twinmotion or Blender and work in the viewport\n- Change lighting and see it instantly\n- Only need unattended batch renders? A render farm is cheaper",
     },
     {
       q: "Is it a Linux GPU server over SSH?",
@@ -62,7 +62,7 @@ export function buildFaq(
     },
     {
       q: "Where do my files live, and who can see them?",
-      a: `On your own drive, in India.\n- ${storage.paidGb} GB included\n- Kept until 30 days after your last paid top-up\n- The workstation itself is wiped after every session`,
+      a: `On your own drive, in India.\n- ${storage.paidGb} GB included\n- Kept until 30 days after your last paid top-up\n- On your own disk, what you install stays between sessions\n- Without one, the workstation resets after every session`,
     },
     {
       q: "Where is my data hosted?",
@@ -74,7 +74,7 @@ export function buildFaq(
     },
     {
       q: "How am I charged?",
-      a: `${adhocRate ? `From ${adhocRate}/hr, billed per minute.` : "Billed per minute of use."}\n- ${usdView ? "No GST (export of services)" : "GST included"}\n- Paid from your prepaid wallet\n- No subscription, nothing charged automatically`,
+      a: `${adhocRate ? `${adhocRate.replace(/^from /, "From ")}/hr, billed per minute.` : "Billed per minute of use."}\n- ${usdView ? "No GST (export of services)" : "GST included"}\n- Paid from your prepaid wallet\n- No subscription, nothing charged automatically`,
     },
     // Real customer questions (owner, 7 Dec 2026): files in and out, and what a dropped connection costs.
     {
@@ -86,7 +86,7 @@ export function buildFaq(
       a: "No. The session keeps running until you end it.\n- Reconnect and carry on where you were\n- Press End session in Connect when you finish\n- Or turn on \"end when I close the stream\" in Connect",
     },
     {
-      q: "Do I need Aadhaar or ID documents?",
+      q: usdView ? "Do I need ID documents?" : "Do I need Aadhaar or ID documents?",
       a: "No.\n- Email, a WhatsApp code to your mobile, and a payment\n- Any country code works",
     },
     {

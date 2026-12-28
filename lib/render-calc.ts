@@ -132,6 +132,7 @@ const OUR_SCORES: { match: RegExp; score: number }[] = [
   { match: /RTX PRO 6000/i, score: 14746.0 },
   { match: /RTX 6000 Ada/i, score: 10655.3 },
   { match: /RTX 5080/i, score: 9138.2 },
+  { match: /RTX 5070/i, score: 6173.5 },
   { match: /RTX A5000/i, score: 4390.5 },
   { match: /RTX A4000/i, score: 2955.8 },
 ];

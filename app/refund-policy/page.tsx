@@ -124,7 +124,7 @@ export default function RefundPolicyPage() {
           <section>
             <h2 className="cf-section-title">How to reach us</h2>
             <p className="mt-3">
-              Email us and we respond within two business days.
+              Email us and we reply within 3 hours during support hours (8am to 8pm IST).
             </p>
             <Link
               href={`mailto:${COMPANY.email}`}

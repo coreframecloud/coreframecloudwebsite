@@ -224,8 +224,10 @@ export function buildLlmsTxt(card: RateCard | null): string[] {
           `${introQ.validityDays ? ` to use within ${introQ.validityDays} days` : ""}` +
           `${introQ.onePerCustomer ? " (one per customer)" : ""}`
         : "";
+    const warm = starterOfferFor(card?.starter_offer, "INR");
     out.push(
-      `- **What is the least I can start with?** The first top-up is ${money(firstTopup)}${buys}.` +
+      "- **What is the least I can start with?** " +
+        (warm ? `The Warm-up, once per new account: ${starterHeadline(warm, "INR")}. After that, the first top-up is ${money(firstTopup)}${buys}.` : `The first top-up is ${money(firstTopup)}${buys}.`) +
         (laterTopup && laterTopup !== firstTopup ? ` Top-ups after that start at ${money(laterTopup)}.` : ""),
     );
   }
@@ -360,13 +362,13 @@ export function buildLlmsTxt(card: RateCard | null): string[] {
   );
   out.push(
     "- **How fast will my render be?** Coreframe does not quote render times for your scene; they depend " +
-      "on the scene. The machine has 16 GB of VRAM, which decides what fits on the card. Reference runs " +
+      "on the scene. The RTX 5070 has 12 GB of VRAM and the RTX 5080 16 GB, which decides what fits on the card. Reference runs " +
       "measured on our RTX 5080 16 GB (23 Oct 2026, Blender 5.2.2, Cycles OptiX, 3840 x 2160, scene's saved " +
       "samples, no denoiser, median of 3): Blender's classroom demo scene 32.8 s, junkshop 22.6 s.",
   );
   out.push("");
 
-  out.push("## The three services");
+  out.push("## The service");
   out.push("");
   out.push(`1. **GPU workstations** (live): ${SITE}/pricing. Most of this page is about them.`);
   out.push("");
@@ -687,8 +689,8 @@ export function buildLlmsTxt(card: RateCard | null): string[] {
     if (o) {
       out.push(
         "- **What is The Warm-up?** A starter offer for accounts that have never paid, once per account. " +
-          lines.join(" ") + ` The minutes are used within ${o.days} days on one-time sessions (no My disk)` +
-          (o.storage_gb ? `, with ${o.storage_gb} GB of file space that is deleted when it ends unless the customer tops up` : "") +
+          lines.join(" ") + ` The minutes are used within ${o.days} days on their own ${o.disk_gb || 350} GB disk, deleted on day ${o.days} unless the customer buys The Side Project or keeps the disk after a top-up` +
+          (o.storage_gb ? `, plus ${o.storage_gb} GB of file space (N:), deleted 30 days after the Warm-up ends unless the customer tops up` : "") +
           ". It does not count as the first top-up. It is a standing offer with no end date.",
       );
     }

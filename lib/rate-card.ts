@@ -1321,7 +1321,6 @@ export function cpuSpec(gpu: Pick<RateCardGpu, "vcpu" | "cpu_cores" | "cpu_label
  */
 export const CPU_MODELS: Record<string, string> = {
   "rtx-5080": "AMD Ryzen 7 9700X",
-  "cloud-a4000": "AMD EPYC",
 };
 
 /** "1 TB" / "500 GB" from `storage_gb` (decimal TB, as drives are sold). */

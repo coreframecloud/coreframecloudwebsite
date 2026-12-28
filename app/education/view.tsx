@@ -127,7 +127,7 @@ function faqs(currency: Currency) {
     },
     {
       q: "Which GPUs do students get?",
-      a: "RTX workstations with 16 GB of graphics memory.\n- RTX A4000 16 GB or RTX 5080 16 GB\n- Full Windows, a desktop of their own",
+      a: "RTX workstations with 12 or 16 GB of graphics memory.\n- RTX 5070 12 GB or RTX 5080 16 GB\n- Full Windows, a desktop of their own",
     },
     {
       q: "Can two batches share the same workstations?",

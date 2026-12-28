@@ -37,7 +37,7 @@ export const blenderInteriorRender: BlogPost = {
     alt: "Industrial living room with an oxblood leather sofa and black steel windows.",
     width: 1024,
     height: 576,
-    caption: "A living room created with Coreframe RenderGrid.",
+    caption: "A living room rendered in Blender Cycles on a Coreframe RTX 5080 workstation.",
   },
   answer: () =>
     `To render a Blender scene on a cloud RTX 5080, you upload the .blend to your Coreframe drive, launch a workstation from the Connect app, open Blender on the remote Windows desktop, set Cycles to use the GPU through OptiX, render, save the image back to the same drive and download it. Blender is already installed, so there is nothing to license. The recording below shows one complete session, from signing in to the bill, and this article goes through it step by step with the exact settings we used.`,
@@ -62,7 +62,7 @@ export const blenderInteriorRender: BlogPost = {
     { type: "h2", text: "Step 1: sign in and pick the workstation" },
     {
       type: "p",
-      text: `Connect asks for your email and sends a one-time code. Once you're in, the home screen shows your wallet balance and the machines you can launch. Today that is one type: an ${NODE.gpu} with ${NODE.vram}, ${NODE.ram} of RAM and an ${NODE.cpu}, hosted in ${NODE.location}.`,
+      text: `Connect asks for your email and sends a one-time code. Once you're in, the home screen shows your wallet balance and the machines you can launch. For this test we used an ${NODE.gpu} with ${NODE.vram}, ${NODE.ram} of RAM and an ${NODE.cpu}, hosted in ${NODE.location}. An RTX 5070 12 GB is the other choice.`,
     },
     {
       type: "figure",

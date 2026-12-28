@@ -82,7 +82,7 @@ Selected GPU: ${gpu || "Not selected"}`;
               className="h-11 w-full rounded-cf border border-rule bg-paper px-3 text-base text-ink outline-none focus:border-blue md:text-sm"
             >
               <option>RTX / 3D Rendering</option>
-              <option>AI / Linux Workloads</option>
+              <option>Something else</option>
               <option>Education / student labs</option>
             </select>
           </FormField>
