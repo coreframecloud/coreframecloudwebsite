@@ -5,6 +5,7 @@ import {
   fetchMacRelease,
   fetchRelease,
   releaseUrl,
+  displayName,
   type MacFile,
 } from "@/lib/client-release";
 
@@ -14,7 +15,7 @@ import {
 // shapes the JSON the download page reads.
 
 function macFileJson(file: MacFile | null) {
-  return file ? { filename: file.filename, size: file.size, url: releaseUrl(file.filename) } : null;
+  return file ? { filename: displayName(file.filename), size: file.size, url: releaseUrl(file.filename) } : null;
 }
 
 export async function GET(req: NextRequest) {
@@ -71,7 +72,7 @@ export async function GET(req: NextRequest) {
     platform: "windows",
     version: release.version,
     sha256: release.sha256,
-    filename: release.filename,
+    filename: displayName(release.filename),
     size: release.size,
     releaseDate: release.releaseDate,
     available: true,

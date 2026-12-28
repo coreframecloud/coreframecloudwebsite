@@ -101,15 +101,32 @@ function parseLatestMacYml(text: string): MacRelease | null {
   }
 
   const dmg = (arch: "arm64" | "x64") =>
-    entries.find((e) => e.filename.endsWith(`-${arch}.dmg`)) ?? null;
+    entries.find((e) => e.filename.endsWith(`-${arch}.dmg`) && !releaseUrl(e.filename).startsWith("about:")) ?? null;
   const arm64 = dmg("arm64");
   const x64 = dmg("x64");
   if (!arm64 && !x64) return null;
   return { version, releaseDate, arm64, x64 };
 }
 
+// 28 Dec 2026: the installer files themselves live on GitHub Releases in the public,
+// files-only repo coreframecloud/connect-releases (Cloudflare sent Jio users to its
+// Singapore edge, where our own /releases crawled at 6-100 KB/s). latest.yml and
+// latest-mac.yml stay on the control server and carry absolute URLs to those files.
+// Only that repo's download URLs are accepted, so the feed can't point anywhere else.
+export const GITHUB_RELEASES_PREFIX =
+  "https://github.com/coreframecloud/connect-releases/releases/download/";
+
 export function releaseUrl(filename: string): string {
+  if (/^https?:\/\//i.test(filename)) {
+    return filename.startsWith(GITHUB_RELEASES_PREFIX) ? filename : "about:blank#refused";
+  }
   return RELEASES_BASE + encodeURIComponent(filename);
+}
+
+/** What a person sees and types (certutil): the file name, never the full GitHub URL. */
+export function displayName(filename: string): string {
+  if (!/^https?:\/\//i.test(filename)) return filename;
+  return decodeURIComponent(filename.split("/").pop() ?? filename);
 }
 
 export async function fetchMacRelease(): Promise<MacRelease | null> {
@@ -129,6 +146,7 @@ export async function fetchRelease(): Promise<Release | null> {
 
     const parsed = parseLatestYml(await ymlRes.text());
     if (!parsed) return null;
+    if (releaseUrl(parsed.filename).startsWith("about:")) return null;
 
     // The .sha256 file is what a human verifies against with
     // `certutil -hashfile ... SHA256`. It is NOT the sha512 in latest.yml,
