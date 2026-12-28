@@ -555,10 +555,28 @@ export default function MyActivityPage() {
     [openPlanCheckout],
   );
 
+  // 28 Dec 2026 (customer 753, Ukraine): the offer was read while the new
+  // account was still in rupees; the country step then made it USD, and the
+  // checkout showed the stale 99 as $99. Never open a checkout for an offer in
+  // another currency: re-read it instead (the card then shows the right price).
   const openStarterCheckout = useCallback(
-    (o: StarterOffer) => openPlanCheckout(starterOrder(o), "my_activity_starter_offer"),
-    [openPlanCheckout],
+    (o: StarterOffer) => {
+      if (o.currency !== cur) {
+        void reloadGpuExtras();
+        return;
+      }
+      openPlanCheckout(starterOrder(o), "my_activity_starter_offer");
+    },
+    [openPlanCheckout, cur, reloadGpuExtras],
   );
+  // The account's currency can change after the first read (country step):
+  // re-read the offers so every price on the page is in the new currency.
+  const lastCur = useRef(cur);
+  useEffect(() => {
+    if (lastCur.current === cur) return;
+    lastCur.current = cur;
+    void reloadGpuExtras();
+  }, [cur, reloadGpuExtras]);
 
   function closeTopUp() {
     setTopUpOpen(false);
