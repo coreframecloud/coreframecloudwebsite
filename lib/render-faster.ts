@@ -40,9 +40,13 @@ function hash(s: string): number {
 /** Pages that must not link to themselves (or where the link adds nothing). */
 const SKIP = new Set<string>([SPEED_UP_PATH, WARM_UP_PATH]);
 
-export function renderFasterAnchors(path: string): { guide: string; warmUp: string } | null {
+/**
+ * `slot` separates two links on one page (the byline and the related links),
+ * so the same page never shows the same anchor words twice.
+ */
+export function renderFasterAnchors(path: string, slot = 0): { guide: string; warmUp: string } | null {
   if (SKIP.has(path)) return null;
-  const h = hash(path);
+  const h = hash(path) + slot * 3;
   return {
     guide: GUIDE_ANCHORS[h % GUIDE_ANCHORS.length],
     warmUp: WARM_UP_ANCHORS[(h >>> 8) % WARM_UP_ANCHORS.length],

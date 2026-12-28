@@ -6,7 +6,7 @@ import { renderFasterAnchors, SPEED_UP_PATH, WARM_UP_PATH } from "@/lib/render-f
  * (lib/render-faster.ts). Nothing on the guide or the Warm-up page itself.
  */
 export function RenderFasterLink({ path, className = "" }: { path: string; className?: string }) {
-  const a = renderFasterAnchors(path);
+  const a = renderFasterAnchors(path, 1);
   if (!a) return null;
   return (
     <p className={`text-[14px] leading-6 ${className}`} data-cf-render-faster>
