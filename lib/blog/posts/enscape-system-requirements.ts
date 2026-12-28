@@ -78,7 +78,7 @@ export const enscapeSystemRequirements: BlogPost = {
     "enscape workstation",
   ],
   datePublished: "2026-11-11",
-  dateModified: "2026-12-27",
+  dateModified: "2026-12-28",
   draft: false,
   eyebrow: "Guide · Hardware",
   hero: {
@@ -179,6 +179,11 @@ export const enscapeSystemRequirements: BlogPost = {
       {
         q: "How much RAM does Enscape need?",
         a: "Chaos doesn't publish a RAM figure for Enscape. Size RAM for your host application (Revit, SketchUp, Rhino, Archicad or Vectorworks), because Enscape runs inside it.",
+      },
+      {
+        // 28 Dec 2026: "best pc for enscape" (21 impressions, 26).
+        q: "What is the best PC for Enscape?",
+        a: "One built around the graphics card, because Enscape renders in real time on the GPU: a dedicated NVIDIA RTX or recent AMD card with 8 GB of VRAM or more (more for large models and 4K or larger output), enough RAM for your host application (Revit, SketchUp, Rhino or Archicad, often 32 GB), a fast CPU and an SSD. If you need that power only for presentations and deadlines, a cloud GPU workstation with your own Enscape licence avoids buying the PC.",
       },
       {
         q: "Does Enscape work on a Mac?",

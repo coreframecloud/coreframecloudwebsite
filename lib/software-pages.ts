@@ -159,7 +159,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
       },
     ],
     teamPlansLink: true,
-    lastUpdated: "11 November 2026",
+    lastUpdated: "28 December 2026",
     description:
       "3ds Max cloud rendering on a rented GPU workstation: V-Ray GPU and Chaos Vantage on a workstation-class RTX card, your own licence, billed per minute.",
     intro:
@@ -219,6 +219,16 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
         a: `VRAM sets a limit on what fits. Geometry, textures and lightmaps all have to fit on the card, and when they don't, a GPU render fails or you have to cut texture resolution. Every Coreframe GPU has far more than the 6 to 8 GB in many laptops and entry desktops sold for design work. We can't predict how your particular scene will behave, so open it in a session and watch the VRAM meter.`,
       },
       {
+        // 28 Dec 2026 (GSC 90 days): "3ds max cloud rendering service" (32
+        // impressions, 47), "3ds max workstation" (31, 25), no clicks.
+        q: "Is there a 3ds Max cloud rendering service?",
+        a: "There are two kinds. A render farm takes your finished 3ds Max scene through a plugin and renders the frames on many machines. A cloud workstation, which is what Coreframe rents, is a Windows desktop with an RTX GPU where you open 3ds Max yourself and render with V-Ray GPU or Chaos Vantage while your own computer stays free. Pick the farm for long animations and the workstation for stills, look development and client changes.",
+      },
+      {
+        q: "What workstation do I need for 3ds Max?",
+        a: "For modelling, a fast CPU and 32 GB of RAM or more. For V-Ray GPU or Chaos Vantage, a dedicated NVIDIA RTX card, with as much VRAM as you can get: heavy archviz scenes outgrow 8 GB. If you need that power only before deadlines, rent a cloud GPU workstation by the minute instead of buying one.",
+      },
+      {
         q: "Do I need to reinstall 3ds Max every session?",
         a: "On ad-hoc hourly sessions, yes, because the machine resets to a clean image each time and the setup time is billed like any other minute. On a committed monthly plan we build your applications into the baseline image on your nodes, so they are there when you sign in. If you tell us what you use before your first session, we install it beforehand so your first hours test your real workflow instead of paying for setup.",
       },
@@ -266,9 +276,11 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
    */
   {
     slug: "blender-cloud-workstation",
-    lastUpdated: "12 December 2026",
+    lastUpdated: "28 December 2026",
     title: "Blender Cloud Workstation: Cycles rendering on a rented RTX GPU",
-    metaTitle: "Blender Cloud GPU Workstation for Cycles",
+    // 28 Dec 2026: "rent gpu for blender" (21 impressions, 6.9) is the buying
+    // search, so the <title> says it.
+    metaTitle: "Rent a GPU for Blender by the Minute",
     description:
       "Run Blender with Cycles GPU rendering on a rented RTX workstation in India, billed per minute. Blender is preinstalled, so no licence is needed.",
     intro:
@@ -527,7 +539,7 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
     // 2 Dec 2026: the H1 carries the exact search "gpu on rent" (GSC: position 78, 22 for "rent gpu india").
     h1: "GPU on rent in India, billed by the minute",
     livePrice: "answer",
-    lastUpdated: "12 December 2026",
+    lastUpdated: "28 December 2026",
     callouts: [
       {
         h2: "Running your own simulation software?",
@@ -590,6 +602,12 @@ function buildSoftwarePages(cur: Currency): SoftwarePage[] {
         // 12 Dec 2026 AEO check: "cheapest way to rent an RTX 5080 by the hour" did not name us. No figure typed: the price is on the page from the rate card.
         q: "What is the cheapest way to rent an RTX 5080 by the hour?",
         a: "Rent it only for the minutes you use. On Coreframe the RTX 5080 comes as a whole Windows workstation with the card to yourself, billed per minute of streaming with no monthly minimum, so a short test costs a fraction of the hourly rate on the pricing page. If you need it most days, a pack of hours or a team plan lowers the hourly rate.",
+      },
+      {
+        // 28 Dec 2026 (GSC 90 days): "a4000 gpu rental" (20 impressions, 12,
+        // no clicks). The A4000 is not on the rate card today: say so.
+        q: "Can I rent an RTX A4000 GPU?",
+        a: "Not today. The A4000 is not among the cards Coreframe offers right now; the cards on offer, with their video memory and prices, are on the pricing page. Each comes as a whole Windows workstation with the card to yourself, billed per minute, with D5 Render, Twinmotion, Blender and Unreal Engine installed. If you picked the A4000 for its 16 GB of VRAM, compare by VRAM on the pricing page.",
       },
       {
         q: "Can I rent an H100, H200 or other AI training GPU here?",

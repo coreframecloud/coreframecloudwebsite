@@ -34,9 +34,13 @@ export function roundupMetadata(): Metadata {
     // "cloud computing for artists", so the snippet now uses those words.
     // Second pass 16 Nov 2026 (week report): 356 impressions at 1.4 %, position
     // 6.1. The page's own name leads, with the five kinds it compares.
-    title: { absolute: "Cloud Workstations for Architects: 5 Options Compared (2026)" },
+    // Third pass 28 Dec 2026 (GSC 90 days): 802 impressions, 0 clicks. The
+    // top search is "cloud computing equipment for artists" (378, position
+    // 1.3), then "cloud pc for architecture firm" (149, 5.2), so the title and
+    // snippet now say artists, equipment and architecture firm.
+    title: { absolute: "Cloud Computing for Artists and Architects: 5 Options (2026)" },
     description:
-      "Five kinds of cloud workstation for architects and 3D artists and what each suits: Windows desktops, GPU servers, render farms, AI clouds, virtual desktops.",
+      "What equipment artists and architecture firms need for cloud computing, and five kinds of cloud workstation compared. Render faster from the laptop you own.",
     keywords: [
       "best cloud workstations for architects",
       "cloud workstation for architects",
@@ -46,6 +50,9 @@ export function roundupMetadata(): Metadata {
       "remote GPU workstation",
       "cloud PC for architecture firm",
       "cloud computing for artists",
+      "cloud computing equipment for artists",
+      "cloud computing tips for artists",
+      "cloud workstation",
     ],
     alternates: { canonical: PAGE_PATH },
     openGraph: {
@@ -223,6 +230,30 @@ export default async function CloudWorkstationsRoundupView({ currency }: { curre
 
       <main className="relative cf-section px-5">
         <div className="cf-col">
+          {/* 28 Dec 2026: the page's top searches ("cloud computing equipment
+              for artists", "cloud computing tips for artists") answered in
+              view, not only in the FAQ. */}
+          <section aria-labelledby="equipment" className="mb-14">
+            <h2 id="equipment" className="cf-section-title">Cloud computing for artists: the equipment you need.</h2>
+            <p className="mt-4 leading-8 text-ink-2">
+              The graphics card, processor and memory sit in the data centre, so the kit on your desk can be modest:
+            </p>
+            <ul className="mt-4 list-disc space-y-2 pl-5 leading-7 text-ink-2">
+              <li>A laptop or PC that plays smooth full-screen video. It shows the stream; it does not render.</li>
+              <li>A steady internet connection, wired or good Wi-Fi.</li>
+              <li>A mouse, and a pen tablet if you sculpt or paint.</li>
+              <li>The provider&rsquo;s client app, and your own licences for paid software.</li>
+            </ul>
+            <p className="mt-4 leading-8 text-ink-2">
+              Three tips: keep project files on the provider&rsquo;s drive so they stay between sessions, end the session when
+              you stop so billing stops, and test your heaviest scene first.{" "}
+              <Link href="/guides/speed-up-render" className="text-blue underline underline-offset-4">
+                How to make that scene render faster
+              </Link>
+              .
+            </p>
+          </section>
+
           {/* Pick by job: the whole page in one glance. */}
           <section aria-labelledby="pick">
             <h2 id="pick" className="cf-section-title">Pick by the job.</h2>
@@ -282,7 +313,13 @@ export default async function CloudWorkstationsRoundupView({ currency }: { curre
 
           <section className="mt-14 rounded-cf border border-rule p-6">
             <h2 className="cf-section-title">Try the first kind on your own project.</h2>
-            <p className="mt-3 leading-7 text-ink-2">Open the scene your laptop struggles with and judge it yourself.</p>
+            <p className="mt-3 leading-7 text-ink-2">
+              Open the scene your laptop struggles with and judge it yourself.{" "}
+              <Link href="/warm-up" data-cf-cta="warmup_best_cloud_ws" className="text-blue underline underline-offset-4">
+                Start small with The Warm-up
+              </Link>
+              .
+            </p>
             {/* The home page story is the top of the funnel (owner, 20 Dec 2026). */}
             <Link href="/" data-cf-cta="to_home_best_cloud_ws" className="cf-btn-primary mt-6">
               See how it works

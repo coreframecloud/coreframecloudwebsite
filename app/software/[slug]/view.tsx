@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { RenderFasterLink } from "@/components/guides/render-faster-link";
 import { ViewContent } from "@/components/analytics/view-content";
 import Link from "next/link";
 import { GenImage, OwnImage } from "@/components/visuals/media";
@@ -542,6 +543,7 @@ export default async function SoftwareView({ slug, currency }: { slug: string; c
       {related.length > 0 && (
         <section className="cf-page mt-8 border-t border-rule pt-5">
           <p className="text-[12.5px] font-semibold tracking-[0.12em] text-ink-2 uppercase">Related guides</p>
+          <RenderFasterLink path={`/software/${page.slug}`} className="mt-2 text-ink" />
           <ul className="mt-3 flex flex-wrap gap-2">
             {related.map((r) => (
               <li key={r.href} className="min-w-0">

@@ -4,6 +4,7 @@ import { ORG_ID, SITE } from "@/lib/seo";
 import { pageUpdated } from "@/lib/page-dates";
 import { updatedLabel } from "@/lib/cfd-pages";
 import { hubForPath } from "@/lib/guides";
+import { renderFasterAnchors, SPEED_UP_PATH } from "@/lib/render-faster";
 
 /**
  * Who wrote the page and when it last changed, visibly and in schema (GEO
@@ -34,6 +35,8 @@ export function PageByline({
   const url = path === "/" ? SITE : `${SITE}${path}`;
   // The page's hub guide, if it has one (lib/guides.ts): every spoke links up.
   const hub = hubForPath(path);
+  // Every page links into the render-faster guide, with varied words (28 Dec 2026).
+  const fast = hub?.slug === "speed-up-render" ? null : renderFasterAnchors(path);
   return (
     <>
       <JsonLd
@@ -66,6 +69,14 @@ export function PageByline({
             {" "}· Guide:{" "}
             <Link href={`/guides/${hub.slug}`} data-cf-cta="guide_up" className="underline underline-offset-2">
               {hub.name}
+            </Link>
+          </>
+        ) : null}
+        {fast ? (
+          <>
+            {" "}·{" "}
+            <Link href={SPEED_UP_PATH} data-cf-cta="render_faster_byline" className="underline underline-offset-2">
+              {fast.guide}
             </Link>
           </>
         ) : null}

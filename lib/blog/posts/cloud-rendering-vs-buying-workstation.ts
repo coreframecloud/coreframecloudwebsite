@@ -52,9 +52,11 @@ export const cloudRenderingVsBuyingWorkstation: BlogPost = {
   // Third pass 16 Nov 2026 (week report): 528 impressions at 0.4 %, position
   // 3.2. The title now states the comparison people are making; the
   // description gives the rule and what the tables cover.
-  absoluteTitle: "Cloud Rendering vs Buying a Workstation: Which Is Cheaper?",
+  // Fourth pass 28 Dec 2026 (GSC 90 days): "cloud vs workstation rendering"
+  // (40 impressions, 8.8) and "cloud rendering cost" (22, 12.9), no clicks.
+  absoluteTitle: "Cloud vs Workstation Rendering: Cost, Break-Even (2026)",
   description:
-    "Renting is cheaper until your hours pass machine price ÷ hourly rate. Tables for 10 to 160 hours a month at today's rate, and when buying or a plan wins.",
+    "Cloud rendering cost vs buying a workstation: renting wins until your hours pass machine price ÷ hourly rate. Monthly tables at today's rate, and when buying wins.",
   targetQueries: [
     "is cloud rendering cheaper than buying a render workstation",
     "cloud vs workstation rendering",
@@ -62,9 +64,10 @@ export const cloudRenderingVsBuyingWorkstation: BlogPost = {
     "gpu pay monthly",
     "compare cloud rendering prices",
     "is cloud rendering more cost-effective",
+    "cloud rendering cost",
   ],
   datePublished: "2026-10-19",
-  dateModified: "2026-11-16",
+  dateModified: "2026-12-28",
   draft: false,
   eyebrow: "Guide · Cost",
   hero: {
@@ -278,6 +281,11 @@ export const cloudRenderingVsBuyingWorkstation: BlogPost = {
         a: "Compare the same GPU and video memory, the billing unit (per minute or per hour), whether the machine is yours alone, and what the price includes. A render farm prices finished jobs, not hours at a desktop, so compare it separately.",
       },
       {
+        // 28 Dec 2026: "cloud vs workstation rendering". No speed claim.
+        q: "Cloud vs workstation rendering: which should I choose?",
+        a: "Choose by how often you render and how much time a slow render costs you. A cloud workstation gives you a stronger GPU only for the hours you need it and keeps your own computer free while it renders, so you get your time back at deadlines. A workstation you own is cheaper once you render most days. Many studios do both: their own machines for daily work, cloud workstations for deadline weeks.",
+      },
+      {
         q: "Is it worth buying a workstation if I render every day?",
         a: "Usually, yes. Daily use pushes your hours well past the break-even within the machine's life, and an owned hour gets cheaper the more you use it. Renting then makes sense for the extra machines you need at deadlines.",
       },
@@ -291,5 +299,6 @@ export const cloudRenderingVsBuyingWorkstation: BlogPost = {
     { href: "/tools/render-time", label: "Render-time calculator: estimate a job's time and cost" },
     { href: "/pricing", label: "Pricing and monthly plans" },
     { href: "/enterprise", label: "Team plans for studios" },
+    { href: "/guides/speed-up-render", label: "Render faster before you buy anything" },
   ],
 };

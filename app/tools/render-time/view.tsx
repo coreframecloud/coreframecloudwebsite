@@ -1,4 +1,5 @@
 import { GuideUpLink } from "@/components/guides/guide-up-link";
+import { RenderFasterLink } from "@/components/guides/render-faster-link";
 import { StartSmallLine } from "@/components/pricing/start-small-line";
 import { starterOfferFor } from "@/lib/starter-offer";
 import type { Metadata } from "next";
@@ -54,6 +55,11 @@ function renderFaqs(): { q: string; a: string }[] {
       a: "It takes the relative speed of each GPU from Blender Open Data median scores and anchors it to a render we timed ourselves. Pick your GPU, frame count and time per frame, and it scales the job to every workstation GPU we rent, with the cost at the live per-minute price.",
     },
     {
+      // 28 Dec 2026: "blender render time calculator" (47 impressions, 17).
+      q: "Is there a Blender render time calculator?",
+      a: "Yes, this one. Its GPU speeds come from Blender Open Data, the benchmark Blender publishes for Cycles, so it fits Blender best. Enter the time one frame takes on your machine and the number of frames, and it estimates the whole animation on your GPU and on the workstation GPUs we rent, with the cost.",
+    },
+    {
       q: "Is the render time calculator free?",
       a: "Yes. It runs in your browser and needs no sign-up.",
     },
@@ -67,9 +73,12 @@ function renderFaqs(): { q: string; a: string }[] {
 export function renderTimeMetadata(): Metadata {
   // No price in the metadata, so it is the same for both currency copies.
   return {
-    title: { absolute: "Render Time Calculator: How Long Will My Render Take? | Coreframe" },
+    // 28 Dec 2026 (GSC 90 days): "render time calculator" 482 impressions at
+    // 11.1, 3 clicks; "blender render time calculator" 47 at 17. "Free" and
+    // "Blender" lead the title now.
+    title: { absolute: "Free Render Time Calculator for Blender, D5 and V-Ray (GPU)" },
     description:
-      "Free render time calculator. Pick your GPU, frames and renderer (Blender, D5, Twinmotion, Unreal, V-Ray) and see how long it takes, and what it costs on an RTX 5080. No sign-up.",
+      "Free render time calculator: pick your GPU, frames and time per frame in Blender, D5, Twinmotion, Unreal or V-Ray, and see the total time and cost. No sign-up.",
     alternates: { canonical: PATH },
     openGraph: {
       images: [OG_IMAGE],
@@ -148,6 +157,7 @@ export default async function RenderTimeView({ currency }: { currency: Currency 
             <StartSmallLine offer={starterOfferFor(card?.starter_offer, currency)} currency={currency} location="render_time" />
           ) : null}
           <GuideUpLink path="/tools/render-time" className="mt-2 text-ink" />
+          <RenderFasterLink path="/tools/render-time" className="text-ink" />
         </section>
 
         <section className="cf-col border-t border-rule py-8" data-cf-section="faq">

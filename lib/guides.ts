@@ -62,7 +62,7 @@ export type Guide = {
 };
 
 /** ISO content date of every guide (sitemap lastmod and the byline). */
-export const GUIDES_UPDATED = "2026-12-27";
+export const GUIDES_UPDATED = "2026-12-28";
 
 const price = (c: GuideCtx) =>
   c.from ? `Prices start at ${c.from}, ${c.tax}, billed per minute.` : "Billing is per minute; live prices are on the pricing page.";
@@ -191,6 +191,23 @@ export const GUIDES: Guide[] = [
       },
     ],
     spokes: [
+      {
+        // 28 Dec 2026 (topic cluster): every per-software page and requirements
+        // post links back here (lib/render-faster.ts); this is the way down.
+        group: "Render faster in your software",
+        links: [
+          SW("blender-cloud-workstation", "Blender: Cycles on a rented GPU"),
+          { href: "/d5-render-cloud-workstation", label: "D5 Render on a cloud workstation" },
+          SW("twinmotion-cloud-workstation", "Twinmotion on a cloud workstation"),
+          { href: "/lumion-cloud-gpu", label: "Lumion on a cloud GPU" },
+          { href: "/enscape-cloud-gpu", label: "Enscape on a cloud GPU" },
+          SW("unreal-engine-cloud-workstation", "Unreal Engine on a cloud workstation"),
+          SW("3ds-max-cloud-workstation", "3ds Max cloud rendering"),
+          BLOG("lumion-system-requirements", "Lumion system requirements"),
+          BLOG("d5-render-system-requirements-laptop", "D5 Render system requirements"),
+          BLOG("enscape-system-requirements", "Enscape system requirements"),
+        ],
+      },
       {
         group: "Related guides",
         links: [

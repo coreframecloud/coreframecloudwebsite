@@ -1,4 +1,5 @@
 import { GuideUpLink } from "@/components/guides/guide-up-link";
+import { RenderFasterLink } from "@/components/guides/render-faster-link";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { ViewTransition } from "react";
@@ -255,6 +256,7 @@ export default async function BlogPostView({ slug, currency }: { slug: string; c
 
           <nav className="mt-10 border-t border-rule pt-8" aria-label="Related pages">
             <GuideUpLink path={`/blog/${post.slug}`} className="mb-4 text-ink" />
+            <RenderFasterLink path={`/blog/${post.slug}`} className="mb-4 text-ink" />
             <p className="cf-eyebrow mb-4">Related</p>
             <ul className="space-y-1">
               {post.related.map((r) => (

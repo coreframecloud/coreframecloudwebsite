@@ -81,9 +81,11 @@ export const lumionSystemRequirements: BlogPost = {
   metaTitle: "Lumion 2026 System Requirements: 6, 10 or 16 GB VRAM?",
   // 23 Nov 2026 (week report): 1,527 impressions at 0.5 %; new searches
   // "lumion graphics card requirements", "lumion latest version system requirements".
-  absoluteTitle: "Lumion System Requirements 2026 (Latest Version): GPU & Laptop",
+  // 28 Dec 2026 (GSC 90 days): 651 impressions at position 7, 0.5 %. The
+  // snippet now promises the three official tiers at a glance.
+  absoluteTitle: "Lumion System Requirements 2026: Minimum to High-End",
   description:
-    "Lumion asks for 6 GB VRAM and 16 GB RAM at minimum, 10 GB and 32 GB recommended, 16 GB and 64 GB for high-end work, and about 115 GB of disk. Check your laptop in 30 seconds.",
+    "Lumion 2026 needs 6 GB VRAM and 16 GB RAM at minimum, 10 GB and 32 GB recommended, 16 GB and 64 GB high-end, and 115 GB of disk. Official figures, plus the best desktop for Lumion.",
   targetQueries: [
     "lumion system requirements",
     "lumion 2026 system requirements",
@@ -97,9 +99,10 @@ export const lumionSystemRequirements: BlogPost = {
     "lumion 10 system requirements",
     "lumion requirements",
     "lumion system requirements official 2026",
+    "best desktop for lumion",
   ],
   datePublished: "2026-11-11",
-  dateModified: "2026-12-27",
+  dateModified: "2026-12-28",
   draft: false,
   eyebrow: "Guide · Hardware",
   hero: {
@@ -231,6 +234,11 @@ export const lumionSystemRequirements: BlogPost = {
         a: "Each Lumion version has its own requirements, and the table on this page is for the current one. Lumion keeps the older tables in its own knowledge base, one article per version (\"What kind of computer does Lumion 12 need?\", and the same for 11 and 10); they are linked under the requirements table above. Lumion marks 11 and 12 as no longer officially supported, and Lumion 12 needs Windows 10 version 1809 or newer, or Windows 11 21H2 or newer. A machine that meets today's requirements will generally run an older version too, since each new version asks for more.",
       },
       {
+        // 28 Dec 2026: "best desktop for lumion" (25 impressions, no clicks).
+        q: "What is the best desktop for Lumion?",
+        a: "One that meets Lumion's Recommended tier or better: a dedicated graphics card with at least 10 GB of VRAM and a G3DMark of 14,000 or more, 32 GB of RAM, a fast single-thread CPU and an NVMe SSD. For very complex scenes, Lumion's High-end tier asks for 16 GB of VRAM and 64 GB of RAM. VRAM matters most: a scene that does not fit slows down or fails. If you only need that power before deadlines, renting a cloud workstation with your own Lumion licence avoids buying the desktop, and the guide on speeding up your render covers the settings that help on any machine.",
+      },
+      {
         q: "Does Lumion work on a Mac?",
         a: "Lumion says Lumion Pro is not officially supported on Mac; it describes running Windows through Boot Camp instead. Coreframe's Connect app runs on Mac, so Lumion can run on a Windows cloud workstation you reach from your Mac.",
       },
@@ -249,5 +257,6 @@ export const lumionSystemRequirements: BlogPost = {
     { href: "/vram-for-architectural-rendering", label: "Is 8 GB of VRAM enough?" },
     { href: "/rtx-a4000-vs-rtx-a5000", label: "RTX A4000 vs RTX A5000 for rendering" },
     { href: "/tools/render-time", label: "Render-time calculator" },
+    { href: "/guides/speed-up-render", label: "How to make Lumion render faster" },
   ],
 };
