@@ -105,7 +105,7 @@ export default async function SignupView({ currency }: { currency: Currency }) {
           {/* The three steps in full, collapsed (27 Nov 2026): the strip in the
               card names them, so the detail waits behind one tap. Still in the
               HTML for search, as <details>. */}
-          <details className="group cf-glass-inset mt-6 px-5 sm:px-6" data-cf-section="how">
+          <details className="cf-acc group cf-glass-inset mt-6 px-5 sm:px-6" data-cf-section="how">
             <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 [&::-webkit-details-marker]:hidden">
               <h2 className="font-display text-[17px] leading-snug font-medium text-ink">How sign-up works</h2>
               <span aria-hidden className="shrink-0 text-xl leading-none font-light text-ink-3 transition-transform duration-200 group-open:rotate-45">+</span>

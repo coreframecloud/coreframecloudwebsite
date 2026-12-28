@@ -186,7 +186,7 @@ export function OfferLadder({
   const heads = offerHeadlines(card, currency);
   return (
     <div id={id} className={`${className} scroll-mt-24`} data-cf-section="offer-ladder">
-      <details className={`group ${inner}`}>
+      <details className={`cf-acc group ${inner}`}>
         <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-x-2 gap-y-0.5 text-[13.5px] leading-5 text-ink-2 [&::-webkit-details-marker]:hidden">
           <span className="tabular-nums">
             {heads.length
@@ -211,7 +211,7 @@ export function OfferLadder({
           ))}
           {lines.length > FIRST_VIEW ? (
             <li className="sm:col-span-2">
-              <details className="group/more">
+              <details className="cf-acc group/more">
                 <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-[13.5px] font-medium text-ink underline decoration-rule-strong underline-offset-4 [&::-webkit-details-marker]:hidden">
                   <span className="group-open/more:hidden">More offers</span>
                   <span className="hidden group-open/more:inline">Fewer offers</span>

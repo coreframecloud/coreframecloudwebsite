@@ -111,7 +111,7 @@ export function WhatIsCoreframe({
             <Link href="/apps" className={`inline-flex min-h-11 items-center ${underline}`}>Everything installed</Link>
             <Link href="/trust" className={`inline-flex min-h-11 items-center ${underline}`}>Security and data</Link>
           </div>
-          <details className="cf-answer group">
+          <details className="cf-acc cf-answer group">
             <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 text-[14px] font-medium text-ink-2 transition hover:text-ink [&::-webkit-details-marker]:hidden">
               <span aria-hidden className="text-[16px] leading-none transition-transform duration-200 group-open:rotate-45">+</span>
               Read the full answer

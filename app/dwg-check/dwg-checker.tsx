@@ -1,5 +1,6 @@
 "use client";
 
+import { RollingNumber } from "@/components/ui/rolling-number";
 import { useEffect, useRef, useState } from "react";
 
 /**
@@ -123,8 +124,8 @@ export function DwgChecker() {
             setHot(false);
             pick(e.dataTransfer.files[0]);
           }}
-          className={`block w-full cursor-pointer rounded-[16px] border-[1.5px] border-dashed px-4 py-10 text-center transition-colors ${
-            hot ? "border-blue bg-blue-soft text-ink" : "border-rule-strong text-ink-2 hover:border-blue hover:bg-blue-soft"
+          className={`block w-full cursor-pointer rounded-[16px] border-[1.5px] border-dashed px-4 py-10 text-center transition-[color,background-color,border-color,transform] duration-200 ease-out motion-reduce:transition-none ${
+            hot ? "border-blue bg-blue-soft text-ink motion-safe:scale-[1.01]" : "border-rule-strong text-ink-2 hover:border-blue hover:bg-blue-soft"
           }`}
         >
           <span className="mb-1 block text-[17px] font-semibold text-ink">Drop a DWG or DXF here</span>
@@ -159,7 +160,9 @@ export function DwgChecker() {
 function Head({ value, label, bad }: { value: number; label: string; bad: boolean }) {
   return (
     <div className="rounded-[14px] border border-rule bg-paper-2 px-4 py-3.5">
-      <b className={`block font-heading text-[28px] leading-tight font-medium tabular-nums ${bad ? "text-[#b3322f]" : ""}`}>{n(value)}</b>
+      <b className={`block font-heading text-[28px] leading-tight font-medium tabular-nums ${bad ? "text-[#b3322f]" : ""}`}>
+        <RollingNumber text={n(value)} rollIn />
+      </b>
       <span className="mt-1 block text-[13px] text-ink-2">{label}</span>
     </div>
   );

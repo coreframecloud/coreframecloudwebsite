@@ -9,6 +9,7 @@
  * the same shared card (useSharedCard), so both switches always agree.
  */
 import { useSharedCard } from "@/components/pricing/plan-buy";
+import { useSlideDir, useTabPill } from "@/lib/use-tab-pill";
 
 export function CardTabs({
   labels,
@@ -26,8 +27,11 @@ export function CardTabs({
   className?: string;
 }) {
   const dark = tone === "dark";
+  // The fill slides between the cards (lib/use-tab-pill.ts); until it is measured the chosen tab paints its own.
+  const { ref, pill, ready } = useTabPill<HTMLDivElement>(`${index}|${labels.join()}`);
   return (
-    <div role="tablist" aria-label="GPU card" className={`inline-flex gap-1 rounded-full p-1 ${dark ? "bg-white/10" : "bg-ink/[0.06]"} ${className}`}>
+    <div ref={ref} role="tablist" aria-label="GPU card" className={`relative inline-flex gap-1 rounded-full p-1 ${dark ? "bg-white/10" : "bg-ink/[0.06]"} ${className}`}>
+      <span className={`cf-tab-pill rounded-full ${dark ? "bg-white" : "bg-ink"}`} {...pill} />
       {labels.map((l, n) => (
         <button
           key={l}
@@ -36,13 +40,13 @@ export function CardTabs({
           aria-selected={index === n}
           data-cf-cta={`${where}_plans_card_${n}`}
           onClick={() => onChange(n)}
-          className={`min-h-10 rounded-full px-4 text-[14px] font-semibold whitespace-nowrap transition focus-visible:outline-2 focus-visible:outline-offset-2 ${
+          className={`relative min-h-10 rounded-full px-4 text-[14px] font-semibold whitespace-nowrap transition focus-visible:outline-2 focus-visible:outline-offset-2 ${
             dark ? "focus-visible:outline-white" : "focus-visible:outline-blue"
           } ${
             index === n
               ? dark
-                ? "bg-white text-ink"
-                : "bg-ink text-white"
+                ? `${ready ? "" : "bg-white"} text-ink`
+                : `${ready ? "" : "bg-ink"} text-white`
               : dark
                 ? "text-white/80 hover:text-white"
                 : "text-ink-2 hover:text-ink"
@@ -57,13 +61,15 @@ export function CardTabs({
 
 export function CardSwitch({ labels, panes, where }: { labels: string[]; panes: React.ReactNode[]; where: string }) {
   const [i, setI] = useSharedCard();
+  const at = Math.min(i, Math.max(0, panes.length - 1));
+  // Next card's plans come in from the right, the previous card's from the left.
+  const dir = useSlideDir(at);
   if (panes.length < 2) return <>{panes[0] ?? null}</>;
-  const at = Math.min(i, panes.length - 1);
   return (
     <div>
       <CardTabs labels={labels} where={where} index={at} onChange={setI} className="mt-5" />
       {panes.map((p, n) => (
-        <div key={n} role="tabpanel" hidden={at !== n}>
+        <div key={n} role="tabpanel" hidden={at !== n} data-cf-slide={dir ?? undefined}>
           {p}
         </div>
       ))}

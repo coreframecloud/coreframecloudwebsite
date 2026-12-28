@@ -346,6 +346,8 @@ function PlanTile({
   return (
     <div
       data-cf-plan={p.key}
+      // A faint light follows a fine pointer over the tile (app/motion.css, spotlight).
+      data-cf-spot={featured ? "white" : "blue"}
       className={`relative flex h-full flex-col gap-3 rounded-[20px] p-4 pt-5 shadow-[0_18px_40px_-18px_rgb(0_0_0/0.6)] sm:p-5 sm:pt-6 ${
         featured
           ? "z-10 bg-blue text-white shadow-[0_26px_60px_-20px_rgb(47_107_224/0.75)] lg:scale-[1.04]"
@@ -370,7 +372,7 @@ function PlanTile({
       <PlanBulletList bullets={p.bullets} onBlue={featured} />
       {p.more?.length ? (
         // Collapsed, never hidden: the terms are in the page for readers and crawlers.
-        <details className="group/more -mt-1 text-[13.5px]">
+        <details className="cf-acc group/more -mt-1 text-[13.5px]">
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 font-medium text-blue-ink underline decoration-blue/30 underline-offset-4 [&::-webkit-details-marker]:hidden">
             More details
             <span aria-hidden className="transition-transform group-open/more:rotate-90">&rsaquo;</span>

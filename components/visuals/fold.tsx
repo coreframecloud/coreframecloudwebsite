@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
  */
 export function Fold({ title, children, open = false }: { title: string; children: ReactNode; open?: boolean }) {
   return (
-    <details open={open} className="group mt-6 rounded-[24px] border border-rule bg-paper px-6 sm:px-7">
+    <details open={open} className="cf-acc group mt-6 rounded-[24px] border border-rule bg-paper px-6 sm:px-7">
       {/* The padding sits on the summary so the whole row is the tap target. */}
       <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-5 [&::-webkit-details-marker]:hidden">
         <h2 className="font-heading text-[20px] leading-7 font-medium text-ink sm:text-[22px]">{title}</h2>

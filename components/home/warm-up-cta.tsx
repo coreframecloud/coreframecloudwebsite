@@ -75,6 +75,8 @@ export function WarmUpHeroButton({ offer, currency }: { offer: StarterOffer | nu
         href={href}
         event="offering_cta_click"
         params={{ offering: "starter_offer", label: "warm_up", location: "home_hero" }}
+        // The page's one magnetic action (app/motion.css, fine pointers only).
+        data-cf-magnet=""
         className="cf-press inline-flex min-h-12 items-center gap-2.5 rounded-full bg-[#fcd34d] pr-2 pl-5 text-[15px] font-semibold text-ink transition hover:brightness-95"
       >
         {warmUpCta(offer, currency)}

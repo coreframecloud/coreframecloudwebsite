@@ -1,5 +1,6 @@
 "use client";
 
+import { RollingNumber } from "@/components/ui/rolling-number";
 import { useRef, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { formatMoney, type Currency } from "@/lib/money";
@@ -231,7 +232,9 @@ export function RenderCalculator({ ours, currency }: { ours: OurGpu[]; currency:
         </div>
         <div className="rounded-[16px] border border-rule bg-paper px-4 py-3">
           <p className="text-[14px] text-ink-2">Estimate on your {gpu.label}</p>
-          <p className="font-heading text-[26px] leading-tight font-semibold text-ink">≈ {formatDuration(totalYours)}</p>
+          <p className="font-heading text-[26px] leading-tight font-semibold text-ink tabular-nums">
+            <RollingNumber text={`≈ ${formatDuration(totalYours)}`} />
+          </p>
           <p className="text-[13px] text-ink-3">
             {frames.toLocaleString("en-US")} {frames === 1 ? "frame" : "frames"} × {formatDuration(perFrameYours)}
             {usingOwnTime ? " (your time)" : " (reference frame)"}
@@ -249,11 +252,11 @@ export function RenderCalculator({ ours, currency }: { ours: OurGpu[]; currency:
                   </p>
                   {r.hourly != null ? <p className="text-[13px] text-ink-3">{fmt(r.hourly)}/hr</p> : null}
                 </div>
-                <p className="mt-0.5 font-heading text-[22px] leading-tight font-semibold text-ink">
+                <p className="mt-0.5 font-heading text-[22px] leading-tight font-semibold text-ink tabular-nums">
                   {r === fastest && !slower ? (
-                    <span className="cfx-hl">≈ {formatDuration(r.total)}</span>
+                    <span className="cfx-hl"><RollingNumber text={`≈ ${formatDuration(r.total)}`} /></span>
                   ) : (
-                    <>≈ {formatDuration(r.total)}</>
+                    <RollingNumber text={`≈ ${formatDuration(r.total)}`} />
                   )}
                 </p>
                 <p className="text-[13.5px] text-ink-2">
