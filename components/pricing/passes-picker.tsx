@@ -17,6 +17,7 @@
  */
 
 import { CardTabs } from "@/components/pricing/card-switch";
+import { useSlideDir } from "@/lib/use-tab-pill";
 import { PlanBulletList, PlanPill } from "@/components/pricing/plan-bullet-list";
 import { usePlanBuy, useSharedCard } from "@/components/pricing/plan-buy";
 import { PASS_META, PASS_PICK, sortPacks, type BlockOffer, type BlockOfferPack } from "@/lib/block-bookings";
@@ -43,6 +44,8 @@ export function PassesPicker({
   const [shared, setShared] = useSharedCard(Math.max(0, offers.findIndex((o) => o.profile_slug === preferSlug)));
   const buy = usePlanBuy();
   const index = Math.min(shared, Math.max(0, offers.length - 1));
+  // The next card's passes come in from the right, the previous card's from the left.
+  const dir = useSlideDir(index);
   const o = offers[index];
   if (!o) return null;
   const labels = offers.map((x) => cardLabel(x.profile_name));
@@ -56,7 +59,7 @@ export function PassesPicker({
         <span className="font-heading text-[19px] font-medium text-ink">{gpu}</span>
       )}
 
-      <div key={o.profile_slug} role="tabpanel">
+      <div key={o.profile_slug} role="tabpanel" data-cf-slide={dir ?? undefined}>
       <ul className="mt-5 grid grid-cols-1 items-stretch gap-3 sm:grid-cols-3 sm:gap-4 sm:pt-3">
         {sortPacks(o.packs).map((p, _n, packs) => {
           const top = p.key === PASS_PICK;

@@ -44,12 +44,17 @@ export function StoryDeck({
   const slides = Children.toArray(children);
   const n = slides.length;
   const [i, setI] = useState(0);
+  // Which way the step slides in (owner, 28 Dec 2026): Next from the right, Back from the left.
+  const [dir, setDir] = useState<"next" | "prev">("next");
+  const at = useRef(0);
   const root = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
 
   const go = useCallback(
     (to: number) => {
       const next = Math.max(0, Math.min(n - 1, to));
+      if (next !== at.current) setDir(next > at.current ? "next" : "prev");
+      at.current = next;
       setI(next);
       const el = root.current;
       if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: "start" });
@@ -99,7 +104,7 @@ export function StoryDeck({
   };
 
   return (
-    <div ref={root} data-bar={barOn ? "on" : "off"} className="cf-deck scroll-mt-16" aria-roledescription="carousel" aria-label="How Coreframe helps">
+    <div ref={root} data-bar={barOn ? "on" : "off"} data-dir={dir} className="cf-deck scroll-mt-16" aria-roledescription="carousel" aria-label="How Coreframe helps">
       {/* Progress: one segment per step, labelled. */}
       <div className="cfh-wrap pt-4">
         <ol className="flex gap-1.5" aria-label="Steps">

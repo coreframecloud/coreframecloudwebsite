@@ -31,7 +31,7 @@ export function Pointers({ items, className = "" }: { items: Pointer[]; classNam
  */
 export function ReadMore({ label = "Read more", children, className = "" }: { label?: string; children: ReactNode; className?: string }) {
   return (
-    <details className={`group ${className}`}>
+    <details className={`cf-acc group ${className}`}>
       <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-3 text-[13.5px] font-semibold tracking-[0.04em] uppercase [&::-webkit-details-marker]:hidden">
         <span
           aria-hidden

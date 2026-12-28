@@ -11,6 +11,7 @@ import { ChosenGpuNote } from "@/components/go/chosen-gpu-note";
 import { MacHelp, formatMacSize } from "@/components/download/mac-help";
 import { PersistentDiskTip } from "@/components/account/persistent-disk-tip";
 import { SignupSteps } from "@/components/ui/signup-steps";
+import { CopyButton } from "@/components/ui/copy-button";
 import { chipClass } from "@/lib/ui-states";
 import { ExplainerVideoButton } from "@/components/video/explainer-video";
 
@@ -580,7 +581,10 @@ export default function DownloadPage() {
                 and drags the whole page sideways. The container also scrolls,
                 so a longer digest cannot reintroduce the overflow. */}
             <div className="mt-4 min-w-0 rounded-cf border border-rule bg-paper p-3">
-              <p className="cf-card-label">SHA-256 checksum</p>
+              <div className="flex items-center justify-between gap-3">
+                <p className="cf-card-label">SHA-256 checksum</p>
+                <CopyButton text={info.sha256 ?? ""} />
+              </div>
               <p className="overflow-x-auto font-mono text-[11px] leading-5 break-all text-ink-2">
                 {info.sha256}
               </p>

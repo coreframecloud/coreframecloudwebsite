@@ -118,7 +118,7 @@ export default function SoftwareLicencesHelpPage() {
           </p>
           <div className="mt-6 divide-y divide-rule rounded-[24px] border border-rule">
             {APPS.map((app) => (
-              <details key={app.name} className="group px-5 sm:px-6">
+              <details key={app.name} className="cf-acc group px-5 sm:px-6">
                 <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-medium text-ink [&::-webkit-details-marker]:hidden">
                   {app.name}
                   <span aria-hidden className="text-ink-3 transition group-open:rotate-45">+</span>

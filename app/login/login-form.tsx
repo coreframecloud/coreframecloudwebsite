@@ -35,6 +35,7 @@ import { setConsent } from "@/lib/consent";
 import { FORM, FormDivider, FormField, SocialButtons } from "@/components/ui/form-field";
 import { USE_CASES, toUseCaseKey } from "./use-case";
 import { SignupSteps } from "@/components/ui/signup-steps";
+import { useSlideDir, useTabPill } from "@/lib/use-tab-pill";
 
 const API = API_BASE;
 
@@ -200,14 +201,15 @@ function TypeCard({
 }
 
 // ── Tab button ─────────────────────────────────────────────────────────────────
-function TabBtn({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+function TabBtn({ active, pill = false, onClick, children }: { active: boolean; pill?: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <button
       type="button"
       onClick={onClick}
       data-active={active}
+      data-pill={pill || undefined}
       aria-pressed={active}
-      className="cf-segment-item"
+      className="cf-segment-item relative"
     >
       {children}
     </button>
@@ -310,6 +312,9 @@ export default function LoginForm({
   // Magic-link emails open in the system browser and can't complete inside the app.
   const [tab, setTab] = useState<Tab>("link");
   const [error, setError] = useState("");
+  // Sliding fill on the link / code switch, and the panel slides the same way (lib/use-tab-pill.ts).
+  const { ref: segRef, pill: segPill, ready: segReady } = useTabPill<HTMLDivElement>(tab);
+  const tabDir = useSlideDir(tab === "code" ? 1 : 0);
 
   // ALREADY SIGNED IN AND LOOKING AT A SIGN-IN FORM.
   //
@@ -834,18 +839,20 @@ export default function LoginForm({
             Password sign-in is gone entirely. Nothing issues a customer
             password, so the tab could only ever fail; keeping it also meant
             keeping a password surface to attack for no benefit. */}
-        {!isStart && <div className="cf-segment mb-6 flex gap-1 p-1">
-          <TabBtn active={tab === "link"} onClick={() => switchTab("link")}>
+        {!isStart && <div ref={segRef} className="cf-segment relative mb-6 flex gap-1 p-1">
+          {/* The white fill slides between the two (lib/use-tab-pill.ts). */}
+          <span className="cf-tab-pill cf-segment-pill" {...segPill} />
+          <TabBtn active={tab === "link"} pill={segReady} onClick={() => switchTab("link")}>
             Email me a link
           </TabBtn>
-          <TabBtn active={tab === "code"} onClick={() => switchTab("code")}>
+          <TabBtn active={tab === "code"} pill={segReady} onClick={() => switchTab("code")}>
             Email me a code
           </TabBtn>
         </div>}
 
         {/* ── EMAIL LINK TAB ────────────────────────────────────────────── */}
         {tab === "link" && (
-          <div className="grid gap-4">
+          <div className="grid gap-4" data-cf-slide={tabDir ?? undefined}>
             {linkStep === "email" && (
               <form onSubmit={handleLinkEmailSubmit} className={FORM.stack}>
                 <div className={FORM.fields}>
@@ -1129,7 +1136,7 @@ export default function LoginForm({
 
         {/* ── EMAIL CODE TAB ────────────────────────────────────────────── */}
         {tab === "code" && (
-          <div className="grid gap-4">
+          <div className="grid gap-4" data-cf-slide={tabDir ?? undefined}>
             {codeStep === "email" && (
               <form onSubmit={handleCodeEmailSubmit} className={FORM.stack}>
                 <Field label="Email address">
