@@ -48,6 +48,8 @@ export function WarmUpAction({
             href={href}
             event="offering_cta_click"
             params={{ offering: "starter_offer", label: "warm_up", location }}
+            // The hero's one magnetic action (app/motion.css, fine pointers only).
+            data-cf-magnet=""
             className="cf-press inline-flex min-h-12 max-w-full items-center gap-3 rounded-[26px] bg-[#fcd34d] py-2 pr-2 pl-5 text-left text-[14px] leading-[1.3] font-semibold text-ink transition hover:brightness-95 sm:rounded-full sm:text-[16px]"
           >
             <span className="min-w-0 text-balance">
