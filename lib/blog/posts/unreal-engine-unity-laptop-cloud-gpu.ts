@@ -7,7 +7,7 @@ const IMG = `/blog/${SLUG}`;
 
 /**
  * Segment batch 1 (29 Nov 2026, plans/gpu-user-segments-20261129.md, segment
- * 6: game developers, indie studios). DRAFT: owner approves before it goes live.
+ * 6: game developers, indie studios). Published 28 Dec 2026 (owner approved).
  *
  * Written for "can my laptop run unreal engine 5", "unreal engine 5 system
  * requirements", "gpu lightmass requirements" and "unity system requirements".
@@ -27,9 +27,11 @@ const IMG = `/blog/${SLUG}`;
  *     needs OpenCL 1.2, 2 GB dedicated VRAM, SSE4.1 CPU; bake times can
  *     significantly increase if the scene needs more VRAM than the card has.
  * Unreal Engine 5.8 + Quixel Bridge preinstalled (lib/software-pages.ts).
- * Base node CPU = NODE.cpu (8 cores / 16 threads): stated honestly against
- * Epic's 12 to 16 core compile baseline. No bake or compile times: none
- * measured. No controller / gamepad claims: not verified.
+ * CPU: RTX 5070 workstation 12 vCPU, RTX 5080 14 vCPU (owner, live fleet):
+ * stated honestly against Epic's 12 to 16 core compile baseline. No bake or
+ * compile times: none measured. No controller / gamepad claims: not verified.
+ * First-hand: install sizes read off base image v10 (26 Dec 2026), read-only:
+ * Unreal Engine 5.8 37 GB, Twinmotion 2026.1 8.5 GB.
  */
 const CHECKED = "29 November 2026";
 
@@ -47,8 +49,9 @@ export const unrealEngineUnityLaptopCloudGpu: BlogPost = {
     "unity system requirements",
     "unreal engine cloud gpu",
   ],
-  datePublished: "2026-12-04",
-  draft: true,
+  datePublished: "2026-12-28",
+  dateModified: "2026-12-28",
+  draft: false,
   eyebrow: "Guide · Game development",
   hero: {
     src: `${IMG}/file-on-workstation.webp`,
@@ -61,17 +64,27 @@ export const unrealEngineUnityLaptopCloudGpu: BlogPost = {
   answer: () =>
     `A laptop can run Unreal Engine 5 if it is close to Epic's recommended spec: Windows 11, a quad-core CPU at 2.5 GHz or faster, 32 GB of RAM and a DirectX 12 graphics card with 8 GB or more of VRAM. Below that, the editor may open, but Nanite, Lumen and big levels struggle, and GPU light bakes fail when the scene doesn't fit in VRAM. Unity asks for much less to open, but its GPU lightmapper slows sharply when a scene needs more VRAM than the card has. If your laptop falls short, you can run the editor on a cloud GPU workstation and stream it.`,
   body: (ctx) => {
-    const base = ctx.gpuFor(16);
-    const big = ctx.gpuFor(48);
+    const base = ctx.gpuFor(8);
+    const big = ctx.gpus.length > 1 ? ctx.gpus[ctx.gpus.length - 1] : null;
     return [
       { type: "h2", text: "Your laptop can't run it: which GPU to use instead" },
       {
         type: "p",
-        text: `If your laptop has less than 8 GB of VRAM or less than 32 GB of RAM, it is below what Epic recommends. Every Coreframe card is above Epic's 8 GB line${base ? `, starting with the ${base.name} (${base.vramGb} GB VRAM, ${base.ramGb} GB RAM)` : ""}. ${big ? `For large open worlds, GPU Lightmass bakes of big levels, or heavy virtual production scenes, a ${big.vramGb} GB card such as the ${big.name} lets more of the scene fit on the GPU.` : ""}`,
+        text: `If your laptop has less than 8 GB of VRAM or less than 32 GB of RAM, it is below what Epic recommends. Every Coreframe card is above Epic's 8 GB line${base ? `, starting with the ${base.name} (${base.vramGb} GB VRAM, ${base.ramGb} GB RAM)` : ""}. ${big && base && big.vramGb > base.vramGb ? `For large open worlds, GPU Lightmass bakes of big levels, or heavy virtual production scenes, the ${big.name} (${big.vramGb} GB VRAM) lets more of the scene fit on the GPU.` : ""}`,
       },
       {
         type: "p",
         text: "Unreal Engine 5.8 with Quixel Bridge and MetaHuman Creator (its Core Data included) is already installed, so there's no engine download before you start. How it's set up is on [Unreal Engine on a cloud workstation](/software/unreal-engine-cloud-workstation); each card's VRAM, RAM and price is on the [GPU pricing page](/pricing).",
+      },
+
+      { type: "h2", text: "What we measured on our own workstation image" },
+      {
+        type: "p",
+        text: "On 26 December 2026 we read the install sizes off our own workstation image (base image v10), without changing anything on it. Unreal Engine 5.8 takes 37 GB on disk, and it is preinstalled, so that download is already done when your session starts. Twinmotion 2026.1, also preinstalled, takes 8.5 GB.",
+      },
+      {
+        type: "p",
+        text: "That 37 GB is the engine alone, before your project, its derived data cache or any Marketplace and Fab content. If your laptop's SSD is already tight, the engine install is often the first thing that doesn't fit.",
       },
 
       { type: "h2", text: "Unreal Engine 5 system requirements" },
@@ -119,7 +132,7 @@ export const unrealEngineUnityLaptopCloudGpu: BlogPost = {
       { type: "h3", text: "Shader compiles" },
       {
         type: "p",
-        text: "Shader compiling runs on the CPU, not the GPU. More cores help, and Epic's documentation suggests 12 to 16 cores for local compiles. A cloud workstation helps here mainly because the compile runs on the remote machine while your laptop stays usable. Check the vCPU count of the card you pick on the pricing page; our base RTX 5080 machine has an " + NODE.cpu + ".",
+        text: "Shader compiling runs on the CPU, not the GPU. More cores help, and Epic's documentation suggests 12 to 16 cores for local compiles. A cloud workstation helps here mainly because the compile runs on the remote machine while your laptop stays usable. The RTX 5070 workstation has 12 vCPU and the RTX 5080 workstation has 14 vCPU, both with 48 GB of RAM, so the 5080 is the better pick when compiles are the bottleneck.",
       },
       { type: "h3", text: "Packaging builds" },
       {
@@ -138,7 +151,7 @@ export const unrealEngineUnityLaptopCloudGpu: BlogPost = {
         items: [
           "Use version control (Git, Perforce or Unity Version Control) as you would on any second machine. Pulling the project onto the workstation at the start of a session runs on the data centre's connection, not your home internet.",
           "Each session starts from a clean machine, so anything on C:, including Unity's Library folder and Unreal's derived data cache, is rebuilt next time. Keep source assets and finished builds on N:, which persists.",
-          "On the RTX 5080, a persistent disk keeps your own Windows disk between sessions, with Unity, your editor versions, caches and projects still in place. Set it up in the Connect app under Disk.",
+          "A persistent disk, on either card, keeps your own Windows disk between sessions, with Unity, your editor versions, caches and projects still in place. Set it up in the Connect app under Disk.",
         ],
       },
       {
@@ -163,7 +176,7 @@ export const unrealEngineUnityLaptopCloudGpu: BlogPost = {
     ];
   },
   faqs: (ctx) => {
-    const base = ctx.gpuFor(16);
+    const base = ctx.gpuFor(8);
     return [
       {
         q: "Can my laptop run Unreal Engine 5?",
@@ -179,12 +192,12 @@ export const unrealEngineUnityLaptopCloudGpu: BlogPost = {
       },
       {
         q: "Is Unreal Engine preinstalled on Coreframe?",
-        a: "Yes. Unreal Engine 5.8 with Quixel Bridge is part of the standard image. You sign in with your own Epic account. Unity you install yourself.",
+        a: "Yes. Unreal Engine 5.8 with Quixel Bridge is part of the standard image; on our own image it takes 37 GB on disk. Twinmotion 2026.1 is preinstalled too. You sign in with your own Epic account. Unity you install yourself.",
       },
       base
         ? {
             q: "Which Coreframe GPU should I use for Unreal Engine?",
-            a: `Every card is above Epic's 8 GB VRAM recommendation, from the ${base.name} (${base.vramGb} GB) up. Pick a larger card when big levels or GPU Lightmass bakes don't fit in VRAM.`,
+            a: `Every card is above Epic's 8 GB VRAM recommendation, from the ${base.name} (${base.vramGb} GB) up. Pick the larger card when big levels or GPU Lightmass bakes don't fit in VRAM, or when shader compiles need more CPU.`,
           }
         : null,
       {

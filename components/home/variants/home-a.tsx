@@ -41,13 +41,13 @@ export default async function HomeLayoutA({ currency, live = false }: { currency
           </div>
           <WaitClock currency={currency} className="mt-8 sm:mt-10" />
           <p className="mx-auto mt-6 max-w-[34rem] text-[16px] leading-6 text-ink-2 text-balance sm:text-[17px] sm:leading-7">
-            Render on a Coreframe GPU workstation, from your own laptop, and keep working.
+            Open your Blender, D5 or Twinmotion file on an RTX&nbsp;5070 or 5080 from your laptop. The software is installed before you connect.
           </p>
           <WarmUpAction offer={warmUp} currency={currency} location="home_a_hero" className="mt-6" />
         </div>
       </section>
       <Problem />
-      <Guide />
+      <Guide warmUp={warmUp} currency={currency} />
       <How currency={currency} fromRate={adhocRate} />
       <StakesBand card={rateCard} currency={currency} />
       <PackBand card={rateCard} currency={currency} />

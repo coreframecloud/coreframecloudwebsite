@@ -110,39 +110,46 @@ export function starterHeadline(
 }
 
 /**
- * The short Warm-up wording (owner, 27 Dec 2026, option 1): crisp and casual.
- * Button: "See if it fits: ₹99". Small line: "100 minutes on an RTX 5070.
- * Upgrade and your setup comes with you." The setup line only when the offer
+ * The short Warm-up wording (owner, 27 Dec 2026, option 1; reworded in the copy
+ * review, owner 28 Dec 2026, so the button says what is tried and the small
+ * line says what is kept). Button: "Try your own file: ₹99". Small line: "100
+ * minutes on an RTX 5070. Upgrade within 7 days and your 350 GB disk, with
+ * everything you installed, stays yours." The setup line only when the offer
  * really includes a disk. Every figure from the live rate card; the long
  * descriptive headline (starterHeadline) stays for checkout, My Activity and
  * llms.txt, where the detail matters.
  */
 export function warmUpCta(o: Pick<StarterOffer, "price">, cur: Currency): string {
-  return `See if it fits: ${formatMoney(o.price, cur)}`;
+  return `Try your own file: ${formatMoney(o.price, cur)}`;
 }
 
 /** "an RTX 5070", "a GTX ..." by how the first letter is said. */
-function withArticle(name: string): string {
+export function withArticle(name: string): string {
   // A non-breaking space keeps "RTX 5070" on one line wherever it wraps.
   return `${/^[aefhilmnorsx8]/i.test(name.trim()) ? "an" : "a"} ${name.trim().replace(/ (?=\d)/g, "\u00a0")}`;
 }
 
-export const SETUP_LINE = "Upgrade and your setup comes with you.";
-
-export function warmUpSubline(
-  o: Pick<StarterOffer, "minutes" | "gpu_name"> & Partial<Pick<StarterOffer, "disk_included" | "disk_gb">>,
-): string {
-  const setup = o.disk_included && o.disk_gb ? ` ${SETUP_LINE}` : "";
-  return `${o.minutes} minutes on ${withArticle(o.gpu_name)}.${setup}`;
+/** "Upgrade within 7 days and your 350 GB disk, with everything you installed, stays yours.", or "" without a disk. */
+export function setupLine(o: Partial<Pick<StarterOffer, "disk_included" | "disk_gb" | "days">>): string {
+  if (!o.disk_included || !o.disk_gb) return "";
+  const within = o.days ? ` within ${o.days} days` : "";
+  return `Upgrade${within} and your ${o.disk_gb} GB disk, with everything you installed, stays yours.`;
 }
 
-/** One sentence for the offer bar and inline links: "See if it fits: 100 minutes on an RTX 5070 for ₹99. Upgrade and ..." */
+export function warmUpSubline(
+  o: Pick<StarterOffer, "minutes" | "gpu_name"> & Partial<Pick<StarterOffer, "disk_included" | "disk_gb" | "days">>,
+): string {
+  const setup = setupLine(o);
+  return `${o.minutes} minutes on ${withArticle(o.gpu_name)}.${setup ? ` ${setup}` : ""}`;
+}
+
+/** One sentence for the offer bar and inline links: "Try your own file: 100 minutes on an RTX 5070 for ₹99. Upgrade within ..." */
 export function warmUpOneLine(
-  o: Pick<StarterOffer, "minutes" | "gpu_name" | "price"> & Partial<Pick<StarterOffer, "disk_included" | "disk_gb">>,
+  o: Pick<StarterOffer, "minutes" | "gpu_name" | "price"> & Partial<Pick<StarterOffer, "disk_included" | "disk_gb" | "days">>,
   cur: Currency,
 ): string {
-  const setup = o.disk_included && o.disk_gb ? ` ${SETUP_LINE}` : "";
-  return `See if it fits: ${o.minutes} minutes on ${withArticle(o.gpu_name)} for ${formatMoney(o.price, cur)}.${setup}`;
+  const setup = setupLine(o);
+  return `Try your own file: ${o.minutes} minutes on ${withArticle(o.gpu_name)} for ${formatMoney(o.price, cur)}.${setup ? ` ${setup}` : ""}`;
 }
 
 /** Who the Warm-up is for, when the API sends no words of its own. */
@@ -180,9 +187,9 @@ export function warmUpTitle(
 export function warmUpFilesLine(o: Pick<StarterOffer, "storage_gb" | "files_keep_days">): string | null {
   if (!o.storage_gb) return null;
   if (o.files_keep_days) {
-    return `${o.storage_gb} GB of file space (your N: drive). If you don't top up, its files are deleted ${o.files_keep_days} days after the Warm-up ends.`;
+    return `${o.storage_gb} GB on your N: drive (file space). If you don't top up, its files are deleted ${o.files_keep_days} days after the Warm-up ends.`;
   }
-  return `${o.storage_gb} GB of file space (your N: drive) while it lasts. Its files are deleted when it ends, unless you top up before then.`;
+  return `${o.storage_gb} GB on your N: drive (file space) while it lasts. Its files are deleted when it ends, unless you top up before then.`;
 }
 
 /** "Your own 350 GB disk: apps and files stay between sessions", or null without a disk. */

@@ -38,6 +38,10 @@ export const metadata: Metadata = {
 };
 
 const FAQ: { q: string; a: string }[] = [
+  {
+    q: "Where can I get a sample DXF floor plan?",
+    a: "Download our free sample DXF floor plan from this page: a 3-bedroom flat with a living and dining room, kitchen, two bathrooms and a balcony, drawn in feet and inches. Open it in any CAD program, or upload it here to see what the dimension check reports.",
+  },
   // Answer-first entries added 9 Nov 2026 (AEO week: promote the DWG checker).
   {
     q: "How do I check DWG dimensions online for free?",
@@ -173,6 +177,13 @@ export default function DwgCheckPage() {
               <li>Get a free list: wall positions no dimension measures, dimensions whose printed value disagrees with the geometry, and dead weight you can purge</li>
               <li>The file is read and deleted, never modified</li>
               <li>Nothing to sign up for</li>
+              <li>
+                No drawing to hand?{" "}
+                <a href="/samples/sample-floor-plan-3bhk.dxf" download className="text-blue underline underline-offset-2" data-cf-cta="dwg_sample_dxf">
+                  Download our sample DXF floor plan
+                </a>{" "}
+                (a 3-bedroom flat, 44 KB) and check it here
+              </li>
             </ul>
             <PageByline path={PATH} className="mt-4 text-ink-3" />
           </div>

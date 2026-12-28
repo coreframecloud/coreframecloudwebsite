@@ -10,6 +10,10 @@
  * dollar page), shown as a clock that ticks once a second. It makes no claim
  * about how long any render takes. Under reduced motion the time is shown
  * once and does not tick.
+ *
+ * Capped at one working day (copy review, owner 28 Dec 2026): late in the
+ * evening, or before 9:30, the raw count read "13:30:00 waiting", which no
+ * reader believes. Past 8 hours the clock stops at 08:00:00, a full day.
  */
 
 import { useEffect, useState } from "react";
@@ -17,6 +21,9 @@ import type { Currency } from "@/lib/money";
 import { startOfWorkday } from "@/components/home/payroll-counter";
 
 const two = (n: number) => String(n).padStart(2, "0");
+
+/** One working day, the most the clock ever shows. */
+const MAX_SECS = 8 * 3600;
 
 function Wheel({ ch }: { ch: string }) {
   const d = Number(ch);
@@ -43,7 +50,7 @@ export function WaitClock({
   const [secs, setSecs] = useState<number | null>(null);
 
   useEffect(() => {
-    const tick = () => setSecs(Math.floor(startOfWorkday(new Date(), currency) / 1000));
+    const tick = () => setSecs(Math.min(MAX_SECS, Math.floor(startOfWorkday(new Date(), currency) / 1000)));
     tick();
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = window.setInterval(tick, 1000);
@@ -61,7 +68,7 @@ export function WaitClock({
     <div className={`flex flex-col ${centred ? "items-center text-center" : "items-start"} ${className}`}>
       <div
         role="img"
-        aria-label="Illustration: a clock counting the time one designer has spent waiting on renders since 9:30 this morning."
+        aria-label="Illustration: a clock counting the time one designer spends waiting on renders in a working day that starts at 9:30."
         className={`flex flex-col border-y border-rule-strong px-1 py-3 sm:px-6 ${centred ? "items-center" : "items-start"}`}
       >
         <p className="text-[11.5px] font-semibold tracking-[0.14em] text-ink-2 uppercase sm:text-[12px]">
@@ -87,7 +94,7 @@ export function WaitClock({
           ))}
         </p>
       </div>
-      <p className="mt-2 text-[12.5px] leading-5 text-ink-3">Illustration: one designer, waiting since 9:30 this morning.</p>
+      <p className="mt-2 text-[12.5px] leading-5 text-ink-3">Illustration: one designer's working day, from 9:30.</p>
     </div>
   );
 }

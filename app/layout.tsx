@@ -229,6 +229,22 @@ export default async function RootLayout({
     // owner 18 Oct 2026) everywhere else. The text names an amount only in the
     // page's own currency (one currency per visitor, 18 Oct 2026): both texts
     // are in introTexts below, and LayoutJsonLd picks by the page's route.
+    // The Warm-up (owner, 27 Dec 2026): the entry offer for new accounts, ahead of the intro top-up.
+    ...(["INR", "USD"] as const).map((cur) => {
+      const w = starterOfferFor(rateCard?.starter_offer, cur);
+      if (!w || !w.on_sale) return null;
+      return {
+        "@type": "Offer",
+        name: `The Warm-up: ${w.minutes} minutes on ${w.gpu_name}${w.disk_included && w.disk_gb ? ` + own ${w.disk_gb} GB disk for ${w.days} days` : ""}`,
+        description: `Once per new account, used within ${w.days} days.`,
+        ...(cur === "INR"
+          ? { eligibleRegion: { "@type": "Country", name: "IN" } }
+          : { eligibleRegion: { "@type": "Place", name: "Worldwide" }, ineligibleRegion: { "@type": "Country", name: "IN" } }),
+        price: String(w.price),
+        priceCurrency: cur,
+        valueAddedTaxIncluded: cur === "INR",
+      };
+    }),
     intro && {
       "@type": "Offer",
       name: `Intro offer: first top-up, ${hoursLabel(intro.hours)}${intro.gpuName ? ` of ${intro.gpuName}` : ""}`,
@@ -423,6 +439,13 @@ export default async function RootLayout({
                       contactType: "technical support",
                       email: "support@coreframecloud.com",
                       areaServed: "Worldwide",
+                      hoursAvailable: {
+                        "@type": "OpeningHoursSpecification",
+                        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+                        opens: "08:00:00+05:30",
+                        closes: "20:00:00+05:30",
+                      },
+                      description: "Support 8am to 8pm IST. We reply within 3 hours.",
                     },
                   ],
                 },

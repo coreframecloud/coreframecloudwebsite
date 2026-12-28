@@ -68,7 +68,10 @@ export function PricingSection({
   effectiveFrom = null,
   currency = "INR",
   usdTopup = null,
+  planGpus = [],
 }: {
+  /** The cards team plans are sold on, from the rate card ("RTX 5070", "RTX 5080"). */
+  planGpus?: string[];
   /** "USD" for a visitor outside India (display only, see proxy.ts): no GST,
    *  dollar prices for plans and storage (everything is global, 15 Oct 2026). */
   currency?: Currency;
@@ -99,7 +102,7 @@ export function PricingSection({
             as you go, team plans, more storage) instead of two tall cards and
             a bar. The pay-as-you-go card lost its own "Sign up" button: the
             builder at the top of the page is the one place to pay. */}
-        <h2 className="cf-section-title">By the minute, or a plan for the studio.</h2>
+        <h2 className="cf-section-title">Pay per minute from a prepaid wallet. Nothing is charged automatically.</h2>
         {/* NO HEADER HERE. This component used to carry its own "PRICING /
             Two ways to render." because it lived three-quarters of the way
             down the homepage and needed to announce itself. It is now the body
@@ -164,7 +167,7 @@ export function PricingSection({
                 <Price value={`from ${bestOverage}`} unit="/ GPU-hour" />
               ) : (
                 <p className="mt-4 text-sm leading-6 text-ink-2">
-                  Billed in US dollars, with no GST. Ask us for the plan prices.
+                  Team plans are billed in rupees today; write to sales@coreframecloud.com for a US dollar quote.
                 </p>
               )
             ) : effectiveFrom ? (
@@ -183,7 +186,8 @@ export function PricingSection({
               </p>
             ) : null}
             <ul className="mt-4 space-y-2 text-sm text-ink-2">
-              <li className="flex gap-2"><Tick className="mt-[3px]" />Hours included every month, shared by the team</li>
+              <li className="flex gap-2"><Tick className="mt-[3px]" />{planGpus.length ? `Hours on the ${planGpus.join(" or ")} every month, shared by the team` : "Hours included every month, shared by the team"}</li>
+              <li className="flex gap-2"><Tick className="mt-[3px]" />Each member can add their own disk</li>
               <li className="flex gap-2"><Tick className="mt-[3px]" />2 to 10 TB shared storage · 5 to 25 logins</li>
               {entryPlanFee ? <li className="flex gap-2"><Tick className="mt-[3px]" />From {entryPlanFee}/month</li> : null}
             </ul>

@@ -39,7 +39,7 @@ export const PAGE_UPDATED: Record<string, string> = {
   "/download": "2026-10-17",
   "/tools/render-time": "2026-12-28",
   "/rtx-a4000-vs-rtx-a5000": "2026-11-11",
-  "/dwg-check": "2026-11-09",
+  "/dwg-check": "2026-12-28",
   "/request-demo": "2026-10-11",
   "/privacy-policy": "2026-11-24",
   "/data-deletion": "2026-11-24",

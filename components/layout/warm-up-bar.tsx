@@ -7,7 +7,7 @@ import { TrackedLink } from "@/components/analytics/tracked-link";
 import { useWarmUpState } from "@/components/home/warm-up-cta";
 import { usePageCurrency } from "@/components/layout/page-currency";
 import { publicPath } from "@/lib/page-policy";
-import { SETUP_LINE, warmUpOneLine, WARM_UP_NAME, WARM_UP_PAGE_PATH, type StarterOffer } from "@/lib/starter-offer";
+import { setupLine, warmUpOneLine, WARM_UP_NAME, WARM_UP_PAGE_PATH, type StarterOffer } from "@/lib/starter-offer";
 
 /**
  * The thin offer bar above the header (owner, 27 Dec 2026: the Warm-up was "a
@@ -84,10 +84,10 @@ export function WarmUpBar({ offers }: { offers: { INR: StarterOffer | null; USD:
           params={{ offering: "starter_offer", label: "offer_bar", location: "site_bar" }}
           className="min-w-0 flex-1 text-center text-[13px] leading-5 sm:text-[13.5px]"
         >
-          {/* Phones get the short line (two lines at most); the setup sentence joins from md up. */}
+          {/* Phones get the short line (two lines at most); the setup sentence joins from xl up (it grew on 28 Dec 2026). */}
           <span className="hidden md:inline">New here? </span>
           {warmUpOneLine({ ...offer, disk_included: false }, currency)}
-          {offer.disk_included && offer.disk_gb ? <span className="hidden md:inline"> {SETUP_LINE}</span> : null}{" "}
+          {setupLine(offer) ? <span className="hidden xl:inline"> {setupLine(offer)}</span> : null}{" "}
           <span className="font-medium whitespace-nowrap underline decoration-white/40 underline-offset-4">See what&apos;s included</span>
         </TrackedLink>
         <button

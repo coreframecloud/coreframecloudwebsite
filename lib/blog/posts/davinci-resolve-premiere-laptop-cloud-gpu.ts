@@ -7,7 +7,7 @@ const IMG = `/blog/${SLUG}`;
 
 /**
  * Segment batch 1 (29 Nov 2026, plans/gpu-user-segments-20261129.md, segment
- * 5: video editors, YouTubers). DRAFT: the owner approves before it goes live.
+ * 5: video editors, YouTubers). Published 28 Dec 2026 (owner approved).
  *
  * Written for "davinci resolve system requirements", "davinci resolve lagging
  * on laptop", "davinci resolve cloud pc" and "premiere pro gpu requirements".
@@ -32,6 +32,10 @@ const IMG = `/blog/${SLUG}`;
  * No export-time claims: none measured. Owner facts reused from
  * after-effects-remote-gpu.ts: Files tab uploads unbilled and without a
  * running workstation; 15-minute reconnect hold.
+ * First-hand: Adobe Premiere Pro, After Effects and Media Encoder take 21 GB
+ * together on base image v10 (read-only, 26 Dec 2026); preinstalled per
+ * lib/software-catalogue.ts PREINSTALLED_ADOBE (one-time sessions and own
+ * disks of 350 GB or more). DaVinci Resolve is NOT on the image.
  */
 const CHECKED = "29 November 2026";
 
@@ -49,8 +53,9 @@ export const davinciResolvePremiereLaptopCloudGpu: BlogPost = {
     "premiere pro gpu requirements",
     "video editing cloud pc",
   ],
-  datePublished: "2026-12-02",
-  draft: true,
+  datePublished: "2026-12-28",
+  dateModified: "2026-12-28",
+  draft: false,
   eyebrow: "Guide · Video",
   hero: {
     src: "/home/connect-1312-05-files.webp",
@@ -63,16 +68,26 @@ export const davinciResolvePremiereLaptopCloudGpu: BlogPost = {
     `DaVinci Resolve leans on the graphics card for playback, effects, noise reduction and exports, so a laptop with integrated graphics or a small GPU stutters and exports slowly. Blackmagic's minimum for Resolve 21 on Windows is 16 GB of RAM and a GPU with at least 4 GB of VRAM, and it asks for 16 GB of VRAM for the advanced AI tools. If your laptop is below that, you can edit on a cloud GPU workstation instead. Plan for the upload of your footage, which depends on your internet upload speed.`,
   body: (ctx) => {
     const ai = ctx.gpuFor(16);
-    const big = ctx.gpuFor(48);
+    const bg = ctx.gpuFor(12);
     return [
       { type: "h2", text: "Your laptop can't keep up: which GPU to edit on" },
       {
         type: "p",
-        text: `If your laptop has integrated graphics or a card with 4 GB of VRAM or less, it is at or below Blackmagic's floor. For Resolve's AI tools, Blackmagic asks for 16 GB of VRAM${ai ? `, which every card from the ${ai.name} up has` : ""}. ${big ? `For heavy Fusion work, 8K timelines or several AI effects stacked on one clip, a ${big.vramGb} GB card such as the ${big.name} gives more headroom.` : ""}`,
+        text: `If your laptop has integrated graphics or a card with 4 GB of VRAM or less, it is at or below Blackmagic's floor.${bg && bg !== ai ? ` The ${bg.name} (${bg.vramGb} GB VRAM, ${bg.ramGb} GB RAM) meets Blackmagic's 12 GB VRAM and 32 GB RAM line for background rendering.` : ""} For Resolve's AI tools, Blackmagic asks for 16 GB of VRAM${ai ? `, which the ${ai.name} (${ai.vramGb} GB) has, so pick it for noise reduction, AI effects and heavy Fusion work` : ""}.`,
       },
       {
         type: "p",
         text: "You can rent one by the minute and open it from your laptop. The editing setup is on [Premiere Pro and After Effects on a cloud workstation](/software/after-effects-premiere-cloud-workstation), which applies to Resolve too, and each card's VRAM, RAM and price is on the [GPU pricing page](/pricing).",
+      },
+
+      { type: "h2", text: "What we measured on our own workstation image" },
+      {
+        type: "p",
+        text: "On 26 December 2026 we read the install sizes off our own workstation image (base image v10), without changing anything on it. Adobe Premiere Pro, After Effects and Media Encoder take 21 GB together, and they are preinstalled, so the Creative Cloud download is already done. You sign in with your own Adobe account. They are on one-time sessions and on own disks of 350 GB or more.",
+      },
+      {
+        type: "p",
+        text: "DaVinci Resolve is not on our image. You install it yourself at the start, the free edition or Studio with your own licence, as you would on a new PC.",
       },
 
       { type: "h2", text: "DaVinci Resolve system requirements (Windows)" },
@@ -143,7 +158,7 @@ export const davinciResolvePremiereLaptopCloudGpu: BlogPost = {
       },
       {
         type: "p",
-        text: "Resolve and Premiere aren't preinstalled. You install them as on a new PC: the free edition of Resolve, or Studio with your own licence, and Premiere through Creative Cloud with your own Adobe account. Before you end a session, sign out of licensed apps so the licence is free for your own computer; our [sign-out guide](/help/software-licences) shows where that is for Adobe.",
+        text: "Premiere Pro is already installed; sign in with your own Adobe account. Resolve you install yourself, the free edition or Studio with your own licence. Before you end a session, sign out of licensed apps so the licence is free for your own computer; our [sign-out guide](/help/software-licences) shows where that is for Adobe.",
       },
       { type: "h3", text: "Moving footage: the part to plan" },
       {
@@ -157,7 +172,7 @@ export const davinciResolvePremiereLaptopCloudGpu: BlogPost = {
       { type: "h3", text: "Keep the project, not just the media" },
       {
         type: "p",
-        text: "Each session starts from a clean machine, and anything on C: is removed when it ends. Resolve keeps projects in a database on the local disk by default, so export the project file (a .drp) to N: before you finish, or point Resolve at a project library on N:. Keep render caches and optimised media on the local disk while you work; they're scratch and can be rebuilt. On the RTX 5080 you can instead keep a persistent disk, which keeps your own Windows disk, apps and settings between sessions (in Connect, open Disk in the menu).",
+        text: "Each session starts from a clean machine, and anything on C: is removed when it ends. Resolve keeps projects in a database on the local disk by default, so export the project file (a .drp) to N: before you finish, or point Resolve at a project library on N:. Keep render caches and optimised media on the local disk while you work; they're scratch and can be rebuilt. On either card you can instead keep a persistent disk, which keeps your own Windows disk, apps and settings between sessions (in Connect, open Disk in the menu).",
       },
       {
         type: "figure",
@@ -201,11 +216,15 @@ export const davinciResolvePremiereLaptopCloudGpu: BlogPost = {
       },
       {
         q: "Can I run DaVinci Resolve on a cloud PC?",
-        a: `Yes. A Coreframe workstation is a Windows desktop with an NVIDIA RTX card${ai ? `; cards from the ${ai.name} up have 16 GB of VRAM or more` : ""}. You install Resolve yourself, upload footage to your project drive, and stream the desktop to your laptop.`,
+        a: `Yes. A Coreframe workstation is a Windows desktop with an NVIDIA RTX card${ai ? `; the ${ai.name} has ${ai.vramGb} GB of VRAM, enough for the AI tools` : ""}. You install Resolve yourself (Premiere Pro is preinstalled), upload footage to your project drive, and stream the desktop to your laptop.`,
       },
       {
         q: "How do I get footage onto a cloud workstation?",
         a: "Upload it to your project drive from the Files tab in the Connect app. Uploading isn't billed and works without a workstation running, so large uploads can run before the session.",
+      },
+      {
+        q: "Is Premiere Pro or DaVinci Resolve preinstalled?",
+        a: "Premiere Pro, After Effects and Media Encoder are preinstalled (21 GB together on our image) and you sign in with your own Adobe account. DaVinci Resolve is not preinstalled: install the free edition or Studio with your own licence.",
       },
       {
         q: "Does it work from a Mac?",

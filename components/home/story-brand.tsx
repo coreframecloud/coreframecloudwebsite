@@ -1,9 +1,9 @@
 import { TrackedLink } from "@/components/analytics/tracked-link";
 import type { Currency } from "@/lib/money";
-import { formatMoney } from "@/lib/money";
+import { ABROAD_LINE, formatMoney, USD_PAY_LINE } from "@/lib/money";
 import type { RateCard } from "@/lib/rate-card";
 import { PACK_NAME, packOfferFor, packOnCard, packSummary, keepLine } from "@/lib/project-pack";
-import { starterOfferFor } from "@/lib/starter-offer";
+import { starterHeadline, starterOfferFor, WARM_UP_NAME, type StarterOffer } from "@/lib/starter-offer";
 import { WarmUpOrPack } from "@/components/home/warm-up-cta";
 import { taxWords } from "@/lib/rate-card";
 import { ArrowRight, Building2, Check, Clock, Cpu, Hourglass, MapPin, MessageCircle, Timer, Users, X, Zap } from "lucide-react";
@@ -88,18 +88,24 @@ export function ProblemBand() {
           ))}
         </ul>
         <p className="mt-8 max-w-[44rem] font-[family-name:var(--font-serif)] text-[clamp(21px,2.6vw,28px)] leading-[1.3] italic text-ink">
-          None of this is about your skill. Your deadline just shouldn&rsquo;t wait on your hardware.
+          Your laptop is fine for email. For the render, open the same file on an RTX&nbsp;5080 for the minutes you need it.
         </p>
       </div>
     </section>
   );
 }
 
-export function GuideBand() {
+export function GuideBand({ warmUp = null, currency = "INR" }: { warmUp?: StarterOffer | null; currency?: Currency } = {}) {
+  // Copy review (owner, 28 Dec 2026): lead the money fact with the live Warm-up, and on the
+  // dollar page say how a buyer abroad pays. Every figure from the rate card.
+  const usd = currency === "USD" ? ` ${USD_PAY_LINE}` : "";
+  const payFact = warmUp
+    ? `New accounts start with ${WARM_UP_NAME}: ${starterHeadline(warmUp, currency)}.${usd}`
+    : `No hardware to buy. Stop when the project ships.${usd}`;
   const facts: { k: string; v: string; icon: React.ReactNode; tone: "blue" | "mint" | "sand" | "lilac" }[] = [
     { k: "Your own RTX GPU", v: "Every session gets a dedicated NVIDIA RTX GPU in a Tier II data centre.", icon: <Cpu size={22} strokeWidth={1.8} />, tone: "blue" },
-    { k: "Your files stay in India", v: "All infrastructure and customer data stay in India.", icon: <MapPin size={22} strokeWidth={1.8} />, tone: "mint" },
-    { k: "Pay by the minute", v: "No hardware to buy. Stop when the project ships.", icon: <Timer size={22} strokeWidth={1.8} />, tone: "sand" },
+    { k: "Your files stay in India", v: `All infrastructure and customer data stay in India. ${ABROAD_LINE}`, icon: <MapPin size={22} strokeWidth={1.8} />, tone: "mint" },
+    { k: "Pay by the minute", v: payFact, icon: <Timer size={22} strokeWidth={1.8} />, tone: "sand" },
     { k: "Help when you need it", v: "Ask on WhatsApp or email. A person from our team steps in whenever it needs one.", icon: <MessageCircle size={22} strokeWidth={1.8} />, tone: "lilac" },
   ];
   return (
@@ -110,10 +116,10 @@ export function GuideBand() {
             We built Coreframe to give you that time back.
           </h2>
           <p className="mt-3 max-w-[38rem] text-[16px] leading-[1.6] text-ink-2 sm:text-[17px]">
-            Architects, video editors, animators and students write to us with the same problem: a laptop that is fine
-            for email and hopeless the night before a deadline. So we put a powerful GPU workstation in the cloud, with
-            your software ready, and made it open from the computer you already have. Your renders finish sooner, you keep
-            designing, and we look after the machine.
+            Architects, video editors, animators and students write to us with the same problem: a laptop that cannot
+            keep up the night before a deadline. So we built our own RTX&nbsp;5070 and 5080 workstations, run in India,
+            with Blender, D5 Render, Twinmotion and Unreal Engine installed, and a person from our team when you need one.
+            You open them from the computer you already have.
           </p>
           <dl className="mt-7 grid gap-4 sm:grid-cols-2">
             {facts.map((f, j) => (
@@ -156,13 +162,14 @@ export function GuideBand() {
 export function StakesBand({ currency }: { card?: RateCard | null; currency: Currency }) {
   const hardware = currency === "INR" ? "₹6 lakh goes into a workstation" : "Thousands go into a workstation";
   const without = [
-    "The team waits while one machine renders.",
+    "You, or your whole team, wait while one machine renders.",
     "A client asks for a change, and it waits for the next meeting.",
     `${hardware} that sits idle every night.`,
   ];
   const withUs = [
-    "The render runs on our GPU while your team keeps working.",
+    "The render runs on our GPU while you, or your team, keep working.",
     "You make the change in the meeting and show it there.",
+    "Your setup stays on your own disk, so the next session starts where you stopped.",
     "You pay for the minutes you use, and stop when the project ships.",
   ];
   return (
@@ -227,7 +234,7 @@ export function PackBand({ card, currency }: { card: RateCard | null; currency: 
       <WarmUpOrPack
         offer={warm}
         currency={currency}
-        taxLine={`One payment, ${taxWords(currency)}.`}
+        taxLine={currency === "USD" ? `One payment. ${USD_PAY_LINE}` : `One payment, ${taxWords(currency)}.`}
         packHref={PACK_BUY_HREF}
         packLine={o ? `Or ${PACK_NAME}: ${formatMoney(o.price, currency)} for a longer project with My disk` : null}
         fallback={o && first ? (
@@ -255,7 +262,7 @@ export function PackBand({ card, currency }: { card: RateCard | null; currency: 
                   <s className="text-[16px] tabular-nums text-white/55">{formatMoney(first.list_value, currency)}</s>
                 ) : null}
               </p>
-              <p className="text-[13px] text-white/70">One payment, {taxWords(currency)}.</p>
+              <p className="text-[13px] text-white/70">{currency === "USD" ? `One payment. ${USD_PAY_LINE}` : `One payment, ${taxWords(currency)}.`}</p>
               <TrackedLink
                 href={PACK_BUY_HREF}
                 event="offering_cta_click"

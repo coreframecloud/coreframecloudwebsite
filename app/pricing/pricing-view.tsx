@@ -31,9 +31,11 @@ import {
   lowestPlanClassRate,
   planStorageIsFree,
   publicGpus,
+  shortGpuName,
 } from "@/lib/rate-card";
 import { storageTerms } from "@/lib/storage-terms";
-import { formatMoney, usdRates, type Currency } from "@/lib/money";
+import { formatMoney, USD_PAY_LINE, usdRates, type Currency } from "@/lib/money";
+import { starterHeadline, starterOfferFor, WARM_UP_NAME } from "@/lib/starter-offer";
 
 /**
  * One metadata per copy, each in its own currency (owner, 18 Oct 2026: one
@@ -89,6 +91,12 @@ export default async function PricingView({ currency }: { currency: Currency }) 
   // The page's own currency's offer: $20 = 8 hours on the dollar copy while
   // the API publishes usd.intro_offer (owner, 18 Oct 2026), else none.
   const intro = introOfferFor(rateCard, currency);
+  // Copy review (owner, 28 Dec 2026): the lead names the cards and the software, from the rate card.
+  const pricedNames = [...new Set(publicGpus(rateCard).filter((g) => g.hourly_rate_rupees != null).map((g) => shortGpuName(g.name)))];
+  const cardNames = pricedNames.length ? pricedNames.join(pricedNames.length === 2 ? " and " : ", ") : null;
+  const cardChoice = pricedNames.length ? pricedNames.join(" or ") : null;
+  const planNames = [...new Set((rateCard?.plans ?? []).filter((p) => !p.quote_on_request).flatMap((p) => (p.gpu_classes ?? []).map((c) => shortGpuName(c.gpu_name))))];
+  const warmUp = starterOfferFor(rateCard?.starter_offer, currency);
   const storage = storageTerms(rateCard);
   // Plans compared on what an included hour actually costs (the rate card's
   // effective_included_hourly_rupees), not the extra-hour rate.
@@ -162,8 +170,10 @@ export default async function PricingView({ currency }: { currency: Currency }) 
             Pricing
           </h1>
           <p className="mt-2 text-[15px] leading-6 text-ink-2 sm:text-[16px]">
-            {adhocLabel ? `GPU workstations ${adhocLabel} an hour, ` : "GPU workstations "}
-            {usdView ? "no GST" : "GST included"}, billed per minute. Start with a ready-made plan, or customise your own.
+            {cardNames ? `${cardNames} Windows workstations` : "GPU Windows workstations"} with Blender, D5, Twinmotion and Unreal installed
+            {adhocLabel ? `, ${adhocLabel} an hour` : ""}, {usdView ? "no GST" : "GST included"}, billed per minute.
+            {warmUp ? ` New accounts can start with ${WARM_UP_NAME}: ${starterHeadline(warmUp, currency)}.` : ""}
+            {usdView ? ` ${USD_PAY_LINE}` : ""}
           </p>
         </div>
       </section>
@@ -182,13 +192,13 @@ export default async function PricingView({ currency }: { currency: Currency }) 
         className="mt-5! sm:mt-6!"
         starFirst
         title={<>Start with a ready-made plan</>}
-        sub={<>Pick one, pay once, start in the Connect app. {usdView ? "No GST." : "GST included."}</>}
+        sub={<>Pay once. On a plan with a disk, your setup stays on it while the plan runs. {usdView ? "No GST." : "GST included."}</>}
       />
 
       {builderData ? (
         <section id="build" className="scroll-mt-24 px-5 pt-6" data-cf-section="builder" aria-label="Customise your workstation">
           <div className="mx-auto w-full max-w-[1180px] 2xl:max-w-[1400px]">
-            <CustomiseToggle>
+            <CustomiseToggle cards={cardChoice}>
               {/* Signed in, Pay opens the top-up dialog here; signed out, it is
                   the sign-up CTA. Bala's workflow reel sits on the left from
                   1280 px (owner, 1 Dec 2026). */}
@@ -235,6 +245,7 @@ export default async function PricingView({ currency }: { currency: Currency }) 
           bestOverage={bestOverageRateUsd(rateCard)}
           entryPlanFee={entryPlanFeeUsd(rateCard)}
           storageRate={formatMoney(usd.storage_rate_per_tb_month, "USD")}
+          planGpus={planNames}
         />
       ) : (
         <PricingSection
@@ -249,6 +260,7 @@ export default async function PricingView({ currency }: { currency: Currency }) 
           commitmentCheaper={commitmentIsCheaper(rateCard)}
           intro={intro}
           effectiveFrom={effectiveFrom}
+          planGpus={planNames}
         />
       )}
 

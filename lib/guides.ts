@@ -69,7 +69,7 @@ const price = (c: GuideCtx) =>
 const cards = (c: GuideCtx) => (c.gpus ? `Today the cards are the ${c.gpus}.` : "The pricing page lists the cards on offer today.");
 const pay = (c: GuideCtx) =>
   c.usd
-    ? "You pay in US dollars from a prepaid wallet, with no GST, and international cards are accepted."
+    ? "You pay by card in US dollars from a prepaid wallet, with no GST (export of services)."
     : "You pay in rupees from a prepaid wallet, GST included, with a GST invoice on every top-up.";
 const warm = (c: GuideCtx) =>
   c.warmUp ? ` New accounts can start with The Warm-up: ${c.warmUp}, once per account.` : "";
@@ -81,6 +81,9 @@ const OWN_LICENCE = "you sign in or activate with your own licence";
 const FILES =
   "Files you upload go to your Coreframe drive, which appears as N: inside every workstation and stays between sessions.";
 const HOSTED = "The workstations are hosted in a Tier II data centre in India, and all infrastructure and data stay in India.";
+/** Copy review (owner, 28 Dec 2026): the buyer abroad asks about distance. */
+const ABROAD = "The workstations are in India, and customers outside India use the same ones: if video calls work well on your connection, try it on yours.";
+const READY = "Blender, D5, Twinmotion and Unreal are installed before you connect, so you open your file instead of installing software.";
 
 const SW = (slug: string, label: string, note?: string): GuideLink => ({ href: `/software/${slug}`, label, note });
 const BLOG = (slug: string, label: string, note?: string): GuideLink => ({ href: `/blog/${slug}`, label, note });
@@ -113,12 +116,12 @@ export const GUIDES: Guide[] = [
       "render before a client meeting",
     ],
     answer: (c) =>
-      `The biggest speedup usually comes from a faster GPU with more video memory (VRAM); settings help, but they cannot make a weak graphics card fast. If your own machine is the bottleneck, render on a cloud GPU workstation such as Coreframe Cloud: ${WHAT}, with an RTX 5080 (16 GB) or RTX 5070 (12 GB), paid by the minute. ${PREINSTALLED}, so you open your file and render while your own computer stays free. ${price(c)}`,
+      `The biggest speedup usually comes from a faster GPU with more video memory (VRAM); settings help, but they cannot make a weak graphics card fast. If your own machine is the bottleneck, render on a cloud GPU workstation such as Coreframe Cloud: ${WHAT}, with an RTX 5080 (16 GB) or RTX 5070 (12 GB), paid by the minute. ${PREINSTALLED}, so you open your file and render while your own computer stays free. ${price(c)}${warm(c)}`,
     points: () => [
       "Render on the GPU, not the CPU, and make sure the right card is selected.",
       "Turn on denoising and lower the sample count: most scenes need fewer samples than the default.",
       "If the scene does not fit in video memory, the render slows down or fails. More VRAM fixes that; settings only work around it.",
-      "When your own machine is the limit, a cloud GPU workstation renders the same file and frees your computer.",
+      "When your own machine is the limit, a cloud GPU workstation renders the same file and frees your computer, and with your own disk your setup stays for the next session.",
     ],
     sections: [
       {
@@ -149,7 +152,7 @@ export const GUIDES: Guide[] = [
           "Purge unused materials and models, use lighter proxy versions of trees and furniture, and lower texture resolution on things far from the camera.",
           "Preview at a lower quality while you set up views, and only export final stills and videos at full quality.",
           "Export videos in parts or overnight batches if the whole sequence would tie up your machine during working hours.",
-          "D5 Render and Twinmotion are installed on Coreframe workstations. Lumion and Enscape are not installed; you can install them yourself on your own licence.",
+          "D5 Render and Twinmotion are installed on Coreframe workstations. Lumion and Enscape are not installed: install them with your own licence, and on your own disk the install stays for the next session.",
         ],
         links: [
           { href: "/d5-render-cloud-workstation", label: "D5 Render on a cloud workstation" },
@@ -178,10 +181,11 @@ export const GUIDES: Guide[] = [
       {
         h: "When to render in the cloud",
         body: (c) => [
-          "When your own computer is the bottleneck and a deadline is close, buying new hardware takes days. A cloud GPU workstation is ready in minutes.",
-          `On Coreframe Cloud you get ${WHAT}. ${cards(c)} You upload your file, render, download the result, and stop paying when you close the session.`,
+          `When your own computer is the bottleneck and a deadline is close, buying new hardware takes days. On a Coreframe workstation, ${READY}`,
+          `On Coreframe Cloud you get ${WHAT}. ${cards(c)} You upload your file, render, download the result, and stop paying when you close the session. With your own disk, your setup stays for the next session.`,
           `Your own computer is free the whole time, so you can keep working or go into the client meeting while the render runs.${warm(c)}`,
-          price(c),
+          `${price(c)} ${pay(c)}`,
+          ABROAD,
         ],
         links: [
           { href: "/warm-up", label: "The Warm-up: try it on one real file" },
@@ -254,7 +258,7 @@ export const GUIDES: Guide[] = [
       },
       {
         q: "My client meeting is soon and the render will not finish. What can I do?",
-        a: "Render a lower resolution or fewer samples for the meeting and the final later, or move the render to a faster GPU now. A Coreframe workstation is ready in minutes from the laptop you have, so the render runs there while you get ready for the meeting.",
+        a: `Render a lower resolution or fewer samples for the meeting and the final later, or move the render to a faster GPU now. ${READY} The render runs there, from the laptop you have, while you get ready for the meeting.`,
       },
     ],
   },

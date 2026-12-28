@@ -132,6 +132,21 @@ export function offerLadderLines(card: RateCard | null, cur: Currency): { key: s
   return lines;
 }
 
+/** How many offers the opened list shows before "More offers". */
+const FIRST_VIEW = 3;
+
+function LadderLine({ l }: { l: { key: string; main: ReactNode; sub?: ReactNode } }) {
+  return (
+    <li className="flex min-w-0 gap-2.5">
+      <Check />
+      <div className="min-w-0">
+        <p className="text-[14.5px] leading-6 text-ink tabular-nums">{l.main}</p>
+        {l.sub ? <p className="text-[13px] leading-5 text-ink-2 tabular-nums">{l.sub}</p> : null}
+      </div>
+    </li>
+  );
+}
+
 /** The three offers a new customer meets first, a few words each, in the page's currency. */
 function offerHeadlines(card: RateCard | null, cur: Currency): ReactNode[] {
   const out: ReactNode[] = [];
@@ -188,16 +203,27 @@ export function OfferLadder({
             <span className="hidden group-open:inline">Hide details</span>
           </span>
         </summary>
+        {/* Copy review (owner, 28 Dec 2026): at most three offers on first view; the
+            minor ones fold under "More offers". Every line stays in the HTML. */}
         <ul className="mt-2 grid gap-x-8 gap-y-3 rounded-[16px] border border-rule bg-paper-2 p-4 sm:grid-cols-2 sm:p-5">
-          {lines.map((l) => (
-            <li key={l.key} className="flex min-w-0 gap-2.5">
-              <Check />
-              <div className="min-w-0">
-                <p className="text-[14.5px] leading-6 text-ink tabular-nums">{l.main}</p>
-                {l.sub ? <p className="text-[13px] leading-5 text-ink-2 tabular-nums">{l.sub}</p> : null}
-              </div>
-            </li>
+          {lines.slice(0, FIRST_VIEW).map((l) => (
+            <LadderLine key={l.key} l={l} />
           ))}
+          {lines.length > FIRST_VIEW ? (
+            <li className="sm:col-span-2">
+              <details className="group/more">
+                <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-[13.5px] font-medium text-ink underline decoration-rule-strong underline-offset-4 [&::-webkit-details-marker]:hidden">
+                  <span className="group-open/more:hidden">More offers</span>
+                  <span className="hidden group-open/more:inline">Fewer offers</span>
+                </summary>
+                <ul className="mt-2 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+                  {lines.slice(FIRST_VIEW).map((l) => (
+                    <LadderLine key={l.key} l={l} />
+                  ))}
+                </ul>
+              </details>
+            </li>
+          ) : null}
           <li className="text-[13px] leading-5 text-ink-2 sm:col-span-2">
             The first-top-up bonus and the bulk bonus never stack. Prices {taxWords(currency)}.
           </li>

@@ -101,12 +101,18 @@ const CONTROL_PLANE = "https://control.coreframecloud.com";
 
 /** Every retired CFD / Studio URL (1 Dec 2026) and where it goes. */
 const RETIRED_REDIRECTS = [
-  ...["/cfd", "/usd/cfd", "/floor-plan-to-render", "/usd/floor-plan-to-render", "/studio", "/go/cfd", "/go/hvac", "/usd/go/cfd", "/usd/go/hvac"].flatMap(
+  ...["/cfd", "/usd/cfd", "/studio", "/go/cfd", "/go/hvac", "/usd/go/cfd", "/usd/go/hvac"].flatMap(
     (base) => [
       { source: base, destination: "/", permanent: true },
       { source: `${base}/:path*`, destination: "/", permanent: true },
     ],
   ),
+  // Studio's floor-plan page still wins "sample dxf floor plan" searches (GSC, 28 Dec 2026):
+  // send it to the DWG check, which now offers that sample file.
+  ...["/floor-plan-to-render", "/usd/floor-plan-to-render"].flatMap((base) => [
+    { source: base, destination: "/dwg-check", permanent: true },
+    { source: `${base}/:path*`, destination: "/dwg-check", permanent: true },
+  ]),
   // The free IFC checker presented itself as a pre-CFD check ("find what
   // breaks a CFD conversion"), so it went with CFD. /tools/render-time stays.
   { source: "/tools", destination: "/", permanent: true },

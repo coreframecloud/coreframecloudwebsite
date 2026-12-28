@@ -7,6 +7,7 @@ import { GuideMobile, PlanMobile, ProblemMobile } from "@/components/home/story-
 import type { FaqItem } from "@/components/ui/faq-list";
 import { PageByline } from "@/components/seo/page-byline";
 import type { Currency } from "@/lib/money";
+import type { StarterOffer } from "@/lib/starter-offer";
 import { BRAND_LINE_A, BRAND_LINE_B, SAVE_TIME_STATEMENTS } from "@/lib/save-time";
 
 /**
@@ -76,11 +77,11 @@ export function Problem() {
   );
 }
 
-export function Guide() {
+export function Guide({ warmUp = null, currency = "INR" }: { warmUp?: StarterOffer | null; currency?: Currency } = {}) {
   return (
     <div>
       <div className="md:hidden"><GuideMobile quote={QUOTES[0]} /></div>
-      <div className="hidden md:block"><GuideBand /></div>
+      <div className="hidden md:block"><GuideBand warmUp={warmUp} currency={currency} /></div>
     </div>
   );
 }

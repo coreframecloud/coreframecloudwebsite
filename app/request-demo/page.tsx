@@ -6,7 +6,7 @@ import RequestDemoForm from "./request-demo-form";
 export const metadata: Metadata = {
   title: "Contact Coreframe: Monthly Plans or a Demo",
   description:
-    "Tell us your workload and how to reach you. We reply on WhatsApp, usually the same day, to talk through a monthly plan or set up a demo.",
+    "Tell us your workload and how to reach you. We reply within 3 hours, 8am to 8pm IST, to talk through a monthly plan or set up a demo.",
   alternates: { canonical: "/request-demo" },
 };
 

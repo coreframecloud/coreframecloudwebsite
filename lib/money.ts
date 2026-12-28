@@ -36,6 +36,18 @@ export function currencyForCountry(country: string | null | undefined): Currency
 }
 
 /**
+ * How a visitor outside India pays, in one line (copy review, owner 28 Dec
+ * 2026). Shown on the USD view only; the same facts as lib/guides.ts pay().
+ */
+export const USD_PAY_LINE = "Pay by card in US dollars, no GST (export of services).";
+
+/**
+ * The answer to "is it too far away?" for a buyer outside India (copy review,
+ * owner 28 Dec 2026). Said wherever the page says the workstations are in India.
+ */
+export const ABROAD_LINE = "Customers outside India use the same workstations. If video calls work well on your connection, try it on yours.";
+
+/**
  * "₹1,499" (en-IN) / "$5.99", "$15" (en-US).
  *
  * Whole amounts print without decimals; a fractional amount prints two places

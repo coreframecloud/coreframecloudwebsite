@@ -10,7 +10,7 @@
 import { useEffect, useState } from "react";
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
 
-export function CustomiseToggle({ children }: { children: React.ReactNode }) {
+export function CustomiseToggle({ children, cards = null }: { children: React.ReactNode; /** "RTX 5070 or RTX 5080", from the rate card. */ cards?: string | null }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const check = () => {
@@ -36,7 +36,7 @@ export function CustomiseToggle({ children }: { children: React.ReactNode }) {
           </span>
           <span className="min-w-0">
             <span className="block text-[17px] leading-6 font-semibold text-ink">Customise your own</span>
-            <span className="block text-[14px] leading-5 text-ink-2">Pick the GPU, the hours and My disk yourself.</span>
+            <span className="block text-[14px] leading-5 text-ink-2">{`Choose the ${cards ?? "GPU"}, your hours, and whether to keep your disk.`}</span>
           </span>
         </span>
         <ChevronDown size={22} className={`shrink-0 text-ink transition-transform ${open ? "rotate-180" : ""}`} />

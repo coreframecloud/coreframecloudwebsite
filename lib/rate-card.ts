@@ -742,7 +742,8 @@ export function introOfferFaq(card: RateCard | null, cur: Currency = "INR"): { q
   return {
     q: "Is there an offer for new customers?",
     a:
-      `Yes. Your first top-up of ${introPrice(o)}${o.currency === "USD" ? " (no GST)" : ""} buys ${hoursLabel(o.hours)}` +
+      "Yes. Start with The Warm-up: 100 minutes on an RTX 5070 with your own disk, once per new account. Then " +
+      `your first top-up of ${introPrice(o)}${o.currency === "USD" ? " (no GST)" : ""} buys ${hoursLabel(o.hours)}` +
       `${o.gpuName ? ` on ${withArticle(o.gpuName)}` : ""}${introMoreGpusNote(o)}${o.validityDays ? `, to use within ${o.validityDays} days` : ""}, ` +
       "one per customer. You sign up with an email and a WhatsApp code to your mobile, with no ID documents, " +
       "and international cards work. We won't say what you can finish in that time, because it " +

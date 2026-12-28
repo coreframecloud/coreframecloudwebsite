@@ -3,7 +3,7 @@ import { faqPage } from "@/lib/seo";
 import { Check } from "lucide-react";
 import { PackBand, StakesBand } from "@/components/home/story-brand";
 import { ExplainerVideo, ExplainerVideoButton } from "@/components/video/explainer-video";
-import type { Currency } from "@/lib/money";
+import { ABROAD_LINE, USD_PAY_LINE, type Currency } from "@/lib/money";
 import { BRAND_KICKER, BRAND_LINE_A, BRAND_LINE_B, BRAND_SR_LINE } from "@/lib/save-time";
 import { loadHomeData } from "./data";
 import { instrumentSerif } from "./fonts";
@@ -46,7 +46,7 @@ export default async function HomeLayoutB({ currency, live = false }: { currency
               <SaveTimeRotator className="max-w-[36rem] text-[18px] leading-[1.35] font-medium tracking-[-0.01em] text-ink sm:text-[22px]" />
             </div>
             <p className="mt-4 max-w-[34rem] text-[16px] leading-6 text-ink-2 sm:text-[17px] sm:leading-7">
-              A full Windows workstation with an RTX GPU and your software ready, opened from the laptop you already have.
+              Open your Blender, D5 or Twinmotion file on an RTX&nbsp;5070 or 5080 from your laptop. The software is installed before you connect.
             </p>
             <WarmUpAction offer={warmUp} currency={currency} location="home_b_hero" align="start" className="mt-6" />
             <ul className="mt-4 flex flex-col gap-x-6 gap-y-1.5 text-[14px] leading-5 text-ink-2 sm:flex-row sm:flex-wrap">
@@ -57,6 +57,11 @@ export default async function HomeLayoutB({ currency, live = false }: { currency
                 </li>
               ))}
             </ul>
+            {/* Copy review (owner, 28 Dec 2026): the buyer abroad asks about distance, and how they pay. */}
+            <p className="mt-3 max-w-[34rem] text-[13.5px] leading-5 text-ink-2">
+              {ABROAD_LINE}
+              {currency === "USD" ? ` ${USD_PAY_LINE}` : ""}
+            </p>
             {/* Phones: the reel is one row that opens it, so the button stays on the first screen. */}
             <ExplainerVideoButton video="how" currency={currency} where="home_b_hero_phone" label="Who it is for, in 30 seconds" className="mt-6 lg:hidden" />
           </div>
@@ -67,7 +72,7 @@ export default async function HomeLayoutB({ currency, live = false }: { currency
       </section>
       <StakesBand card={rateCard} currency={currency} />
       <How currency={currency} fromRate={adhocRate} reel={false} />
-      <Guide />
+      <Guide warmUp={warmUp} currency={currency} />
       <PackBand card={rateCard} currency={currency} />
       <Tail faq={faq} current="b" live={live} />
     </VariantShell>

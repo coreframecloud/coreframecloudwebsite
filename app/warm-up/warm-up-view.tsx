@@ -7,11 +7,10 @@ import { PageByline } from "@/components/seo/page-byline";
 import { WarmUpStart } from "@/components/warm-up/warm-up-start";
 import { breadcrumbList } from "@/lib/seo";
 import { getRateCard } from "@/lib/rate-card";
-import { formatMoney, type Currency } from "@/lib/money";
+import { ABROAD_LINE, formatMoney, USD_PAY_LINE, type Currency } from "@/lib/money";
 import { keepLine, packOfferFor, PACK_NAME } from "@/lib/project-pack";
 import {
   starterHeadline,
-  warmUpOneLine,
   warmUpSubline,
   starterLimitedLine,
   starterOfferFor,
@@ -31,7 +30,8 @@ export async function warmUpMetadata(currency: Currency): Promise<Metadata> {
   const o = starterOfferFor(card?.starter_offer, currency);
   const line = o ? starterHeadline(o, currency) : "a short paid trial on an RTX GPU workstation";
   return {
-    title: { absolute: `${WARM_UP_NAME}: try a cloud GPU workstation | Coreframe` },
+    // Copy review (owner, 28 Dec 2026): the title carries the live offer, not a generic line.
+    title: { absolute: `${WARM_UP_NAME}: ${line} | Coreframe` },
     description: `${WARM_UP_NAME}: ${line}${currency === "USD" ? "" : ", GST included"}. What you get, how to start, and what happens to your disk and files after.`,
     alternates: { canonical: WARM_UP_PAGE_PATH },
   };
@@ -82,7 +82,7 @@ export default async function WarmUpView({ currency }: { currency: Currency }) {
   const disk = o.disk_included && o.disk_gb ? o.disk_gb : null;
   // Keep my disk costs what The Side Project's disk of the same size costs.
   const keep = disk && pack && pack.disk_gb === disk && pack.keep_price > 0 ? keepLine(pack, currency) : null;
-  const taxLine = currency === "USD" ? "One payment, no GST." : "One payment, GST included.";
+  const taxLine = currency === "USD" ? `One payment. ${USD_PAY_LINE}` : "One payment, GST included.";
   const price = formatMoney(o.price, currency);
 
   return (
@@ -98,7 +98,8 @@ export default async function WarmUpView({ currency }: { currency: Currency }) {
             <p className="inline-flex rounded-full bg-[#fcd34d] px-3 py-1 text-[12.5px] font-semibold text-ink">{starterLimitedLine(o)}</p>
             <h1 className="mt-4 font-display text-[clamp(30px,5vw,52px)] leading-[1.08] font-bold">{WARM_UP_NAME}</h1>
             <p className="mt-3 max-w-[38rem] text-[17px] leading-[1.5] text-white/90 sm:text-[19px]">
-              {warmUpOneLine(o, currency)} Open your own project on a real GPU workstation before you spend more.
+              {starterHeadline(o, currency)}. Open your own Blender, D5 or Twinmotion file
+              {disk ? `, keep what you install on your own disk for ${o.days} days,` : ","} and decide after.
             </p>
             <div className="mt-6 flex flex-wrap items-end gap-x-6 gap-y-4">
               <div>
@@ -122,7 +123,7 @@ export default async function WarmUpView({ currency }: { currency: Currency }) {
       <Section id="what-you-get" title="What you get">
         <ul className="space-y-2.5">
           <Tick>
-            <strong className="font-semibold text-ink">{o.minutes} minutes on the {o.gpu_name}</strong>, a full Windows workstation of your own. Use them within {o.days} days of buying, in as many sessions as you like. Unused minutes expire.
+            <strong className="font-semibold text-ink">{o.minutes} minutes on the {o.gpu_name}</strong>, a full Windows workstation of your own with Blender, D5, Twinmotion and Unreal already on it. Use them within {o.days} days of buying, in as many sessions as you like. Unused minutes expire.
           </Tick>
           {disk ? (
             <Tick>
@@ -131,21 +132,25 @@ export default async function WarmUpView({ currency }: { currency: Currency }) {
           ) : null}
           {o.storage_gb ? (
             <Tick>
-              <strong className="font-semibold text-ink">{o.storage_gb} GB of file space</strong> on your N: drive, for project files you upload and download with the Connect app.
+              <strong className="font-semibold text-ink">{o.storage_gb} GB on your N: drive (file space)</strong>, for project files you upload and download with the Connect app.
             </Tick>
           ) : null}
           <Tick>
             <strong className="font-semibold text-ink">Software ready to open:</strong> {PREINSTALLED.join(", ")}.
             {disk ? " Adobe Premiere Pro and After Effects are installed too: sign in with your own Adobe account." : ""}
           </Tick>
-          <Tick>Up to 1 Gbps internet on the workstation, so big downloads and assets come in fast. All infrastructure and your data stay in India.</Tick>
+          <Tick>
+            Up to 1 Gbps internet on the workstation, so big downloads and assets come in fast.
+            {disk ? ` Asset packs you download stay on your disk for the ${o.days} days.` : ""} All infrastructure and your data stay in India.{" "}
+            {ABROAD_LINE}
+          </Tick>
         </ul>
       </Section>
 
       <Section id="how-to-start" title="Start in 3 steps">
         <ol className="space-y-4">
           {[
-            ["Sign up and pay " + price, "Create your account, verify it, and pay once. The minutes are on your account straight away."],
+            ["Sign up and pay " + price, "Sign up with email, enter the WhatsApp code sent to your mobile (any country code), and pay once. No ID documents. The minutes are on your account straight away."],
             ["Install Coreframe Connect", "The small app for Windows or Mac that connects you to the workstation. It also moves files to and from your N: drive."],
             ["Start a session", `Pick the ${o.gpu_name}, press Start, and the Windows desktop opens on your screen. Open your file and work.`],
           ].map(([t, d], i) => (
@@ -161,7 +166,7 @@ export default async function WarmUpView({ currency }: { currency: Currency }) {
       </Section>
 
       {disk ? (
-        <Section id="after-day" title={`After ${o.days} days: upgrade and keep your setup`}>
+        <Section id="after-day" title={`After ${o.days} days: upgrade and keep your disk`}>
           <p>
             Everything you install and save during the Warm-up stays on your disk. Upgrade before day {o.days} and you carry on exactly where you left off:
           </p>
@@ -176,7 +181,7 @@ export default async function WarmUpView({ currency }: { currency: Currency }) {
             </Tick>
           </ul>
           <p className="mt-4 rounded-2xl border border-rule bg-white px-4 py-3 text-ink">
-            If you don&apos;t upgrade, your setup and everything on it is deleted on day {o.days}. We email you before that happens.
+            If you don&apos;t upgrade, your disk and everything on it is deleted on day {o.days}. We email you before that happens.
           </p>
         </Section>
       ) : null}
@@ -185,7 +190,7 @@ export default async function WarmUpView({ currency }: { currency: Currency }) {
         <Section id="your-files" title="Your files">
           <p>
             Files on your N: drive are kept
-            {o.files_keep_days ? ` for ${o.files_keep_days} days after the Warm-up ends` : " while the Warm-up lasts"}, so you have time to download them. Top up and they stay, and your N: drive grows. Files saved only on the workstation&apos;s own desktop are not on N:, so save renders to N: or to your disk.
+            {o.files_keep_days ? ` for ${o.files_keep_days} days after the Warm-up ends` : " while the Warm-up lasts"}, so you have time to download them. Top up and they stay, and your N: drive grows. Files saved only on the workstation&apos;s own desktop are not on N:, so save renders to your N: drive or your disk.
           </p>
         </Section>
       ) : null}
@@ -196,7 +201,8 @@ export default async function WarmUpView({ currency }: { currency: Currency }) {
             <strong className="font-semibold text-ink">Your internet:</strong> the desktop is streamed to you like a video call, so a steady connection matters more than a fast one. Your files and the rendering stay on the workstation.
           </Tick>
           <Tick>
-            <strong className="font-semibold text-ink">Your licences:</strong> Blender needs none. For Unreal Engine, Twinmotion and D5 Render you sign in with your own Epic Games or D5 account. Other software runs on your own licence, and you are an administrator, so you can install it.{" "}
+            <strong className="font-semibold text-ink">Your licences:</strong> Blender needs none. For Unreal Engine, Twinmotion and D5 Render you sign in with your own Epic Games or D5 account. Other software runs on your own licence, and you are an administrator, so you can install it.
+            {disk ? ` Lumion and Enscape can be installed with your own licence, and the install stays on your disk for the ${o.days} days.` : " Lumion and Enscape can be installed with your own licence."}{" "}
             <Link href="/help/software-licences" className="font-medium text-ink underline underline-offset-4">About licences</Link>
           </Tick>
           <Tick>

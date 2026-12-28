@@ -19,9 +19,9 @@
 import Link from "next/link";
 import { formatMoney, type Currency } from "@/lib/money";
 import { DISK_NO, PASS_META, PASS_PICK, rateCardOffers, sortPacks, type PassMeta } from "@/lib/block-bookings";
-import { keepLine, packOfferFor, packOnCard, type ProjectPackOffer } from "@/lib/project-pack";
+import { keepLine, packCards, packOfferFor, packOnCard, type ProjectPackOffer } from "@/lib/project-pack";
 import { publicGpus, type RateCard } from "@/lib/rate-card";
-import { starterOfferFor, WARM_UP_BUY_PATH } from "@/lib/starter-offer";
+import { starterOfferFor, withArticle, WARM_UP_BUY_PATH, type StarterOffer } from "@/lib/starter-offer";
 import { cardLabel, packBullets, passBullets, passExtraTag, saveTag, warmUpBullets, type PlanBullet } from "@/lib/plan-bullets";
 import { OfferGate } from "@/components/pricing/offer-gate";
 import { CardSwitch } from "@/components/pricing/card-switch";
@@ -65,11 +65,22 @@ export type CuratedPlan = {
    "Recommended", never a popularity claim, and Studio says who it is for. The
    passes' lines live with the passes (PASS_META), so /pricing's pass tiles say
    the same. */
-const AUDIENCE: Record<string, PassMeta> = {
-  warm_up: { audience: "See if it fits. Upgrade and your setup comes with you." },
-  project_pack: { audience: "For new creators and one-off projects", ribbon: "Most chosen by new creators" },
+const AUDIENCE: Record<string, Partial<PassMeta>> = {
+  project_pack: { ribbon: "Most chosen by new creators" },
   ...PASS_META,
 };
+
+/** Copy review (owner, 28 Dec 2026): the entry plans' lines name the card and the disk, from the rate card. */
+function warmUpAudience(w: StarterOffer): string {
+  const disk = w.disk_included && w.disk_gb ? `, with your own ${w.disk_gb} GB disk` : "";
+  return `Try your own file on ${withArticle(w.gpu_name)}${disk}`;
+}
+
+function packAudience(p: ProjectPackOffer): string {
+  const names = [...new Set(packCards(p).map((c) => cardLabel(c.gpu_name)))];
+  const on = names.length ? ` on the ${names.join(" or ")}` : "";
+  return `One project${on}, with your own ${p.disk_gb} GB disk`;
+}
 
 export function curatedPlans(card: RateCard | null, currency: Currency, offerIndex = 0): CuratedPlan[] {
   const out: CuratedPlan[] = [];
@@ -79,6 +90,7 @@ export function curatedPlans(card: RateCard | null, currency: Currency, offerInd
     out.push({
       key: "warm_up",
       name: warm.label,
+      audience: warmUpAudience(warm),
       bullets: warmUpBullets(warm),
       price: formatMoney(warm.price, currency),
       tag: "New accounts",
@@ -106,6 +118,7 @@ export function curatedPlans(card: RateCard | null, currency: Currency, offerInd
     out.push({
       key: "project_pack",
       name: pack.label,
+      audience: packAudience(pack),
       bullets: packBullets(pack),
       price: formatMoney(pack.price, currency),
       tag: "New accounts",

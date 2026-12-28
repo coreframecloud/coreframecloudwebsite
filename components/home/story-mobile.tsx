@@ -7,7 +7,7 @@
  */
 
 import { Cpu, Laptop, MapPin, MessageCircle, MonitorPlay, MousePointerClick, ImageDown, Rocket, Timer, UserPlus, Wallet, MessageSquareText } from "lucide-react";
-import type { Currency } from "@/lib/money";
+import { ABROAD_LINE, type Currency } from "@/lib/money";
 import { ExplainerVideoButton } from "@/components/video/explainer-video";
 import { ArtSlowRender, IconTile } from "@/components/home/story-art";
 
@@ -35,7 +35,7 @@ export function ProblemMobile() {
         ))}
       </ul>
       <p className="mt-4 font-[family-name:var(--font-serif)] text-[19px] leading-[1.3] text-ink italic">
-        It&rsquo;s not your skill. It&rsquo;s time lost to your hardware.
+        Your laptop is fine for email. Render on an RTX&nbsp;5080 for the minutes you need.
       </p>
     </div>
   );
@@ -52,8 +52,8 @@ export function GuideMobile({ quote }: { quote?: { text: string; who: string } }
     <div className={`${WRAP} py-4`}>
       <h2 className="cf-section-title">We give you that time back.</h2>
       <p className="mt-2 text-[15px] leading-[1.5] text-ink-2">
-        So we put a powerful GPU workstation in the cloud, with your software ready. Open it from the laptop you
-        already have, and your renders finish sooner.
+        Our own RTX&nbsp;5070 and 5080 workstations, run in India, with Blender, D5 Render, Twinmotion and Unreal
+        Engine installed, and a person from our team when you need one.
       </p>
       <ul className="mt-4 grid grid-cols-2 gap-2">
         {facts.map((f, j) => (
@@ -63,6 +63,7 @@ export function GuideMobile({ quote }: { quote?: { text: string; who: string } }
           </li>
         ))}
       </ul>
+      <p className="mt-2 text-[12.5px] leading-[1.4] text-ink-2">{ABROAD_LINE}</p>
       {quote ? (
         <figure className="cf-art-rise relative mt-5 rounded-3xl bg-ink px-5 pt-6 pb-5 text-white">
           <span aria-hidden className="absolute -top-4 left-5 font-[family-name:var(--font-serif)] text-[56px] leading-none text-[#fcd34d]">&ldquo;</span>

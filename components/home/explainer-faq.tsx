@@ -105,7 +105,7 @@ export function buildFaq(
     ].filter(Boolean);
     items.splice(1, 0, {
       q: "Is there an offer for new customers?",
-      a: `Yes, on your first top-up.\n${points.map((p) => `- ${p}`).join("\n")}`,
+      a: `Yes, two.\n- First, The Warm-up: 100 minutes on an RTX 5070 with your own disk, once per new account (see The Warm-up page)\n- Then your first top-up:\n${points.map((p) => `- ${p}`).join("\n")}`,
     });
   }
 

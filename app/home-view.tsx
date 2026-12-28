@@ -105,7 +105,7 @@ export default async function HomeView({ currency }: { currency: Currency }) {
         </div>
         <div>
           <div className="md:hidden"><GuideMobile quote={QUOTES[0]} /></div>
-          <div className="hidden md:block"><GuideBand /></div>
+          <div className="hidden md:block"><GuideBand warmUp={warmUp} currency={currency} /></div>
         </div>
         <div>
           <div className="md:hidden"><PlanMobile currency={currency} /></div>

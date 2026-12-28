@@ -97,7 +97,7 @@ export function WhatIsCoreframe({
         <div className={`min-w-0 ${reel ? "" : "lg:max-w-[54rem]"}`}>
           <h2 id="what-is-coreframe" className="cf-section-title">{title}</h2>
           <p className="mt-3 max-w-[36rem] text-[16px] leading-[1.6] text-ink sm:text-[17px]">
-            A full Windows desktop with a dedicated NVIDIA RTX GPU and your design software installed, streamed to your own computer. Your renders run on our GPU, so you get your time back.
+            A full Windows desktop with a dedicated NVIDIA RTX GPU and your design software installed, streamed to your own computer. Open your Blender, D5, Twinmotion or Unreal file there and the render runs on an RTX&nbsp;5070 or 5080, while your own computer stays free for the next job.
           </p>
           <HowGraphic className="mt-6" />
           {reel ? (

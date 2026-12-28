@@ -62,8 +62,8 @@ type Spec = {
 
 /** As published by NVIDIA (datasheets above). */
 const SPEC: { a4000: Spec; a5000: Spec } = {
-  a4000: { cuda: 6144, rt: 48, tensor: 192, vramGb: 16, memory: "GDDR6 with ECC", bus: "256-bit", bandwidth: 448, fp32: 19.2, power: 140, slot: "Single slot" },
-  a5000: { cuda: 8192, rt: 64, tensor: 256, vramGb: 24, memory: "GDDR6 with ECC", bus: "384-bit", bandwidth: 768, fp32: 27.8, power: 230, slot: "Dual slot" },
+  a4000: { cuda: 6144, rt: 48, tensor: 192, vramGb: 16, memory: "GDDR6", bus: "256-bit", bandwidth: 448, fp32: 19.2, power: 140, slot: "Single slot" },
+  a5000: { cuda: 8192, rt: 64, tensor: 256, vramGb: 24, memory: "GDDR6", bus: "384-bit", bandwidth: 768, fp32: 27.8, power: 230, slot: "Dual slot" },
 };
 
 const pct = (a: number, b: number) => Math.round((b / a - 1) * 100);
@@ -75,7 +75,7 @@ export function compareMetadata(): Metadata {
     title: { absolute: "RTX A4000 vs A5000 for Rendering (2026): VRAM, Specs, Which Fits" },
     description:
       "RTX A4000 (16 GB) or RTX A5000 (24 GB)? The specs side by side, which scene sizes fit each card, and how to render on an RTX 5080 by the hour instead of buying either.",
-    keywords: ["a4000 vs a5000", "rtx a4000 vs rtx a5000 rendering", "rtx a4000 rental", "a4000 gpu rental"],
+    keywords: ["a4000 vs a5000", "rtx a4000 vs rtx a5000 rendering", "rtx a4000 rental", "a4000 gpu rental", "rtx a4000 vs rtx 5080"],
     alternates: { canonical: PATH },
     openGraph: {
       images: [OG_IMAGE],
@@ -192,8 +192,11 @@ export default async function CompareView({ currency }: { currency: Currency }) 
             <PageByline path={PATH} className="mt-4 opacity-75" />
             {!a5Offered ? (
               <p data-retired-gpu="" className="mt-6 rounded-[16px] border border-rule bg-paper-2 px-4 py-3 text-[15px] leading-6 text-ink-2">
-                <b className="text-ink">The RTX A5000 is no longer offered on Coreframe.</b> Rent the RTX A4000
-                {fast16 ? ` or the ${shortGpuName(fast16.name)}` : ""} by the minute
+                <b className="text-ink">
+                  {a4 ? "The RTX A5000 is no longer offered on Coreframe." : "The RTX A5000 is no longer offered on Coreframe, and the RTX A4000 is coming soon."}
+                </b>{" "}
+                {a4 ? "Rent the RTX A4000" : "Today, rent"}
+                {fast16 ? `${a4 ? " or" : ""} the ${shortGpuName(fast16.name)}` : a4 ? "" : " an RTX 5080 16 GB"} by the minute
                 {soonLine ? `; the ${soonLine} is coming soon for scenes over 16 GB` : ""}.{" "}
                 <Link href="/pricing" className="text-blue underline underline-offset-2">
                   See the GPUs and prices
