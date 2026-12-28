@@ -236,7 +236,7 @@ export function PackBand({ card, currency }: { card: RateCard | null; currency: 
           <div className="relative grid gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-7">
             <div className="min-w-0">
               <p className="inline-flex rounded-full bg-[#fcd34d] px-3 py-1 text-[12.5px] font-semibold text-ink">Start small · for new accounts</p>
-              <h2 id="home-pack" className="mt-3 font-display text-[clamp(25px,4vw,44px)] leading-[1.12] font-bold md:mt-4">
+              <h2 id="home-pack" className="mt-3 font-display text-[clamp(25px,4vw,44px)] leading-[1.12] font-bold tracking-[-0.02em] md:mt-4">
                 Stop waiting on renders. Try it on one real project.
               </h2>
               <p className="mt-2 max-w-[36rem] text-[14.5px] leading-[1.5] text-white/85 md:mt-3 md:text-[17px] md:leading-[1.6]">
@@ -250,7 +250,7 @@ export function PackBand({ card, currency }: { card: RateCard | null; currency: 
             </div>
             <div className="flex flex-col items-start gap-3 md:items-end">
               <p className="flex items-baseline gap-2">
-                <span className="font-display text-4xl font-bold tabular-nums md:text-5xl">{formatMoney(o.price, currency)}</span>
+                <span className="font-display text-4xl font-bold tracking-[-0.02em] tabular-nums md:text-5xl">{formatMoney(o.price, currency)}</span>
                 {first.list_value && first.list_value > o.price ? (
                   <s className="text-[16px] tabular-nums text-white/55">{formatMoney(first.list_value, currency)}</s>
                 ) : null}
