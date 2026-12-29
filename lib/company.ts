@@ -20,6 +20,8 @@ export const COMPANY = {
   brand: "Coreframe",
   cin: "U63119KA2026PTC220789",
   gstin: "29AANCC8401D1ZO",
+  /** Dun & Bradstreet D-U-N-S Number (Apple Developer email, 31 Oct 2026; owner asked to show it 29 Dec). */
+  duns: "581644649",
   constitution: "Private Limited Company",
 
   // Address of Principal Place of Business, exactly as registered.

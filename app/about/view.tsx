@@ -81,6 +81,7 @@ const COMPANY = [
   ["Legal entity", "Coreframe Compute Labs Private Limited"],
   ["CIN", "U63119KA2026PTC220789"],
   ["GSTIN", "29AANCC8401D1ZO"],
+  ["D-U-N-S Number", "581644649"],
   ["Founder & CEO", "Sowjanya Pandala"],
   ["Registered office", COMPANY_ADDRESS_FULL],
   ["Office", COMPANY_VISITING_ADDRESS_LINE],
@@ -174,7 +175,7 @@ export default async function AboutView({ currency }: { currency: Currency }) {
     },
     {
       q: "Who owns and runs Coreframe Cloud?",
-      a: "Coreframe Compute Labs Private Limited, CIN U63119KA2026PTC220789, GSTIN 29AANCC8401D1ZO, founded in 2026 and based in Bengaluru, India. The founder and CEO is Sowjanya Pandala.",
+      a: "Coreframe Compute Labs Private Limited, CIN U63119KA2026PTC220789, GSTIN 29AANCC8401D1ZO, D-U-N-S 581644649, founded in 2026 and based in Bengaluru, India. The founder and CEO is Sowjanya Pandala.",
     },
     {
       q: "Is Coreframe Cloud a render farm?",

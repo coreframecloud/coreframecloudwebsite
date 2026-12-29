@@ -75,7 +75,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Who is the company behind Coreframe Cloud?",
-    a: `${COMPANY.displayName}, a private limited company registered in India (CIN ${COMPANY.cin}, GSTIN ${COMPANY.gstin}).`,
+    a: `${COMPANY.displayName}, a private limited company registered in India (CIN ${COMPANY.cin}, GSTIN ${COMPANY.gstin}, D-U-N-S ${COMPANY.duns}).`,
   },
   {
     q: "What invoices do I get?",

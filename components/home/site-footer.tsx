@@ -198,7 +198,7 @@ export function SiteFooter() {
         <div className="flex flex-col gap-x-8 gap-y-3 border-t border-rule pt-4 lg:flex-row lg:items-start lg:justify-between lg:pr-44">
           <div className="min-w-0 text-[13px] leading-5 text-ink-2">
             <p>
-              © {new Date().getFullYear()} {COMPANY.displayName} · CIN {COMPANY.cin} · GSTIN {COMPANY.gstin}
+              © {new Date().getFullYear()} {COMPANY.displayName} · CIN {COMPANY.cin} · GSTIN {COMPANY.gstin} · D-U-N-S {COMPANY.duns}
             </p>
             <p>
               Registered office: {COMPANY_ADDRESS_LINE} · <FooterTaxNote />

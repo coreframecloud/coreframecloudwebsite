@@ -385,9 +385,11 @@ export default async function RootLayout({
                    * one company in the MCA register, so anything quoting it is
                    * unambiguously us.
                    */
+                  duns: "581644649",
                   identifier: [
                     { "@type": "PropertyValue", propertyID: "CIN", value: "U63119KA2026PTC220789" },
                     { "@type": "PropertyValue", propertyID: "GSTIN", value: "29AANCC8401D1ZO" },
+                    { "@type": "PropertyValue", propertyID: "DUNS", value: "581644649" },
                   ],
                   knowsAbout: [
                     "cloud virtual workstation",
