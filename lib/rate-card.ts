@@ -854,9 +854,15 @@ export function publicGpus(card: RateCard | null): RateCardGpu[] {
 }
 
 /** The coming-soon cards the control plane publishes, in its order; [] without one. */
+/** Cards we no longer offer at all (owner 29 Dec 2026: "remove the A4000 from the website"). Never listed,
+ *  not even as coming soon, whatever the API still returns. Loose match: names arrive as "NVIDIA RTX A4000 16 GB". */
+const DELISTED_GPU = /A4000/i;
+
 export function comingSoonGpus(card: RateCard | null): ComingSoonGpu[] {
   const gpus = new Set((card?.gpus ?? []).map((g) => g.slug));
-  return (card?.coming_soon ?? []).filter((g) => g && g.name && g.slug && !gpus.has(g.slug));
+  return (card?.coming_soon ?? []).filter(
+    (g) => g && g.name && g.slug && !gpus.has(g.slug) && !DELISTED_GPU.test(`${g.name} ${g.slug}`),
+  );
 }
 
 /** "RTX PRO 5000 Blackwell 48 GB": the short name with its memory. */

@@ -81,7 +81,6 @@ function groups(currency: Currency): ShotGroup[] {
       line: "Sign in, pick a workstation, launch, work, end. Billing stops at the end.",
       shots: [
         { name: "student-signin", label: "Sign in with a one-time code", alt: "Coreframe Cloud Connect sign-in screen: email, then a one-time code" },
-        { name: "student-pick", label: "Pick a workstation", alt: "Choosing between an RTX A4000 and an RTX 5080 workstation, both 16 GB of graphics memory, then Launch workstation" },
         { name: "student-starting", label: "Starting up", alt: "The workstation starting: reserving, starting the machine, setting up Windows, streaming, ready" },
         { name: "student-session", label: "Connected and working", alt: "In session: the Windows desktop streams to the student's computer, with the session timer and End session" },
         { name: "student-end", label: "End the session", alt: "End your workstation session dialog: the workstation disconnects and billing stops; everything in Files is kept" },
@@ -90,11 +89,10 @@ function groups(currency: Currency): ShotGroup[] {
     {
       id: "inside-options",
       title: "What students can do",
-      line: "Their own files drive, a help page that checks the connection, a choice of GPU.",
+      line: "Their own files drive, and a help page that checks the connection.",
       shots: [
         { name: "option-files", label: "Their own files", alt: "Files screen: the student's personal files with upload, download and folders, shown on the workstation as the project drive" },
         { name: "option-help", label: "Help and connection check", alt: "Help and status screen: internet, Coreframe service, file storage and workstation all healthy, a stream quality check and a way to ask for help" },
-        { name: "option-gpu", label: "Choose the GPU", alt: "The workstation picker with the RTX A4000 chosen: 16 GB graphics memory, 64 GB RAM" },
       ],
     },
     {
