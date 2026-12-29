@@ -11,13 +11,13 @@ import { shortGpuName } from "@/lib/rate-card";
 import { DISK_NO, diskYesText, passDiskOptions, windowLabel, type BlockOfferPack } from "@/lib/block-bookings";
 import { diskHasAdobe } from "@/lib/disk-adobe";
 import { packAdobe, packCards, type ProjectPackOffer } from "@/lib/project-pack";
-import { passSoftware, type PassSoftware } from "@/lib/installed-software";
+import { FRESH_MACHINE_GB, passSoftware, type PassSoftware } from "@/lib/installed-software";
 import type { StarterOffer } from "@/lib/starter-offer";
 
 export type PlanBullet = {
   text: string;
   mark?: "yes" | "no";
-  /** The disk line of a pass: an "i" that lists the installed software (owner, 21 Dec 2026). */
+  /** The software line of a plan: an "i" that lists the installed software (owner, 21 Dec 2026). */
   software?: PassSoftware;
 };
 
@@ -28,6 +28,12 @@ export function cardLabel(profileName: string): string {
 
 /** A GPU name that never breaks inside ("RTX 5070" stays on one line). */
 const nb = (gpu: string) => gpu.replace(/ /g, "\u00a0");
+
+/** Owner, 29 Dec 2026: every plan says plainly that the software is ready and that the
+ *  customer is the admin. Names come from the base image list (installed-software.ts). */
+export const READY_APPS_LINE = "Blender, Unreal Engine, D5 Render and many more software ready";
+export const adminLine = (keeps: boolean) =>
+  keeps ? "You're the admin: install any software, it stays on your disk" : "You're the admin: install any software you need each session";
 
 const hoursText = (h: number) => {
   const n = Math.round(h * 10) / 10;
@@ -41,7 +47,10 @@ export function passBullets(p: Pick<BlockOfferPack, "hours" | "window_hours" | "
   const software = passSoftware(p);
   return [
     { text: `${hoursText(p.hours)} on ${nb(gpu)}` },
-    p.disk?.included ? { text: diskYesText(p.disk), mark: "yes", software } : { text: DISK_NO, mark: "no", software },
+    p.disk?.included ? { text: diskYesText(p.disk), mark: "yes" } : { text: DISK_NO, mark: "no" },
+    // The "i" with the full installed list sits on this line (owner, 29 Dec 2026).
+    { text: READY_APPS_LINE, software },
+    { text: adminLine(Boolean(p.disk?.included)), mark: "yes" },
     { text: `Valid for ${windowLabel(p.window_hours)}` },
   ];
 }
@@ -58,6 +67,8 @@ export function packBullets(o: ProjectPackOffer): PlanBullet[] {
     { text: hours },
     { text: `My disk ${o.disk_gb} GB`, mark: "yes" },
     ...(packAdobe(o) ? [{ text: "Adobe Premiere Pro + After Effects installed" }] : []),
+    { text: READY_APPS_LINE, software: { pass: "The Side Project", adobe: packAdobe(o), diskGb: o.disk_gb, noAdobeSizes: [] } },
+    { text: adminLine(true), mark: "yes" },
     { text: `Valid for ${o.days} days` },
   ];
 }
@@ -70,6 +81,13 @@ export function warmUpBullets(
     { text: `${o.minutes} minutes on ${nb(shortGpuName(o.gpu_name))}` },
     // The Warm-up's own disk (owner, 27 Dec 2026), ticked like The Side Project's.
     ...(o.disk_included && o.disk_gb ? [{ text: `My disk ${o.disk_gb} GB for ${o.days} days`, mark: "yes" as const }] : []),
+    {
+      text: READY_APPS_LINE,
+      software: o.disk_included && o.disk_gb
+        ? { pass: "The Warm-up", adobe: diskHasAdobe(o.disk_gb), diskGb: o.disk_gb, noAdobeSizes: [] }
+        : { pass: "The Warm-up", adobe: diskHasAdobe(FRESH_MACHINE_GB), diskGb: null, noAdobeSizes: [] },
+    },
+    { text: adminLine(Boolean(o.disk_included && o.disk_gb)), mark: "yes" as const },
     { text: `Valid for ${o.days} days` },
   ];
 }
