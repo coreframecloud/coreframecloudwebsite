@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { ViewContent } from "@/components/analytics/view-content";
 import { JsonLd } from "@/components/seo/json-ld";
 import { PageByline } from "@/components/seo/page-byline";
+import { ExplainerVideo } from "@/components/video/explainer-video";
+import { WarmUpBar } from "@/components/warm-up/warm-up-bar";
 import { WarmUpStart } from "@/components/warm-up/warm-up-start";
 import { breadcrumbList } from "@/lib/seo";
 import { getRateCard } from "@/lib/rate-card";
@@ -11,8 +13,8 @@ import { ABROAD_LINE, formatMoney, USD_PAY_LINE, type Currency } from "@/lib/mon
 import { keepLine, packOfferFor, PACK_NAME } from "@/lib/project-pack";
 import {
   starterHeadline,
-  warmUpSubline,
   starterLimitedLine,
+  withArticle,
   starterOfferFor,
   WARM_UP_NAME,
   WARM_UP_PAGE_PATH,
@@ -48,18 +50,6 @@ function Tick({ children, dark = false }: { children: React.ReactNode; dark?: bo
   );
 }
 
-function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
-  return (
-    <section aria-labelledby={id} className="px-5 pt-12 sm:pt-16">
-      <div className="mx-auto w-full max-w-[880px]">
-        <h2 id={id} className="font-heading text-[22px] leading-[1.2] font-medium tracking-[-0.01em] text-ink sm:text-[28px]">
-          {title}
-        </h2>
-        <div className="mt-4 text-[15.5px] leading-[1.65] text-ink-2 sm:text-[16.5px]">{children}</div>
-      </div>
-    </section>
-  );
-}
 
 export default async function WarmUpView({ currency }: { currency: Currency }) {
   const card = await getRateCard();
@@ -86,21 +76,27 @@ export default async function WarmUpView({ currency }: { currency: Currency }) {
   const price = formatMoney(o.price, currency);
 
   return (
-    <main className="pb-20 text-ink">
+    <main className="pb-32 text-ink lg:pb-20">
       <ViewContent name={WARM_UP_NAME} category="offer" />
       <JsonLd data={breadcrumbList([{ name: WARM_UP_NAME, path: WARM_UP_PAGE_PATH }])} />
 
-      {/* Hero: the offer in one line, the price, one button. */}
+      {/* Owner 29 Dec 2026: "impactful, very crisp and clear of the offer, and land them into our platform.
+          Not any more information." The ads land here: the offer, one button, three steps, the button again.
+          Everything else sits in one closed row at the end, so the terms are there for anyone who looks. */}
       <section className="px-5 pt-6 sm:pt-10" data-cf-section="hero">
         <div className="relative mx-auto w-full max-w-[880px] overflow-hidden rounded-[28px] bg-ink p-6 text-white shadow-[0_30px_60px_-30px_rgba(15,23,42,0.7)] sm:p-10">
           <div aria-hidden className="pointer-events-none absolute -top-24 -right-20 h-72 w-72 rounded-full bg-gradient-to-br from-[#38bdf8] via-[#4f46e5] to-[#d946ef] opacity-40 blur-3xl" />
           <div className="relative">
             <p className="inline-flex rounded-full bg-[#fcd34d] px-3 py-1 text-[12.5px] font-semibold text-ink">{starterLimitedLine(o)}</p>
-            <h1 className="mt-4 font-display text-[clamp(30px,5vw,52px)] leading-[1.08] font-bold">{WARM_UP_NAME}</h1>
-            <p className="mt-3 max-w-[38rem] text-[17px] leading-[1.5] text-white/90 sm:text-[19px]">
-              {starterHeadline(o, currency)}. Open your own Blender, D5 or Twinmotion file
-              {disk ? `, keep what you install on your own disk for ${o.days} days,` : ","} and decide after.
+            <h1 className="mt-4 font-display text-[clamp(32px,5vw,52px)] leading-[1.08] font-bold">{WARM_UP_NAME}</h1>
+            <p className="mt-3 max-w-[34rem] text-[17px] leading-[1.5] text-white/90 sm:text-[19px]">
+              Open your own file on {withArticle(o.gpu_name)}. Software ready, nothing to install.
             </p>
+            <ul className="mt-5 space-y-2 text-[15px] leading-6 text-white/90 sm:text-[16px]">
+              <Tick dark>{o.minutes} minutes on the {o.gpu_name}</Tick>
+              {disk ? <Tick dark>Your own {disk} GB disk for {o.days} days</Tick> : null}
+              <Tick dark>Blender, D5, Twinmotion and Unreal ready</Tick>
+            </ul>
             <div className="mt-6 flex flex-wrap items-end gap-x-6 gap-y-4">
               <div>
                 <p className="flex items-baseline gap-2">
@@ -111,125 +107,100 @@ export default async function WarmUpView({ currency }: { currency: Currency }) {
                 </p>
                 <p className="mt-1 text-[13.5px] text-white/70">{taxLine} Nothing renews.</p>
               </div>
-              <WarmUpStart location="warm_up_hero" dark />
+              <div id="cf-hero-cta">
+                <WarmUpStart location="warm_up_hero" dark />
+              </div>
             </div>
           </div>
         </div>
-        <div className="mx-auto mt-3 w-full max-w-[880px] text-[13px] text-ink-2">
-          <PageByline path={WARM_UP_PAGE_PATH} />
+      </section>
+
+      <section aria-labelledby="how-to-start" className="px-5 pt-10 sm:pt-14">
+        <div className="mx-auto w-full max-w-[880px]">
+          <h2 id="how-to-start" className="font-heading text-[22px] leading-[1.2] font-medium tracking-[-0.01em] text-ink sm:text-[28px]">
+            Start in 3 steps
+          </h2>
+          <ol className="mt-5 grid gap-3 sm:grid-cols-3 sm:gap-4">
+            {[
+              `Sign up and pay ${price}`,
+              "Install Coreframe Connect",
+              `Start the ${o.gpu_name} and open your file`,
+            ].map((t, i) => (
+              <li key={t} className="flex items-center gap-3 rounded-2xl border border-rule bg-white px-4 py-3.5 text-[15.5px] leading-[1.35] font-semibold text-ink sm:flex-col sm:items-start sm:gap-3 sm:p-5">
+                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink text-[14px] text-white tabular-nums">{i + 1}</span>
+                {t}
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      <Section id="what-you-get" title="What you get">
-        <ul className="space-y-2.5">
-          <Tick>
-            <strong className="font-semibold text-ink">{o.minutes} minutes on the {o.gpu_name}</strong>, a full Windows workstation of your own with Blender, D5, Twinmotion and Unreal already on it. Use them within {o.days} days of buying, in as many sessions as you like. Unused minutes expire.
-          </Tick>
-          {disk ? (
-            <Tick>
-              <strong className="font-semibold text-ink">Your own {disk} GB disk</strong> for the same {o.days} days. Apps you install and files you save stay on it between sessions, so you set up once, and you keep that setup if you upgrade.
-            </Tick>
-          ) : null}
-          {o.storage_gb ? (
-            <Tick>
-              <strong className="font-semibold text-ink">{o.storage_gb} GB on your N: drive (file space)</strong>, for project files you upload and download with the Connect app.
-            </Tick>
-          ) : null}
-          <Tick>
-            <strong className="font-semibold text-ink">Software ready to open:</strong> {PREINSTALLED.join(", ")}.
-            {disk ? " Adobe Premiere Pro and After Effects are installed too: sign in with your own Adobe account." : ""}
-          </Tick>
-          <Tick>
-            Up to 1 Gbps internet on the workstation, so big downloads and assets come in fast.
-            {disk ? ` Asset packs you download stay on your disk for the ${o.days} days.` : ""} All infrastructure and your data stay in India.{" "}
-            {ABROAD_LINE}
-          </Tick>
-        </ul>
-      </Section>
+      {/* Owner 29 Dec 2026: Bala's walkthrough, with the buy bar pinned below it. */}
+      <section aria-labelledby="watch" className="px-5 pt-10 sm:pt-14">
+        <div className="mx-auto w-full max-w-[880px]">
+          <h2 id="watch" className="font-heading text-[22px] leading-[1.2] font-medium tracking-[-0.01em] text-ink sm:text-[28px]">
+            See it start to finish
+          </h2>
+          <ExplainerVideo video="first" currency={currency} where="warm_up_page" preload="metadata" widthClass="max-w-[280px]" className="mt-5" />
+        </div>
+      </section>
 
-      <Section id="how-to-start" title="Start in 3 steps">
-        <ol className="space-y-4">
-          {[
-            ["Sign up and pay " + price, "Sign up with email, enter the WhatsApp code sent to your mobile (any country code), and pay once. No ID documents. The minutes are on your account straight away."],
-            ["Install Coreframe Connect", "The small app for Windows or Mac that connects you to the workstation. It also moves files to and from your N: drive."],
-            ["Start a session", `Pick the ${o.gpu_name}, press Start, and the Windows desktop opens on your screen. Open your file and work.`],
-          ].map(([t, d], i) => (
-            <li key={t} className="flex gap-4">
-              <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink text-[14px] font-semibold text-white tabular-nums">{i + 1}</span>
-              <span>
-                <strong className="block font-semibold text-ink">{t}</strong>
-                {d}
-              </span>
-            </li>
-          ))}
-        </ol>
-      </Section>
-
-      {disk ? (
-        <Section id="after-day" title={`After ${o.days} days: upgrade and keep your disk`}>
-          <p>
-            Everything you install and save during the Warm-up stays on your disk. Upgrade before day {o.days} and you carry on exactly where you left off:
-          </p>
-          <ul className="mt-3 space-y-2.5">
-            <Tick>
-              <strong className="font-semibold text-ink">Buy {PACK_NAME}</strong>
-              {pack ? ` (${formatMoney(pack.price, currency)})` : ""}. It takes over your setup as it is, with more GPU hours.{" "}
-              <Link href="/pricing#project-pack" className="font-medium text-ink underline underline-offset-4">See {PACK_NAME}</Link>
-            </Tick>
-            <Tick>
-              <strong className="font-semibold text-ink">Top up your wallet and press Keep my disk</strong> in My Activity{keep ? `: ${keep}` : ""}.
-            </Tick>
-          </ul>
-          <p className="mt-4 rounded-2xl border border-rule bg-white px-4 py-3 text-ink">
-            If you don&apos;t upgrade, your disk and everything on it is deleted on day {o.days}. We email you before that happens.
-          </p>
-        </Section>
-      ) : null}
-
-      {o.storage_gb ? (
-        <Section id="your-files" title="Your files">
-          <p>
-            Files on your N: drive are kept
-            {o.files_keep_days ? ` for ${o.files_keep_days} days after the Warm-up ends` : " while the Warm-up lasts"}, so you have time to download them. Top up and they stay, and your N: drive grows. Files saved only on the workstation&apos;s own desktop are not on N:, so save renders to your N: drive or your disk.
-          </p>
-        </Section>
-      ) : null}
-
-      <Section id="before-you-start" title="Good to know before you start">
-        <ul className="space-y-2.5">
-          <Tick>
-            <strong className="font-semibold text-ink">Your internet:</strong> the desktop is streamed to you like a video call, so a steady connection matters more than a fast one. Your files and the rendering stay on the workstation.
-          </Tick>
-          <Tick>
-            <strong className="font-semibold text-ink">Your licences:</strong> Blender needs none. For Unreal Engine, Twinmotion and D5 Render you sign in with your own Epic Games or D5 account. Other software runs on your own licence, and you are an administrator, so you can install it.
-            {disk ? ` Lumion and Enscape can be installed with your own licence, and the install stays on your disk for the ${o.days} days.` : " Lumion and Enscape can be installed with your own licence."}{" "}
-            <Link href="/help/software-licences" className="font-medium text-ink underline underline-offset-4">About licences</Link>
-          </Tick>
-          <Tick>
-            <strong className="font-semibold text-ink">After it:</strong> your first wallet top-up still gets {o.first_topup_bonus_text || "the first top-up bonus"}, and opens every GPU.
-          </Tick>
-        </ul>
-      </Section>
-
-      {o.terms.length ? (
-        <Section id="terms" title="The small print">
-          <ul className="list-disc space-y-1.5 pl-5 text-[14.5px]">
-            {o.terms.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
-        </Section>
-      ) : null}
-
-      <section className="px-5 pt-14">
+      {/* Phones and tablets have the pinned bar instead of this card. */}
+      <section className="hidden px-5 pt-14 lg:block">
         <div className="mx-auto flex w-full max-w-[880px] flex-col items-start gap-4 rounded-[28px] border border-rule bg-white p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>
             <p className="font-heading text-[20px] font-medium text-ink sm:text-[24px]">{WARM_UP_NAME}: {price}</p>
-            <p className="mt-1 text-[14.5px] text-ink-2">{warmUpSubline(o)} {taxLine}</p>
+            <p className="mt-1 text-[14.5px] text-ink-2">{o.minutes} minutes on {withArticle(o.gpu_name)}. {taxLine}</p>
           </div>
-          <WarmUpStart location="warm_up_footer" />
+          <div id="cf-end-cta">
+            <WarmUpStart location="warm_up_footer" />
+          </div>
         </div>
       </section>
+
+      <section aria-labelledby="details" className="px-5 pt-10">
+        <details className="group mx-auto w-full max-w-[880px] border-y border-rule">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden">
+            <h2 id="details" className="text-[15px] font-medium text-ink-2">Full details and terms</h2>
+            <ChevronDown size={20} aria-hidden className="shrink-0 text-ink-2 transition-transform duration-200 group-open:rotate-180" />
+          </summary>
+          <div className="space-y-5 pb-6 text-[14.5px] leading-[1.6] text-ink-2">
+            <p>
+              A full Windows workstation of your own. Use the minutes within {o.days} days, in as many sessions as you like; unused minutes expire.
+              {disk ? ` Apps you install and files you save stay on your ${disk} GB disk between sessions.` : ""}
+              {o.storage_gb ? ` ${o.storage_gb} GB on your N: drive for files you move with the Connect app.` : ""}
+            </p>
+            <p>
+              Software ready to open: {PREINSTALLED.join(", ")}.
+              {disk ? " Adobe Premiere Pro and After Effects are installed too: sign in with your own Adobe account." : ""} Other
+              software runs on your own licence, and you are an administrator.{" "}
+              <Link href="/help/software-licences" className="font-medium text-ink underline underline-offset-4">About licences</Link>
+            </p>
+            <p>Up to 1 Gbps internet on the workstation. All infrastructure and your data stay in India. {ABROAD_LINE}</p>
+            {disk ? (
+              <p>
+                After {o.days} days, keep your setup: buy {PACK_NAME}
+                {pack ? ` (${formatMoney(pack.price, currency)})` : ""}, or top up and press Keep my disk{keep ? ` (${keep})` : ""}. Otherwise the disk and everything on it is deleted on day {o.days}; we email you first.{" "}
+                <Link href="/pricing#project-pack" className="font-medium text-ink underline underline-offset-4">See {PACK_NAME}</Link>
+              </p>
+            ) : null}
+            {o.storage_gb ? (
+              <p>
+                Files on your N: drive are kept{o.files_keep_days ? ` for ${o.files_keep_days} days after the Warm-up ends` : " while the Warm-up lasts"}. Save renders to N: or your disk, not the workstation desktop.
+              </p>
+            ) : null}
+            {o.terms.length ? (
+              <ul className="list-disc space-y-1.5 pl-5">
+                {o.terms.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+            ) : null}
+            <PageByline path={WARM_UP_PAGE_PATH} />
+          </div>
+        </details>
+      </section>
+      <WarmUpBar price={price} detail={`${o.minutes} min · ${o.gpu_name}`} />
     </main>
   );
 }
