@@ -228,6 +228,7 @@ const PACK_TINTS = [
   "border-emerald-200 bg-emerald-50/70 hover:border-emerald-400",
   "border-rose-200 bg-rose-50/70 hover:border-rose-400",
 ];
+const READY = "Software ready, you're the admin";
 const gpuShort = (n: string) => shortGpuName(n.replace(/^NVIDIA\s+(GeForce\s+)?/i, ""));
 function AllPacks({ card, currency }: { card: RateCard | null; currency: Currency }) {
   const warm = starterOfferFor(card?.starter_offer, currency);
@@ -236,14 +237,14 @@ function AllPacks({ card, currency }: { card: RateCard | null; currency: Currenc
   if (warm) {
     items.push({
       key: "warm", title: WARM_UP_NAME, price: formatMoney(warm.price, currency), href: "/warm-up",
-      points: [`${warm.minutes} min on ${gpuShort(warm.gpu_name)}`, ...(warm.disk_included && warm.disk_gb ? [`${warm.disk_gb} GB disk`] : []), `${warm.days} days`],
+      points: [`${warm.minutes} min on ${gpuShort(warm.gpu_name)}`, warm.disk_included && warm.disk_gb ? `Your own ${warm.disk_gb} GB disk` : "Fresh machine each session", READY, `Use within ${warm.days} days`],
     });
   }
   if (side) {
     const cards = packCards(side);
     items.push({
       key: "side", title: PACK_NAME, price: formatMoney(side.price, currency), href: "/pricing#project-pack",
-      points: [cards.map((c) => `${c.hours} h on ${gpuShort(c.gpu_name)}`).join(" or "), `${side.disk_gb} GB disk${packAdobe(side) ? " + Adobe" : ""}`, `${side.days} days`],
+      points: [cards.map((c) => `${c.hours} h on ${gpuShort(c.gpu_name)}`).join(" or "), `Your own ${side.disk_gb} GB disk${packAdobe(side) ? " + Adobe" : ""}`, READY, `Use within ${side.days} days`],
     });
   }
   const best = new Map<string, { pack: BlockOfferPack; gpus: string[] }>();
@@ -262,7 +263,12 @@ function AllPacks({ card, currency }: { card: RateCard | null; currency: Currenc
     const size = d?.included ? (d.size_gb ?? null) : null;
     items.push({
       key: k, title: b.pack.label, price: `from ${formatMoney(b.pack.price, currency)}`, href: "/pricing#passes",
-      points: [`${b.pack.hours} h on ${b.gpus.join(" or ")}`, ...(size ? [`${size} GB disk${diskHasAdobe(size, d?.adobe) ? " + Adobe" : ""}`] : []), windowLabel(b.pack.window_hours)],
+      points: [
+        `${b.pack.hours} GPU hours on ${b.gpus.join(" or ")}`,
+        size ? `Your own ${size} GB disk${diskHasAdobe(size, d?.adobe) ? " + Adobe" : ""}` : "Fresh machine each session, no disk",
+        READY,
+        `Use within ${windowLabel(b.pack.window_hours)}`,
+      ],
     });
   }
   if (items.length < 2) return null;
