@@ -6,6 +6,7 @@ import { PACK_NAME, packOfferFor, packOnCard, packSummary, keepLine } from "@/li
 import { starterHeadline, starterOfferFor, WARM_UP_NAME, type StarterOffer } from "@/lib/starter-offer";
 import { WarmUpOrPack } from "@/components/home/warm-up-cta";
 import { taxWords } from "@/lib/rate-card";
+import { PASS_ORDER, rateCardOffers } from "@/lib/block-bookings";
 import { ArrowRight, Building2, Check, Clock, Cpu, Hourglass, MapPin, MessageCircle, Timer, Users, X, Zap } from "lucide-react";
 import { ArtChat, ArtDownscale, ArtFrozen, ArtSlowRender, IconTile } from "@/components/home/story-art";
 
@@ -210,8 +211,56 @@ export function StakesBand({ currency }: { card?: RateCard | null; currency: Cur
   );
 }
 
-/** Pack link: the buyer signs in (or signs up) and lands on the pack checkout in My Activity. */
-export const PACK_BUY_HREF = "/my-activity?pack=1#project-pack";
+/** Pack link from the home page: the public plans band on /pricing, never a page that needs a
+ *  sign-in (owner, 29 Dec 2026: "We should show all the packs available without any login").
+ *  Buying still happens from there, and that step asks for an account. */
+export const PACK_BUY_HREF = "/pricing#project-pack";
+
+/** Every pack on sale, from the public rate card, so a visitor sees them all without
+ *  signing in (owner, 29 Dec 2026). Passes show their lowest price across cards. */
+function AllPacks({ card, currency }: { card: RateCard | null; currency: Currency }) {
+  const warm = starterOfferFor(card?.starter_offer, currency);
+  const side = packOfferFor(card?.project_pack, currency);
+  const items: { key: string; title: string; detail: string; price: string; href: string }[] = [];
+  if (warm) items.push({ key: "warm", title: WARM_UP_NAME, detail: starterHeadline(warm, currency), price: formatMoney(warm.price, currency), href: "/warm-up" });
+  if (side) items.push({ key: "side", title: PACK_NAME, detail: packSummary(side), price: formatMoney(side.price, currency), href: "/pricing#project-pack" });
+  const best = new Map<string, { label: string; hours: number; price: number }>();
+  for (const o of rateCardOffers(card?.block_bookings, currency)) {
+    for (const p of o.packs) {
+      if (!p.price || !p.hours) continue;
+      const cur = best.get(p.key);
+      if (!cur || p.price < cur.price) best.set(p.key, { label: p.label, hours: p.hours, price: p.price });
+    }
+  }
+  for (const k of [...PASS_ORDER, ...[...best.keys()].filter((x) => !PASS_ORDER.includes(x))]) {
+    const b = best.get(k);
+    if (b) items.push({ key: k, title: b.label, detail: `${b.hours} GPU hours, one payment`, price: `from ${formatMoney(b.price, currency)}`, href: "/pricing#passes" });
+  }
+  if (items.length < 2) return null;
+  return (
+    <>
+      <h3 className="mt-5 text-[14px] font-semibold text-ink-2 md:mt-10 md:text-[15px]">All packs</h3>
+      <ul className="mt-2 grid gap-2 sm:grid-cols-2 md:mt-3 md:gap-3 lg:grid-cols-3">
+        {items.map((x) => (
+          <li key={x.key}>
+            <TrackedLink
+              href={x.href}
+              event="offering_cta_click"
+              params={{ offering: x.key, label: x.title, location: "home_all_packs" }}
+              className="group flex h-full min-h-11 items-start justify-between gap-3 rounded-2xl border border-rule bg-white p-3 transition hover:border-ink md:p-4"
+            >
+              <span className="min-w-0">
+                <span className="block text-[15px] leading-tight font-medium text-ink">{x.title}</span>
+                <span className="mt-1 block text-[13.5px] leading-[1.45] text-ink-2">{x.detail}</span>
+              </span>
+              <span className="shrink-0 text-[14px] font-semibold tabular-nums text-ink">{x.price}</span>
+            </TrackedLink>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
 
 /**
  * Last step (owner, 20 Dec 2026): "push them towards the Small project pack, try it to see if it works".
@@ -279,6 +328,8 @@ export function PackBand({ card, currency }: { card: RateCard | null; currency: 
         <h2 id="home-pack" className="cf-section-title">Start saving time</h2>
       )}
       />
+
+      <AllPacks card={card} currency={currency} />
 
       <h3 className="mt-5 text-[14px] font-semibold text-ink-2 md:mt-10 md:text-[15px]">Other options</h3>
       <ul className="mt-2 grid grid-cols-3 gap-2 md:mt-3 md:gap-3">
