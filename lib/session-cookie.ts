@@ -35,12 +35,23 @@ export async function clearSessionCookie(): Promise<void> {
  * no old bearer left.
  */
 export async function signOutThisSession(legacyToken?: string | null): Promise<void> {
-  try {
-    const res = await fetch(`${API_BASE}/auth/sign-out`, {
+  const call = () =>
+    fetch(`${API_BASE}/auth/sign-out`, {
       method: "POST",
       credentials: "include",
       headers: legacyToken && legacyToken !== "cookie" ? { Authorization: `Bearer ${legacyToken}` } : {},
     });
+  try {
+    let res = await call();
+    // Audit run-3 (29 Dec 2026, #6): after 15 idle minutes the access cookie has
+    // expired, and the refresh cookie is scoped to /auth/session, so sign-out
+    // finds nothing to revoke (revoked:false) and a copied refresh cookie kept
+    // working. Renew once, which brings back the access cookie naming this
+    // refresh family, then sign out again so the family really ends.
+    if (res.ok && (await res.clone().json().catch(() => null))?.revoked === false) {
+      const { renewSession } = await import("@/lib/session");
+      if (await renewSession()) res = await call();
+    }
     if (res.ok) return;
   } catch {
     /* fall through */

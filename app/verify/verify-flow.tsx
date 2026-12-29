@@ -41,7 +41,6 @@
  * the scoped one with a 403 — the loop reported on 26 Sep.
  */
 
-import { rememberLinkRequest } from "@/lib/link-token";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { OtpInput } from "@/components/ui/otp-input";
@@ -534,6 +533,9 @@ export default function VerifyFlow() {
     try {
       const res = await fetch(`${API}/auth/request-magic-link`, {
         method: "POST",
+        // Keep the API's link-binding cookie: only this browser then skips the
+        // "Sign in as ...?" click on /auth/magic (audit run-3, 29 Dec 2026, #5).
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
       });
@@ -541,7 +543,6 @@ export default function VerifyFlow() {
         const data = await res.json().catch(() => ({}));
         throw new Error(apiErrorText(res.status, data));
       }
-      rememberLinkRequest(email);
       setEmailResent(true);
     } catch (err: unknown) {
       setError(caughtErrorText(err, "Could not send the link. Try again."));

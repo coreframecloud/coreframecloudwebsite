@@ -1,7 +1,7 @@
 "use client";
 
 import { takeReturnPath } from "@/lib/return-path";
-import { forgetLinkRequest, requestedHere, takeLinkToken } from "@/lib/link-token";
+import { forgetLinkRequest, takeLinkToken } from "@/lib/link-token";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { CheckCircle, XCircle, Loader2 } from "lucide-react";
@@ -102,14 +102,20 @@ function MagicLinkVerifier() {
 
     fetch(`${API}/auth/magic-link-preview`, {
       method: "POST",
+      // Sends the API's link-binding cookie: same_browser is true only for the
+      // browser that asked for this link or finished Google sign-in (#4, #5).
+      credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ token }),
     })
       .then((res) => res.json().catch(() => null).then((data) => ({ ok: res.ok, status: res.status, data })))
       .then(({ ok, status, data }) => {
-        // Google's own hand-off, or a link this browser asked for: nothing to confirm.
-        if (ok && (data?.google || (typeof data?.email === "string" && requestedHere(data.email)))) {
-          forgetLinkRequest();
+        // Audit run-3 (29 Dec 2026): the API decides. same_browser (and google,
+        // which needs it too) is true only when this browser holds the binding
+        // cookie set when the link was requested. A look-alike masked address or
+        // someone else's Google hand-off now always shows the confirm step.
+        forgetLinkRequest();
+        if (ok && (data?.same_browser === true || data?.google === true)) {
           redeem(token);
           return;
         }
