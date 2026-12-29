@@ -40,7 +40,7 @@ export default async function HomeLayoutA({ currency, live = false }: { currency
             <SaveTimeRotator className="mx-auto max-w-[46rem] font-heading text-[19px] leading-[1.3] font-medium tracking-[-0.015em] text-ink text-balance sm:text-[24px]" />
           </div>
           <WaitClock currency={currency} className="mt-8 sm:mt-10" />
-          <p className="mx-auto mt-6 max-w-[34rem] text-[16px] leading-6 text-ink-2 text-balance sm:text-[17px] sm:leading-7">
+          <p className="mx-auto mt-6 hidden max-w-[34rem] text-[16px] leading-6 text-ink-2 text-balance sm:block sm:text-[17px] sm:leading-7">
             Open your Blender, D5 or Twinmotion file on an RTX&nbsp;5070 or 5080 from your laptop. The software is installed before you connect.
           </p>
           <WarmUpAction offer={warmUp} currency={currency} location="home_a_hero" className="mt-6" />

@@ -45,11 +45,11 @@ export default async function HomeLayoutB({ currency, live = false }: { currency
             <div className="mt-6">
               <SaveTimeRotator className="max-w-[36rem] text-[18px] leading-[1.35] font-medium tracking-[-0.01em] text-ink sm:text-[22px]" />
             </div>
-            <p className="mt-4 max-w-[34rem] text-[16px] leading-6 text-ink-2 sm:text-[17px] sm:leading-7">
+            <p className="mt-4 hidden max-w-[34rem] text-[16px] leading-6 text-ink-2 sm:block sm:text-[17px] sm:leading-7">
               Open your Blender, D5 or Twinmotion file on an RTX&nbsp;5070 or 5080 from your laptop. The software is installed before you connect.
             </p>
             <WarmUpAction offer={warmUp} currency={currency} location="home_b_hero" align="start" className="mt-6" />
-            <ul className="mt-4 flex flex-col gap-x-6 gap-y-1.5 text-[14px] leading-5 text-ink-2 sm:flex-row sm:flex-wrap">
+            <ul className="mt-3 flex flex-col gap-x-6 gap-y-1.5 text-[14px] leading-5 text-ink-2 sm:mt-4 sm:flex-row sm:flex-wrap">
               {FACTS.map((f) => (
                 <li key={f} className="flex items-center gap-2">
                   <Check size={15} strokeWidth={2.6} className="shrink-0 text-ink" aria-hidden />
@@ -58,12 +58,12 @@ export default async function HomeLayoutB({ currency, live = false }: { currency
               ))}
             </ul>
             {/* Copy review (owner, 28 Dec 2026): the buyer abroad asks about distance, and how they pay. */}
-            <p className="mt-3 max-w-[34rem] text-[13.5px] leading-5 text-ink-2">
+            <p className="mt-3 hidden max-w-[34rem] text-[13.5px] leading-5 text-ink-2 sm:block">
               {ABROAD_LINE}
               {currency === "USD" ? ` ${USD_PAY_LINE}` : ""}
             </p>
             {/* Phones: the reel is one row that opens it, so the button stays on the first screen. */}
-            <ExplainerVideoButton video="how" currency={currency} where="home_b_hero_phone" label="Who it is for, in 30 seconds" className="mt-6 lg:hidden" />
+            <ExplainerVideoButton video="how" currency={currency} where="home_b_hero_phone" label="Who it is for, in 30 seconds" className="mt-7 lg:hidden" />
           </div>
           <div className="hidden lg:block">
             <ExplainerVideo video="how" currency={currency} where="home_b_hero" preload="metadata" caption="Who it is for, in 30 seconds" widthClass="max-w-[320px]" />

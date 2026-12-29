@@ -15,6 +15,7 @@ import { useWarmUpState } from "@/components/home/warm-up-cta";
 import {
   warmUpCta,
   warmUpSubline,
+  withArticle,
   starterLimitedLine,
   WARM_UP_BUY_PATH,
   WARM_UP_PAGE_PATH,
@@ -41,7 +42,9 @@ export function WarmUpAction({
   const href = state === "signup" ? WARM_UP_SIGNUP_HREF : state === "buy" ? WARM_UP_BUY_PATH : null;
 
   return (
-    <div className={`flex min-h-[84px] flex-col gap-2 ${side} ${className}`}>
+    // Phones (owner 29 Dec 2026: "no one is going to read so much text"): the button and one short line.
+    // The space is held at the size the offer takes, so the copy below never jumps when it arrives.
+    <div className={`flex min-h-[76px] flex-col gap-2 sm:min-h-[124px] ${side} ${className}`}>
       {offer && href ? (
         <>
           <TrackedLink
@@ -59,9 +62,10 @@ export function WarmUpAction({
               <ArrowRight size={18} strokeWidth={2.4} />
             </span>
           </TrackedLink>
-          <p className="max-w-[34rem] text-[14px] leading-5 text-ink-2 text-balance">{warmUpSubline(offer)}</p>
+          <p className="hidden max-w-[34rem] text-[14px] leading-5 text-ink-2 text-balance sm:block">{warmUpSubline(offer)}</p>
           <p className="text-[13px] leading-5 text-ink-2">
-            {starterLimitedLine(offer)} ·{" "}
+            <span className="sm:hidden">{offer.minutes} minutes on {withArticle(offer.gpu_name)} ·{" "}</span>
+            <span className="hidden sm:inline">{starterLimitedLine(offer)} ·{" "}</span>
             <TrackedLink
               href={WARM_UP_PAGE_PATH}
               event="offering_cta_click"
