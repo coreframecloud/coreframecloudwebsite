@@ -140,11 +140,19 @@ function loadRazorpay(): Promise<boolean> {
   return new Promise((resolve) => {
     const s = document.createElement("script");
     s.src = "https://checkout.razorpay.com/v1/checkout.js";
-    s.onload = () => resolve(true);
-    s.onerror = () => resolve(false);
+    // 29 Dec 2026: a script that never answers (blocked in the visitor's country) used to leave the
+    // button on "Opening payment…" for good. Give up after 20 s and say so.
+    const t = window.setTimeout(() => resolve(false), 20000);
+    s.onload = () => { window.clearTimeout(t); resolve(true); };
+    s.onerror = () => { window.clearTimeout(t); resolve(false); };
     document.body.appendChild(s);
   });
 }
+
+// The words when Razorpay's window never appears (owner 29 Dec 2026: a customer in Pakistan sat on a
+// frozen "Opening payment…" through five orders with 0 attempts).
+const WINDOW_FAILED =
+  "The payment window didn't open, and you weren't charged. Payments from some countries aren't supported yet. Write to support@coreframecloud.com and we'll help.";
 
 const PRESET_LADDER = [500, 1000, 2000, 5000, 10000, 20000];
 const PRESET_LADDER_USD = [20, 50, 100, 200, 500, 1000];
@@ -616,7 +624,11 @@ export default function TopUpDialog({
     setBusy(true);
     try {
       const ok = await loadRazorpay();
-      if (!ok) throw new Error("Could not load the payment window. Check your connection and try again.");
+      if (!ok) {
+        trackWebEvent("payment_result", { result: "window_failed", stage: "script", amount: rupees, currency });
+        flushWebEvents();
+        throw new Error(WINDOW_FAILED);
+      }
 
       const orderRes = await apiFetch(`${API}/payments/create-order`, {
         method: "POST",
@@ -778,6 +790,22 @@ export default function TopUpDialog({
           /* older checkout.js: no event hook */
         }
         rzp.open();
+        // Watchdog (29 Dec 2026): if Razorpay's frame has not appeared after 20 s, stop waiting and tell
+        // the customer instead of spinning forever. The order stays unpaid; nothing was charged.
+        const started = Date.now();
+        const watch = window.setInterval(() => {
+          const frame = document.querySelector<HTMLIFrameElement>("iframe.razorpay-checkout-frame");
+          const shown = !!frame && frame.getBoundingClientRect().height > 0;
+          if (shown) { window.clearInterval(watch); return; }
+          if (Date.now() - started > 20000) {
+            window.clearInterval(watch);
+            trackWebEvent("payment_result", { result: "window_failed", stage: "frame", amount: rupees, currency });
+            flushWebEvents();
+            // Reject first: closing may fire ondismiss, which would otherwise hide this message.
+            reject(new Error(WINDOW_FAILED));
+            try { (rzp as { close?: () => void }).close?.(); } catch { /* nothing to close */ }
+          }
+        }, 1000);
       });
     } catch (e) {
       const msg = e instanceof Error ? e.message : "Something went wrong.";
