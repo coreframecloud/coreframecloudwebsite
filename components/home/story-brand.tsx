@@ -2,11 +2,12 @@ import { TrackedLink } from "@/components/analytics/tracked-link";
 import type { Currency } from "@/lib/money";
 import { ABROAD_LINE, formatMoney, USD_PAY_LINE } from "@/lib/money";
 import type { RateCard } from "@/lib/rate-card";
-import { PACK_NAME, packOfferFor, packOnCard, packSummary, keepLine } from "@/lib/project-pack";
+import { PACK_NAME, packAdobe, packCards, packOfferFor, packOnCard, packSummary, keepLine } from "@/lib/project-pack";
 import { starterHeadline, starterOfferFor, WARM_UP_NAME, type StarterOffer } from "@/lib/starter-offer";
 import { WarmUpOrPack } from "@/components/home/warm-up-cta";
-import { taxWords } from "@/lib/rate-card";
-import { PASS_ORDER, rateCardOffers } from "@/lib/block-bookings";
+import { shortGpuName, taxWords } from "@/lib/rate-card";
+import { PASS_ORDER, rateCardOffers, windowLabel, type BlockOfferPack } from "@/lib/block-bookings";
+import { diskHasAdobe } from "@/lib/disk-adobe";
 import { ArrowRight, Building2, Check, Clock, Cpu, Hourglass, MapPin, MessageCircle, Timer, Users, X, Zap } from "lucide-react";
 import { ArtChat, ArtDownscale, ArtFrozen, ArtSlowRender, IconTile } from "@/components/home/story-art";
 
@@ -217,43 +218,75 @@ export function StakesBand({ currency }: { card?: RateCard | null; currency: Cur
 export const PACK_BUY_HREF = "/pricing#project-pack";
 
 /** Every pack on sale, from the public rate card, so a visitor sees them all without
- *  signing in (owner, 29 Dec 2026). Passes show their lowest price across cards. */
+ *  signing in (owner, 29 Dec 2026). Points, never sentences; each pack its own subtle
+ *  tint so they read as different offers (owner, same day). Passes show their lowest price. */
+const PACK_TINTS = [
+  "border-amber-200 bg-amber-50/70 hover:border-amber-400",
+  "border-violet-200 bg-violet-50/70 hover:border-violet-400",
+  "border-sky-200 bg-sky-50/70 hover:border-sky-400",
+  "border-blue-200 bg-blue-50/70 hover:border-blue-400",
+  "border-emerald-200 bg-emerald-50/70 hover:border-emerald-400",
+  "border-rose-200 bg-rose-50/70 hover:border-rose-400",
+];
+const gpuShort = (n: string) => shortGpuName(n.replace(/^NVIDIA\s+(GeForce\s+)?/i, ""));
 function AllPacks({ card, currency }: { card: RateCard | null; currency: Currency }) {
   const warm = starterOfferFor(card?.starter_offer, currency);
   const side = packOfferFor(card?.project_pack, currency);
-  const items: { key: string; title: string; detail: string; price: string; href: string }[] = [];
-  if (warm) items.push({ key: "warm", title: WARM_UP_NAME, detail: starterHeadline(warm, currency), price: formatMoney(warm.price, currency), href: "/warm-up" });
-  if (side) items.push({ key: "side", title: PACK_NAME, detail: packSummary(side), price: formatMoney(side.price, currency), href: "/pricing#project-pack" });
-  const best = new Map<string, { label: string; hours: number; price: number }>();
+  const items: { key: string; title: string; points: string[]; price: string; href: string }[] = [];
+  if (warm) {
+    items.push({
+      key: "warm", title: WARM_UP_NAME, price: formatMoney(warm.price, currency), href: "/warm-up",
+      points: [`${warm.minutes} min on ${gpuShort(warm.gpu_name)}`, ...(warm.disk_included && warm.disk_gb ? [`${warm.disk_gb} GB disk`] : []), `${warm.days} days`],
+    });
+  }
+  if (side) {
+    const cards = packCards(side);
+    items.push({
+      key: "side", title: PACK_NAME, price: formatMoney(side.price, currency), href: "/pricing#project-pack",
+      points: [cards.map((c) => `${c.hours} h on ${gpuShort(c.gpu_name)}`).join(" or "), `${side.disk_gb} GB disk${packAdobe(side) ? " + Adobe" : ""}`, `${side.days} days`],
+    });
+  }
+  const best = new Map<string, { pack: BlockOfferPack; gpus: string[] }>();
   for (const o of rateCardOffers(card?.block_bookings, currency)) {
     for (const p of o.packs) {
       if (!p.price || !p.hours) continue;
       const cur = best.get(p.key);
-      if (!cur || p.price < cur.price) best.set(p.key, { label: p.label, hours: p.hours, price: p.price });
+      const gpus = [...(cur?.gpus ?? []), gpuShort(o.profile_name)];
+      best.set(p.key, { pack: !cur || p.price < cur.pack.price ? p : cur.pack, gpus });
     }
   }
   for (const k of [...PASS_ORDER, ...[...best.keys()].filter((x) => !PASS_ORDER.includes(x))]) {
     const b = best.get(k);
-    if (b) items.push({ key: k, title: b.label, detail: `${b.hours} GPU hours, one payment`, price: `from ${formatMoney(b.price, currency)}`, href: "/pricing#passes" });
+    if (!b) continue;
+    const d = b.pack.disk;
+    const size = d?.included ? (d.size_gb ?? null) : null;
+    items.push({
+      key: k, title: b.pack.label, price: `from ${formatMoney(b.pack.price, currency)}`, href: "/pricing#passes",
+      points: [`${b.pack.hours} h on ${b.gpus.join(" or ")}`, ...(size ? [`${size} GB disk${diskHasAdobe(size, d?.adobe) ? " + Adobe" : ""}`] : []), windowLabel(b.pack.window_hours)],
+    });
   }
   if (items.length < 2) return null;
   return (
     <>
       <h3 className="mt-5 text-[14px] font-semibold text-ink-2 md:mt-10 md:text-[15px]">All packs</h3>
       <ul className="mt-2 grid gap-2 sm:grid-cols-2 md:mt-3 md:gap-3 lg:grid-cols-3">
-        {items.map((x) => (
+        {items.map((x, i) => (
           <li key={x.key}>
             <TrackedLink
               href={x.href}
               event="offering_cta_click"
               params={{ offering: x.key, label: x.title, location: "home_all_packs" }}
-              className="group flex h-full min-h-11 items-start justify-between gap-3 rounded-2xl border border-rule bg-white p-3 transition hover:border-ink md:p-4"
+              className={`group flex h-full min-h-11 flex-col gap-2 rounded-2xl border p-3 transition md:p-4 ${PACK_TINTS[i % PACK_TINTS.length]}`}
             >
-              <span className="min-w-0">
-                <span className="block text-[15px] leading-tight font-medium text-ink">{x.title}</span>
-                <span className="mt-1 block text-[13.5px] leading-[1.45] text-ink-2">{x.detail}</span>
+              <span className="flex items-baseline justify-between gap-3">
+                <span className="text-[15.5px] leading-tight font-semibold text-ink">{x.title}</span>
+                <span className="shrink-0 text-[15px] font-semibold tabular-nums text-ink">{x.price}</span>
               </span>
-              <span className="shrink-0 text-[14px] font-semibold tabular-nums text-ink">{x.price}</span>
+              <ul className="space-y-1 text-[13.5px] leading-5 text-ink-2">
+                {x.points.map((pt) => (
+                  <li key={pt} className="flex gap-2"><Check size={15} strokeWidth={2.4} className="mt-0.5 shrink-0 text-ink/60" />{pt}</li>
+                ))}
+              </ul>
             </TrackedLink>
           </li>
         ))}
