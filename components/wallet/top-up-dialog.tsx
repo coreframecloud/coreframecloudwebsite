@@ -1358,7 +1358,14 @@ export default function TopUpDialog({
                           </span>
                           {/* Facts, not sentences (owner, 30 Dec 2026): every number is the API's.
                               Folded to one row while Add funds is chosen, so Pay stays in view. */}
-                          {!choosingPack ? null : starter ? (
+                          {!choosingPack ? (
+                            /* Folded: one quiet line of facts, so the tile is not an empty box (owner, 30 Dec 2026). */
+                            starter ? (
+                              <span className="mt-1 text-[13px] leading-5 text-ink-3">
+                                {[`${starter.minutes} min`, shortGpu(starter.gpu_name), starter.disk_included && starter.disk_gb ? `${starter.disk_gb} GB disk` : null].filter(Boolean).join(" · ")}
+                              </span>
+                            ) : null
+                          ) : starter ? (
                             <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
                               {[
                                 `${starter.minutes} min`,
@@ -1527,7 +1534,8 @@ export default function TopUpDialog({
                     {showGst && gstAvailable && !gst.wanted ? (
                       <button type="button" onClick={() => setGstSignal((n) => n + 1)} className="cf-flow-link text-[13px]!">GST invoice for my company</button>
                     ) : null}
-                    {!addrOpen && !(gst.wanted && showGst) ? (
+                    {/* Not on a first payment when the name is asked right after it (owner, 30 Dec 2026: repetitive). */}
+                    {!addrOpen && !(gst.wanted && showGst) && !(isFirstTopup && !(user?.full_name || "").trim()) ? (
                       <button type="button" onClick={() => setAddrOpen(true)} className="cf-flow-link text-[13px]!">Add name and address</button>
                     ) : null}
                     {showCode && config && !config.coupon && !codeOpen ? (
