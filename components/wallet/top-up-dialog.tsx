@@ -1229,19 +1229,16 @@ export default function TopUpDialog({
                     Nice to meet you, {greetName}!
                   </p>
                 ) : null}
-                {onPhone ? (
-                  <p className="text-[17px] leading-6 text-ink">
-                    You&apos;re all set 🎉 Hop onto your PC or Mac and start working on {forGpu ? `your ${forGpu.name} workstation` : "your GPU workstation"} in under 2 minutes.
-                  </p>
-                ) : (
-                  <>
-                    <p className="mb-4 text-[17px] leading-6 text-ink">
-                      You&apos;re all set 🎉 Get Connect and start working on {forGpu ? `your ${forGpu.name} workstation` : "your GPU workstation"} in under 2 minutes.
-                    </p>
-                    <Link href={downloadHref} className="cf-flow-btn">
-                      {forGpu ? `Download Connect for your ${forGpu.name}` : "Download Connect"}
-                    </Link>
-                  </>
+                {/* Broken into lines, bigger, filling the screen (owner, 30 Dec 2026). */}
+                <div className="mt-6 grid gap-3">
+                  <p className="text-[24px] leading-8 font-medium text-ink">You&apos;re all set 🎉</p>
+                  <p className="text-[20px] leading-7 text-ink">{onPhone ? "Hop onto your PC or Mac." : "Get Connect on this computer."}</p>
+                  <p className="text-[20px] leading-7 text-ink-2">{forGpu ? `Your ${forGpu.name} workstation` : "Your GPU workstation"} is ready in under 2 minutes.</p>
+                </div>
+                {onPhone ? null : (
+                  <Link href={downloadHref} className="cf-flow-btn mt-8">
+                    {forGpu ? `Download Connect for your ${forGpu.name}` : "Download Connect"}
+                  </Link>
                 )}
                 {leaving ? (
                   <p className="cf-flow-hint mt-3">
