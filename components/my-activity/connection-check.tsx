@@ -237,7 +237,7 @@ export default function ConnectionCheck({
                 />
               ))}
             </span>
-            <p className={`font-display text-2xl leading-none font-semibold ${tone}`}>{lvl.name}</p>
+            <p className={`font-heading text-2xl leading-none font-semibold ${tone}`}>{lvl.name}</p>
           </div>
           <p className="mt-3 text-sm leading-6 text-ink-2">{lvl.line}</p>
           <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">

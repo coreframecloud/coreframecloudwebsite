@@ -102,7 +102,7 @@ export function PassesPicker({
                   <div className="mt-2 hidden h-6 sm:block" aria-hidden />
                 )}
                 {meta ? <p className={`mt-2 text-[13px] sm:min-h-10 leading-5 font-medium ${top ? "text-white" : "text-blue-ink"}`}>{meta.audience}</p> : null}
-                <p className={`mt-4 font-display text-[32px] leading-none font-bold tabular-nums ${top ? "text-white" : "text-ink"}`}>
+                <p className={`mt-4 font-heading text-[32px] leading-none font-bold tabular-nums ${top ? "text-white" : "text-ink"}`}>
                   {formatMoney(p.price, currency)}
                 </p>
                 <PlanBulletList bullets={passBullets(p, gpu)} onBlue={top} className={`mt-4 mb-5 border-t pt-4 ${top ? "border-white/25" : "border-rule"}`} />

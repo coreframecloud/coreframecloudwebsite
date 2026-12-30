@@ -53,7 +53,7 @@ export function PayrollBand({
             <p className="text-[14px] font-semibold tracking-[0.08em] text-ink-2 uppercase sm:text-[15px]">Running out of time?</p>
             <h1
               id={`payroll-${location}`}
-              className="mx-auto mt-3 max-w-[52rem] font-heading text-[38px] leading-[1.05] font-semibold tracking-[-0.03em] text-ink text-balance sm:text-[60px] lg:text-[72px]"
+              className="mx-auto mt-3 max-w-[52rem] cf-head text-[38px] leading-[1.05] text-ink sm:text-[60px] lg:text-[72px]"
             >
               Render faster. <span className="cf-hl-marker">Get your time back.</span>
               <span className="sr-only">
@@ -64,7 +64,7 @@ export function PayrollBand({
             <div className="mt-5">
             <HeroRotator />
             </div>
-            <p className="mx-auto mt-3 font-[family-name:var(--font-serif)] text-[clamp(20px,2.6vw,30px)] leading-[1.2] italic text-ink text-balance">
+            <p className="mx-auto mt-3 text-[clamp(20px,2.6vw,30px)] leading-[1.2] tracking-[-0.01em] text-ink text-balance">
               <span className="cf-pop-sunset">At a studio, waiting isn&rsquo;t an annoyance. It&rsquo;s payroll.</span>
             </p>
           </>

@@ -249,7 +249,7 @@ export function CuratedPlansStrip({
       <div className={wrapClass}>
         <div className="relative flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
           <div className="min-w-0 max-w-[52rem]">
-            <h2 id={titleId} className="font-heading text-[26px] leading-[1.15] font-medium tracking-[-0.015em] text-white sm:text-[36px]">
+            <h2 id={titleId} className="cf-head text-[26px] leading-[1.15] text-white sm:text-[36px]">
               {title ?? <>Still deciding? Take a ready-made plan.</>}
             </h2>
             <p className="mt-2 text-[15px] leading-6 text-white/75 sm:text-[16px]">
@@ -383,7 +383,7 @@ function PlanTile({
       ) : null}
       <div className={`mt-auto border-t pt-3 ${featured ? "border-white/25" : "border-rule"}`}>
         {/* Price, then a full-width Buy: the same footer on every tile, so they line up. */}
-        <span className={`block font-display text-[26px] leading-8 font-bold whitespace-nowrap tabular-nums ${featured ? "text-white" : "text-ink"}`}>{p.price}</span>
+        <span className={`block font-heading text-[26px] leading-8 font-bold whitespace-nowrap tabular-nums ${featured ? "text-white" : "text-ink"}`}>{p.price}</span>
         <PlanBuyButton
           planKey={p.key}
           card={p.card}

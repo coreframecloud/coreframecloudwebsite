@@ -76,7 +76,7 @@ export function WaitClock({
         </p>
         <p
           aria-hidden="true"
-          className="mt-2 flex items-start font-mono text-[clamp(40px,11vw,60px)] leading-none font-medium tracking-[-0.04em] text-ink tabular-nums"
+          className="mt-2 flex items-start text-[clamp(40px,11vw,60px)] leading-none font-medium tracking-[-0.04em] text-ink tabular-nums"
           style={{ visibility: secs == null ? "hidden" : "visible" }}
         >
           {parts.map((p, i) => (

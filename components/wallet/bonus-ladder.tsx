@@ -115,7 +115,7 @@ export function BonusLadder({
               {formatMoney(tierMin(t), currency)}
             </span>
             <span
-              className={`mt-1 block font-display text-[17px] leading-6 font-bold whitespace-nowrap tabular-nums text-ink min-[400px]:text-[19px] ${
+              className={`mt-1 block font-heading text-[17px] leading-6 font-bold whitespace-nowrap tabular-nums text-ink min-[400px]:text-[19px] ${
                 compact ? "sm:text-[19px]" : "sm:text-[24px] sm:leading-7"
               }`}
             >

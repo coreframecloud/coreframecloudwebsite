@@ -7,8 +7,9 @@
    editorial system).
 
    Clean and calm, after world.siteground.com: white pages with dark bands,
-   soft rounded cards in four pale tints, pill buttons, Poppins for headings,
-   Inter for body, and the monospace kept only for fact blocks. One accent
+   soft rounded cards in four pale tints, pill buttons, Newsreader for display
+   headings and Geist for everything else (30 Dec 2026; was Poppins + Inter),
+   and the monospace kept only for fact blocks and code. One accent
    blue. Our own renders sit behind the dark bands, never stock imagery, and
    Studio images are always labelled "generated".
 
@@ -73,10 +74,18 @@
      = 3.59:1 -- a comment is still text, and these carry the labels that
      explain what the spec block is showing. */
 
-  /* Headings everywhere are Poppins now (11 Oct 2026); the serif is retired. */
-  --font-display: var(--font-poppins), var(--font-inter), -apple-system, "Segoe UI", sans-serif;
-  --font-sans: var(--font-inter), -apple-system, "Segoe UI", sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, Menlo, monospace;
+  /* ONE type system, site-wide (owner, 30 Dec 2026), the sign-up flow's pair:
+     - font-serif: Newsreader 400, display headings only (>= ~28px). Use the
+       cf-head utility (below) rather than the bare font-serif: it brings the
+       weight, tracking and balance with it.
+     - font-sans: Geist, everything else (body, nav, buttons, labels, prices).
+     - font-heading (in the second @theme below): Geist too, for small
+       headings, card titles and figures, usually at font-medium.
+     - font-mono: Geist Mono, genuine code only (checksums, codes, paths).
+     app/flow.css reads the same tokens, so the flow and the site cannot drift. */
+  --font-sans: var(--font-geist), var(--font-inter), -apple-system, "Segoe UI", sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
 
   --radius-cf: 12px;
   --radius-card: 24px;
@@ -139,10 +148,18 @@ html {
   scroll-behavior: smooth;
 }
 
+/* The display-heading values, shared with the sign-up titles (app/flow.css). */
+:root {
+  --head-track: -0.028em;
+}
+
 body {
   background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  /* The same Geist settings as the sign-up flow (app/flow.css). */
+  font-feature-settings: "ss01" 0, "cv11" 1;
+  font-kerning: normal;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -162,11 +179,25 @@ body {
   }
 }
 
-/* Home layout B (27 Dec 2026): Instrument Serif on the H1 and the section
-   titles only; everything else inside stays Inter (VariantShell "titles"). */
-.cf-serif-titles :is(h1, h2) {
-  font-family: var(--font-instrument), Georgia, serif;
+/* The display heading (30 Dec 2026): Newsreader 400 at the sign-up title's
+   tracking. Every heading of ~28px and up uses it (cf-display, cf-section-
+   title, cfh-h1/h2, cfx-h2 apply it); smaller ones are Geist (font-heading
+   font-medium). A utility, so the classes above can @apply it; next to it
+   leave out font-medium/semibold/bold and tracking-*, they would win. */
+@utility cf-head {
+  font-family: var(--font-serif);
   font-weight: 400;
+  letter-spacing: var(--head-track);
+  text-wrap: balance;
+}
+
+/* Home layout B (27 Dec 2026): the serif on the H1 and the section titles
+   only (VariantShell "titles"); since 30 Dec 2026 that is the site's
+   Newsreader, at the display-heading tracking. */
+.cf-serif-titles :is(h1, h2) {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: var(--head-track);
 }
 
 /* Edge fades of .cf-scroll-x (see the components layer). Registered so they interpolate. */
@@ -254,19 +285,19 @@ body {
      Display sizes are clamped rather than stepped through breakpoints, so a
      heading is never stranded at an awkward size on a tablet. */
   .cf-display {
-    @apply font-heading text-[clamp(34px,5.6vw,58px)] leading-[1.08] font-medium tracking-[-0.02em] text-ink;
+    @apply cf-head text-[clamp(34px,5.6vw,58px)] leading-[1.08] text-ink;
     text-wrap: balance;
   }
 
   .cf-section-title {
-    @apply font-heading text-[clamp(26px,3.4vw,38px)] leading-[1.15] font-medium tracking-[-0.015em] text-ink;
+    @apply cf-head text-[clamp(26px,3.4vw,38px)] leading-[1.15] text-ink;
     text-wrap: balance;
   }
 
   /* Alias used by a few older pages; it was never defined, so their section
      headings rendered as body text. */
   .cf-title {
-    @apply font-heading text-[clamp(26px,3.4vw,38px)] leading-[1.15] font-medium tracking-[-0.015em] text-ink;
+    @apply cf-head text-[clamp(26px,3.4vw,38px)] leading-[1.15] text-ink;
     text-wrap: balance;
   }
 
@@ -521,7 +552,7 @@ body {
   }
 
   .cf-card-label {
-    @apply mb-3 font-mono text-[11px] leading-none font-medium tracking-[0.16em] text-blue uppercase;
+    @apply mb-3 text-[11px] leading-none font-medium tracking-[0.16em] text-blue uppercase;
   }
 
   /* A quiet call-out, for the one caveat a section cannot do without. */
@@ -749,7 +780,7 @@ body {
        changed nothing. Normal inline layout keeps the space. */
     display: inline-block;
     white-space: nowrap;
-    font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 13px;
     line-height: 1;
     letter-spacing: 0.06em;
@@ -901,11 +932,12 @@ body {
 /* ─────────────────────────────────────────────────────────────────────────
    Homepage redesign (11 Oct 2026, owner brief: "clean, elegant, clear
    transitions", after world.siteground.com). Scoped to .cfh-* so the rest of
-   the site keeps the editorial system above. Poppins for headings only here;
+   the site keeps the editorial system above. Display headings in the serif here too;
    pills and big radii are deliberate on this page and nowhere else.
    ───────────────────────────────────────────────────────────────────────── */
 @theme {
-  --font-heading: var(--font-poppins), var(--font-inter), -apple-system, "Segoe UI", sans-serif;
+  /* Small headings, card titles, figures: Geist (30 Dec 2026; was Poppins). */
+  --font-heading: var(--font-sans);
   --color-tint-blue: oklch(95.04% 0.0178 261.34); /* #e8effb */
   --color-tint-lilac: oklch(94.68% 0.0203 295.18); /* #eeebfa */
   --color-tint-mint: oklch(95.03% 0.0193 167.93); /* #e3f3ec */
@@ -915,10 +947,10 @@ body {
 
 @layer components {
   .cfh-h1 {
-    @apply font-heading text-[40px] leading-[1.08] font-medium tracking-[-0.02em] sm:text-[56px] lg:text-[64px];
+    @apply cf-head text-[40px] leading-[1.08] sm:text-[56px] lg:text-[64px];
   }
   .cfh-h2 {
-    @apply font-heading text-[30px] leading-[1.15] font-medium tracking-[-0.015em] sm:text-[40px];
+    @apply cf-head text-[30px] leading-[1.15] sm:text-[40px];
   }
   .cfh-h3 {
     @apply font-heading text-[22px] leading-[1.25] font-medium sm:text-[26px];
@@ -1033,6 +1065,13 @@ body {
 /* ── Fade-up reveal, stagger, spotlight, parallax: app/motion.css ───────── */
 
 /* ── Footer: dark band (unlayered for the same reason as .cf-pagehero) ── */
+/* The footer keeps its own face (owner, 30 Dec 2026: "the footer is good"):
+   Inter, with Inter's default glyphs, so the site-wide Geist settings on
+   body do not reach it. */
+.cf-footer {
+  font-family: var(--font-inter), -apple-system, "Segoe UI", sans-serif;
+  font-feature-settings: normal;
+}
 .cf-footer :is(.text-ink, h2, h3) { color: #fff; }
 .cf-footer :is(.text-ink-2, .text-ink-3, p) { color: rgb(255 255 255 / 0.62); }
 .cf-footer a.text-ink-2:hover { color: #fff; }
@@ -1121,10 +1160,10 @@ body:has([data-usd-view]) .cf-ticker {
   }
 
   .cfx-eyebrow {
-    @apply font-mono text-[12.8px] leading-none font-medium tracking-[0.18em] text-blue-ink uppercase;
+    @apply text-[12.8px] leading-none font-medium tracking-[0.14em] text-blue-ink uppercase;
   }
   .cfx-h2 {
-    @apply font-heading text-[clamp(26px,3.4vw,38px)] leading-[1.12] font-medium tracking-[-0.01em] text-ink;
+    @apply cf-head text-[clamp(26px,3.4vw,38px)] leading-[1.12] text-ink;
     text-wrap: balance;
   }
   .cfx-h3 {
@@ -1132,7 +1171,7 @@ body:has([data-usd-view]) .cf-ticker {
     text-wrap: balance;
   }
   .cfx-quiet {
-    @apply font-mono text-[14.4px] tracking-[0.04em] text-ink-3;
+    @apply text-[14.4px] tracking-[0.01em] text-ink-3;
   }
   .cfx-quiet a { @apply text-ink-2 underline underline-offset-4; }
   /* The one highlighter per view. */
@@ -1201,7 +1240,8 @@ body:has([data-usd-view]) .cf-ticker {
   .cfx-fig { min-width: 0; --cfx-wash: var(--cfx-wash-aqua); }
   .cfx-fig--coral { --cfx-wash: #f6b9a6; }
   .cfx-fig-label {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
+    font-weight: 500;
     font-size: 12px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -1252,7 +1292,7 @@ body:has([data-usd-view]) .cf-ticker {
     position: absolute;
     left: 14px;
     top: -6px;
-    font-family: Georgia, serif;
+    font-family: var(--font-serif);
     font-size: 72px;
     line-height: 1;
     color: var(--color-blue);
@@ -1260,7 +1300,8 @@ body:has([data-usd-view]) .cf-ticker {
   .cfx-callout p { font-size: 20px; line-height: 1.5; color: var(--color-ink); }
   .cfx-callout .cfx-src {
     margin-top: 12px;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
+    font-weight: 500;
     font-size: 12.8px;
     color: var(--color-ink-3);
     letter-spacing: 0.06em;
@@ -1290,7 +1331,7 @@ body:has([data-usd-view]) .cf-ticker {
   .cfx-statement .cfx-cap {
     position: relative;
     margin-top: 16px;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 14.4px;
     color: var(--color-ink-2);
     text-align: center;
@@ -1307,13 +1348,14 @@ body:has([data-usd-view]) .cf-ticker {
     color: transparent;
   }
   .cfx-ministat b sup { font-size: 0.5em; vertical-align: 0.8em; }
-  .cfx-ministat span { font-family: var(--font-mono); font-size: 12.8px; color: var(--color-ink-3); letter-spacing: 0.06em; }
+  .cfx-ministat span { font-family: var(--font-sans); font-size: 12.8px; color: var(--color-ink-3); letter-spacing: 0.02em; }
 
   /* 4. stamp: our own words, never generated */
   .cfx-stamp {
     display: inline-block;
     transform: rotate(-8deg);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
+    font-weight: 500;
     font-weight: 600;
     letter-spacing: 0.16em;
     text-transform: uppercase;
@@ -1343,7 +1385,8 @@ body:has([data-usd-view]) .cf-ticker {
     justify-content: space-between;
     gap: 12px;
     margin-top: 12px;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
+    font-weight: 500;
     font-size: 12.8px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -1356,7 +1399,8 @@ body:has([data-usd-view]) .cf-ticker {
   }
   .cfx-chip {
     display: inline-block;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
+    font-weight: 500;
     font-size: 12.8px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -1379,7 +1423,7 @@ body:has([data-usd-view]) .cf-ticker {
     .cfx-check { grid-template-columns: 1fr 1fr; align-items: center; }
     .cfx-check--flip > .cfx-figure { order: 2; }
   }
-  .cfx-check .cfx-q { font-family: var(--font-mono); font-size: 12.8px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-ink-3); }
+  .cfx-check .cfx-q { font-family: var(--font-sans); font-weight: 500; font-size: 12.8px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-ink-3); }
   .cfx-check .cfx-h3 { margin-top: 10px; }
   .cfx-check p { margin-top: 12px; color: var(--color-ink-2); line-height: 1.6; }
   .cfx-check ul { margin: 16px 0 0 1.1em; list-style: disc; color: var(--color-ink-2); }

@@ -195,7 +195,7 @@ export function PassesCard({
               <li key={b.id} className="cf-glass-inset px-4 py-3">
                 {/* Owner 9 Dec 2026: the hours in big type, the rest small beside them. */}
                 <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-ink">
-                  <b className="font-display text-[32px] leading-none font-bold tabular-nums">{passHours(b.hours_left)}</b>
+                  <b className="font-heading text-[32px] leading-none font-bold tabular-nums">{passHours(b.hours_left)}</b>
                   <span className="text-[14px] text-ink-2">
                     left from your {b.label} · {b.profile_name.replace(/^NVIDIA\s+(GeForce\s+)?/, "")}
                     <span className="tabular-nums"> · until {localDateTime(b.expires_at)}</span>
@@ -332,7 +332,7 @@ export function ProjectPackCard({
             <div className="cf-glass-inset px-4 py-3">
               {/* Owner 9 Dec 2026: the hours in big type, the rest small beside them. */}
               <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-ink">
-                <b className="font-display text-[32px] leading-none font-bold tabular-nums">{passHours(mine.hours_left)}</b>
+                <b className="font-heading text-[32px] leading-none font-bold tabular-nums">{passHours(mine.hours_left)}</b>
                 <span className="text-[14px] text-ink-2">
                   left from your session pack on the {mine.gpu_name || "RTX 5080"}
                   {mine.expires_at ? <span className="tabular-nums"> · until {localDateTime(mine.expires_at)}</span> : null}
@@ -512,7 +512,7 @@ export function StarterOfferCard({
           ) : mine.status === "active" ? (
             <div className="cf-glass-inset px-4 py-3">
               <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-ink">
-                <b className="font-display text-[32px] leading-none font-bold tabular-nums">{mine.minutes_left} min</b>
+                <b className="font-heading text-[32px] leading-none font-bold tabular-nums">{mine.minutes_left} min</b>
                 <span className="text-[14px] text-ink-2">
                   left on the {mine.gpu_name}
                   {mine.expires_at ? <span className="tabular-nums"> · until {localDateTime(mine.expires_at)}</span> : null}

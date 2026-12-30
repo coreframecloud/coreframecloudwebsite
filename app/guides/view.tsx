@@ -34,7 +34,7 @@ export default function GuidesIndexView() {
       <main className="relative px-5 pt-10 pb-16 sm:pt-14">
         <div className="cf-col">
           <p className="cf-eyebrow mb-4">Guides</p>
-          <h1 className="font-heading text-[30px] leading-[1.12] font-medium tracking-[-0.02em] text-ink sm:text-[44px]">
+          <h1 className="cf-head text-[30px] leading-[1.12] text-ink sm:text-[44px]">
             Guides to cloud GPU workstations
           </h1>
           <p className="mt-5 text-[17px] leading-8 text-ink">

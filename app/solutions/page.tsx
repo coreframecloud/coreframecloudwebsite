@@ -150,7 +150,7 @@ export default function SolutionsPage() {
         <section className="cf-section px-5 pt-0">
           <div className="cf-wide">
             <div className="rounded-[32px] bg-night px-7 py-12 text-white sm:px-14">
-              <h2 className="font-heading text-[28px] font-medium sm:text-[36px]">Start with one seat.</h2>
+              <h2 className="cf-head text-[28px] sm:text-[36px]">Start with one seat.</h2>
               <p className="mt-3 max-w-lg text-white/70">Put one person on it for a week and watch the queue disappear.</p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link href="/" data-cf-cta="to_home_solutions_end" className="cfh-pill-light">See how it works</Link>

@@ -28,7 +28,7 @@ export function BlogCta({
   return (
     <section className="mt-16 rounded-cf border border-blue/20 bg-blue/[0.05] p-6 sm:p-8">
       <p className="cf-eyebrow mb-4">Try it on your own project</p>
-      <h2 className="font-display text-[26px] leading-tight font-semibold text-ink">
+      <h2 className="font-heading text-[26px] leading-tight font-semibold text-ink">
         Open your heaviest scene on a Coreframe GPU workstation.
       </h2>
       <p className="mt-3 text-[16px] leading-7 text-ink-2">

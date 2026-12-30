@@ -1,46 +1,35 @@
 import type { Metadata } from "next";
-import { Inter, IBM_Plex_Mono, Poppins, Instrument_Serif, Newsreader, Geist } from "next/font/google";
+import { Inter, Newsreader, Geist, Geist_Mono } from "next/font/google";
 
 /**
- * Three families, one job each (11 Oct 2026): Poppins carries every heading,
- * Inter carries body copy, the monospace carries fact blocks.
+ * One type system for the whole site (owner, 30 Dec 2026: "everything, text,
+ * headings and everything should be following a proper design language").
+ * The sign-up flow's pair, now everywhere:
+ * - Newsreader (serif, 400) for display headings only, never below ~28px:
+ *   the font-serif utility and the .cf-head class in globals.css.
+ * - Geist for everything else: body, nav, buttons, labels, prices, small
+ *   headings (font-sans, font-heading).
+ * - Geist Mono only for genuine code: checksums, codes, drive letters (font-mono).
+ * - Inter is kept for the footer alone (owner likes it as it is), not preloaded.
  *
  * next/font self-hosts these at build time, so there is no render-blocking
  * request to fonts.googleapis.com and no layout shift. The CSS variables are
- * consumed by @theme in globals.css (--font-display / --font-sans / --font-mono),
- * which is what turns them into font-display / font-sans / font-mono utilities.
+ * consumed by @theme in globals.css (--font-sans / --font-heading /
+ * --font-serif / --font-mono) and by app/flow.css.
  */
 const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-inter",
   display: "swap",
-});
-
-/** Geometric sans for every heading (the 11 Oct 2026 redesign). */
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["500", "600"],
-  variable: "--font-poppins",
-  display: "swap",
-});
-
-/** Editorial serif, italic, for the one statement line on the home hero (owner, 1 Dec 2026). */
-const serif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["italic"],
-  variable: "--font-serif",
-  display: "swap",
+  preload: false,
 });
 
 /**
- * The sign-up flow's type (owner, 30 Dec 2026: Newsreader + Geist is final).
- * Newsreader for the big step titles only, Geist for everything else, picked
- * by two variables in app/flow.css (--font-flow-head, --font-flow-body) so the
- * pair can later go site-wide with no change here. Both are PRELOADED: the
- * flow is where paid traffic lands, and a title that jumps from a fallback
- * serif reads as broken. One file each (Newsreader 400; Geist is variable).
+ * Newsreader + Geist (owner, 30 Dec 2026: final). Both PRELOADED: the
+ * headings and every line of body copy use them, and a title that jumps from
+ * a fallback serif reads as broken. One file each (Newsreader 400; Geist is
+ * variable).
  */
 const newsreader = Newsreader({
   subsets: ["latin"],
@@ -56,11 +45,12 @@ const geist = Geist({
   preload: true,
 });
 
-const plexMono = IBM_Plex_Mono({
+/** Geist's mono cut, for code-like strings only. Not preloaded: few pages show any. */
+const geistMono = Geist_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-plex-mono",
+  variable: "--font-geist-mono",
   display: "swap",
+  preload: false,
 });
 import { COMPANY_MAPS_URL, COMPANY_YOUTUBE_URL, COMPANY_INSTAGRAM_URL, COMPANY_LINKEDIN_URL, COMPANY_SAASHUB_URL, COMPANY_CRUNCHBASE_URL, COMPANY_G2_URL } from "@/lib/company";
 import { AttributionCapture } from "@/components/attribution-capture";
@@ -311,7 +301,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en-IN"
-      className={`${inter.variable} ${plexMono.variable} ${serif.variable} ${poppins.variable} ${newsreader.variable} ${geist.variable}`}
+      className={`${inter.variable} ${newsreader.variable} ${geist.variable} ${geistMono.variable}`}
     >
       <head>
         {/* The blog feed (GEO check 18 Oct 2026), on every page so it is found from anywhere. */}

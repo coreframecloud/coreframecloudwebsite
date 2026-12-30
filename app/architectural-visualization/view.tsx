@@ -293,7 +293,7 @@ export default async function ArchvizView({ currency }: { currency: Currency }) 
                     <Link key={t.name} href={t.href} className="cf-card group flex min-w-0 flex-col">
                       <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                         <span className="text-base font-semibold tracking-[-0.01em] text-ink group-hover:underline group-hover:underline-offset-4">{t.name}</span>
-                        <span className="font-mono text-[11.5px] tracking-[0.08em] text-ink-3 uppercase">{t.licence}</span>
+                        <span className="font-medium text-[11.5px] tracking-[0.08em] text-ink-3 uppercase">{t.licence}</span>
                       </span>
                       <span className="mt-2.5 text-sm leading-[1.62] break-words text-ink-2">{t.body}</span>
                       <span className="mt-auto pt-4 text-[13.5px] text-blue">{t.name} on Coreframe &rarr;</span>

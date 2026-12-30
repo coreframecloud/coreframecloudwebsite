@@ -123,13 +123,13 @@ export default async function LinksView({ currency }: { currency: Currency }) {
 
           {/* The GPU ladder from the live rate card (owner, 21 Oct 2026), not NODE_SUMMARY. */}
           {ladder ? (
-            <p className="mt-5 font-mono text-[12.5px] leading-[1.7] break-words text-ink-3">
+            <p className="mt-5 tabular-nums text-[12.5px] leading-[1.7] break-words text-ink-3">
               {ladder.gpu} · {ladder.vram} VRAM · {ladder.cpu} · {ladder.ram} RAM
             </p>
           ) : null}
 
           {rate ? (
-            <p className="mt-1 font-mono text-[12.5px] leading-[1.7] break-words text-ink-2">
+            <p className="mt-1 tabular-nums text-[12.5px] leading-[1.7] break-words text-ink-2">
               {ladder && ladder.count > 1 ? "from " : ""}{rate} an hour
               {currency === "USD" ? ", no GST" : card?.prices_include_gst ? ", GST included" : ""}
             </p>
@@ -178,7 +178,7 @@ export default async function LinksView({ currency }: { currency: Currency }) {
           {/* One honest line about how billing works, from the rate card itself. */}
           <BillingPoints card={card} currency={currency} className="mt-7 text-sm leading-[1.6] text-ink-2" />
 
-          <p className="mt-7 border-t border-rule pt-5 font-mono text-[11.5px] leading-none tracking-[0.16em] text-ink-3 uppercase">
+          <p className="mt-7 border-t border-rule pt-5 font-medium text-[11.5px] leading-none tracking-[0.16em] text-ink-3 uppercase">
             {NODE.locationShort}
           </p>
         </div>

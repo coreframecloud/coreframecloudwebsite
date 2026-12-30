@@ -45,7 +45,7 @@ function renderBlock(b: Block, i: number) {
       );
     case "h3":
       return (
-        <h3 key={i} className="mt-9 font-display text-[22px] leading-snug font-semibold text-ink">
+        <h3 key={i} className="mt-9 font-heading text-[22px] leading-snug font-semibold text-ink">
           {b.text}
         </h3>
       );

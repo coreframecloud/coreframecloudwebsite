@@ -142,7 +142,7 @@ export default function PlanCheckoutView() {
                     <span className="block text-[16px] leading-6 font-semibold text-ink">{c.label}</span>
                     <span className="block text-[13.5px] leading-5 text-ink-2">{c.detail}</span>
                   </span>
-                  <span className="font-display text-[20px] font-bold whitespace-nowrap tabular-nums text-ink">{formatMoney(c.price, currency)}</span>
+                  <span className="font-heading text-[20px] font-bold whitespace-nowrap tabular-nums text-ink">{formatMoney(c.price, currency)}</span>
                 </button>
               ))}
             </div>
@@ -172,7 +172,7 @@ export default function PlanCheckoutView() {
               <h1 className="mt-0.5 font-heading text-[26px] leading-8 font-medium text-ink">{plan.name}</h1>
               <PlanBulletList bullets={plan.bullets} className="mt-4" />
               <div className="mt-5 flex items-center justify-between gap-3 border-t border-rule pt-4">
-                <span className="font-display text-[28px] leading-none font-bold tabular-nums text-ink">{formatMoney(plan.order.price, currency)}</span>
+                <span className="font-heading text-[28px] leading-none font-bold tabular-nums text-ink">{formatMoney(plan.order.price, currency)}</span>
                 <button type="button" onClick={() => setDismissed(false)} data-cf-cta={`checkout_pay_${plan.key}`} className={`${link} cf-press bg-hl text-hl-ink`}>
                   Pay {formatMoney(plan.order.price, currency)}
                 </button>

@@ -120,7 +120,7 @@ export default async function GpuLandingView({ currency }: { currency: Currency 
           </figure>
 
           <section data-cf-section="hero" className="lg:order-1">
-            <h1 className="font-heading text-[clamp(30px,6vw,56px)] leading-[1.05] font-medium tracking-[-0.02em] text-ink [text-wrap:balance]">
+            <h1 className="cf-head text-[clamp(30px,6vw,56px)] leading-[1.05] text-ink">
               A living room, rendered in <span className="cfx-hl">1:28</span>.
             </h1>
             <p className="mt-2 text-[16px] leading-[1.4] text-ink-2 sm:text-[19px]">

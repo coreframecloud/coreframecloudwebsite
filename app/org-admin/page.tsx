@@ -223,7 +223,7 @@ export default function OrgAdminPage() {
       <div className="relative flex min-h-screen items-center justify-center px-4">
         <div className="cf-aurora" />
         <div className="cf-glass w-full max-w-md p-6 text-center sm:p-8">
-          <h1 className="font-display text-2xl leading-tight font-semibold text-ink">
+          <h1 className="font-heading text-2xl leading-tight font-semibold text-ink">
             Sign in to open the org portal.
           </h1>
           <p className="mt-2 text-[15px] leading-6 text-ink-2">
@@ -243,7 +243,7 @@ export default function OrgAdminPage() {
         <div className="cf-aurora" />
         <div className="cf-glass w-full max-w-md p-6 text-center sm:p-8">
           <p className="cf-eyebrow">Access needed</p>
-          <h1 className="mt-2 font-display text-2xl leading-tight font-semibold text-ink">
+          <h1 className="mt-2 font-heading text-2xl leading-tight font-semibold text-ink">
             This portal is for org admins.
           </h1>
           <p className="mt-2 text-[15px] leading-6 text-ink-2">
@@ -273,7 +273,7 @@ export default function OrgAdminPage() {
         <div className="cf-aurora" />
         <div className="cf-glass w-full max-w-md p-6 text-center sm:p-8">
           <p className="cf-eyebrow">Not available</p>
-          <h1 className="mt-2 font-display text-2xl leading-tight font-semibold text-ink">
+          <h1 className="mt-2 font-heading text-2xl leading-tight font-semibold text-ink">
             The org portal API is not up yet.
           </h1>
           <p className="mt-2 text-[15px] leading-6 text-ink-2">
@@ -362,7 +362,7 @@ export default function OrgAdminPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="cf-glass border-l-2! border-l-blue! px-5 py-4">
               <p className="cf-eyebrow mb-2">Month to date</p>
-              <p className="font-display text-2xl font-bold tabular-nums whitespace-nowrap">
+              <p className="font-heading text-2xl font-bold tabular-nums whitespace-nowrap">
                 {sym}{usage.month_to_date.billed_rupees.toLocaleString(locale, { maximumFractionDigits: 0 })}
               </p>
               <p className="mt-1 text-[11px] tabular-nums text-ink-2">
@@ -372,7 +372,7 @@ export default function OrgAdminPage() {
 
             <div className="cf-glass px-5 py-4">
               <p className="cf-eyebrow mb-2">Storage used</p>
-              <p className="font-display text-2xl font-bold tabular-nums whitespace-nowrap">
+              <p className="font-heading text-2xl font-bold tabular-nums whitespace-nowrap">
                 {usage.storage.used_gb.toFixed(1)}
                 <span className="text-base font-normal text-ink-3">
                   {usage.storage.quota_gb ? ` / ${usage.storage.quota_gb} GB` : " GB"}
@@ -401,7 +401,7 @@ export default function OrgAdminPage() {
 
             <div className="cf-glass px-5 py-4">
               <p className="cf-eyebrow mb-2">Rendering now</p>
-              <p className="font-display text-2xl font-bold tabular-nums">{usage.month_to_date.active_sessions}</p>
+              <p className="font-heading text-2xl font-bold tabular-nums">{usage.month_to_date.active_sessions}</p>
               <p className="mt-1 text-[11px] tabular-nums text-ink-2">of {usage.member_count} members</p>
             </div>
 
@@ -411,7 +411,7 @@ export default function OrgAdminPage() {
             {usage.billing_mode === "postpaid" ? (
               <div className="cf-glass border-l-2! border-l-blue! px-5 py-4">
                 <p className="cf-eyebrow mb-2">Credit used</p>
-                <p className="font-display text-2xl font-bold tabular-nums whitespace-nowrap">
+                <p className="font-heading text-2xl font-bold tabular-nums whitespace-nowrap">
                   {sym}{(usage.credit_used_rupees ?? 0).toLocaleString(locale, { maximumFractionDigits: 0 })}
                   {usage.credit_limit_rupees != null && (
                     <span className="text-base font-normal text-ink-3">
@@ -426,7 +426,7 @@ export default function OrgAdminPage() {
             ) : (
               <div className="cf-glass border-l-2! border-l-blue! px-5 py-4">
                 <p className="cf-eyebrow mb-2">Shared balance</p>
-                <p className="font-display text-2xl font-bold tabular-nums whitespace-nowrap">
+                <p className="font-heading text-2xl font-bold tabular-nums whitespace-nowrap">
                   {sym}{usage.balance_rupees.toLocaleString(locale, { maximumFractionDigits: 0 })}
                 </p>
                 <p className="mt-1 text-[11px] text-ink-2">Funds every member&apos;s sessions</p>
@@ -445,7 +445,7 @@ export default function OrgAdminPage() {
           ].map((s) => (
             <div key={s.label} className="cf-glass px-5 py-4">
               <p className="cf-eyebrow mb-2">{s.label}</p>
-              <p className="font-display text-2xl font-bold tabular-nums whitespace-nowrap">{s.value}</p>
+              <p className="font-heading text-2xl font-bold tabular-nums whitespace-nowrap">{s.value}</p>
             </div>
           ))}
 
@@ -453,7 +453,7 @@ export default function OrgAdminPage() {
           <div className="cf-glass flex flex-col justify-between border-l-2! border-l-blue! px-5 py-4">
             <div>
               <p className="cf-eyebrow mb-2">Wallet balance</p>
-              <p className="font-display text-2xl font-bold tabular-nums whitespace-nowrap text-blue">{sym}{(orgInfo?.wallet_balance_rupees ?? 0).toFixed(2)}</p>
+              <p className="font-heading text-2xl font-bold tabular-nums whitespace-nowrap text-blue">{sym}{(orgInfo?.wallet_balance_rupees ?? 0).toFixed(2)}</p>
             </div>
             <button
               onClick={() => { setShowTopup(true); setTopupMsg(null); }}

@@ -179,7 +179,7 @@ export function GpuChoice({
                 <span className="block text-[13.5px] leading-5 text-ink-2">{o.detail}</span>
               </span>
               <span className="flex items-center gap-2 whitespace-nowrap">
-                <span className="font-display text-[20px] font-bold tabular-nums text-ink">{o.price}</span>
+                <span className="font-heading text-[20px] font-bold tabular-nums text-ink">{o.price}</span>
                 <span aria-hidden className="text-ink-3 transition-transform group-hover:translate-x-0.5">&rarr;</span>
               </span>
             </button>

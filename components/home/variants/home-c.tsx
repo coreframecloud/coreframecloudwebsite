@@ -2,7 +2,6 @@ import { PackBand, StakesBand } from "@/components/home/story-brand";
 import type { Currency } from "@/lib/money";
 import { BRAND_KICKER, BRAND_SR_LINE } from "@/lib/save-time";
 import { loadHomeData } from "./data";
-import { bricolage } from "./fonts";
 import { AudienceLedger, How, Tail, VariantShell } from "./shared";
 import { WarmUpAction } from "./warm-up-action";
 
@@ -12,19 +11,19 @@ import { WarmUpAction } from "./warm-up-action";
  * like a timetable. Nothing rotates and nothing counts: the first screen is
  * finished the moment it loads. The shortest page of the three: what it is,
  * the same week with and without, then The Warm-up.
- * Type: Bricolage Grotesque for headings, Inter for body.
+ * Type: the site system (Newsreader display headings, Geist for the rest).
  */
 export default async function HomeLayoutC({ currency }: { currency: Currency }) {
   const { rateCard, adhocRate, warmUp, faq } = await loadHomeData(currency);
   return (
-    <VariantShell fontVariable={bricolage.variable} fontVar="--font-bricolage">
+    <VariantShell>
       <section className="pt-7 pb-10 lg:pt-14 lg:pb-16" aria-labelledby="home-c-title" data-cf-section="hero">
         <div className="cfh-wrap grid items-center gap-9 lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)] lg:gap-14">
           <div className="min-w-0">
             <p className="font-heading text-[19px] leading-none font-medium tracking-[-0.01em] text-ink-2 sm:text-[24px]">{BRAND_KICKER}</p>
             <h1
               id="home-c-title"
-              className="mt-3 font-heading text-[clamp(42px,12.6vw,56px)] leading-[0.95] font-bold tracking-[-0.035em] text-ink sm:text-[76px] lg:text-[84px] lg:leading-[0.93]"
+              className="mt-3 cf-head text-[clamp(42px,12.6vw,56px)] leading-[0.95] text-ink sm:text-[76px] lg:text-[84px] lg:leading-[0.93]"
             >
               <span className="block">Render faster.</span>
               <span className="block">

@@ -59,7 +59,7 @@ export default async function WarmUpView({ currency }: { currency: Currency }) {
     return (
       <main className="px-5 pt-12 pb-24 text-ink">
         <div className="mx-auto w-full max-w-[880px]">
-          <h1 className="font-heading text-[28px] font-medium sm:text-[34px]">{WARM_UP_NAME}</h1>
+          <h1 className="cf-head text-[28px] sm:text-[34px]">{WARM_UP_NAME}</h1>
           <p className="mt-3 text-[16px] leading-7 text-ink-2">
             {WARM_UP_NAME} is not on sale right now. Every GPU is still available by the minute from your wallet.{" "}
             <Link href="/pricing" className="font-medium text-ink underline underline-offset-4">See pricing</Link>
@@ -88,7 +88,7 @@ export default async function WarmUpView({ currency }: { currency: Currency }) {
           <div aria-hidden className="pointer-events-none absolute -top-24 -right-20 h-72 w-72 rounded-full bg-gradient-to-br from-[#38bdf8] via-[#4f46e5] to-[#d946ef] opacity-40 blur-3xl" />
           <div className="relative">
             <p className="inline-flex rounded-full bg-[#fcd34d] px-3 py-1 text-[12.5px] font-semibold text-ink">{starterLimitedLine(o)}</p>
-            <h1 className="mt-4 font-display text-[clamp(32px,5vw,52px)] leading-[1.08] font-bold">{WARM_UP_NAME}</h1>
+            <h1 className="mt-4 cf-head text-[clamp(32px,5vw,52px)] leading-[1.08]">{WARM_UP_NAME}</h1>
             <p className="mt-3 max-w-[34rem] text-[17px] leading-[1.5] text-white/90 sm:text-[19px]">
               Open your own file on {withArticle(o.gpu_name)}. Software ready, nothing to install.
             </p>
@@ -100,7 +100,7 @@ export default async function WarmUpView({ currency }: { currency: Currency }) {
             <div className="mt-6 flex flex-wrap items-end gap-x-6 gap-y-4">
               <div>
                 <p className="flex items-baseline gap-2">
-                  <span className="font-display text-5xl font-bold tabular-nums">{price}</span>
+                  <span className="font-heading text-5xl font-bold tabular-nums">{price}</span>
                   {o.list_value && o.list_value > o.price ? (
                     <s className="text-[17px] tabular-nums text-white/55">{formatMoney(o.list_value, currency)}</s>
                   ) : null}

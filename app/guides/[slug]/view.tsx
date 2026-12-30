@@ -110,7 +110,7 @@ export default async function GuideView({ slug, currency }: { slug: string; curr
             </Link>
           </nav>
           <p className="cf-eyebrow mt-2 mb-4">{g.eyebrow}</p>
-          <h1 className="font-heading text-[30px] leading-[1.12] font-medium tracking-[-0.02em] text-ink sm:text-[44px]">{g.h1}</h1>
+          <h1 className="cf-head text-[30px] leading-[1.12] text-ink sm:text-[44px]">{g.h1}</h1>
           {/* The answer, first: one paragraph an answer engine can lift whole. */}
           <p className="mt-5 text-[17px] leading-8 text-ink sm:text-[18px]" data-cf-answer>
             {g.answer(c)}
