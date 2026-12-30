@@ -1191,7 +1191,7 @@ export default function TopUpDialog({
     >
       <div className="cf-flow cf-flow-sheet" onClick={(e) => e.stopPropagation()}>
         {done ? (
-          <div role="status" className="max-sm:flex max-sm:flex-1 max-sm:flex-col">
+          <div role="status">
             <div className="flex items-start gap-4">
               <div className="min-w-0 flex-1">
                 {/* The end of sign-up (27 Nov 2026): three steps done, one left,
@@ -1242,7 +1242,7 @@ export default function TopUpDialog({
                 )}
               </div>
             ) : (
-              <div className="mt-8 max-sm:flex max-sm:flex-1 max-sm:flex-col">
+              <div className="mt-8">
                 {/* Celebratory, in the flow serif (owner, 30 Dec 2026). */}
                 {greetName ? (
                   <p className="text-[30px] leading-[1.1] text-ink" style={{ fontFamily: "var(--font-flow-head)", letterSpacing: "var(--flow-head-track)" }}>
@@ -1257,7 +1257,7 @@ export default function TopUpDialog({
                   <p className="text-[20px] leading-7 text-ink-2">{forGpu ? `Your ${forGpu.name} workstation` : "Your GPU workstation"} is ready in under 2 minutes.</p>
                 </div>
                 {onPhone ? null : (
-                  <Link href={downloadHref} className="cf-flow-btn mt-8 max-sm:mt-auto">
+                  <Link href={downloadHref} className="cf-flow-btn mt-8">
                     {forGpu ? `Download Connect for your ${forGpu.name}` : "Download Connect"}
                   </Link>
                 )}
