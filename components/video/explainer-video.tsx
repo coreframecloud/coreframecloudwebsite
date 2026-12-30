@@ -189,7 +189,7 @@ export function ExplainerVideo({
       <div className="relative overflow-hidden rounded-[22px] bg-night shadow-[0_24px_60px_-28px_rgba(16,17,19,0.6)] ring-1 ring-black/10">
         <video
           ref={ref}
-          className="block aspect-[9/16] w-full bg-night object-cover"
+          className={`block aspect-[9/16] w-full bg-night object-cover ${autoPlay ? "cursor-zoom-in" : ""}`}
           src={v.src(currency)}
           poster={v.poster}
           muted={muted}
@@ -199,6 +199,16 @@ export function ExplainerVideo({
           controls={started && !autoPlay}
           onPlay={onPlay}
           onTimeUpdate={onTime}
+          /* The inline player is small; full screen is where it reads clearly (owner, 30 Dec 2026),
+             so a click on the playing reel opens it there, from the same point, with sound. */
+          onClick={
+            autoPlay
+              ? () => {
+                  ref.current?.pause();
+                  setFull(true);
+                }
+              : undefined
+          }
           onLoadedMetadata={onMeta}
           onEnded={() => track("video_done", { video, where })}
           aria-label={v.aria}
@@ -244,6 +254,7 @@ export function ExplainerVideo({
       </div>
       <figcaption className="mt-2 text-center text-[13px] text-ink-3">
         {caption ?? `${v.label} · ${v.length}`}
+        {autoPlay ? <span className="hidden lg:inline"> · Click to watch full screen, it&rsquo;s sharper</span> : null}
       </figcaption>
       {full ? (
         <VideoModal
@@ -252,6 +263,7 @@ export function ExplainerVideo({
           where={`${where}_fullscreen`}
           onClose={() => {
             setFull(false);
+            onMeta(); // pick up where the full-screen player stopped
             if (autoPlay) ref.current?.play().catch(() => {});
           }}
         />
@@ -366,6 +378,19 @@ function VideoModal({
               sent.current = true;
               track("video_play", { video, where });
             }
+          }}
+          onLoadedMetadata={(e) => {
+            // Opened from the inline reel: carry on from the same point, not from the start.
+            if (video !== "first") return;
+            const el = e.currentTarget;
+            try {
+              const t = Number(sessionStorage.getItem(`cf-video-at-${video}`) || 0);
+              if (t > 0 && Number.isFinite(el.duration) && t < el.duration - 1) el.currentTime = t;
+            } catch { /* private mode */ }
+          }}
+          onTimeUpdate={(e) => {
+            if (video !== "first") return;
+            try { sessionStorage.setItem(`cf-video-at-${video}`, String(e.currentTarget.currentTime)); } catch { /* private mode */ }
           }}
           onEnded={() => track("video_done", { video, where })}
           aria-label={v.aria}

@@ -91,7 +91,7 @@ export default async function SignupView({ currency }: { currency: Currency }) {
         currency={currency}
         where="signup"
         className="mt-12 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:self-start"
-        widthClass="max-w-[360px] lg:max-w-none lg:w-[min(460px,calc((100dvh-230px)*0.5625))]"
+        widthClass="max-w-[360px] lg:max-w-none lg:w-[min(500px,calc((100dvh-190px)*0.5625))]"
         fitPhone
         caption="What happens after sign-up · 75 sec"
       />

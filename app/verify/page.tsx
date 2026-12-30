@@ -32,7 +32,7 @@ export default async function VerifyPage() {
           where="verify"
           preload="metadata"
           className="hidden lg:sticky lg:top-6 lg:col-start-2 lg:block lg:self-start"
-          widthClass="max-w-none lg:w-[min(460px,calc((100dvh-230px)*0.5625))]"
+          widthClass="max-w-none lg:w-[min(500px,calc((100dvh-190px)*0.5625))]"
           caption="What happens next · 75 sec"
         />
       </div>
