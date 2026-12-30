@@ -269,7 +269,7 @@ export default function EducationView({ currency }: { currency: Currency }) {
         <section className="cf-section px-5 pt-0">
           <div className="cf-wide">
             <div className="relative isolate overflow-hidden rounded-[32px] bg-night px-7 py-14 text-white sm:px-14">
-              <h2 className="font-heading text-[30px] leading-tight font-medium sm:text-[38px]">See it with your own batch in mind.</h2>
+              <h2 className="cf-head text-[30px] leading-tight sm:text-[38px]">See it with your own batch in mind.</h2>
               <p className="mt-3 max-w-md text-white/70">15 minutes on a call. We show the student and admin views and answer your questions.</p>
               <div className="mt-8">
                 <Link href={DEMO_HREF} className="cfh-pill-light" data-cf-cta="edu_demo_footer">{DEMO_LABEL}</Link>

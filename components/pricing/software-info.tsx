@@ -45,7 +45,7 @@ export function SoftwareInfo({ info, onBlue = false }: { info: PassSoftware; onB
           setOpen(true);
         }}
         // 20 px circle, with an invisible 44 px hit area around it.
-        className={`relative ml-1 inline-grid h-5 w-5 flex-none translate-y-[-1px] place-items-center rounded-full border align-middle font-serif text-[12px] leading-none font-bold italic transition-colors before:absolute before:-inset-3 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 ${
+        className={`relative ml-1 inline-grid h-5 w-5 flex-none translate-y-[-1px] place-items-center rounded-full border align-middle text-[12px] leading-none font-semibold transition-colors before:absolute before:-inset-3 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 ${
           onBlue
             ? "border-white/70 text-white hover:bg-white hover:text-blue focus-visible:outline-white"
             : "border-ink-3 text-ink-2 hover:border-ink hover:text-ink focus-visible:outline-blue"

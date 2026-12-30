@@ -34,7 +34,7 @@ export function ProblemMobile() {
           </li>
         ))}
       </ul>
-      <p className="mt-4 font-[family-name:var(--font-serif)] text-[19px] leading-[1.3] text-ink italic">
+      <p className="mt-4 text-[19px] leading-[1.3] tracking-[-0.01em] text-ink">
         Your laptop is fine for email. Render on an RTX&nbsp;5080 for the minutes you need.
       </p>
     </div>
@@ -66,8 +66,8 @@ export function GuideMobile({ quote }: { quote?: { text: string; who: string } }
       <p className="mt-2 text-[12.5px] leading-[1.4] text-ink-2">{ABROAD_LINE}</p>
       {quote ? (
         <figure className="cf-art-rise relative mt-5 rounded-3xl bg-ink px-5 pt-6 pb-5 text-white">
-          <span aria-hidden className="absolute -top-4 left-5 font-[family-name:var(--font-serif)] text-[56px] leading-none text-[#fcd34d]">&ldquo;</span>
-          <blockquote className="font-[family-name:var(--font-serif)] text-[17px] leading-[1.4] italic">{quote.text}</blockquote>
+          <span aria-hidden className="absolute -top-4 left-5 font-serif text-[56px] leading-none text-[#fcd34d]">&ldquo;</span>
+          <blockquote className="text-[17px] leading-[1.4]">{quote.text}</blockquote>
           <figcaption className="mt-3 flex items-center gap-2.5 text-[13px] text-white/80">
             <span aria-hidden className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#38bdf8] via-[#4f46e5] to-[#d946ef] text-[13px] font-semibold text-white">
               {quote.who.charAt(0)}

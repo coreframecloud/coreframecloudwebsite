@@ -62,7 +62,7 @@ function Card({ t, i, n, hidden = false }: { t: Testimonial; i: number; n: numbe
       }`}
     >
       <div>
-        <span aria-hidden className="font-heading text-[56px] leading-none text-ink/80">
+        <span aria-hidden className="font-serif text-[56px] leading-none text-ink/80">
           &ldquo;
         </span>
         <blockquote className="mt-2 text-[18px] leading-[1.55] sm:text-[19px]">

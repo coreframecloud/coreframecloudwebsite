@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { HomeFaq, SoftwareLine, WhatIsCoreframe } from "@/components/home/compact/story";
@@ -30,37 +30,26 @@ export function previewMetadata(letter: "A" | "B" | "C"): Metadata {
 }
 
 /**
- * One design language per layout (27 Dec 2026, owner: "I want the design
- * language to be clear"). Two typefaces at most, plus the header's.
- * - "display" (A): the layout's face for every heading and statement line,
- *   Inter for body text.
- * - "titles" (B): the layout's face only on the H1 and the section titles
- *   (h1, h2; see .cf-serif-titles in globals.css). Labels, cards, quotes and
- *   body stay Inter.
- * --font-serif (the italic statement lines and quotes in the story bands)
- * follows the same rule, so no third face slips in.
+ * The site's one type system (30 Dec 2026, owner: "everything ... should be
+ * following a proper design language, the same font"): no layout brings its
+ * own face any more. Display headings are Newsreader (cf-head), everything
+ * else Geist, as on every other page.
+ * - "display" (A, C): headings as the components set them.
+ * - "titles" (B): the H1 and the section titles (h1, h2) in the serif; see
+ *   .cf-serif-titles in globals.css.
  */
 export function VariantShell({
-  fontVariable,
-  fontVar,
   mode = "display",
   className = "",
   children,
 }: {
-  /** The next/font `variable` class. */
-  fontVariable: string;
-  /** The CSS variable that class defines, e.g. "--font-inter-tight". */
-  fontVar: string;
   mode?: "display" | "titles";
   className?: string;
   children: ReactNode;
 }) {
-  const sans = `var(--font-inter), -apple-system, "Segoe UI", sans-serif`;
-  const stack = mode === "display" ? `var(${fontVar}), ${sans}` : sans;
   return (
     <main
-      className={`text-ink ${fontVariable} ${mode === "titles" ? "cf-serif-titles" : ""} ${className}`}
-      style={{ "--font-heading": stack, "--font-display": stack, "--font-serif": stack } as CSSProperties}
+      className={`text-ink ${mode === "titles" ? "cf-serif-titles" : ""} ${className}`}
     >
       {children}
     </main>

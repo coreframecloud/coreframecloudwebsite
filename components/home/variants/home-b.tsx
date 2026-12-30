@@ -6,7 +6,6 @@ import { ExplainerVideo, ExplainerVideoButton } from "@/components/video/explain
 import { ABROAD_LINE, USD_PAY_LINE, type Currency } from "@/lib/money";
 import { BRAND_KICKER, BRAND_LINE_A, BRAND_LINE_B, BRAND_SR_LINE } from "@/lib/save-time";
 import { loadHomeData } from "./data";
-import { instrumentSerif } from "./fonts";
 import { SaveTimeRotator } from "./save-time-rotator";
 import { Guide, How, Tail, VariantShell } from "./shared";
 import { WarmUpAction } from "./warm-up-action";
@@ -17,8 +16,8 @@ import { WarmUpAction } from "./warm-up-action";
  * itself on the right (the 30-second reel already on the home page). The page
  * then answers in the order a careful buyer asks: what changes for me, how it
  * works, why trust you, how do I start.
- * Type: Instrument Serif only for the H1 and the section titles (roman, italic
- * for the promise), Inter for everything else.
+ * Type: the site serif (Newsreader) only for the H1 and the section titles,
+ * Geist for everything else.
  */
 const FACTS = ["Your own RTX GPU every session", "Pay by the minute", "Your files stay in India"];
 
@@ -26,7 +25,7 @@ export default async function HomeLayoutB({ currency, live = false }: { currency
   const { rateCard, adhocRate, warmUp, faq, faqLd } = await loadHomeData(currency);
   return (
     // font-synthesis: the serif has one weight; a heading that asks for bold stays regular, never smeared.
-    <VariantShell fontVariable={instrumentSerif.variable} fontVar="--font-instrument" mode="titles" className="[font-synthesis:none]">
+    <VariantShell mode="titles" className="[font-synthesis:none]">
       {live && faqLd.length ? <JsonLd data={faqPage(faqLd)} /> : null}
       <section className="pt-8 pb-12 lg:pt-12 lg:pb-16" aria-labelledby="home-b-title" data-cf-section="hero">
         <div className="cfh-wrap grid items-center gap-9 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-14">

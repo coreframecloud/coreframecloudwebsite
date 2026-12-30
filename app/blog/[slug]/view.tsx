@@ -154,7 +154,7 @@ export default async function BlogPostView({ slug, currency }: { slug: string; c
       {faqs.length ? <JsonLd data={faqPage(faqs)} /> : null}
 
       {post.draft ? (
-        <div className="bg-ink px-5 py-2.5 text-center font-mono text-[12px] tracking-[0.08em] text-white uppercase">
+        <div className="bg-ink px-5 py-2.5 text-center font-medium text-[12px] tracking-[0.08em] text-white uppercase">
           Draft, not published. Visible on preview builds only, and not indexed.
         </div>
       ) : null}
@@ -170,7 +170,7 @@ export default async function BlogPostView({ slug, currency }: { slug: string; c
         }
       >
         <div className="cf-col">
-              <nav aria-label="Breadcrumb" className="mb-6 font-mono text-[13px] tracking-[0.04em] text-ink-3">
+              <nav aria-label="Breadcrumb" className="mb-6 tabular-nums text-[13px] tracking-[0.04em] text-ink-3">
                 <Link href="/blog" className="hover:text-ink">
                   Blog
                 </Link>
@@ -182,7 +182,7 @@ export default async function BlogPostView({ slug, currency }: { slug: string; c
           
               {/* 13 px (phone rule, 31 Oct 2026) and the "Updated" date when the post has one
                   (site review, 23 Dec 2026): readers and answer engines both look for how fresh a page is. */}
-              <p className="mt-5 font-mono text-[13px] leading-6 tracking-[0.04em] text-ink-3">
+              <p className="mt-5 tabular-nums text-[13px] leading-6 tracking-[0.04em] text-ink-3">
                 {BLOG_AUTHOR}, {BLOG_AUTHOR_ROLE} · <time dateTime={post.datePublished}>{formatDate(post.datePublished)}</time>
                 {post.dateModified && post.dateModified.slice(0, 10) !== post.datePublished.slice(0, 10) ? (
                   <>

@@ -5,7 +5,7 @@ import type { CSSProperties } from "react";
  * it graphically before asking anyone to pay). Your laptop on one side, the
  * cloud workstation on the other, a dashed stream between them, and the three
  * steps as labels on a line under it. The look is the LinkedIn cover's: ink
- * outlines, a peach and a teal wash, Poppins labels.
+ * outlines, a peach and a teal wash, Geist labels.
  *
  * The drawings are inline SVG; every word is real text beside them, so it
  * stays readable on a phone (the picture stacks top to bottom there) and a

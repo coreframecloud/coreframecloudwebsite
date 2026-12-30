@@ -335,7 +335,7 @@ export default function Members({
           <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[760px] text-sm">
               <thead>
-                <tr className="border-b border-rule text-left font-mono text-[11px] tracking-[0.14em] text-ink-3 uppercase">
+                <tr className="border-b border-rule text-left font-medium text-[11px] tracking-[0.14em] text-ink-3 uppercase">
                   <th scope="col" className="px-4 py-3 font-medium">Name</th>
                   <th scope="col" className="px-4 py-3 font-medium">Role</th>
                   <th scope="col" className="px-4 py-3 font-medium">Status</th>

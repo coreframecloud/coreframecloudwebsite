@@ -196,7 +196,7 @@ function FilesCard({ wallet }: { wallet: WalletData | null }) {
         ) : null}
         <div className="min-w-0">
           <div className="flex items-end gap-2">
-            <span className="font-display text-3xl leading-none font-bold tabular-nums text-ink">{formatBytes(used)}</span>
+            <span className="font-heading text-3xl leading-none font-bold tabular-nums text-ink">{formatBytes(used)}</span>
             {quotaGb ? <span className="pb-0.5 text-sm text-ink-2">of {quotaGb} GB</span> : null}
           </div>
           {quotaGb ? (
@@ -223,7 +223,7 @@ function FilesCard({ wallet }: { wallet: WalletData | null }) {
               <b>{sym}{(wallet.storage_daily_charge_rupees ?? 0).toFixed(2)} a day</b> for the{" "}
               {(wallet.storage_billable_gb ?? 0).toFixed(1)} GB above your {wallet.storage_allowance_gb ?? 50} GB
             </span>
-            <span className="font-mono text-xs whitespace-nowrap tabular-nums text-ink-2">
+            <span className="text-xs whitespace-nowrap tabular-nums text-ink-2">
               {sym}{(wallet.storage_month_to_date_rupees ?? 0).toFixed(2)} this month
             </span>
           </div>
@@ -709,7 +709,7 @@ export default function MyActivityPage() {
         <div className="cf-aurora" />
         <div className="mx-auto max-w-lg px-4 py-16 sm:px-6">
           <div className="cf-glass p-6 text-center sm:p-8">
-            <h1 className="font-display text-2xl leading-tight font-semibold text-ink">
+            <h1 className="font-heading text-2xl leading-tight font-semibold text-ink">
               Sign in to see your activity.
             </h1>
             <p className="mt-2 text-[15px] leading-6 text-ink-2">
@@ -749,7 +749,7 @@ export default function MyActivityPage() {
         <div className="cf-aurora" />
         <div className="mx-auto max-w-lg px-4 py-16 sm:px-6">
           <div className="cf-glass p-6 sm:p-8">
-            <h1 className="font-display text-2xl leading-tight font-semibold text-ink">
+            <h1 className="font-heading text-2xl leading-tight font-semibold text-ink">
               Account on hold.
             </h1>
             <p className="mt-2 text-[15px] leading-6 text-ink-2">{blocked}</p>
@@ -842,7 +842,7 @@ export default function MyActivityPage() {
             <h2 id="wallet-heading" className="text-[13px] font-semibold tracking-[0.08em] text-ink-2 uppercase">
               {orgAdmin ? "Organisation wallet" : retail ? "Wallet" : "Team wallet"}
             </h2>
-            <p className="mt-1.5 font-display text-[clamp(32px,3.2vw,40px)] leading-none font-bold tracking-[-0.01em] tabular-nums text-ink">
+            <p className="mt-1.5 font-heading text-[clamp(32px,3.2vw,40px)] leading-none font-bold tracking-[-0.01em] tabular-nums text-ink">
               {balanceText}
             </p>
             <ul className="mt-3 space-y-1 text-[13.5px] leading-5 tabular-nums text-ink-2">

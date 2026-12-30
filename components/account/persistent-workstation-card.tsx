@@ -316,7 +316,7 @@ export default function PersistentWorkstationCard({
           {ws ? (
             <div className="mt-3 space-y-3">
               <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[15px] text-ink">
-                <span className="font-display text-2xl leading-none font-bold tabular-nums">{ws.size_gb} GB</span>
+                <span className="font-heading text-2xl leading-none font-bold tabular-nums">{ws.size_gb} GB</span>
                 <span className="text-ink-2">
                   {formatMoney(ws.monthly_total ?? ws.monthly_price, wsCur)} a month
                   {ws.paid_through ? <> · renews {shortDate(ws.paid_through)}</> : null}
@@ -462,7 +462,7 @@ export default function PersistentWorkstationCard({
                             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3"><path d="M3 8.5l3.2 3L13 4.5" /></svg>
                           </span>
                         ) : null}
-                        <div className="font-display text-lg font-bold tabular-nums text-ink">{o.size_gb} GB</div>
+                        <div className="font-heading text-lg font-bold tabular-nums text-ink">{o.size_gb} GB</div>
                         <div className="mt-0.5 text-[13px] tabular-nums text-ink-2">
                           {!isOpen(o) ? (o.unavailable_text || "Not available yet")
                             : o.first_month_price != null ? (

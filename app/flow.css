@@ -1,15 +1,14 @@
 /* ─────────────────────────────────────────────────────────────────────────
    The sign-up flow: /signup, /login, /auth/magic, /verify and the top-up
    dialog (owner, 30 Dec 2026: "looks AI made, not polished, the font is too
-   basic"). One small system, scoped to `.cf-flow`, so the rest of the site is
-   untouched until the owner picks the type for everything.
+   basic"). One small system, scoped to `.cf-flow`.
 
    TYPE. Two roles, two variables, one line each to switch:
      --font-flow-head  big step titles only, never below 28px
      --font-flow-body  everything else: inputs, buttons, labels, prices
    Newsreader + Geist (owner, 30 Dec 2026: final), loaded and preloaded in
-   app/layout.tsx. Keep the two variables: they are how the pair goes
-   site-wide later.
+   app/layout.tsx; since 30 Dec 2026 the whole site uses the same pair and
+   these variables point at the site tokens (globals.css).
 
    SHAPE. Controls 48px tall (44px for quiet ones), radius 12px; the dialog
    panel 24px. Borders are ink at a few per cent. Ink is the action colour;
@@ -18,9 +17,10 @@
 
 @layer components {
   .cf-flow {
-    --font-flow-head: var(--font-newsreader), Georgia, serif;
-    --font-flow-body: var(--font-geist), var(--font-inter), -apple-system, "Segoe UI", sans-serif;
-    --flow-head-track: -0.028em;
+    /* The site's own tokens (globals.css @theme, 30 Dec 2026): same values. */
+    --font-flow-head: var(--font-serif);
+    --font-flow-body: var(--font-sans);
+    --flow-head-track: var(--head-track);
     --flow-head-size: 36px;
     --flow-head-size-lg: 44px;
     --flow-ground: oklch(98.4% 0.0035 84.56);

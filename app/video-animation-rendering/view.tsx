@@ -253,7 +253,7 @@ export default async function VideoView({ currency }: { currency: Currency }) {
                 <Link key={w.name} href={w.href} className="cf-card group flex min-w-0 flex-col">
                   <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                     <span className="text-base font-semibold tracking-[-0.01em] text-ink group-hover:underline group-hover:underline-offset-4">{w.name}</span>
-                    <span className="font-mono text-[11.5px] tracking-[0.08em] text-ink-3 uppercase">{w.tag}</span>
+                    <span className="font-medium text-[11.5px] tracking-[0.08em] text-ink-3 uppercase">{w.tag}</span>
                   </span>
                   <span className="mt-2.5 text-sm leading-[1.62] break-words text-ink-2">{w.body}</span>
                   <span className="mt-auto pt-4 text-[13.5px] text-blue">{w.link} &rarr;</span>

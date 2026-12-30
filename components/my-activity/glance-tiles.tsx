@@ -75,7 +75,7 @@ export function NowTile({ sessions, currency }: { sessions: GlanceSession[]; cur
       <h2 className="text-[13px] font-semibold tracking-[0.08em] text-ink-2 uppercase">{live ? "Right now" : "Last session"}</h2>
       {live ? (
         <>
-          <p className="mt-3 flex items-center gap-2 font-display text-lg leading-6 font-semibold text-ink">
+          <p className="mt-3 flex items-center gap-2 font-heading text-lg leading-6 font-semibold text-ink">
             <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-blue/60 motion-reduce:hidden" />
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-blue" />
@@ -91,7 +91,7 @@ export function NowTile({ sessions, currency }: { sessions: GlanceSession[]; cur
         </>
       ) : last ? (
         <>
-          <p className="mt-3 font-display text-lg leading-6 font-semibold text-ink">{label(last)}</p>
+          <p className="mt-3 font-heading text-lg leading-6 font-semibold text-ink">{label(last)}</p>
           <p className="mt-1 text-sm tabular-nums text-ink-2">
             {duration(last.billable_minutes)} · {money(last.billed_amount_rupees, currency)}
           </p>
@@ -99,7 +99,7 @@ export function NowTile({ sessions, currency }: { sessions: GlanceSession[]; cur
         </>
       ) : (
         <>
-          <p className="mt-3 font-display text-lg leading-6 font-semibold text-ink">No sessions yet</p>
+          <p className="mt-3 font-heading text-lg leading-6 font-semibold text-ink">No sessions yet</p>
           <p className="mt-1 text-sm leading-6 text-ink-2">Launch a workstation from the Connect app.</p>
         </>
       )}
@@ -119,7 +119,7 @@ export function MonthTile({ sessions, currency }: { sessions: GlanceSession[]; c
   return (
     <section className="cf-glass flex flex-col p-4 sm:p-5">
       <h2 className="text-[13px] font-semibold tracking-[0.08em] text-ink-2 uppercase">This month</h2>
-      <p className="mt-3 font-display text-2xl leading-none font-semibold tabular-nums text-ink">{duration(minutes)}</p>
+      <p className="mt-3 font-heading text-2xl leading-none font-semibold tabular-nums text-ink">{duration(minutes)}</p>
       <p className="mt-2 text-sm tabular-nums text-ink-2">
         {mine.length} {mine.length === 1 ? "session" : "sessions"} · {money(spent, currency)}
       </p>

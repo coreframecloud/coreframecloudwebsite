@@ -129,7 +129,7 @@ export function WarmUpOrPack({
       <div className="relative grid gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-7">
         <div className="min-w-0">
           <p className="inline-flex rounded-full bg-[#fcd34d] px-3 py-1 text-[12.5px] font-semibold text-ink">{starterLimitedLine(offer)}</p>
-          <h2 id="home-pack" className="mt-3 font-display text-[clamp(25px,4vw,44px)] leading-[1.12] font-bold tracking-[-0.02em] md:mt-4">
+          <h2 id="home-pack" className="mt-3 cf-head text-[clamp(25px,4vw,44px)] leading-[1.12] md:mt-4">
             {WARM_UP_NAME}
           </h2>
           <p className="mt-2 max-w-[36rem] text-[14.5px] leading-[1.5] text-white/85 md:mt-3 md:text-[17px] md:leading-[1.6]">
@@ -160,7 +160,7 @@ export function WarmUpOrPack({
         </div>
         <div className="flex flex-col items-start gap-3 md:items-end">
           <p className="flex items-baseline gap-2">
-            <span className="font-display text-4xl font-bold tracking-[-0.02em] tabular-nums md:text-5xl">{formatMoney(offer.price, currency)}</span>
+            <span className="font-heading text-4xl font-bold tracking-[-0.02em] tabular-nums md:text-5xl">{formatMoney(offer.price, currency)}</span>
             {offer.list_value && offer.list_value > offer.price ? (
               <s className="text-[16px] tabular-nums text-white/55">{formatMoney(offer.list_value, currency)}</s>
             ) : null}

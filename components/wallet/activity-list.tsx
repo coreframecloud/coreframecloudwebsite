@@ -362,7 +362,7 @@ export default function ActivityList({
                   )}
                 </p>
                 <p className="mt-0.5 text-[12px] leading-5 text-ink-2">
-                  <span className="font-mono text-[10.5px] tracking-[0.08em] text-ink-3 uppercase">
+                  <span className="font-medium text-[10.5px] tracking-[0.08em] text-ink-3 uppercase">
                     {CAT_LABEL[i.cat]}
                   </span>
                   <span className="text-ink-3"> · </span>

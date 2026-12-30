@@ -73,11 +73,11 @@ export default function BlogIndexPage() {
                     {p.eyebrow}
                     {p.draft ? <span className="ml-2 rounded-cf bg-ink px-1.5 py-0.5 text-white">Draft</span> : null}
                   </p>
-                  <h2 className="font-display text-[24px] leading-[1.2] font-semibold text-ink group-hover:text-blue-ink">
+                  <h2 className="font-heading text-[24px] leading-[1.2] font-semibold text-ink group-hover:text-blue-ink">
                     {p.title}
                   </h2>
                   <p className="mt-3 text-[15px] leading-6 text-ink-2">{p.description}</p>
-                  <p className="mt-3 font-mono text-[12px] tracking-[0.06em] text-ink-3">
+                  <p className="mt-3 tabular-nums text-[12px] tracking-[0.06em] text-ink-3">
                     <time dateTime={p.datePublished}>{formatDate(p.datePublished)}</time>
                   </p>
                 </Link>

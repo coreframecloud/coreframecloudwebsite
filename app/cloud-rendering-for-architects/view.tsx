@@ -302,7 +302,7 @@ export default async function ArchitectsView({ currency }: { currency: Currency 
                     {p.name}
                     {p.highlight ? " · best value" : ""}
                   </p>
-                  <p className="font-display text-2xl font-semibold tracking-[-0.02em] break-words text-ink">
+                  <p className="font-heading text-2xl font-semibold tracking-[-0.02em] break-words text-ink">
                     {p.price}
                   </p>
                   <PointerText text={p.note} className="mt-2.5 text-sm leading-[1.62] break-words text-ink-2" />

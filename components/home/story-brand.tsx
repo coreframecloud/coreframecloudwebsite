@@ -89,7 +89,7 @@ export function ProblemBand() {
             </li>
           ))}
         </ul>
-        <p className="mt-8 max-w-[44rem] font-[family-name:var(--font-serif)] text-[clamp(21px,2.6vw,28px)] leading-[1.3] italic text-ink">
+        <p className="mt-8 max-w-[44rem] text-[clamp(21px,2.6vw,28px)] leading-[1.3] tracking-[-0.01em] text-ink">
           Your laptop is fine for email. For the render, open the same file on an RTX&nbsp;5080 for the minutes you need it.
         </p>
       </div>
@@ -139,8 +139,8 @@ export function GuideBand({ warmUp = null, currency = "INR" }: { warmUp?: Starte
           <div className="flex flex-col gap-4">
             {QUOTES.map((q) => (
               <figure key={q.text} className="relative rounded-3xl bg-ink p-7 text-white shadow-[0_24px_48px_-24px_rgba(15,23,42,0.6)]">
-                <span aria-hidden className="absolute -top-5 left-6 font-[family-name:var(--font-serif)] text-[80px] leading-none text-[#fcd34d]">&ldquo;</span>
-                <blockquote className="mt-4 font-[family-name:var(--font-serif)] text-[21px] leading-[1.45] italic">
+                <span aria-hidden className="absolute -top-5 left-6 font-serif text-[80px] leading-none text-[#fcd34d]">&ldquo;</span>
+                <blockquote className="mt-4 text-[21px] leading-[1.45]">
                   {q.text}
                 </blockquote>
                 <figcaption className="mt-5 flex items-center gap-3 text-[14px] text-white/80">
@@ -331,7 +331,7 @@ export function PackBand({ card, currency }: { card: RateCard | null; currency: 
           <div className="relative grid gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-7">
             <div className="min-w-0">
               <p className="inline-flex rounded-full bg-[#fcd34d] px-3 py-1 text-[12.5px] font-semibold text-ink">Start small · for new accounts</p>
-              <h2 id="home-pack" className="mt-3 font-display text-[clamp(25px,4vw,44px)] leading-[1.12] font-bold tracking-[-0.02em] md:mt-4">
+              <h2 id="home-pack" className="mt-3 cf-head text-[clamp(25px,4vw,44px)] leading-[1.12] md:mt-4">
                 Stop waiting on renders. Try it on one real project.
               </h2>
               <p className="mt-2 max-w-[36rem] text-[14.5px] leading-[1.5] text-white/85 md:mt-3 md:text-[17px] md:leading-[1.6]">
@@ -345,7 +345,7 @@ export function PackBand({ card, currency }: { card: RateCard | null; currency: 
             </div>
             <div className="flex flex-col items-start gap-3 md:items-end">
               <p className="flex items-baseline gap-2">
-                <span className="font-display text-4xl font-bold tracking-[-0.02em] tabular-nums md:text-5xl">{formatMoney(o.price, currency)}</span>
+                <span className="font-heading text-4xl font-bold tracking-[-0.02em] tabular-nums md:text-5xl">{formatMoney(o.price, currency)}</span>
                 {first.list_value && first.list_value > o.price ? (
                   <s className="text-[16px] tabular-nums text-white/55">{formatMoney(first.list_value, currency)}</s>
                 ) : null}
