@@ -91,6 +91,7 @@ import { newYearBonusFor, newYearFor, type NewYearOffer } from "@/lib/new-year-o
 import { useExit } from "@/lib/use-exit";
 import { WhatStoppedYou } from "@/components/wallet/what-stopped-you";
 import { AfterPayName } from "@/components/wallet/after-pay-name";
+import { ExplainerVideo } from "@/components/video/explainer-video";
 
 /** "NVIDIA GeForce RTX 5070 12 GB" -> "RTX 5070": short enough for a chip. */
 function shortGpu(name: string): string {
@@ -1641,6 +1642,20 @@ export default function TopUpDialog({
           </>
         )}
       </div>
+      {/* Desktop, first payment (owner, 30 Dec 2026): the sign-up walkthrough keeps playing beside the
+          pay and name steps, from where it got to on the sign-up page. */}
+      {isFirstTopup ? (
+        <div className="ml-8 hidden self-center lg:block" onClick={(e) => e.stopPropagation()}>
+          <ExplainerVideo
+            video="first"
+            currency={currency}
+            where="topup_first"
+            preload="metadata"
+            widthClass="max-w-none lg:w-[min(420px,calc((100dvh-96px)*0.5625))]"
+            caption="What happens next · 75 sec"
+          />
+        </div>
+      ) : null}
     </div>
   );
 }

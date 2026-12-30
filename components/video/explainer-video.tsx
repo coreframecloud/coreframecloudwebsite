@@ -138,6 +138,23 @@ export function ExplainerVideo({
     return () => io.disconnect();
   }, [autoPlay]);
 
+  // The walkthrough carries on across the sign-up pages (owner, 30 Dec 2026: "keep playing as they go
+  // through the full sign-up"): where it got to is kept for this tab and picked up by the next player.
+  const RESUME_KEY = `cf-video-at-${video}`;
+  const onTime = () => {
+    const el = ref.current;
+    if (!el || video !== "first") return;
+    try { sessionStorage.setItem(RESUME_KEY, String(el.currentTime)); } catch { /* private mode */ }
+  };
+  const onMeta = () => {
+    const el = ref.current;
+    if (!el || video !== "first") return;
+    try {
+      const t = Number(sessionStorage.getItem(RESUME_KEY) || 0);
+      if (t > 0 && Number.isFinite(el.duration) && t < el.duration - 1) el.currentTime = t;
+    } catch { /* private mode */ }
+  };
+
   const onPlay = () => {
     setStarted(true);
     if (!sent.current) {
@@ -181,6 +198,8 @@ export function ExplainerVideo({
           preload={preload}
           controls={started && !autoPlay}
           onPlay={onPlay}
+          onTimeUpdate={onTime}
+          onLoadedMetadata={onMeta}
           onEnded={() => track("video_done", { video, where })}
           aria-label={v.aria}
         />
