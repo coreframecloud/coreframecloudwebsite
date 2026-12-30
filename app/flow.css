@@ -60,7 +60,7 @@
     width: 100%;
     max-width: 440px;
     margin: 0 auto;
-    padding: 20px 20px 48px;
+    padding: 20px 20px 16px;
   }
   @media (min-width: 768px) { .cf-flow-main { padding-top: 9vh; } }
   .cf-flow-foot {
@@ -305,9 +305,15 @@
     min-height: 100dvh;
     background: var(--color-paper);
     padding: 16px 20px 24px;
+    /* Phone: a column, so each screen can pin its action area to the bottom
+       (max-sm:mt-auto / mb-auto in the dialog) instead of leaving the lower
+       third blank (30 Dec 2026, gaps review). */
+    display: flex;
+    flex-direction: column;
   }
   @media (min-width: 640px) {
     .cf-flow-sheet {
+      display: block;
       min-height: 0;
       max-width: 480px;
       max-height: calc(100dvh - 48px);

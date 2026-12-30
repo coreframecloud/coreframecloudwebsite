@@ -1191,7 +1191,7 @@ export default function TopUpDialog({
     >
       <div className="cf-flow cf-flow-sheet" onClick={(e) => e.stopPropagation()}>
         {done ? (
-          <div role="status">
+          <div role="status" className="max-sm:flex max-sm:flex-1 max-sm:flex-col">
             <div className="flex items-start gap-4">
               <div className="min-w-0 flex-1">
                 {/* The end of sign-up (27 Nov 2026): three steps done, one left,
@@ -1200,11 +1200,7 @@ export default function TopUpDialog({
               </div>
               {closeBtn}
             </div>
-            <span aria-hidden="true" className="mb-6 grid h-11 w-11 place-items-center rounded-full bg-ink text-paper">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
-                <path d="M5 12.5l4.5 4.5L19 7.5" />
-              </svg>
-            </span>
+            {/* No check circle on its own row (30 Dec 2026, gaps review): "Payment received 🎉" says it. */}
             {/* A fixed-price plan (pass, pack, Warm-up) is not wallet money: show what was
                 paid, not a "new balance" (21 Dec 2026). Wallet money: a celebration,
                 the total rolls up, the bonus is shown (owner, 30 Dec 2026). */}
@@ -1246,21 +1242,22 @@ export default function TopUpDialog({
                 )}
               </div>
             ) : (
-              <div className="mt-8">
+              <div className="mt-8 max-sm:flex max-sm:flex-1 max-sm:flex-col">
                 {/* Celebratory, in the flow serif (owner, 30 Dec 2026). */}
                 {greetName ? (
-                  <p className="mb-2 text-[30px] leading-[1.1] text-ink" style={{ fontFamily: "var(--font-flow-head)", letterSpacing: "var(--flow-head-track)" }}>
+                  <p className="text-[30px] leading-[1.1] text-ink" style={{ fontFamily: "var(--font-flow-head)", letterSpacing: "var(--flow-head-track)" }}>
                     Nice to meet you, {greetName}!
                   </p>
                 ) : null}
                 {/* Broken into lines, bigger, filling the screen (owner, 30 Dec 2026). */}
-                <div className="mt-6 grid gap-3">
+                {/* One group: tight steps between the lines (30 Dec 2026, gaps review). */}
+                <div className={`${greetName ? "mt-3" : ""} grid gap-1.5`}>
                   <p className="text-[24px] leading-8 font-medium text-ink">You&apos;re all set 🎉</p>
                   <p className="text-[20px] leading-7 text-ink">{onPhone ? "Hop onto your PC or Mac." : "Get Connect on this computer."}</p>
                   <p className="text-[20px] leading-7 text-ink-2">{forGpu ? `Your ${forGpu.name} workstation` : "Your GPU workstation"} is ready in under 2 minutes.</p>
                 </div>
                 {onPhone ? null : (
-                  <Link href={downloadHref} className="cf-flow-btn mt-8">
+                  <Link href={downloadHref} className="cf-flow-btn mt-8 max-sm:mt-auto">
                     {forGpu ? `Download Connect for your ${forGpu.name}` : "Download Connect"}
                   </Link>
                 )}
@@ -1293,7 +1290,7 @@ export default function TopUpDialog({
             ) : null}
 
             {stopped ? (
-              <div className="mt-6">
+              <div className="mt-6 max-sm:flex max-sm:flex-1 max-sm:flex-col">
                 <WhatStoppedYou
                   topupId={stopped.topupId}
                   onRetry={() => { setStopped(null); setError(""); }}
@@ -1524,8 +1521,10 @@ export default function TopUpDialog({
                 ) : null}
 
                 {/* Billing, folded to one line (owner, 30 Dec 2026). */}
-                <section className="mt-5 min-w-0" aria-label="Billing">
-                  <div className="flex flex-wrap items-center gap-x-5 text-[13px] leading-5 text-ink-2">
+                {/* The links are 44px tap targets, so the row already carries ~12px of air above and
+                    below; on a phone the free height goes here, pinning the order to the bottom. */}
+                <section className="mt-3 min-w-0 max-sm:mb-auto" aria-label="Billing">
+                  <div className="flex flex-wrap items-center gap-x-4 text-[13px] leading-5 text-ink-2">
                     {countryName && !showCountry ? (
                       <button type="button" onClick={() => setCountryOpen(true)} className="cf-flow-link text-[13px]!" aria-label={`Billed to ${countryName}. Change the country`}>
                         Billed to&nbsp;<span className="text-ink">{countryName}</span>
@@ -1591,7 +1590,7 @@ export default function TopUpDialog({
                 </section>
 
                 {/* The receipt and Pay: the one yellow on the screen. */}
-                <div className="mt-6 border-t border-[var(--flow-line)] pt-5" aria-label="Your order">
+                <div className="mt-3 border-t border-[var(--flow-line)] pt-5" aria-label="Your order">
                   {payGet}
                   {detail ? <p className="mt-1 text-right text-[12.5px] leading-[18px] text-ink-3">{detail}</p> : null}
                   {errorLine}

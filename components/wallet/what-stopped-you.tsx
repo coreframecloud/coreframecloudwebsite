@@ -67,11 +67,11 @@ export function WhatStoppedYou({
 
   if (!picked) {
     return (
-      <section aria-labelledby="cf-stopped-head">
+      <section aria-labelledby="cf-stopped-head" className="max-sm:flex max-sm:flex-1 max-sm:flex-col">
         <p id="cf-stopped-head" className="text-[15px] leading-[22px] text-ink-2">
           You weren&apos;t charged. What stopped you? One tap helps us fix the right thing.
         </p>
-        <div role="group" aria-labelledby="cf-stopped-head" className="mt-5 grid gap-2">
+        <div role="group" aria-labelledby="cf-stopped-head" className="mt-5 grid gap-2 max-sm:mb-auto">
           {REASONS.map((r) => (
             <button
               key={r.key}
@@ -86,7 +86,7 @@ export function WhatStoppedYou({
             </button>
           ))}
         </div>
-        <button type="button" onClick={onRetry} className="cf-flow-link mt-3">Back to payment</button>
+        <button type="button" onClick={onRetry} className="cf-flow-link mt-3 self-start">Back to payment</button>
       </section>
     );
   }
@@ -95,10 +95,10 @@ export function WhatStoppedYou({
 
   // Every answer: thanks, a lead line, two or three short pointers, one step (owner, 30 Dec 2026).
   const Reply = ({ lead, points, children }: { lead: string; points: React.ReactNode[]; children: React.ReactNode }) => (
-    <section>
+    <section className="max-sm:flex max-sm:flex-1 max-sm:flex-col">
       <p className="text-[17px] leading-6 font-medium text-ink">Thanks for letting us know</p>
       <p className="mt-2 text-[15px] leading-[22px] text-ink-2">{lead}</p>
-      <ul className="mt-3 grid gap-2 text-[15px] leading-[22px] text-ink">
+      <ul className="mt-3 grid gap-2 text-[15px] leading-[22px] text-ink max-sm:mb-auto">
         {points.map((pt, i) => (
           <li key={i} className="flex gap-2">
             <span aria-hidden className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-ink-3" />

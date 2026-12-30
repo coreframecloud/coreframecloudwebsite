@@ -307,7 +307,7 @@ export default async function RootLayout({
         {/* The blog feed (GEO check 18 Oct 2026), on every page so it is found from anywhere. */}
         <link rel="alternate" type="application/rss+xml" title="Coreframe Cloud blog" href="/blog/rss.xml" />
       </head>
-      <body className="bg-paper text-ink antialiased">
+      <body className="flex min-h-dvh flex-col bg-paper text-ink antialiased">
         {/* Account-dependent buttons wait, hidden, for the browser to know who
             is here (components/ui/account-link.tsx). Without scripts nobody
             is signed in, so they are simply shown. */}
@@ -522,7 +522,9 @@ export default async function RootLayout({
         <AttributionCapture />
         <WebEvents />
         <WhatsAppClickTracker />
-        {children}
+        {/* 30 Dec 2026 (gaps review): the page fills the window so the footer
+            sits on the bottom edge on short pages, never above a white strip. */}
+        <div className="min-w-0 flex-1">{children}</div>
         <NoFooterOnAdPages>
           <SiteFooter />
         </NoFooterOnAdPages>

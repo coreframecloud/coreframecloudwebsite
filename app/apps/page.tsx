@@ -93,7 +93,7 @@ function Group({ title, blurb, items }: { title: string; blurb: string; items: S
               {items
                 .filter((i) => i.category === category)
                 .map((item) => (
-                  <li key={item.name} className="cf-card">
+                  <li key={item.name} className="cf-card sm:last:odd:col-span-2">
                     <div className="font-semibold break-words text-ink">
                       {item.vendorUrl ? (
                         <a

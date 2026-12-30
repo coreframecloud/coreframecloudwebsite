@@ -116,7 +116,7 @@ export default function SoftwareLicencesHelpPage() {
             Menus move between versions. If a step does not match what you see, the vendor&apos;s own help has the
             current one.
           </p>
-          <div className="mt-6 divide-y divide-rule rounded-[24px] border border-rule">
+          <div className="mt-6 max-w-[760px] divide-y divide-rule rounded-[24px] border border-rule">
             {APPS.map((app) => (
               <details key={app.name} className="cf-acc group px-5 sm:px-6">
                 <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-medium text-ink [&::-webkit-details-marker]:hidden">

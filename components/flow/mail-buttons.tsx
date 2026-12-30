@@ -29,9 +29,10 @@ function OutlookMark() {
 }
 
 export function MailButtons({ className = "" }: { className?: string }) {
-  const btn = "cf-flow-btn cf-flow-btn-quiet w-auto min-w-0 flex-1 gap-2 whitespace-nowrap px-3! sm:flex-none sm:px-5!";
+  // Two equal columns that fill the container (30 Dec 2026, gaps review).
+  const btn = "cf-flow-btn cf-flow-btn-quiet w-full min-w-0 gap-2 whitespace-nowrap px-3! sm:px-5!";
   return (
-    <div className={`flex gap-2 ${className}`}>
+    <div className={`grid grid-cols-2 gap-2 ${className}`}>
       <a href="https://mail.google.com/" target="_blank" rel="noopener noreferrer" className={btn}>
         <GmailMark />
         Open Gmail

@@ -58,7 +58,7 @@ export function AfterPayName({ india, onDone }: { india: boolean; onDone: (name?
   }
 
   return (
-    <form onSubmit={save} noValidate className="mt-8">
+    <form onSubmit={save} noValidate className="mt-8 max-sm:flex max-sm:flex-1 max-sm:flex-col">
       <label htmlFor="cf-after-name" className="mb-3 block text-[17px] leading-6 font-medium text-ink">What should we call you?</label>
       <input
         id="cf-after-name"
@@ -83,12 +83,14 @@ export function AfterPayName({ india, onDone }: { india: boolean; onDone: (name?
             </select>
           </div>
         ) : (
-          <button type="button" onClick={() => setStateOpen(true)} className="cf-flow-link mt-1">
+          <button type="button" onClick={() => setStateOpen(true)} className="cf-flow-link mt-1 self-start">
             Set your state for GST
           </button>
         )
       ) : null}
       {error ? <p role="alert" className="cf-flow-error">{error}</p> : null}
+      {/* Phone: Continue sits at the foot of the sheet, not under a blank third (30 Dec 2026). */}
+      <div aria-hidden className="max-sm:flex-1" />
       <button type="submit" disabled={busy} aria-busy={busy || undefined} className="cf-flow-btn mt-4">
         {busy ? "Saving" : "Continue"}
       </button>

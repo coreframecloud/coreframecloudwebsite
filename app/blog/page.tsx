@@ -52,7 +52,7 @@ export default function BlogIndexPage() {
       </section>
       <main className="cf-section px-5">
         <div className="cf-wide">
-          <ul className="mt-14 grid gap-x-8 gap-y-14 sm:grid-cols-2">
+          <ul className="mt-14 grid max-w-none gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
             {posts.map((p) => (
               <li key={p.slug} className="cf-card cfh-lift">
                 <Link href={`/blog/${p.slug}`} className="group block">
@@ -64,7 +64,7 @@ export default function BlogIndexPage() {
                       alt={p.hero.alt}
                       width={p.hero.width}
                       height={p.hero.height}
-                      sizes="(max-width: 640px) 100vw, 460px"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 372px"
                       className="aspect-[16/9] h-auto w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                     />
                   </div>

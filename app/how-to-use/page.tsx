@@ -168,7 +168,7 @@ export default function HowToUsePage() {
               price in either, so one copy serves all. */}
           <ExplainerVideo video="first" where="how_to_use" className="mt-8" />
           <ExplainerVideoButton video="faq" where="how_to_use_faq" label="Setup in 6 steps + quick answers" className="mx-auto mt-4 max-w-[26rem]" />
-          <ol className="mt-8 space-y-8">
+          <ol className="mt-8 grid max-w-none gap-6 lg:grid-cols-2">
             {STEPS.map((step) => (
               <li key={step.title} className="cf-card">
                 <h3 className="text-[17px] leading-6 font-semibold text-ink">{step.title}</h3>

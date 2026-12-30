@@ -30,11 +30,11 @@ export default function SupportPage() {
         </div>
       </section>
 
-      <main className="relative border-b border-rule text-ink">
+      <main className="relative text-ink">
         <BackgroundGlow />
         {/* 8 Dec 2026 (owner): the ticket form is the way in; support@ for
             help, sales@ for sales. The WhatsApp card went with the 6366 line. */}
-        <div className="relative mx-auto grid max-w-5xl gap-5 px-4 py-14 sm:px-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:px-8">
+        <div className="relative mx-auto grid max-w-5xl gap-5 px-4 py-14 sm:px-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-start lg:px-8">
           <section id="ticket" className="scroll-mt-24 rounded-cf border border-rule bg-paper p-6 sm:p-8" aria-labelledby="ticket-title">
             <h2 id="ticket-title" className="text-[22px] font-semibold text-ink">Open a ticket</h2>
             <p className={`${FORM.sub} ${FORM.header} text-[15px] leading-6 text-ink-2`}>Tell us what went wrong. It goes straight to the support team.</p>

@@ -28,7 +28,7 @@ export function ConfirmEmailNote({ email }: { email?: string | null }) {
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <p className="min-w-0 text-[14px] leading-5 text-ink-2">
           <span className="font-medium text-ink">Confirm your email.</span>{" "}
-          We sent a link to <span className="break-all text-ink">{email || "your inbox"}</span> so receipts reach you.{" "}
+          We sent a link to <span className="text-ink [overflow-wrap:anywhere]">{email || "your inbox"}</span> so receipts reach you.{" "}
           {state === "sent" ? (
             <span role="status">Sent again.</span>
           ) : state === "error" ? (
