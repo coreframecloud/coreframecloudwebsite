@@ -6,7 +6,6 @@ import {
   getRateCard,
   hoursLabel,
   introPrice,
-  introMoreGpusNote,
   withArticle,
   introOfferShort,
   ladderRanges,
@@ -105,14 +104,15 @@ export default async function SignupView({ currency }: { currency: Currency }) {
         <ol className="grid gap-3 pb-5 text-[14px] leading-[21px] text-ink-2">
           <li><b className="font-medium text-ink">Email.</b> No password. We send a link to confirm it later, after you pay.</li>
           <li><b className="font-medium text-ink">Mobile.</b> A code on WhatsApp confirms it and signs you in. Indian rules (CERT-In) ask us to hold a verified number for compute rental. Any country code works.</li>
+          {/* Owner, 30 Dec 2026: say plainly how people can pay, and where Connect is. Pakistan is
+              refused at checkout (payments_unsupported_countries), so "almost every country". */}
           <li>
             <b className="font-medium text-ink">Pay.</b>{" "}
-            {intro
-              ? `Your first top-up of ${introPrice(intro)} buys ${hoursLabel(intro.hours)}${intro.gpuName ? ` of ${intro.gpuName}` : ""}${introMoreGpusNote(intro)}.`
-              : "Top up your wallet and start a session."}{" "}
-            {usdView ? "By card in US dollars, no GST." : "UPI, card or netbanking. International cards work too."}
+            {usdView
+              ? "Any credit or debit card from almost every country (not sanctioned ones), in US dollars with no GST."
+              : "UPI, netbanking, or any credit or debit card. International cards from almost every country work too (not sanctioned ones)."}
           </li>
-          <li><b className="font-medium text-ink">Download Connect.</b> The Mac and Windows app that opens your workstation.</li>
+          <li><b className="font-medium text-ink">Download Connect.</b> Once you have paid, your activity page has the Connect download for Mac and Windows. It is the app that opens your workstation.</li>
           <li className="text-ink-3">No Aadhaar, passport or other ID to upload.</li>
         </ol>
       </details>
