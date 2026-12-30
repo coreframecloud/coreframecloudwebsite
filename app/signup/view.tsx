@@ -7,8 +7,6 @@ import {
   hoursLabel,
   introPrice,
   withArticle,
-  introOfferShort,
-  ladderRanges,
 } from "@/lib/rate-card";
 import { FlowShell } from "@/components/flow/flow-shell";
 import LoginForm from "../login/login-form";
@@ -57,18 +55,6 @@ export async function signupMetadata(currency: Currency): Promise<Metadata> {
 
 export default async function SignupView({ currency }: { currency: Currency }) {
   const usdView = currency === "USD";
-  const card = await getRateCard();
-  const intro = introOfferFor(card, currency);
-  const hourly = adhocRateHourly(card, currency);
-  // "from ₹99/hr" once more than one GPU is public: the bare cheapest rate
-  // after the offer would read as the rate for the card the hours are on.
-  const fromHourly = (ladderRanges(card)?.count ?? 0) > 1 ? "from " : "";
-
-  // One short line (owner, 30 Dec 2026: less copy): the offer, then the rate.
-  const offer = intro
-    ? `First top-up ${introOfferShort(intro).main}.${hourly ? ` Then ${fromHourly}${hourly}, by the minute${usdView ? ", no GST" : ""}.` : ""}`
-    : "Your email and mobile, no paperwork. Pay by the minute.";
-
   return (
     <FlowShell wide>
       {/* Desktop (owner, 30 Dec 2026): the form on the left and the walkthrough on the right,
@@ -78,7 +64,8 @@ export default async function SignupView({ currency }: { currency: Currency }) {
           offer is one line under the title, from the live rate card; nothing
           else goes above the email field on this page. */}
       <div data-cf-section="signup_form" className="lg:col-start-1 lg:row-start-1">
-        <LoginForm variant="start" offer={offer} />
+        {/* Owner, 30 Dec 2026: "Create account is only create account." No offer or price line here. */}
+        <LoginForm variant="start" offer="" />
       </div>
 
       {/* The setup reel, under the form so nothing moves the email field down.
