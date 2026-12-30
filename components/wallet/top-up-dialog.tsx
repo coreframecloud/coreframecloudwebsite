@@ -48,6 +48,7 @@
  * Every legacy `*_rupees` field is in the account's currency.
  */
 
+import { isPhoneOrTablet } from "@/lib/device";
 import { apiFetch, sessionMarker } from "@/lib/session";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { trackCheckoutStarted, trackConversion, trackPaymentAttempt } from "@/lib/analytics";
@@ -374,7 +375,11 @@ export default function TopUpDialog({
   // move to the download page waits until it is saved or skipped.
   const [nameDone, setNameDone] = useState(false);
   const [askName, setAskName] = useState(false);
+  const [greetName, setGreetName] = useState("");
   const downloadHref = forGpu?.href ?? (paidFirst ? "/download?step=4" : "/download");
+  // Connect cannot be installed on a phone or tablet (owner, 30 Dec 2026).
+  const [onPhone, setOnPhone] = useState(false);
+  useEffect(() => setOnPhone(isPhoneOrTablet()), []);
   useEffect(() => {
     if (done) confettiBurst();
   }, [done]);
@@ -382,7 +387,7 @@ export default function TopUpDialog({
     if (!done) return;
     // Only a first-time payer is taken to the download page (owner, 1 Dec
     // 2026); returning customers already have Connect and stay put.
-    if (nextStep || !paidFirst || !nameDone) return;
+    if (nextStep || !paidFirst || !nameDone || onPhone) return;
     setLeaving(true);
     const t = setTimeout(() => window.location.assign(downloadHref), 2200);
     const stop = () => clearTimeout(t);
@@ -815,7 +820,11 @@ export default function TopUpDialog({
                 });
               }
               setPaidFirst(Boolean(isFirstTopup) && !pack);
-              setAskName(Boolean(isFirstTopup));
+              // Ask only when we don't have a name yet; greet them by it either way.
+              const known = (user?.full_name || "").trim();
+              setAskName(Boolean(isFirstTopup) && !known);
+              setNameDone(!(isFirstTopup && !known));
+              setGreetName(isFirstTopup && known ? known.split(" ")[0] : "");
               setDone({
                 credited: v.net_wallet_credit_rupees ?? rupees,
                 balance: v.wallet_balance_rupees ?? 0,
@@ -1200,7 +1209,10 @@ export default function TopUpDialog({
             </p>
 
 
-            {nextStep ? (
+            {/* The friendly name ask comes FIRST, right before "hop on" (owner, 30 Dec 2026). */}
+            {askName && !nameDone ? (
+              <AfterPayName india={isIndia && !isUsd} onDone={(n) => { setGreetName((n || "").split(" ")[0]); setNameDone(true); }} />
+            ) : nextStep ? (
               <div className="mt-8">
                 {nextStep.text ? <p className="mb-4 text-[15px] leading-[22px] text-ink">{nextStep.text}</p> : null}
                 {nextStep.href ? (
@@ -1211,10 +1223,17 @@ export default function TopUpDialog({
               </div>
             ) : (
               <div className="mt-8">
-                <p className="mb-4 text-[15px] leading-[22px] text-ink">Last step: get Connect, the app that opens your workstation.<span className="sm:hidden"> It runs on a Windows PC or Mac, so open the download page there.</span></p>
-                <Link href={downloadHref} className="cf-flow-btn">
-                  {forGpu ? `Download Connect for your ${forGpu.name}` : "Download Connect"}
-                </Link>
+                {greetName ? <p className="mb-1 text-[17px] leading-6 font-medium text-ink">Nice to meet you, {greetName}!</p> : null}
+                {onPhone ? (
+                  <p className="text-[15px] leading-[22px] text-ink-2">Now hop onto your PC or Mac. You&apos;ll be working in under 2 minutes.</p>
+                ) : (
+                  <>
+                    <p className="mb-4 text-[15px] leading-[22px] text-ink-2">Last step: get Connect. You&apos;ll be working in under 2 minutes.</p>
+                    <Link href={downloadHref} className="cf-flow-btn">
+                      {forGpu ? `Download Connect for your ${forGpu.name}` : "Download Connect"}
+                    </Link>
+                  </>
+                )}
                 {leaving ? (
                   <p className="cf-flow-hint mt-3">
                     Taking you to the download page.{" "}
@@ -1226,8 +1245,6 @@ export default function TopUpDialog({
               </div>
             )}
 
-            {/* Optional, after the real next step (Fable review, 30 Dec 2026). */}
-            {askName && !nameDone ? <AfterPayName india={isIndia && !isUsd} onDone={() => setNameDone(true)} /> : null}
           </div>
         ) : (
           <>

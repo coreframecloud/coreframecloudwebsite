@@ -9,12 +9,13 @@ import { fetchIndianGstStates, type GstState } from "@/lib/validation";
 const API = API_BASE;
 
 /**
- * The optional last step after a first payment (owner, 30 Dec 2026): the name
- * is never asked before paying. "Your name (for invoices)", and for India the
- * GST state only if they want to set it (Karnataka is the default). Skip is
- * always one tap. Saves through POST /me/name and POST /verification/location.
+ * Right after a first payment, before "hop onto your PC" (owner, 30 Dec 2026):
+ * a friendly "What should we call you?". Required, no skip (the name is
+ * captured here); never asked before paying. For India the GST state is
+ * optional (Karnataka is the default). Saves through POST /me/name and
+ * POST /verification/location.
  */
-export function AfterPayName({ india, onDone }: { india: boolean; onDone: () => void }) {
+export function AfterPayName({ india, onDone }: { india: boolean; onDone: (name?: string) => void }) {
   const [name, setName] = useState("");
   const [stateOpen, setStateOpen] = useState(false);
   const [state, setState] = useState("");
@@ -30,18 +31,17 @@ export function AfterPayName({ india, onDone }: { india: boolean; onDone: () => 
     e.preventDefault();
     setError("");
     const n = name.trim().replace(/\s+/g, " ");
-    if (!n && !state) return onDone();
-    if (n && n.length < 2) return setError("Enter your name.");
+    // Required (owner, 30 Dec 2026): no skip, the name is captured here.
+    if (n.length < 2 || !/[^\W\d_]/.test(n)) return setError("Enter your name.");
     setBusy(true);
     try {
-      if (n) {
-        const r = await apiFetch(`${API}/me/name`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ full_name: n }),
-        });
-        if (!r.ok) throw new Error(apiErrorText(r.status, await r.json().catch(() => null)));
-      }
+      const r = await apiFetch(`${API}/me/name`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ full_name: n }),
+      });
+      // 409 = the name is fixed by a verified ID: nothing to capture, move on.
+      if (!r.ok && r.status !== 409) throw new Error(apiErrorText(r.status, await r.json().catch(() => null)));
       if (state) {
         const r = await apiFetch(`${API}/verification/location`, {
           method: "POST",
@@ -50,26 +50,26 @@ export function AfterPayName({ india, onDone }: { india: boolean; onDone: () => 
         });
         if (!r.ok) throw new Error(apiErrorText(r.status, await r.json().catch(() => null)));
       }
-      onDone();
+      onDone(n);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Couldn't save that. You can add it later in My Activity.");
+      setError(err instanceof Error ? err.message : "Couldn't save that. Try again.");
       setBusy(false);
     }
   }
 
   return (
-    <form onSubmit={save} noValidate className="mt-8 border-t border-[var(--flow-line)] pt-6">
-      <label htmlFor="cf-after-name" className="cf-flow-label">
-        Your name <span className="font-normal text-ink-3">(for invoices, optional)</span>
-      </label>
+    <form onSubmit={save} noValidate className="mt-8">
+      <label htmlFor="cf-after-name" className="mb-3 block text-[17px] leading-6 font-medium text-ink">What should we call you?</label>
       <input
         id="cf-after-name"
         value={name}
         onChange={(e) => { setName(e.target.value); setError(""); }}
         className="cf-flow-input"
-        placeholder="Full name"
+        placeholder="Your name"
         autoComplete="name"
+        autoFocus
         maxLength={120}
+        required
       />
       {india ? (
         stateOpen ? (
@@ -89,12 +89,9 @@ export function AfterPayName({ india, onDone }: { india: boolean; onDone: () => 
         )
       ) : null}
       {error ? <p role="alert" className="cf-flow-error">{error}</p> : null}
-      <div className="mt-4 flex items-center gap-3">
-        <button type="submit" disabled={busy} aria-busy={busy || undefined} className="cf-flow-btn cf-flow-btn-quiet w-auto flex-1">
-          {busy ? "Saving" : "Save"}
-        </button>
-        <button type="button" onClick={onDone} className="cf-flow-link px-3">Skip</button>
-      </div>
+      <button type="submit" disabled={busy} aria-busy={busy || undefined} className="cf-flow-btn mt-4">
+        {busy ? "Saving" : "Continue"}
+      </button>
     </form>
   );
 }

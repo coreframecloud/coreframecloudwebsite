@@ -1,6 +1,7 @@
 "use client";
 
 import { API_BASE } from "@/lib/api-base";
+import { PhoneDownloadNote } from "@/components/download/phone-download-note";
 import { flush as flushWebEvents, track as trackWebEvent } from "@/lib/web-events";
 import { apiFetch, isSignedIn } from "@/lib/session";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -380,6 +381,9 @@ export default function DownloadPage() {
 
         {/* The card chosen before sign-up (10 Nov 2026), when there is one. */}
         <ChosenGpuNote />
+
+        {/* On a phone or tablet: email the link instead (owner, 30 Dec 2026). */}
+        <PhoneDownloadNote />
 
         {/* Header — always shown. Stacks on a phone: the icon and a 36px
             display heading will not sit side by side at 390px. */}
