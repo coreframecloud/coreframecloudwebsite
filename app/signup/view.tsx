@@ -11,11 +11,9 @@ import {
   introOfferShort,
   ladderRanges,
 } from "@/lib/rate-card";
-import Link from "next/link";
-import { CoreframeWordmarkAtlas } from "@/components/brand/coreframe-wordmark-atlas";
-import { CookieSettingsLink } from "@/components/consent/consent-banner";
+import { FlowShell } from "@/components/flow/flow-shell";
 import LoginForm from "../login/login-form";
-import { ExplainerVideoButton } from "@/components/video/explainer-video";
+import { ExplainerVideo } from "@/components/video/explainer-video";
 
 /**
  * /signup used to be `redirect("/login")`.
@@ -67,91 +65,53 @@ export default async function SignupView({ currency }: { currency: Currency }) {
   // after the offer would read as the rate for the card the hours are on.
   const fromHourly = (ladderRanges(card)?.count ?? 0) > 1 ? "from " : "";
 
+  // One short line (owner, 30 Dec 2026: less copy): the offer, then the rate.
   const offer = intro
-    ? [
-        `First top-up ${introOfferShort(intro).main}${introOfferShort(intro).alt ? `, ${introOfferShort(intro).alt}` : ""}`,
-        "no paperwork",
-        hourly ? `${fromHourly}${hourly} after that${usdView ? ", no GST" : ""}` : null,
-      ]
-        .filter(Boolean)
-        .join(" · ")
-    : "Just your email and mobile, no paperwork. Pay by the minute.";
+    ? `First top-up ${introOfferShort(intro).main}.${hourly ? ` Then ${fromHourly}${hourly}, by the minute${usdView ? ", no GST" : ""}.` : ""}`
+    : "Your email and mobile, no paperwork. Pay by the minute.";
 
   return (
-    <div className="relative min-h-screen text-ink">
-      <div className="cf-aurora" />
-      <main className="relative flex min-h-[calc(100dvh-5rem)] justify-center px-5 pt-5 pb-10 sm:items-center sm:py-12">
-        <div className="w-full max-w-lg">
-          {/* The wordmark (27 Nov 2026). This page has no site header, and the
-              form's own logo went when the header took it over, so sign-up
-              showed no brand at all. 32px, and the one way back to the site. */}
-          <Link href="/" aria-label="COREFRAME Home" className="mb-4 inline-flex min-h-11 items-center">
-            <CoreframeWordmarkAtlas iconSize={32} animated={false} />
-          </Link>
-          {/* The offer used to be a box here, above the card. It read well and
-              it cost us the campaign: it pushed the email input to 673px on a
-              657px viewport, so 87 people landed and none reached the field.
-              It is one line under the headline now, rendered from the live
-              rate card. Nothing else goes above the form on this page. */}
-          <div data-cf-section="signup_form">
-            <LoginForm variant="start" offer={offer} />
-          </div>
+    <FlowShell>
+      {/* Email, then mobile, then the code, then pay (owner, 30 Dec 2026). The
+          offer is one line under the title, from the live rate card; nothing
+          else goes above the email field on this page. */}
+      <div data-cf-section="signup_form">
+        <LoginForm variant="start" offer={offer} />
+      </div>
 
-          {/* The 1-minute setup reel (funnel review, owner approved 30 Nov
-              2026): the six steps and the questions people ask, under the
-              form so nothing moves the email field down. No price in it. */}
-          <ExplainerVideoButton video="first" currency={currency} where="signup" label="What happens after sign-up" className="mt-6" />
+      {/* The setup reel, under the form so nothing moves the email field down.
+          Nobody tapped the thumbnail row (owner, 30 Dec 2026), so it plays
+          muted and inline once it scrolls into view and pauses when it leaves
+          (reduced motion: poster and a play button), with sound on one tap. */}
+      <ExplainerVideo
+        video="first"
+        currency={currency}
+        where="signup"
+        className="mt-12"
+        widthClass="max-w-[240px]"
+        caption="What happens after sign-up · 75 sec"
+      />
 
-          {/* The three steps in full, collapsed (27 Nov 2026): the strip in the
-              card names them, so the detail waits behind one tap. Still in the
-              HTML for search, as <details>. */}
-          <details className="cf-acc group cf-glass-inset mt-6 px-5 sm:px-6" data-cf-section="how">
-            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 [&::-webkit-details-marker]:hidden">
-              <h2 className="font-display text-[17px] leading-snug font-medium text-ink">How sign-up works</h2>
-              <span aria-hidden className="shrink-0 text-xl leading-none font-light text-ink-3 transition-transform duration-200 group-open:rotate-45">+</span>
-            </summary>
-            <ol className="space-y-3 text-sm leading-6 text-ink-2">
-              <li>
-                <b className="font-medium text-ink">1. Your email.</b> We send you a link, so
-                there&rsquo;s no password to remember.
-              </li>
-              <li>
-                <b className="font-medium text-ink">2. Your mobile.</b> We send a one-time code
-                to confirm it, because Indian regulations (CERT-In) require a verified contact number
-                for compute rental. Any country code works.
-              </li>
-              <li>
-                <b className="font-medium text-ink">3. Add funds.</b>{" "}
-                {intro
-                  ? `Your first top-up of ${introPrice(intro)} buys ${hoursLabel(intro.hours)}${intro.gpuName ? ` of ${intro.gpuName}` : ""}${introMoreGpusNote(intro)}.`
-                  : "Top up your wallet and start a session."}{" "}
-                {usdView
-                  ? "Pay by card in US dollars, with no GST, and the invoice is issued automatically."
-                  : "Pay by card, UPI or netbanking (international cards work too), and the invoice is issued automatically."}
-              </li>
-              <li>
-                <b className="font-medium text-ink">4. Download Connect.</b> The Mac and Windows app
-                that opens your workstation.
-              </li>
-            </ol>
-            <p className="mt-4 pb-5 text-xs leading-5 text-ink-3">
-              You don&rsquo;t upload Aadhaar, a passport or any other ID.
-            </p>
-          </details>
-        </div>
-      </main>
-      {/* The legal links only, like the /go pages (27 Nov 2026). The full site
-          footer put about seventy links under a page with one job: on a phone
-          it was four fifths of the page. */}
-      <footer className="relative border-t border-rule">
-        <div className="mx-auto flex max-w-lg flex-wrap items-center gap-x-5 gap-y-1 px-5 py-4 text-[13px] text-ink-3">
-          <span>© {new Date().getFullYear()} Coreframe Compute Labs Private Limited</span>
-          <Link href="/privacy-policy" className="inline-flex min-h-11 items-center hover:text-ink">Privacy</Link>
-          <Link href="/terms-of-service" className="inline-flex min-h-11 items-center hover:text-ink">Terms</Link>
-          <Link href="/refund-policy" className="inline-flex min-h-11 items-center hover:text-ink">Refunds</Link>
-          <CookieSettingsLink className="inline-flex min-h-11 items-center hover:text-ink" />
-        </div>
-      </footer>
-    </div>
+      {/* The steps in full, collapsed. Still in the HTML for search, as <details>. */}
+      <details className="group mt-4 border-t border-[var(--flow-line)]" data-cf-section="how">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden">
+          <h2 className="text-[14px] leading-5 font-medium text-ink">How sign-up works</h2>
+          <span aria-hidden className="shrink-0 text-lg leading-none font-light text-ink-3 transition-transform duration-200 group-open:rotate-45">+</span>
+        </summary>
+        <ol className="grid gap-3 pb-5 text-[14px] leading-[21px] text-ink-2">
+          <li><b className="font-medium text-ink">Email.</b> No password. We send a link to confirm it later, after you pay.</li>
+          <li><b className="font-medium text-ink">Mobile.</b> A code on WhatsApp confirms it and signs you in. Indian rules (CERT-In) ask us to hold a verified number for compute rental. Any country code works.</li>
+          <li>
+            <b className="font-medium text-ink">Pay.</b>{" "}
+            {intro
+              ? `Your first top-up of ${introPrice(intro)} buys ${hoursLabel(intro.hours)}${intro.gpuName ? ` of ${intro.gpuName}` : ""}${introMoreGpusNote(intro)}.`
+              : "Top up your wallet and start a session."}{" "}
+            {usdView ? "By card in US dollars, no GST." : "UPI, card or netbanking. International cards work too."}
+          </li>
+          <li><b className="font-medium text-ink">Download Connect.</b> The Mac and Windows app that opens your workstation.</li>
+          <li className="text-ink-3">No Aadhaar, passport or other ID to upload.</li>
+        </ol>
+      </details>
+    </FlowShell>
   );
 }

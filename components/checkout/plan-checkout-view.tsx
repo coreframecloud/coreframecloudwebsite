@@ -191,7 +191,7 @@ export default function PlanCheckoutView() {
           open={open}
           onClose={() => setDismissed(true)}
           onCredited={() => setPaid(true)}
-          user={user ? { full_name: user.full_name, email: user.email, id: user.id != null ? String(user.id) : undefined } : null}
+          user={user ? { full_name: user.full_name, email: user.email, id: user.id != null ? String(user.id) : undefined, phone_number: typeof user.phone_number === "string" ? user.phone_number : null } : null}
           defaultCountry={state.kind === "ready" ? state.wallet?.country_code ?? null : null}
           walletCurrency={state.kind === "ready" ? state.wallet?.wallet_currency ?? null : null}
           checkout="fixed"

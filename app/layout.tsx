@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, IBM_Plex_Mono, Poppins, Instrument_Serif } from "next/font/google";
+import { Inter, IBM_Plex_Mono, Poppins, Instrument_Serif, Newsreader, Geist } from "next/font/google";
 
 /**
  * Three families, one job each (11 Oct 2026): Poppins carries every heading,
@@ -32,6 +32,28 @@ const serif = Instrument_Serif({
   style: ["italic"],
   variable: "--font-serif",
   display: "swap",
+});
+
+/**
+ * The sign-up flow's type (owner, 30 Dec 2026: Newsreader + Geist is final).
+ * Newsreader for the big step titles only, Geist for everything else, picked
+ * by two variables in app/flow.css (--font-flow-head, --font-flow-body) so the
+ * pair can later go site-wide with no change here. Both are PRELOADED: the
+ * flow is where paid traffic lands, and a title that jumps from a fallback
+ * serif reads as broken. One file each (Newsreader 400; Geist is variable).
+ */
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-newsreader",
+  display: "swap",
+  preload: true,
+});
+const geist = Geist({
+  subsets: ["latin"],
+  variable: "--font-geist",
+  display: "swap",
+  preload: true,
 });
 
 const plexMono = IBM_Plex_Mono({
@@ -289,7 +311,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en-IN"
-      className={`${inter.variable} ${plexMono.variable} ${serif.variable} ${poppins.variable}`}
+      className={`${inter.variable} ${plexMono.variable} ${serif.variable} ${poppins.variable} ${newsreader.variable} ${geist.variable}`}
     >
       <head>
         {/* The blog feed (GEO check 18 Oct 2026), on every page so it is found from anywhere. */}

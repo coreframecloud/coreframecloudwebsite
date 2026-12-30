@@ -1,0 +1,329 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   The sign-up flow: /signup, /login, /auth/magic, /verify and the top-up
+   dialog (owner, 30 Dec 2026: "looks AI made, not polished, the font is too
+   basic"). One small system, scoped to `.cf-flow`, so the rest of the site is
+   untouched until the owner picks the type for everything.
+
+   TYPE. Two roles, two variables, one line each to switch:
+     --font-flow-head  big step titles only, never below 28px
+     --font-flow-body  everything else: inputs, buttons, labels, prices
+   Newsreader + Geist (owner, 30 Dec 2026: final), loaded and preloaded in
+   app/layout.tsx. Keep the two variables: they are how the pair goes
+   site-wide later.
+
+   SHAPE. Controls 48px tall (44px for quiet ones), radius 12px; the dialog
+   panel 24px. Borders are ink at a few per cent. Ink is the action colour;
+   the yellow appears once, on Pay.
+   ───────────────────────────────────────────────────────────────────────── */
+
+@layer components {
+  .cf-flow {
+    --font-flow-head: var(--font-newsreader), Georgia, serif;
+    --font-flow-body: var(--font-geist), var(--font-inter), -apple-system, "Segoe UI", sans-serif;
+    --flow-head-track: -0.028em;
+    --flow-head-size: 36px;
+    --flow-head-size-lg: 44px;
+    --flow-ground: oklch(98.4% 0.0035 84.56);
+    --flow-line: oklch(17.74% 0.0044 264.46 / 0.12);
+    --flow-line-strong: oklch(17.74% 0.0044 264.46 / 0.22);
+    --flow-ring: oklch(17.74% 0.0044 264.46 / 0.09);
+    --flow-ink-hover: oklch(28% 0.006 264.46);
+    --flow-r: 12px;
+    font-family: var(--font-flow-body);
+    font-feature-settings: "ss01" 0, "cv11" 1;
+    letter-spacing: normal;
+    font-kerning: normal;
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  /* The page: flat warm paper, no wash, no floating card. */
+  .cf-flow-page {
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: var(--flow-ground);
+    display: flex;
+    flex-direction: column;
+  }
+  .cf-flow-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 12px 20px;
+  }
+  @media (min-width: 768px) { .cf-flow-bar { padding: 20px 40px; } }
+  .cf-flow-main {
+    flex: 1;
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 20px 20px 48px;
+  }
+  @media (min-width: 768px) { .cf-flow-main { padding-top: 9vh; } }
+  .cf-flow-foot {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 8px 20px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 20px;
+    font-size: 13px;
+    color: var(--color-ink-3);
+  }
+  @media (min-width: 768px) { .cf-flow-foot { padding: 8px 40px 28px; } }
+  .cf-flow-foot a, .cf-flow-foot button { display: inline-flex; min-height: 44px; align-items: center; transition: color 150ms ease; }
+  @media (hover: hover) { .cf-flow-foot a:hover, .cf-flow-foot button:hover { color: var(--color-ink); } }
+
+  /* Progress: a label and "2 of 4", over a segmented hairline. */
+  .cf-flow-steps { margin-bottom: 36px; }
+  .cf-flow-steps-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-size: 13px;
+    line-height: 16px;
+    margin-bottom: 10px;
+  }
+  .cf-flow-steps-row b { font-weight: 500; color: var(--color-ink); }
+  .cf-flow-steps-row span { color: var(--color-ink-3); font-variant-numeric: tabular-nums; }
+  .cf-flow-steps ol { display: grid; gap: 4px; }
+  .cf-flow-steps li { height: 2px; border-radius: 2px; background: oklch(17.74% 0.0044 264.46 / 0.1); overflow: hidden; }
+  .cf-flow-steps li[data-on] { background: var(--color-ink); }
+
+  /* Headings. The serif only at 30px and up, set tight. */
+  .cf-flow-title {
+    font-family: var(--font-flow-head);
+    font-weight: 400;
+    font-size: var(--flow-head-size);
+    line-height: 1.04;
+    letter-spacing: var(--flow-head-track);
+    text-wrap: balance;
+    color: var(--color-ink);
+  }
+  @media (min-width: 768px) { .cf-flow-title { font-size: var(--flow-head-size-lg); } }
+  .cf-flow-sub {
+    margin-top: 12px;
+    font-size: 15px;
+    line-height: 22px;
+    color: var(--color-ink-2);
+    text-wrap: pretty;
+  }
+  .cf-flow-sub strong { font-weight: 500; color: var(--color-ink); }
+  .cf-flow-head { margin-bottom: 28px; }
+
+  .cf-flow-label { display: block; font-size: 13px; line-height: 16px; font-weight: 500; color: var(--color-ink); margin-bottom: 8px; }
+  .cf-flow-hint { margin-top: 6px; font-size: 13px; line-height: 18px; color: var(--color-ink-3); }
+  .cf-flow-error { margin-top: 8px; font-size: 13px; line-height: 18px; color: var(--color-destructive); }
+
+  /* Inputs: white on the paper ground, a hairline, an ink ring on focus. */
+  .cf-flow-input,
+  .cf-flow-field {
+    width: 100%;
+    min-width: 0;
+    height: 48px;
+    border-radius: var(--flow-r);
+    border: 1px solid var(--flow-line-strong);
+    background: var(--color-paper);
+    box-shadow: 0 1px 2px oklch(17.74% 0.0044 264.46 / 0.04);
+    font-size: 16px;
+    color: var(--color-ink);
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .cf-flow-input { padding: 0 14px; outline: none; }
+  .cf-flow-input:focus-visible, .cf-flow-field input:focus-visible, .cf-flow-dial select:focus-visible { outline: none; }
+  .cf-flow-input::placeholder, .cf-flow-field input::placeholder { color: oklch(54.39% 0.0153 262.34 / 0.75); }
+  @media (hover: hover) {
+    .cf-flow-input:hover, .cf-flow-field:hover { border-color: oklch(17.74% 0.0044 264.46 / 0.32); }
+  }
+  .cf-flow-input:focus, .cf-flow-field:focus-within {
+    border-color: var(--color-ink);
+    box-shadow: 0 0 0 4px var(--flow-ring);
+  }
+  .cf-flow-input[aria-invalid="true"], .cf-flow-field[data-invalid] { border-color: var(--color-destructive); }
+  select.cf-flow-input { cursor: pointer; appearance: none; padding-right: 36px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%235b6068' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center; }
+
+  /* The phone field: the dial code and the number as one control. A native
+     select covers the code part, so phones get their own picker. */
+  .cf-flow-field { display: flex; align-items: stretch; overflow: hidden; }
+  .cf-flow-dial {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    padding: 0 12px 0 14px;
+    border-right: 1px solid var(--flow-line);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink);
+  }
+  .cf-flow-dial small { font-size: 12px; font-weight: 500; letter-spacing: 0.02em; color: var(--color-ink-3); }
+  .cf-flow-dial select { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 16px; }
+  .cf-flow-dial:focus-within { background: oklch(17.74% 0.0044 264.46 / 0.03); }
+  .cf-flow-field input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; padding: 0 14px; font-size: 16px; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; }
+
+  /* Buttons: 48px, 12px corners, sentence case. Six states. */
+  .cf-flow-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 24px;
+    border-radius: var(--flow-r);
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-family: var(--font-flow-body);
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    box-shadow: inset 0 1px 0 oklch(100% 0 0 / 0.12), 0 1px 2px oklch(17.74% 0.0044 264.46 / 0.2);
+    transition: background-color 160ms cubic-bezier(0.23, 1, 0.32, 1), transform 160ms cubic-bezier(0.23, 1, 0.32, 1), border-color 160ms ease;
+    cursor: pointer;
+  }
+  @media (hover: hover) { .cf-flow-btn:hover { background: var(--flow-ink-hover); } }
+  .cf-flow-btn:active { transform: scale(0.97); }
+  .cf-flow-btn:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; }
+  .cf-flow-btn:is(:disabled, [aria-disabled="true"]) { opacity: 0.5; cursor: not-allowed; transform: none; }
+  @media (hover: hover) { .cf-flow-btn:is(:disabled, [aria-disabled="true"]):hover { background: var(--color-ink); } }
+  .cf-flow-btn[aria-busy="true"] { cursor: progress; opacity: 0.85; }
+  .cf-flow-btn[aria-busy="true"]::before {
+    content: ""; width: 14px; height: 14px; border-radius: 9999px;
+    border: 2px solid currentColor; border-right-color: transparent;
+    animation: cf-btn-spin 700ms linear infinite; flex: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cf-flow-btn { transition-property: background-color; }
+    .cf-flow-btn[aria-busy="true"]::before { animation: none; }
+  }
+  .cf-flow-btn-quiet {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    border: 1px solid var(--flow-line-strong);
+    box-shadow: 0 1px 2px oklch(17.74% 0.0044 264.46 / 0.04);
+  }
+  @media (hover: hover) {
+    .cf-flow-btn-quiet:hover { background: var(--color-paper-2); border-color: oklch(17.74% 0.0044 264.46 / 0.32); }
+    .cf-flow-btn-quiet:is(:disabled, [aria-disabled="true"]):hover { background: var(--color-paper); }
+  }
+  /* The one yellow on a screen: Pay. */
+  .cf-flow-btn-pay {
+    background: var(--color-hl);
+    color: var(--color-hl-ink);
+    font-weight: 600;
+    justify-content: space-between;
+    box-shadow: inset 0 0 0 1px oklch(17.74% 0.0044 264.46 / 0.1), 0 1px 2px oklch(17.74% 0.0044 264.46 / 0.12);
+  }
+  @media (hover: hover) {
+    .cf-flow-btn-pay:hover { background: oklch(85.5% 0.165 92.22); }
+    .cf-flow-btn-pay:is(:disabled, [aria-disabled="true"]):hover { background: var(--color-hl); }
+  }
+
+  /* Quiet text actions: 44px tall, ink-2, underline drawn on hover. */
+  .cf-flow-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--color-ink);
+    text-decoration-line: underline;
+    text-decoration-color: var(--flow-line-strong);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    transition: color 150ms ease, text-decoration-color 150ms ease;
+    cursor: pointer;
+  }
+  @media (hover: hover) { .cf-flow-link:hover { color: var(--color-ink); text-decoration-color: currentColor; } }
+  .cf-flow-link:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; border-radius: 4px; }
+  .cf-flow-legal { margin-top: 16px; font-size: 12.5px; line-height: 18px; color: var(--color-ink-3); text-wrap: pretty; }
+  .cf-flow-legal a { color: var(--color-ink-2); text-decoration: underline; text-decoration-color: var(--flow-line-strong); text-underline-offset: 3px; }
+  @media (hover: hover) { .cf-flow-legal a:hover { color: var(--color-ink); text-decoration-color: currentColor; } }
+
+  .cf-flow-or { display: flex; align-items: center; gap: 14px; margin: 20px 0; font-size: 12px; color: var(--color-ink-3); letter-spacing: 0.04em; }
+  .cf-flow-or::before, .cf-flow-or::after { content: ""; height: 1px; flex: 1; background: var(--flow-line); }
+
+  /* A note that is not an error: a hairline rule on the left, no box. */
+  .cf-flow-note { border-left: 2px solid var(--flow-line-strong); padding: 2px 0 2px 12px; font-size: 14px; line-height: 20px; color: var(--color-ink-2); }
+
+  /* Option tiles (amounts, reasons). Selected = ink edge. */
+  .cf-flow-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    min-height: 64px;
+    padding: 10px 12px;
+    border-radius: var(--flow-r);
+    border: 1px solid var(--flow-line-strong);
+    background: var(--color-paper);
+    text-align: left;
+    transition: border-color 150ms ease, box-shadow 150ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+    cursor: pointer;
+  }
+  @media (hover: hover) { .cf-flow-tile:hover { border-color: oklch(17.74% 0.0044 264.46 / 0.4); } }
+  .cf-flow-tile:active { transform: scale(0.98); }
+  .cf-flow-tile:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+  .cf-flow-tile[aria-pressed="true"], .cf-flow-tile[aria-checked="true"] {
+    border-color: var(--color-ink);
+    box-shadow: inset 0 0 0 1px var(--color-ink);
+  }
+  /* Facts on an offer card (owner, 30 Dec 2026: scannable, not sentences). */
+  .cf-flow-chip {
+    display: inline-flex; align-items: center; min-height: 24px; padding: 0 8px;
+    border-radius: 999px; background: oklch(17.74% 0.0044 264.46 / 0.05);
+    font-size: 12.5px; line-height: 16px; font-weight: 500; color: var(--color-ink-2);
+    white-space: nowrap;
+  }
+  .cf-flow-chip-bonus { background: oklch(94% 0.05 150); color: oklch(38% 0.1 150); }
+  .cf-flow-chip-tag { background: transparent; padding: 0; color: var(--color-ink-3); font-weight: 400; }
+  .cf-flow-tile b { font-size: 17px; line-height: 22px; font-weight: 500; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: var(--color-ink); }
+  .cf-flow-tile small { margin-top: 2px; font-size: 12.5px; line-height: 16px; color: var(--color-ink-3); white-space: nowrap; }
+  .cf-flow-tile small[data-bonus] { color: oklch(45% 0.11 150); font-weight: 500; }
+  .cf-flow-tag {
+    position: absolute; top: -9px; left: 10px;
+    padding: 1px 7px; border-radius: 6px;
+    font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: 0.01em;
+    background: var(--color-ink); color: var(--color-paper);
+  }
+
+  .cf-flow-amount { font-family: var(--font-flow-body); font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+
+  /* The dialog panel. Full screen on a phone, a 24px panel above. */
+  .cf-flow-sheet {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: var(--color-paper);
+    padding: 16px 20px 24px;
+  }
+  @media (min-width: 640px) {
+    .cf-flow-sheet {
+      min-height: 0;
+      max-width: 480px;
+      max-height: calc(100dvh - 48px);
+      overflow-y: auto;
+      border-radius: 24px;
+      padding: 28px 32px 28px;
+      box-shadow: 0 0 0 1px oklch(17.74% 0.0044 264.46 / 0.06), 0 24px 64px -20px oklch(17.74% 0.0044 264.46 / 0.3);
+    }
+  }
+}
+
+/* Outside the layer on purpose: the site-wide blue focus outline (globals.css,
+   unlayered :where) would otherwise beat the flow's own. Fields show focus with
+   their ink border and soft ring; everything else gets an ink outline. */
+.cf-flow :is(input, select, textarea):focus-visible { outline: none; }
+.cf-flow :is(a, button, summary, [role="radio"]):focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; }
+/* Same reason: the site-wide blue "selected" ring (globals.css section 5) would
+   draw a second, blue edge round a selected flow tile. One ink style instead. */
+.cf-flow .cf-flow-tile[aria-checked="true"], .cf-flow .cf-flow-tile[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--color-ink); }

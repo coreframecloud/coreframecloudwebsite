@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LoginForm from "./login-form";
+import { FlowShell } from "@/components/flow/flow-shell";
 import { connection } from "next/server";
 
 export const metadata: Metadata = {
@@ -17,11 +18,8 @@ export default async function LoginPage() {
   await connection();
 
   return (
-    <div className="relative min-h-screen text-ink">
-      <div className="cf-aurora" />
-      <main className="relative flex min-h-screen items-start justify-center px-4 pt-20 pb-10 sm:items-center sm:py-24">
-        <LoginForm />
-      </main>
-    </div>
+    <FlowShell>
+      <LoginForm />
+    </FlowShell>
   );
 }

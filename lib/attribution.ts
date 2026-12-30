@@ -412,3 +412,29 @@ export function goToGoogleSignIn(
   e.preventDefault();
   window.location.assign(googleSignInUrl(api, useCase));
 }
+
+/**
+ * Did this visitor arrive from a paid ad? (owner, 30 Dec 2026: the pay step
+ * preselects the Rs 99 Warm-up for ad traffic.) True for a click id (fbclid,
+ * gclid, gbraid, wbraid) or a paid utm_medium (paid, cpc, ppc, paid_social,
+ * social ads...) on the first or the last touch stored here, or on the current
+ * address. Reads what captureAttribution stored; never throws.
+ */
+export function cameFromAd(): boolean {
+  if (typeof window === "undefined") return false;
+  const paidMedium = (m: unknown) =>
+    typeof m === "string" && /(^|[_\s-])(paid|cpc|ppc|cpm|ads?)([_\s-]|$)|paid|cpc|ppc|social[_\s-]?ads/i.test(m.trim());
+  const clickId = (o: Record<string, unknown> | null | undefined) =>
+    !!o && ["fbclid", "gclid", "gbraid", "wbraid"].some((k) => typeof o[k] === "string" && (o[k] as string).length > 0);
+  try {
+    const q = new URLSearchParams(window.location.search);
+    if (paidMedium(q.get("utm_medium")) || ["fbclid", "gclid", "gbraid", "wbraid"].some((k) => q.get(k))) return true;
+    const a = load();
+    if (!a) return false;
+    const first = a as unknown as Record<string, unknown>;
+    const last = (a.last_touch ?? null) as unknown as Record<string, unknown> | null;
+    return paidMedium(first.utm_medium) || clickId(first) || paidMedium(last?.utm_medium) || clickId(last);
+  } catch {
+    return false;
+  }
+}

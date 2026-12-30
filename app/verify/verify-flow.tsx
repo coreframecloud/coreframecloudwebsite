@@ -42,7 +42,6 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
 import { OtpInput } from "@/components/ui/otp-input";
 import { FORM, FormField } from "@/components/ui/form-field";
 import {
@@ -53,9 +52,6 @@ import {
   Landmark,
   Loader2,
   Mail,
-  MessageCircle,
-  MessageSquare,
-  Phone,
 } from "lucide-react";
 import {
   COUNTRIES,
@@ -73,7 +69,8 @@ import { peekReturnPath, takeReturnPath } from "@/lib/return-path";
 import { goAfterSignIn } from "@/lib/session-cookie";
 import { apiFetch, forgetLocalSession, isSignedIn, rememberUser } from "@/lib/session";
 import { apiErrorText, caughtErrorText } from "@/lib/api-error";
-import { SignupSteps } from "@/components/ui/signup-steps";
+import { FlowProgress } from "@/components/flow/flow-progress";
+import { FlowHead } from "@/components/flow/flow-shell";
 import { WRONG_NUMBER_HINT, shownNumber, showWrongNumberHint, splitDisplayNumber } from "@/lib/phone-display";
 
 const API = API_BASE;
@@ -82,13 +79,15 @@ const DONE_URL = "/my-activity?topup=first";
 
 /* 44px and a 16px font on a phone: anything smaller and iOS Safari zooms the
    page when the field takes focus, and does not zoom back. */
-const inputCls =
-  "h-11 w-full min-w-0 rounded-cf border border-rule bg-paper px-3 text-base text-ink outline-none transition placeholder:text-ink-3 focus:border-blue focus:ring-2 focus:ring-blue/20 md:h-10 md:text-sm";
-const btnPrimary = "cf-btn-primary min-h-11 w-full disabled:opacity-60";
-/* Field labels on this page are 14px (text-sm); the spacing comes from FormField. */
-const labelCls = "text-sm font-medium text-ink";
-const errorBox =
-  "rounded-cf border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm leading-6 break-words text-destructive";
+/* The flow's own controls (app/flow.css, 30 Dec 2026). */
+const inputCls = "cf-flow-input";
+const btnPrimary = "cf-flow-btn";
+const btnQuiet = "cf-flow-btn cf-flow-btn-quiet";
+const labelCls = "cf-flow-label !mb-0";
+const errorBox = "cf-flow-error !mt-0 break-words";
+const noteCls = "cf-flow-note";
+const otpCls =
+  "h-14 rounded-[12px] border-[oklch(17.74%_0.0044_264.46/0.22)] bg-paper text-[26px] md:text-[26px] font-medium tracking-[0.42em] focus-visible:border-ink focus-visible:ring-4 focus-visible:ring-ink/10";
 
 type NextStep = "email" | "mobile" | "done";
 
@@ -221,7 +220,7 @@ function phaseFor(s: VerificationStatus): Phase {
 }
 
 function Card({ children }: { children: React.ReactNode }) {
-  return <div className="cf-glass w-full max-w-lg p-5 sm:p-7 md:p-8">{children}</div>;
+  return <div className="w-full">{children}</div>;
 }
 
 /**
@@ -229,19 +228,12 @@ function Card({ children }: { children: React.ReactNode }) {
  * (components/ui/flow-steps.tsx, 27 Nov 2026): 1 email, 2 mobile and the
  * business checks, 3 add funds. 0 hides the strip (the load-error screen).
  */
-function Header({ icon, title, sub, step = 2 }: { icon: React.ReactNode; title: string; sub?: React.ReactNode; step?: number }) {
+function Header({ title, sub, step = 2 }: { icon?: React.ReactNode; title: string; sub?: React.ReactNode; step?: number }) {
   return (
-    <div className={FORM.header}>
-      {step > 0 ? <SignupSteps current={step} className="mb-6" /> : null}
-      <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-blue/10 text-blue">
-        {icon}
-      </div>
-      {step > 0 ? null : <p className="cf-eyebrow mb-2">Finish sign-up</p>}
-      <h1 className="font-display text-[27px] leading-[1.14] tracking-[-0.01em] text-ink sm:text-[32px]">
-        {title}
-      </h1>
-      {sub && <p className={`${FORM.sub} text-[15px] leading-6 break-words text-ink-2`}>{sub}</p>}
-    </div>
+    <>
+      {step > 0 ? <FlowProgress current={step} /> : null}
+      <FlowHead title={title} sub={sub} />
+    </>
   );
 }
 
@@ -724,8 +716,8 @@ export default function VerifyFlow() {
   if (phase === "loading") {
     return (
       <Card>
-        <div className="flex items-center gap-3 text-ink-2">
-          <Loader2 className="h-5 w-5 animate-spin text-blue" />
+        <div className="flex items-center gap-3 pt-10 text-[15px] text-ink-2">
+          <Loader2 className="h-4 w-4 animate-spin text-ink-3" />
           Checking your account…
         </div>
       </Card>
@@ -735,11 +727,11 @@ export default function VerifyFlow() {
   if (phase === "error") {
     return (
       <Card>
-        <Header step={0} icon={<Clock className="h-5 w-5" />} title="We couldn't load your account." />
+        <Header step={0} icon={<Clock className="h-5 w-5" />} title="We couldn't load your account" />
         <p className={errorBox}>{error}</p>
-        <Button onClick={() => window.location.reload()} className={`${btnPrimary} mt-5`}>
+        <button type="button" onClick={() => window.location.reload()} className={`${btnPrimary} mt-5`}>
           Try again
-        </Button>
+        </button>
       </Card>
     );
   }
@@ -751,7 +743,7 @@ export default function VerifyFlow() {
         <Header
           step={3}
           icon={<CheckCircle2 className="h-5 w-5" />}
-          title={bankJustVerified ? "Bank account confirmed." : "You're all set."}
+          title={bankJustVerified ? "Bank account confirmed" : "You're all set"}
           sub={
             bankJustVerified
               ? "Your account is ready. Add funds to start."
@@ -761,7 +753,7 @@ export default function VerifyFlow() {
           }
         />
         <a href={returnTo ?? DONE_URL} className={btnPrimary}>
-          {returnTo ? "Continue" : "Add funds"}
+          {returnTo ? "Continue" : "Continue to payment"}
         </a>
       </Card>
     );
@@ -773,7 +765,7 @@ export default function VerifyFlow() {
       <Card>
         <Header
           icon={<Clock className="h-5 w-5" />}
-          title={isBusiness ? "Your business checks are done." : "Your email and mobile are confirmed."}
+          title={isBusiness ? "Your business checks are done" : "Email and mobile confirmed"}
           sub={
             isBusiness
               ? "We're switching your account on. If the name at your bank or on the GST register differs from the company name you gave, someone at Coreframe takes a quick look first. Check again, or message us on WhatsApp with the button on this page if nothing changes."
@@ -781,10 +773,10 @@ export default function VerifyFlow() {
           }
         />
         {error && <p className={`${errorBox} mb-4`}>{error}</p>}
-        <Button onClick={recheck} disabled={busy} className={btnPrimary}>
-          {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+        <button type="button" onClick={recheck} disabled={busy} className={btnPrimary}>
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
           Check again
-        </Button>
+        </button>
       </Card>
     );
   }
@@ -797,7 +789,7 @@ export default function VerifyFlow() {
       <Card>
         <Header
           icon={<Building2 className="h-5 w-5" />}
-          title="Verify your business."
+          title="Verify your business"
           sub="Business accounts need a quick check of the company before the first invoice. First, we look up your GSTIN on the GST register. It takes a few seconds and sets the place of supply on your invoices."
         />
         <BusinessProgress status={status} current="gstin" />
@@ -828,16 +820,16 @@ export default function VerifyFlow() {
               </p>
             </FormField>
             {lastTry && !error && (
-              <p className="cf-glass-inset border-l-2 border-l-blue px-4 py-3 text-sm leading-6 text-ink-2">
+              <p className={noteCls}>
                 Last check: {lastTry}
               </p>
             )}
             {error && <p className={errorBox}>{error}</p>}
             </div>
-            <Button type="submit" disabled={busy} className={btnPrimary}>
-              {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+            <button type="submit" disabled={busy} className={btnPrimary}>
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               {busy ? "Checking the GST register…" : "Check GSTIN"}
-            </Button>
+            </button>
             {left !== null && (
               <p className="text-xs leading-5 text-ink-3">
                 {left === 1 ? "1 try left." : `${left} tries left.`} {whatNext(status)}
@@ -861,7 +853,7 @@ export default function VerifyFlow() {
       <Card>
         <Header
           icon={<Landmark className="h-5 w-5" />}
-          title="Confirm your company bank account."
+          title="Confirm your company bank account"
           sub={
             <>
               We&apos;ll send ₹1 to this account to confirm it belongs to{" "}
@@ -935,16 +927,16 @@ export default function VerifyFlow() {
               </p>
             </FormField>
             {lastTry && !error && (
-              <p className="cf-glass-inset border-l-2 border-l-blue px-4 py-3 text-sm leading-6 text-ink-2">
+              <p className={noteCls}>
                 Last check: {lastTry}
               </p>
             )}
             {error && <p className={errorBox}>{error}</p>}
             </div>
-            <Button type="submit" disabled={busy} className={btnPrimary}>
-              {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+            <button type="submit" disabled={busy} className={btnPrimary}>
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               {busy ? "Checking with your bank…" : "Send ₹1 and confirm"}
-            </Button>
+            </button>
             <p className="text-xs leading-5 text-ink-3">
               We match the name your bank holds against the GST register.
               {left !== null ? ` ${left === 1 ? "1 try left." : `${left} tries left.`}` : ""} {whatNext(status)}
@@ -971,7 +963,7 @@ export default function VerifyFlow() {
       <Card>
         <Header
           icon={<Landmark className="h-5 w-5" />}
-          title="Confirm your company bank account."
+          title="Confirm your company bank account"
           sub={
             <>
               Send ₹1 by UPI from the bank account of{" "}
@@ -982,7 +974,7 @@ export default function VerifyFlow() {
         />
         <BusinessProgress status={status} current="bank" />
         {b?.business_verified && (b.legal_name || b.trade_name) && (
-          <p className="cf-glass-inset mb-6 border-l-2 border-l-blue px-4 py-3 text-sm leading-6 text-ink-2">
+          <p className={`${noteCls} mb-6`}>
             GST confirmed: <span className="font-medium text-ink">{b.legal_name || b.trade_name}</span>
             {b.registered_state ? `, ${b.registered_state}` : ""}.
           </p>
@@ -995,25 +987,26 @@ export default function VerifyFlow() {
             ) : (
               <>
                 {openBefore && (
-                  <Button onClick={() => checkBank()} disabled={busy} className={btnPrimary}>
-                    {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                  <button type="button" onClick={() => checkBank()} disabled={busy} className={btnPrimary}>
+                    {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                     I have sent the ₹1, check it
-                  </Button>
+                  </button>
                 )}
                 {bankNote && (
-                  <p className="cf-glass-inset border-l-2 border-l-blue px-4 py-3 text-sm leading-6 text-ink-2">
+                  <p className={noteCls}>
                     {bankNote}
                   </p>
                 )}
                 {left !== 0 && (
-                  <Button
+                  <button
+                    type="button"
                     onClick={startBank}
                     disabled={busy}
-                    className={openBefore ? "cf-btn-secondary min-h-11 w-full disabled:opacity-60" : btnPrimary}
+                    className={openBefore ? btnQuiet : btnPrimary}
                   >
-                    {busy && !openBefore ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                    {busy && !openBefore ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                     {openBefore ? "Start a new ₹1 request" : "Get the ₹1 UPI request"}
-                  </Button>
+                  </button>
                 )}
               </>
             )}
@@ -1033,12 +1026,12 @@ export default function VerifyFlow() {
               </div>
             )}
             {bankReq.upi_link && (
-              <a href={bankReq.upi_link} className="cf-btn-secondary min-h-11 w-full md:hidden">
+              <a href={bankReq.upi_link} className={`${btnQuiet} md:hidden`}>
                 Open a UPI app on this phone
               </a>
             )}
             {!qr && bankReq.hosted_url && (
-              <a href={bankReq.hosted_url} target="_blank" rel="noopener noreferrer" className="cf-btn-secondary min-h-11 w-full">
+              <a href={bankReq.hosted_url} target="_blank" rel="noopener noreferrer" className={btnQuiet}>
                 Open the payment page
               </a>
             )}
@@ -1047,13 +1040,13 @@ export default function VerifyFlow() {
               open.
             </p>
             {bankNote && (
-              <p className="cf-glass-inset border-l-2 border-l-blue px-4 py-3 text-sm leading-6 text-ink-2">{bankNote}</p>
+              <p className={noteCls}>{bankNote}</p>
             )}
             {error && <p className={errorBox}>{error}</p>}
-            <Button onClick={() => checkBank()} disabled={busy} className={btnPrimary}>
-              {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+            <button type="button" onClick={() => checkBank()} disabled={busy} className={btnPrimary}>
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               {busy ? "Checking…" : "I have sent it, check now"}
-            </Button>
+            </button>
             <p className="text-xs leading-5 text-ink-3">{whatNext(status)}</p>
           </div>
         )}
@@ -1067,25 +1060,25 @@ export default function VerifyFlow() {
         <Header
           step={1}
           icon={<Mail className="h-5 w-5" />}
-          title="Confirm your email."
+          title="Confirm your email"
           sub="Open the sign-in link we emailed you. That confirms the address and brings you back here for the last step."
         />
         {emailResent && (
-          <p className="cf-glass-inset mb-4 border-l-2 border-l-blue px-4 py-3 text-sm leading-6 text-ink-2">
+          <p className={`${noteCls} mb-4`}>
             A new link is on its way. It expires in 15 minutes.
           </p>
         )}
         {error && <p className={`${errorBox} mb-4`}>{error}</p>}
         <div className="grid gap-3">
-          <Button onClick={resendEmail} disabled={busy} className={btnPrimary}>
-            {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+          <button type="button" onClick={resendEmail} disabled={busy} className={btnPrimary}>
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             Send the link again
-          </Button>
+          </button>
           <button
             type="button"
             onClick={recheck}
             disabled={busy} aria-busy={busy}
-            className="cf-btn-secondary min-h-11 w-full disabled:opacity-60"
+            className={btnQuiet}
           >
             I have opened it
           </button>
@@ -1095,41 +1088,46 @@ export default function VerifyFlow() {
   }
 
   if (phase === "phone") {
+    const dial = `+${phoneCountry.dial_code}`;
     return (
       <Card>
         <Header
-          icon={<Phone className="h-5 w-5" />}
-          title={changingNumber ? "Change your mobile number." : "Add your mobile number."}
+          title={changingNumber ? "Change your mobile" : "Add your mobile"}
           sub={
             changingNumber
-              ? "Type the number again carefully. We'll send the code to the new number, and codes sent to the old one stop working."
+              ? "Type it carefully. Codes sent to the old number stop working."
               : status?.country_code === "IN"
-              ? `We'll send a one-time code to confirm it, because Indian regulations (CERT-In) require a verified contact number for compute rental. ${INDIAN_MOBILE_HINT}`
-              : "We'll send a one-time code to confirm it, because Indian regulations (CERT-In) require a verified contact number for compute rental. Any country code works."
+              ? `We'll send a 6-digit code to confirm it. ${INDIAN_MOBILE_HINT}`
+              : "We'll send a 6-digit code to confirm it. Any country code works."
           }
         />
-        <form onSubmit={submitPhone} className={FORM.stack}>
-          <div className={FORM.control}>
-          {/* Fixed columns (26 Oct 2026, customer on a phone: the number box was squeezed off-screen
-              because the select's w-full beat its w-[112px]). The select never takes the width. */}
-          <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-2 sm:grid-cols-[9rem_minmax(0,1fr)]">
-            <select
-              value={phoneCountry.iso}
-              onChange={(e) => {
-                const next = countries.find((c) => c.iso === e.target.value);
-                if (next) setPhoneCountry(next);
-                setError("");
-              }}
-              className={`${inputCls.replace("w-full ", "")} w-full cursor-pointer truncate`}
-              aria-label="Country dialling code"
-            >
-              {countries.map((c) => (
-                <option key={c.iso} value={c.iso} className="bg-paper text-ink">
-                  +{c.dial_code} {c.country}
-                </option>
-              ))}
-            </select>
+        <form onSubmit={submitPhone} noValidate>
+          <label htmlFor="cf-verify-phone" className="cf-flow-label">Mobile number</label>
+          <div className="cf-flow-field" data-invalid={error ? "" : undefined}>
+            <span className="cf-flow-dial">
+              <small>{phoneCountry.iso}</small>
+              <span className="text-[16px]">{dial}</span>
+              <svg aria-hidden width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-ink-3">
+                <path d="M3 4.5 6 7.5 9 4.5" />
+              </svg>
+              <select
+                value={phoneCountry.iso}
+                onChange={(e) => {
+                  const next = countries.find((c) => c.iso === e.target.value);
+                  if (next) setPhoneCountry(next);
+                  setError("");
+                }}
+                aria-label={`Country code, ${phoneCountry.country} ${dial}`}
+              >
+                {countries.map((c) => (
+                  <option key={c.iso} value={c.iso} className="bg-paper text-ink">
+                    {c.country} +{c.dial_code}
+                  </option>
+                ))}
+              </select>
+            </span>
             <input
+              id="cf-verify-phone"
               type="tel"
               inputMode="numeric"
               value={phone}
@@ -1137,27 +1135,18 @@ export default function VerifyFlow() {
                 setPhone(e.target.value);
                 setError("");
               }}
-              className={inputCls}
-              placeholder={phoneCountry.dial_code === "91" ? "98765 43210" : "mobile number"}
+              placeholder={phoneCountry.dial_code === "91" ? "98765 43210" : "Mobile number"}
               autoComplete="tel-national"
-              aria-label="Mobile number"
               autoFocus
               required
             />
           </div>
-          {error && <p className={errorBox}>{error}</p>}
-          </div>
-          <Button type="submit" disabled={busy} className={btnPrimary}>
-            {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-            Save number
-          </Button>
+          {error && <p className="cf-flow-error">{error}</p>}
+          <button type="submit" disabled={busy} aria-busy={busy || undefined} className={`${btnPrimary} mt-5`}>
+            {busy ? "Saving" : "Continue"}
+          </button>
           {changingNumber && (
-            <button
-              type="button"
-              onClick={keepNumber}
-              disabled={busy} aria-busy={busy}
-              className="cf-btn-secondary min-h-11 w-full disabled:opacity-60"
-            >
+            <button type="button" onClick={keepNumber} disabled={busy} className={`${btnQuiet} mt-2`}>
               Keep {shownNumber(status) ?? "the number on file"}
             </button>
           )}
@@ -1170,24 +1159,22 @@ export default function VerifyFlow() {
   const current: Channel = sentVia ?? chosen;
   const shown = shownNumber(status);
   const changeLink = (
-    <button
-      type="button"
-      onClick={changeNumber}
-      disabled={busy}
-      className="inline-flex min-h-11 items-center text-[13px] font-medium text-blue hover:underline disabled:opacity-60"
-    >
-      Wrong number? Change it
+    <button type="button" onClick={changeNumber} disabled={busy} className="cf-flow-link disabled:opacity-60">
+      Change
     </button>
   );
   /* The whole number, big enough to read digit by digit, with the way out
      right beside it (15 Nov 2026: one wrong digit sent five codes to a stranger). */
   const numberRow = (
-    <div className="cf-glass-inset mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2">
-      <span
-        className="font-medium tabular-nums tracking-[0.02em] text-ink text-[19px] leading-7 sm:text-[21px]"
-        aria-label="Your mobile number"
-      >
-        {shown ?? "The number on your account"}
+    <div className="mb-6 flex items-center justify-between gap-4 border-y border-[var(--flow-line)] py-1.5">
+      <span className="min-w-0">
+        <span className="block text-[12px] leading-4 text-ink-3">Sending to</span>
+        <span
+          className="block text-[19px] leading-7 font-medium tracking-[0.01em] tabular-nums text-ink"
+          aria-label="Your mobile number"
+        >
+          {shown ?? "The number on your account"}
+        </span>
       </span>
       {changeLink}
     </div>
@@ -1196,96 +1183,71 @@ export default function VerifyFlow() {
   return (
     <Card>
       <Header
-        icon={current === "sms" ? <MessageSquare className="h-5 w-5" /> : <MessageCircle className="h-5 w-5" />}
-        title="Confirm your mobile."
+        title={otpSent ? "Enter the code" : "Confirm your mobile"}
         sub={
-          otpSent ? (
-            <>
-              We sent a 6-digit code {viaChannel(current)} to this number. It works for ten minutes.
-            </>
-          ) : (
-            <>
-              We&apos;ll send a 6-digit code {viaChannel(current)} to this number. Check every digit first.
-            </>
-          )
+          otpSent
+            ? `We sent 6 digits ${viaChannel(current)}. The code works for 10 minutes.`
+            : "Check the number, then we'll send a 6-digit code."
         }
       />
       {numberRow}
       {!otpSent ? (
-        <div className="grid gap-3">
-          {error && <p className={errorBox}>{error}</p>}
-          <Button onClick={() => sendCode(chosen)} disabled={busy} className={btnPrimary}>
-            {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-            Send code {viaChannel(chosen)}
-          </Button>
+        <div className="grid gap-2">
+          {error && <p className={`${errorBox} mb-2`}>{error}</p>}
+          <button type="button" onClick={() => sendCode(chosen)} disabled={busy} aria-busy={busy || undefined} className={btnPrimary}>
+            {busy ? "Sending" : `Send code ${viaChannel(chosen)}`}
+          </button>
           {/* The alternative is always one tap away before the first send,
               and after a failed send it is the obvious next thing to try. */}
           {otherChannel && (
-            <button
-              type="button"
-              onClick={() => sendCode(otherChannel)}
-              disabled={busy} aria-busy={busy}
-              className="cf-btn-secondary min-h-11 w-full disabled:opacity-60"
-            >
+            <button type="button" onClick={() => sendCode(otherChannel)} disabled={busy} className={btnQuiet}>
               {switchLabel}
             </button>
           )}
         </div>
       ) : (
-        <form onSubmit={submitCode} className={FORM.stack}>
-          <div className={FORM.fields}>
+        <form onSubmit={submitCode} noValidate>
           {fallbackFrom && (
-            <p className="cf-glass-inset border-l-2 border-l-blue px-4 py-3 text-sm leading-6 text-ink-2">
+            <p className={`${noteCls} mb-5`}>
               {channelName(fallbackFrom)} did not go through to that number, so we sent the code{" "}
               {viaChannel(current)} instead.
             </p>
           )}
-          <div className={FORM.control}>
+          <label htmlFor="cf-verify-code" className="cf-flow-label">Code</label>
           <OtpInput
+            id="cf-verify-code"
             value={otpCode}
             onChange={(v) => {
               setOtpCode(v);
               setError("");
             }}
             autoFocus
+            className={otpCls}
           />
-          {error && <p className={errorBox}>{error}</p>}
-          </div>
-          </div>
-          <Button type="submit" disabled={busy || otpCode.length < 6} className={btnPrimary}>
-            {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-            Confirm
-          </Button>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
-            <button
-              type="button"
-              onClick={() => sendCode(current)}
-              disabled={busy}
-              className="inline-flex min-h-11 items-center text-[13px] text-ink-3 hover:text-ink-2"
-            >
-              Send a new code {viaChannel(current)}
+          {error && <p className="cf-flow-error">{error}</p>}
+          <button type="submit" disabled={busy || otpCode.length < 6} aria-busy={busy || undefined} className={`${btnPrimary} mt-5`}>
+            {busy ? "Checking" : "Confirm and continue"}
+          </button>
+          <div className="mt-2 flex flex-wrap items-center gap-x-5">
+            <button type="button" onClick={() => sendCode(current)} disabled={busy} className="cf-flow-link">
+              Send a new code
             </button>
             {otherChannel && (
-              <button
-                type="button"
-                onClick={() => sendCode(otherChannel)}
-                disabled={busy}
-                className="inline-flex min-h-11 items-center text-[13px] text-blue hover:underline"
-              >
+              <button type="button" onClick={() => sendCode(otherChannel)} disabled={busy} className="cf-flow-link">
                 {switchLabel}
               </button>
             )}
           </div>
           {showWrongNumberHint(sends) ? (
-            <div className="cf-glass-inset border-l-2 border-l-blue px-4 py-2 text-sm leading-6 text-ink-2">
-              <p className="pt-1">{WRONG_NUMBER_HINT}</p>
-              {changeLink}
+            <div className={`${noteCls} mt-3`}>
+              <p>{WRONG_NUMBER_HINT}</p>
+              <button type="button" onClick={changeNumber} disabled={busy} className="cf-flow-link">Change the number</button>
             </div>
           ) : (
-            <p className="text-xs leading-5 text-ink-3">
+            <p className="cf-flow-hint">
               {current === "sms"
-                ? "Nothing after a minute? Check the number above, then try the other way."
-                : "Nothing after a minute? Check that this number has WhatsApp, or try the other way."}
+                ? "Nothing after a minute? Check the number, then try the other way."
+                : "Nothing after a minute? Check this number has WhatsApp, or try the other way."}
             </p>
           )}
         </form>

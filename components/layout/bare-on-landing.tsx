@@ -37,7 +37,10 @@ const AD_LANDING_PATHS = new Set(["/go/gpu"]);
  * browsing path, so it only makes sense for a page whose entire job is one
  * action.
  */
-const BARE = new Set(["/signup", ...AD_LANDING_PATHS]);
+/** Sign-in and the sign-up flow after /signup (30 Dec 2026): sign-in, the link page and the mobile
+ *  code carry their own wordmark and legal line (components/flow/flow-shell). */
+const FLOW_PATHS = new Set(["/login", "/verify", "/auth/magic"]);
+const BARE = new Set(["/signup", ...AD_LANDING_PATHS, ...FLOW_PATHS]);
 
 export function BareOnLanding({ children }: { children: React.ReactNode }) {
   // publicPath: the same answer while a /usd copy is prerendered and in the browser.
@@ -53,7 +56,7 @@ export function BareOnLanding({ children }: { children: React.ReactNode }) {
 export function NoFooterOnAdPages({ children }: { children: React.ReactNode }) {
   // publicPath: the same answer while a /usd copy is prerendered and in the browser.
   const pathname = publicPath(usePathname());
-  if (pathname && (AD_LANDING_PATHS.has(pathname) || pathname === "/signup")) return null;
+  if (pathname && (AD_LANDING_PATHS.has(pathname) || FLOW_PATHS.has(pathname) || pathname === "/signup")) return null;
   return <>{children}</>;
 }
 

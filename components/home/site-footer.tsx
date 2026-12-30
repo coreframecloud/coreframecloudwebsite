@@ -79,30 +79,41 @@ function Group({ title, children, className = "" }: { title: string; children: R
   );
 }
 
+/** The pages a phone footer shows without opening anything. */
+const KEY_LINKS: { label: string; href: string }[] = [
+  { label: "Pricing", href: "/pricing" },
+  { label: "Download", href: "/download" },
+  { label: "Software", href: "/apps" },
+  { label: "Support", href: "/support" },
+  { label: "About", href: "/about" },
+  { label: "Blog", href: "/blog" },
+];
+
 export function SiteFooter() {
   const software = SOFTWARE_DIRECTORY.slice(0, SOFTWARE_SHOWN);
   const moreSoftware = SOFTWARE_DIRECTORY.slice(SOFTWARE_SHOWN);
   return (
-    <footer className="cf-footer mt-10 rounded-t-[32px] bg-night text-white sm:rounded-t-[48px]">
+    <footer className="cf-footer mt-10 rounded-t-[24px] bg-night text-white sm:rounded-t-[48px]">
       {/* The bottom padding on phones is not decoration: the WhatsApp button is
           fixed bottom-right and 56 px tall, so at full scroll it would sit on
           the registered address and GSTIN, the lines that are here for
           compliance. From lg the bottom row keeps clear of it on the right
           instead (lg:pr-44), which costs no height. */}
-      <div className="mx-auto max-w-7xl px-4 pt-10 pb-24 sm:px-6 sm:pt-12 lg:px-8 lg:pb-8">
-        <div className="grid gap-x-10 gap-y-7 lg:grid-cols-[minmax(260px,1.5fr)_repeat(3,minmax(0,1fr))]">
+      <div className="mx-auto max-w-7xl px-4 pt-6 pb-24 sm:px-6 lg:px-8 lg:pt-12 lg:pb-8">
+        <div className="grid gap-x-10 gap-y-4 lg:gap-y-7 lg:grid-cols-[minmax(260px,1.5fr)_repeat(3,minmax(0,1fr))]">
           {/* Brand line and the contacts */}
-          <div>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 lg:block">
             <Link href="/" aria-label="COREFRAME Home" className="inline-flex min-h-11 items-center">
-              <CoreframeWordmarkAtlas variant="light" iconSize={40} animated={false} />
+              <span className="lg:hidden"><CoreframeWordmarkAtlas variant="light" iconSize={26} animated={false} /></span>
+              <span className="hidden lg:inline-flex"><CoreframeWordmarkAtlas variant="light" iconSize={40} animated={false} /></span>
             </Link>
-            <p className="mt-1 max-w-xs text-[13.5px] leading-5 text-ink-2">
+            <p className="mt-1 hidden max-w-xs text-[13.5px] leading-5 text-ink-2 lg:block">
               Cloud GPU workstations, ready to work, billed by the minute. Hosted in India.
             </p>
             {/* Every contact does its job in one tap (owner, 1 Nov 2026): mail
                 writes, call dials, WhatsApp opens a chat. One row of marks,
                 each with its name for a screen reader. */}
-            <div className="mt-3 -ml-3 flex flex-wrap items-center">
+            <div className="-mr-3 flex flex-wrap items-center lg:mt-3 lg:-ml-3 lg:mr-0">
               <a href={`mailto:${COMPANY.email}`} className={icon} aria-label={`Email ${COMPANY.email}`} title={COMPANY.email}>
                 <MailIcon className="h-[18px] w-[18px]" />
               </a>
@@ -122,14 +133,23 @@ export function SiteFooter() {
                 <MapPinIcon className="h-[18px] w-[18px]" />
               </a>
             </div>
-            <p className="mt-1 text-[13.5px] leading-6 text-ink-2">
+            <p className="mt-1 hidden text-[13.5px] leading-6 text-ink-2 lg:block">
               <a href={`mailto:${COMPANY.email}`} className="text-ink-2 transition hover:text-ink">{COMPANY.email}</a>
               <span aria-hidden> · </span>
               <a href={COMPANY.whatsapp} target="_blank" rel="noreferrer" className="text-ink-2 whitespace-nowrap transition hover:text-ink">WhatsApp {COMPANY.phone}</a>
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-x-6 gap-y-6 lg:contents">
+          {/* PHONES (owner, 30 Dec 2026: "the big footer must be shrunk for
+              mobile"): the key pages in two rows, everything else in one closed
+              row below. Same links, still plain <a> in the HTML. */}
+          <nav aria-label="Key pages" className="-mt-3 grid grid-cols-3 gap-x-4 lg:hidden">
+            {KEY_LINKS.filter((l) => l.href !== "/blog" || visiblePosts().length > 0).map((l) => (
+              <Link key={l.href} href={l.href} className={link}>{l.label}</Link>
+            ))}
+          </nav>
+
+          <div className="hidden lg:contents">
             <Group title="Product">
               {OFFERINGS.map((o) => (
                 <Link key={o.id} href={o.href} className={link}>{o.footerName}</Link>
@@ -176,10 +196,36 @@ export function SiteFooter() {
           </div>
         </div>
 
+        {/* Phones: every other page in one closed row (collapse, never hide). */}
+        <details className="group mt-3 border-t border-rule lg:hidden">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-[13.5px] font-medium text-ink-2 transition hover:text-ink [&::-webkit-details-marker]:hidden">
+            <span aria-hidden className="text-[16px] leading-none transition-transform duration-200 group-open:rotate-45">+</span>
+            All pages, software and guides
+          </summary>
+          <ul className="flex flex-wrap gap-x-5 pb-3">
+            {[
+              ...OFFERINGS.map((o) => ({ label: o.footerName, href: o.href })),
+              { label: "Team plans", href: "/enterprise" },
+              { label: "Colleges and universities", href: "/education" },
+              { label: STUDIO_NOTICE.label, href: STUDIO_NOTICE.href },
+              { label: "Security and data", href: "/trust" },
+              { label: "Book a demo", href: "/request-demo" },
+              ...COMPANY_REVIEW_LINKS.map((r) => ({ label: r.label, href: r.href })),
+              ...SOFTWARE_DIRECTORY.map((x) => ({ label: x.short, href: x.href })),
+              { label: "Everything preinstalled", href: "/apps" },
+              ...GUIDES,
+            ].map((l) => (
+              <li key={`m-${l.href}`}>
+                <a href={l.href} className="flex min-h-11 items-center text-[13.5px] text-ink-2 transition hover:text-ink">{l.label}</a>
+              </li>
+            ))}
+          </ul>
+        </details>
+
         {/* Every other application page and guide: closed by default, in the
             HTML always (SEO plan 22 Oct and GEO audit 13 Oct 2026: these pages
             rely on a sitewide link). */}
-        <details className="group mt-6 border-t border-rule">
+        <details className="group mt-6 hidden border-t border-rule lg:block">
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-[13.5px] font-medium text-ink-2 transition hover:text-ink [&::-webkit-details-marker]:hidden">
             <span aria-hidden className="text-[16px] leading-none transition-transform duration-200 group-open:rotate-45">+</span>
             More software and guides
@@ -195,8 +241,8 @@ export function SiteFooter() {
 
         {/* Bottom row: the legal links and the registered identity, which must
             match the GST certificate exactly (lib/company.ts). */}
-        <div className="flex flex-col gap-x-8 gap-y-3 border-t border-rule pt-4 lg:flex-row lg:items-start lg:justify-between lg:pr-44">
-          <div className="min-w-0 text-[13px] leading-5 text-ink-2">
+        <div className="flex flex-col gap-x-8 gap-y-1 border-t border-rule pt-3 lg:flex-row lg:gap-y-3 lg:pt-4 lg:items-start lg:justify-between lg:pr-44">
+          <div className="order-2 min-w-0 text-[11.5px] leading-[17px] text-ink-2 lg:order-none lg:text-[13px] lg:leading-5">
             <p>
               © {new Date().getFullYear()} {COMPANY.displayName} · CIN {COMPANY.cin} · GSTIN {COMPANY.gstin} · D-U-N-S {COMPANY.duns}
             </p>
@@ -204,7 +250,7 @@ export function SiteFooter() {
               Registered office: {COMPANY_ADDRESS_LINE} · <FooterTaxNote />
             </p>
           </div>
-          <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-4 lg:gap-x-5 text-[13px] lg:max-w-[27rem] lg:shrink-0 lg:justify-end">
+          <nav aria-label="Legal" className="order-1 flex flex-wrap lg:order-none items-center gap-x-4 lg:gap-x-5 text-[13px] lg:max-w-[27rem] lg:shrink-0 lg:justify-end">
             {[
               { label: "Privacy", href: "/privacy-policy" },
               { label: "Terms", href: "/terms-of-service" },

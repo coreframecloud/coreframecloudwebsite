@@ -131,6 +131,30 @@ export function countryByIso(iso: string | null | undefined): Country | undefine
 }
 
 /**
+ * The country a sign-up is in, read from the mobile's dial code (owner, 30 Dec
+ * 2026: country is not asked). A code one country owns (+91) is that country.
+ * A code several share (+1, +7, +44 ...) is the visitor's connection country
+ * when that country uses the code, else the one picked in the code list, else
+ * the code's main country (the first in the list).
+ */
+export function countryFromDial(
+  picked: Country,
+  ipCountry: string | null | undefined,
+  list: readonly Country[] = COUNTRIES,
+): Country {
+  const sharing = list.filter((c) => c.dial_code === picked.dial_code);
+  if (sharing.length <= 1) return picked;
+  const ip = (ipCountry ?? "").toUpperCase();
+  return sharing.find((c) => c.iso === ip) ?? sharing.find((c) => c.iso === picked.iso) ?? sharing[0];
+}
+
+/** The dial code to show first: the connection's country when we know it, else India. */
+export function defaultDialCountry(ipCountry: string | null | undefined, list: readonly Country[] = COUNTRIES): Country {
+  const ip = (ipCountry ?? "").toUpperCase();
+  return list.find((c) => c.iso === ip) ?? list.find((c) => c.iso === "IN") ?? INDIA;
+}
+
+/**
  * The full country list with the API's own length rules laid over it (the API
  * keys its list by dial code). Order stays this file's (India first).
  */

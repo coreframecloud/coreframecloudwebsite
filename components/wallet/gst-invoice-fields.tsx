@@ -44,15 +44,27 @@ export function GstInvoiceFields({
   labelCls,
   helperCls,
   onChange,
+  wantSignal = 0,
+  onAvailable,
 }: {
   fieldCls: string;
   labelCls: string;
   helperCls: string;
   /** wanted = the box is ticked; ready = both checks passed. */
   onChange: (v: { wanted: boolean; ready: boolean }) => void;
+  /** Bumped by the dialog's "GST invoice for my company" link: ticks the box. */
+  wantSignal?: number;
+  /** Whether a GST invoice can be offered to this account at all. */
+  onAvailable?: (available: boolean) => void;
 }) {
   const [st, setSt] = useState<GstState | null>(null);
   const [wanted, setWanted] = useState(false);
+  // The link ticks the box (derived during render, React's pattern for this).
+  const [seenSignal, setSeenSignal] = useState(wantSignal);
+  if (wantSignal !== seenSignal) {
+    setSeenSignal(wantSignal);
+    if (wantSignal) setWanted(true);
+  }
   const [editing, setEditing] = useState(false);
   const [gstin, setGstin] = useState("");
   const [account, setAccount] = useState("");
@@ -79,6 +91,7 @@ export function GstInvoiceFields({
       .then((d: GstState | null) => {
         if (!alive || !d) return;
         setSt(d);
+        onAvailable?.(Boolean(d.available));
         // Already verified: GST invoice on by default, as the owner chose (a).
         if (d.ready) setWanted(true);
         if (d.gstin) setGstin(d.gstin);
@@ -89,6 +102,7 @@ export function GstInvoiceFields({
       alive = false;
       clearTimeout(t);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on mount
   }, []);
 
   useEffect(() => {
@@ -147,17 +161,16 @@ export function GstInvoiceFields({
   const gstDone = st.gstin_verified && !editing;
   const errCls = "mt-1.5 text-[13px] leading-5 text-destructive";
   const okCls = "mt-1.5 text-[13px] leading-5 text-ink-2";
-  const btn =
-    "inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-rule-strong px-5 text-[13px] font-semibold tracking-[0.02em] text-ink uppercase transition hover:bg-paper-2 disabled:opacity-50";
+  const btn = "cf-flow-btn cf-flow-btn-quiet !min-h-12 w-auto shrink-0 px-5 text-[14px]";
 
   return (
-    <div className="mt-5">
+    <div className="mt-3">
       <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm leading-5 text-ink">
         <input
           type="checkbox"
           checked={wanted}
           onChange={(e) => setWanted(e.target.checked)}
-          className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-blue)]"
+          className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-ink)]"
         />
         <span>
           <span className="font-medium">GST invoice for my company</span>

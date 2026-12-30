@@ -7,7 +7,7 @@
  * mobile code, so their strip ends at "Continue" and never promises a download
  * they do not need.
  */
-export const SIGNUP_STEPS = ["Email", "Mobile", "Add funds", "Download"] as const;
+export const SIGNUP_STEPS = ["Email", "Mobile", "Pay", "Download"] as const;
 export const SIGNUP_STEPS_RETURN = ["Email", "Mobile", "Continue"] as const;
 
 /** `returnPath`: the remembered post-sign-up path (lib/return-path.ts), if any. */

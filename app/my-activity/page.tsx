@@ -1,6 +1,7 @@
 "use client";
 
 import { TutorialThumb } from "@/components/my-activity/tutorial-card";
+import { ConfirmEmailNote } from "@/components/account/confirm-email-note";
 import ConnectionCheck from "@/components/my-activity/connection-check";
 import { MonthTile, NowTile, type GlanceSession } from "@/components/my-activity/glance-tiles";
 import { useState, useEffect, useCallback, useRef } from "react";
@@ -285,6 +286,10 @@ interface UserInfo {
   id: string;
   role?: string;
   customer_type?: string;
+  /** E.164, from /auth/me once the mobile is on file. */
+  phone_number?: string | null;
+  /** False after a phone-first sign-up until the inbox link is opened (30 Dec 2026). */
+  email_verified?: boolean;
 }
 
 function formatDate(dateStr: string): string {
@@ -822,6 +827,9 @@ export default function MyActivityPage() {
           </h1>
           <p className="text-[13px] font-semibold tracking-[0.1em] text-ink-3 uppercase">My activity</p>
         </header>
+
+        {/* Pay first, confirm the email later: one quiet line until it is confirmed. */}
+        {user && user.email_verified === false ? <ConfirmEmailNote email={user.email} /> : null}
 
         {/* 1. First screen (owner, 1 Dec 2026: no empty boxes; 8 Dec 2026: simple
             tiles, less white space, buying in the first screen). Three tiles in

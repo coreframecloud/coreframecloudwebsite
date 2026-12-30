@@ -52,7 +52,7 @@ import { apiFetch, sessionMarker } from "@/lib/session";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { trackCheckoutStarted, trackConversion, trackPaymentAttempt } from "@/lib/analytics";
 import { flush as flushWebEvents, track as trackWebEvent } from "@/lib/web-events";
-import { hoursLabel, type IntroOffer } from "@/lib/rate-card";
+import { type IntroOffer } from "@/lib/rate-card";
 import { forgetCoupon, rememberedCoupon } from "@/lib/coupon";
 import { useRateCard } from "@/lib/use-rate-card";
 import { formatMoney, parseCurrency, usdRates, type Currency } from "@/lib/money";
@@ -78,20 +78,28 @@ import {
 } from "@/components/wallet/bonus-ladder";
 import Link from "next/link";
 import { GstInvoiceFields } from "@/components/wallet/gst-invoice-fields";
-import { SignupSteps } from "@/components/ui/signup-steps";
+import { FlowProgress } from "@/components/flow/flow-progress";
 import { confettiBurst } from "@/lib/confetti";
-import { chipClass, optionCardClass } from "@/lib/ui-states";
 import { PACK_NAME, packAdobe, packCards, packHoursLine, packOnCard, packSummary, type ProjectPackOffer } from "@/lib/project-pack";
 import { PackIncluded } from "@/components/pricing/pack-included";
-import { starterBuyable, starterLimitedLine, starterSummary, warmUpTitle, WARM_UP_NAME, type StarterOffer } from "@/lib/starter-offer";
-import { StepTick } from "@/components/ui/step-tick";
+import { cameFromAd } from "@/lib/attribution";
+import { starterBuyable, starterLimitedLine, starterSummary, WARM_UP_NAME, type StarterOffer } from "@/lib/starter-offer";
 import { NewYearOfferNote } from "@/components/wallet/new-year-offer";
 import { newYearBonusFor, newYearFor, type NewYearOffer } from "@/lib/new-year-offer";
 import { useExit } from "@/lib/use-exit";
+import { WhatStoppedYou } from "@/components/wallet/what-stopped-you";
+import { AfterPayName } from "@/components/wallet/after-pay-name";
+
+/** "NVIDIA GeForce RTX 5070 12 GB" -> "RTX 5070": short enough for a chip. */
+function shortGpu(name: string): string {
+  return (name || "").replace(/^NVIDIA\s+/i, "").replace(/^GeForce\s+/i, "").replace(/\s+\d+\s*GB$/i, "").trim() || name;
+}
 
 export { bulkBonusFor, type BulkTier };
 
 const API = API_BASE;
+/** GST state code for Karnataka: India consumers' default place of supply. */
+const DEFAULT_IN_STATE = "29";
 
 type PaymentsConfig = {
   enabled: boolean;
@@ -103,6 +111,8 @@ type PaymentsConfig = {
   // 15 Oct 2026; absent on an older control plane, which is INR-only.
   currency?: string | null;
   country_required?: boolean;
+  /** The account's saved GST state, when it has one (onboarding.default_billing_state_code). */
+  default_billing_state_code?: string | null;
   min_topup?: number | null;
   max_topup?: number | null;
   min_topup_now?: number | null;
@@ -251,7 +261,7 @@ export default function TopUpDialog({
    *  ("pending" / "held_for_review"; the webhook settles it). The page uses
    *  this to re-read the wallet a few times instead of waiting for a reload. */
   onPending?: () => void;
-  user: { full_name?: string; email?: string; id?: string } | null;
+  user: { full_name?: string; email?: string; id?: string; phone_number?: string | null } | null;
   /** The smallest top-up THIS customer may make right now — higher on a first
    *  top-up. From the wallet status; absent on an older control plane. */
   minTopupNow?: number | null;
@@ -322,7 +332,26 @@ export default function TopUpDialog({
   const [countries, setCountries] = useState<Country[]>(COUNTRIES);
   const [countryIso, setCountryIso] = useState(countryByIso(defaultCountry)?.iso ?? INDIA.iso);
   const isIndia = countryIso === "IN";
-  const [stateCode, setStateCode] = useState("");
+  const [stateCodeTyped, setStateCode] = useState("");
+  // The account's saved state, if any, stands until the customer picks one.
+  const savedState = config?.default_billing_state_code && config.default_billing_state_code !== FOREIGN_STATE_CODE
+    ? config.default_billing_state_code : "";
+  const stateCode = stateCodeTyped || savedState;
+  // India consumers are never asked for a state (owner, 30 Dec 2026): Karnataka,
+  // GST code 29, unless the account already has one saved. Only a GST invoice
+  // (the business path) asks for the state, because it sets the place of supply.
+  const needState = isIndia && !isUsd && gst.wanted;
+  const billingState = isIndia ? (stateCode || (needState ? "" : DEFAULT_IN_STATE)) : FOREIGN_STATE_CODE;
+  // "What stopped you?" (owner, 30 Dec 2026): shown once per opening, only when
+  // the payment window is closed without paying.
+  const [stopped, setStopped] = useState<{ topupId: number | null } | null>(null);
+  const askedStopped = useRef(false);
+  // Reset on each new opening (set during render, React's pattern for this).
+  const [seenOpen, setSeenOpen] = useState(open);
+  if (open !== seenOpen) {
+    setSeenOpen(open);
+    if (open) setStopped(null);
+  }
   const [city, setCity] = useState("");
   const [pincode, setPincode] = useState("");
   const [busy, setBusy] = useState(false);
@@ -334,18 +363,26 @@ export default function TopUpDialog({
   // A new opening is a new payment: never show the last one's receipt.
   useEffect(() => {
     if (open) setDone(null);
+    if (open) setNameDone(false);
+    if (open) askedStopped.current = false;
   }, [open]);
   // Paid: party paper once; a FIRST payment then moves on to the download
   // (unless `next` keeps the customer here). "Stay here" cancels the move.
   const [leaving, setLeaving] = useState(false);
   const stopLeaving = useRef<() => void>(() => {});
+  // The optional name step after a first payment (owner, 30 Dec 2026). The
+  // move to the download page waits until it is saved or skipped.
+  const [nameDone, setNameDone] = useState(false);
+  const [askName, setAskName] = useState(false);
   const downloadHref = forGpu?.href ?? (paidFirst ? "/download?step=4" : "/download");
   useEffect(() => {
+    if (done) confettiBurst();
+  }, [done]);
+  useEffect(() => {
     if (!done) return;
-    confettiBurst();
     // Only a first-time payer is taken to the download page (owner, 1 Dec
     // 2026); returning customers already have Connect and stay put.
-    if (nextStep || !paidFirst) return;
+    if (nextStep || !paidFirst || !nameDone) return;
     setLeaving(true);
     const t = setTimeout(() => window.location.assign(downloadHref), 2200);
     const stop = () => clearTimeout(t);
@@ -354,8 +391,8 @@ export default function TopUpDialog({
       setLeaving(false);
     };
     return stop;
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per payment
-  }, [done]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per payment, after the name step
+  }, [done, nameDone]);
   // Coupon code (5 Dec 2026).
   const [codeOpen, setCodeOpen] = useState(false);
   const [codeText, setCodeText] = useState("");
@@ -501,6 +538,14 @@ export default function TopUpDialog({
     const iso = countries.find((c) => c.iso === code)?.iso;
     if (iso && !countryTouched) setCountryIso(iso);
   }, [defaultCountry, countryTouched, countries]);
+  // No country on the account yet (the server's 409 country_required): the
+  // connection's country is preselected, so the choice is one tap.
+  const [ipApplied, setIpApplied] = useState<string | null>(null);
+  if (countryRequired && ipCountry && ipApplied !== ipCountry && !countryTouched && !defaultCountry) {
+    setIpApplied(ipCountry);
+    const iso = countries.find((c) => c.iso === ipCountry.toUpperCase())?.iso;
+    if (iso) setCountryIso(iso);
+  }
 
   // A USD account bills to its own (foreign) country: India is not offered,
   // and the Indian default is dropped until the customer picks.
@@ -549,9 +594,6 @@ export default function TopUpDialog({
     const token = sessionMarker();
     if (!token) return setError("Please sign in again.");
     if (!countryIso) return setError("Select your country.");
-    if (countryIso === INDIA.iso && !stateCode) {
-      return setError("Select your state. It decides the GST split on your invoice.");
-    }
     if (countryIso === INDIA.iso && ipCountry && ipCountry !== INDIA.iso && !confirmedIndia) {
       return setAskIndia(true);
     }
@@ -563,7 +605,7 @@ export default function TopUpDialog({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           country_code: countryIso,
-          state_code: countryIso === INDIA.iso ? stateCode : FOREIGN_STATE_CODE,
+          state_code: countryIso === INDIA.iso ? stateCode || DEFAULT_IN_STATE : FOREIGN_STATE_CODE,
         }),
       });
       if (!r.ok) {
@@ -614,7 +656,7 @@ export default function TopUpDialog({
       return setError("Finish the GSTIN and bank account checks for a GST invoice, or untick it.");
     }
     if (isIndia) {
-      if (!stateCode) return setError("Select your state. It decides the GST split on your invoice.");
+      if (needState && !stateCode) return setError("Select your state. It sets the place of supply on your GST invoice.");
       // Optional (owner, 16 Oct 2026): checked only when one is typed.
       if (pincode.trim() && !/^\d{6}$/.test(pincode.trim())) {
         return setError("A PIN code has 6 digits. Correct it, or leave it empty.");
@@ -622,6 +664,7 @@ export default function TopUpDialog({
     }
 
     setBusy(true);
+    let topupId: number | null = null;
     try {
       const ok = await loadRazorpay();
       if (!ok) {
@@ -651,7 +694,8 @@ export default function TopUpDialog({
             name: name.trim() || undefined,
             city: city.trim() || undefined,
             // Outside India is GST state 96 (foreign country): export, no GST.
-            state_code: isIndia ? stateCode : FOREIGN_STATE_CODE,
+            // India without a GST invoice: Karnataka (29) unless one is saved.
+            state_code: billingState,
             country_code: countryIso,
             pincode: pincode.trim() || undefined,
           },
@@ -662,6 +706,12 @@ export default function TopUpDialog({
         throw new Error(
           "Your account's billing currency has changed since this page loaded. Reload the page and try again.",
         );
+      }
+      if (orderRes.status === 409 && order?.detail?.code === "country_required") {
+        // The server could not set the country from the mobile: show the
+        // one-tap country choice (preselected from the connection).
+        await loadConfig();
+        throw new Error("Choose your billing country to continue.");
       }
       if (!orderRes.ok) {
         const d = order?.detail;
@@ -675,6 +725,7 @@ export default function TopUpDialog({
       // checkout_<topup id> (24 Nov 2026). No id in the response: the
       // server's copy stands alone.
       const orderCurrency: string = order.currency ?? currency;
+      topupId = typeof order.topup_id === "number" ? order.topup_id : null;
       trackCheckoutStarted(order.topup_id, rupees, orderCurrency);
 
       // Funnel: the checkout is about to open (the API writes the same step
@@ -692,7 +743,12 @@ export default function TopUpDialog({
           currency: order.currency ?? currency,
           name: "Coreframe Cloud",
           description: pack ? `${pack.label} ${formatMoney(rupees, currency)}` : `Wallet top-up ${formatMoney(rupees, currency)}`,
-          prefill: { name: name || user?.full_name || "", email: user?.email || "" },
+          // The verified mobile from /verify (E.164), so Razorpay does not ask again.
+          prefill: {
+            name: name || user?.full_name || "",
+            email: user?.email || "",
+            ...(user?.phone_number && /^\+\d{8,15}$/.test(user.phone_number) ? { contact: user.phone_number } : {}),
+          },
           theme: { color: "#22d3ee" },
           // UPI FIRST FOR RUPEE PAYMENTS (funnel audit, 22 Oct 2026). Of the
           // last four Indian first top-ups that reached this window, two were
@@ -759,6 +815,7 @@ export default function TopUpDialog({
                 });
               }
               setPaidFirst(Boolean(isFirstTopup) && !pack);
+              setAskName(Boolean(isFirstTopup));
               setDone({
                 credited: v.net_wallet_credit_rupees ?? rupees,
                 balance: v.wallet_balance_rupees ?? 0,
@@ -811,6 +868,10 @@ export default function TopUpDialog({
       const msg = e instanceof Error ? e.message : "Something went wrong.";
       if (msg === "__dismissed__") {
         setError("");
+        if (!askedStopped.current) {
+          askedStopped.current = true;
+          setStopped({ topupId });
+        }
       } else if (msg.includes("confirm that payment")) {
         trackWebEvent("payment_result", { result: "unconfirmed", amount: rupees, currency });
         onPending?.();
@@ -823,7 +884,7 @@ export default function TopUpDialog({
     } finally {
       setBusy(false);
     }
-  }, [amount, city, config, countryIso, currency, isFirstTopup, isIndia, isUsd, name, onCredited, onPending, pincode, presets, stateCode, user, gst.wanted, gst.ready, pack]);
+  }, [amount, city, config, countryIso, currency, isFirstTopup, isIndia, isUsd, name, onCredited, onPending, pincode, presets, stateCode, needState, billingState, loadConfig, user, gst.wanted, gst.ready, pack]);
 
   // "Other": a free amount typed in place of a card. The limits show while the
   // field has focus, and an out-of-range amount says so in the same slot.
@@ -851,16 +912,42 @@ export default function TopUpDialog({
     return () => io.disconnect();
   }, [open, config, done, countryRequired, choosingPack]);
 
+  // Billing folds to one line (owner, 30 Dec 2026): the country is shown, and
+  // the GST invoice and the name and address open from quiet links.
+  const [countryOpen, setCountryOpen] = useState(false);
+  const [addrOpen, setAddrOpen] = useState(false);
+  const [gstSignal, setGstSignal] = useState(0);
+  const [gstAvailable, setGstAvailable] = useState(false);
+
+  // Ad traffic (owner, 30 Dec 2026): someone who came from an ad came for the
+  // Rs 99 Warm-up, so it is the preselected choice whenever this account can
+  // buy it. Once per opening; their own tap always wins after that.
+  const adPreselected = useRef(false);
+  useEffect(() => {
+    if (!open) {
+      adPreselected.current = false;
+      return;
+    }
+    if (adPreselected.current || !starter || !config || choice !== "funds") return;
+    adPreselected.current = true;
+    if (!cameFromAd()) return;
+    fundsAmount.current = amount;
+    // A one-time sync from outside React (the stored ad click), guarded by the ref above.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setAmount(String(starter.price));
+    setChoice("pack");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per opening, when the offer arrives
+  }, [open, starter, config]);
+
   if (!open) return null;
 
-  const fieldCls =
-    "h-11 w-full rounded-cf border border-rule bg-paper px-3 text-base text-ink outline-none transition-colors focus:border-blue md:text-sm";
-  const labelCls = "block text-sm leading-5 font-medium text-ink";
-  const helperCls = "mt-1 text-[13px] leading-5 text-ink-2";
+  const fieldCls = "cf-flow-input";
+  const labelCls = "cf-flow-label";
+  const helperCls = "cf-flow-hint";
 
   const countryField = (options: Country[]) => (
     <div className="min-w-0">
-      <label htmlFor="cf-topup-country" className={labelCls}>Country</label>
+      <label htmlFor="cf-topup-country" className={labelCls}>Billing country</label>
       <input
         id="cf-topup-country"
         list="cf-topup-countries"
@@ -879,7 +966,7 @@ export default function TopUpDialog({
           }
         }}
         onBlur={() => setCountryText(null)}
-        className={`mt-2 ${fieldCls}`}
+        className={fieldCls}
       />
       <datalist id="cf-topup-countries">
         {options.map((c) => (
@@ -896,7 +983,7 @@ export default function TopUpDialog({
         id="cf-topup-state"
         value={stateCode}
         onChange={(e) => { setStateCode(e.target.value); setError(""); }}
-        className={`mt-2 cursor-pointer ${fieldCls}`}
+        className={fieldCls}
       >
         {/* Options carry their own colours: Chrome paints the native
             dropdown itself, so each option states the page's paper and ink. */}
@@ -911,22 +998,13 @@ export default function TopUpDialog({
   );
 
   const errorLine = error ? (
-    <p role="alert" className="mt-6 text-sm leading-5 break-words text-destructive">
-      {error}
-    </p>
-  ) : null;
-  const errorInReceipt = error ? (
-    <p role="alert" className="text-sm leading-5 break-words text-destructive">
+    <p role="alert" className="cf-flow-error break-words">
       {error}
     </p>
   ) : null;
 
   // What each card adds. On a first top-up the intro offer takes the place of
-  // the bulk bonus at every amount (they never stack; topup_bonus on the API):
-  // the intro card shows its hours, the others the intro's GPU credit.
-  // Owner, 22 Nov 2026: the intro bonus is a fixed credit (Rs 800 / $8), the same on every
-  // card from the intro price up, so every card says "+Rs 800 credit". The GPU's long name
-  // never goes on a card: it overflowed the narrow card on phones.
+  // the bulk bonus at every amount (they never stack; topup_bonus on the API).
   // 23 Nov 2026: the intro bonus is a percent of the amount, capped (50%, up
   // to Rs 2,500 / $50), so each card shows its own. Fixed bonus on an older server.
   const introPct = config?.intro_offer_bonus_percent_now ?? null;
@@ -950,10 +1028,7 @@ export default function TopUpDialog({
     return Math.max(bulk, sec, newYearBonusFor(p, newYear));
   };
   // "Recommended" (owner, 6 Dec 2026): the smallest amount card that reaches
-  // the largest bonus this account can get right now, from the same numbers
-  // the cards show (first top-up: the intro or code percent with its cap;
-  // later: the larger of the bulk tier and the second-top-up offer). No bonus
-  // on any card, no chip.
+  // the largest bonus this account can get right now. No bonus on any card, no tag.
   const recommendedAmount = (() => {
     const bonusOf = (p: number) => (intro ? introBonusFor(p) : laterBonusFor(p));
     const best = Math.max(0, ...presets.map(bonusOf));
@@ -961,142 +1036,103 @@ export default function TopUpDialog({
     return presets.find((p) => bonusOf(p) >= best - 0.005) ?? null;
   })();
   const cardNote = (p: number): string => {
-    if (intro) {
-      const b = introBonusFor(p);
-      return b > 0 ? `+${bonusMoney(b, currency)} bonus` : "";
-    }
-    const b = laterBonusFor(p);
-    return b > 0 ? `+${bonusMoney(b, currency)} bonus` : "";
+    const b = intro ? introBonusFor(p) : laterBonusFor(p);
+    if (b <= 0) return "";
+    // A bigger card that adds no more bonus than a smaller one says so, or it
+    // reads like a mistake (Fable review, 30 Dec).
+    const capped = presets.some((q) => q < p && (intro ? introBonusFor(q) : laterBonusFor(q)) >= b - 0.005);
+    return `+${bonusMoney(b, currency)} ${capped ? "max" : "bonus"}`;
   };
 
-  // What you pay and what the wallet gets is the receipt's headline (payGet
-  // below, the builder's receipt). The small print under it keeps what the old
-  // one-line summary said: the bonus cap, what the intro price buys, and that
-  // the credit works on the card chosen before sign-up.
   const paying = Number(amount);
   const payingOk = Number.isFinite(paying) && paying > 0 && !amountTooLow && !amountTooHigh;
   const detail: string =
     payingOk && intro && !pack && introBonusFor(paying) > 0
       ? [
           introPct && introCap ? `Bonus up to ${bonusMoney(introCap, currency)}` : "",
-          paying === intro.price && intro.hours && intro.gpuName && !config?.coupon?.active ? `About ${hoursLabel(intro.hours)} of ${intro.gpuName}` : "",
+          intro.validityDays ? `use within ${intro.validityDays} days` : "",
           forGpu && intro.gpuName && !intro.gpuName.includes(forGpu.name) && !forGpu.name.includes(intro.gpuName)
-            ? `The credit works on your ${forGpu.name} too, at its own hourly rate`
+            ? `works on your ${forGpu.name} too`
             : "",
-        ].filter(Boolean).join(" · ")
+        ].filter(Boolean).join(", ")
       : "";
 
-  // The free-amount field: under the "Other" card in the full dialog, and the
-  // only amount control in the minimal step.
+  // The free-amount field: under the "Other" tile, and the only amount control
+  // in the minimal step.
   const amountInput = (focus: boolean) => (
     <>
       <label htmlFor="cf-topup-amount" className="sr-only">
-                          Amount in {isUsd ? "US dollars" : "rupees"}
-                        </label>
-                        <div className="relative">
-                          <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-base text-ink-2 md:text-sm">
-                            {isUsd ? "$" : "₹"}
-                          </span>
-                          <input
-                            id="cf-topup-amount"
-                            type="number"
-                            autoFocus={focus}
-                            inputMode={isUsd ? "decimal" : "numeric"}
-                            step={isUsd ? "0.01" : undefined}
-                            value={amount}
-                            onChange={(e) => { setAmount(e.target.value); setError(""); }}
-                            onFocus={() => setAmountFocused(true)}
-                            onBlur={() => setAmountFocused(false)}
-                            min={config?.min_topup_rupees ?? 500}
-                            max={config?.max_topup_rupees ?? 50000}
-                            aria-invalid={amountTooLow || amountTooHigh}
-                            className={`${(amountTooLow || amountTooHigh ? fieldCls.replace("border-rule", "border-destructive").replace("focus:border-blue", "focus:border-destructive") : fieldCls)} pl-7 tabular-nums`}
-                          />
-                        </div>
-                        {config && (amountTooLow || amountTooHigh) ? (
-                          <p className="mt-1 text-[13px] leading-5 text-destructive">
-                            {amountTooLow
-                              ? `The smallest top-up is ${money(config.min_topup_rupees)}.`
-                              : `The largest top-up is ${money(config.max_topup_rupees)}.`}
-                          </p>
-                        ) : config && amountFocused ? (
-                          <p className={helperCls}>
-                            {money(config.min_topup_rupees)} to {money(config.max_topup_rupees)}
-                          </p>
-                        ) : null}
+        Amount in {isUsd ? "US dollars" : "rupees"}
+      </label>
+      <div className="relative">
+        <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[16px] text-ink-3">
+          {isUsd ? "$" : "₹"}
+        </span>
+        <input
+          id="cf-topup-amount"
+          type="number"
+          autoFocus={focus}
+          inputMode={isUsd ? "decimal" : "numeric"}
+          step={isUsd ? "0.01" : undefined}
+          value={amount}
+          onChange={(e) => { setAmount(e.target.value); setError(""); }}
+          onFocus={() => setAmountFocused(true)}
+          onBlur={() => setAmountFocused(false)}
+          min={config?.min_topup_rupees ?? 500}
+          max={config?.max_topup_rupees ?? 50000}
+          aria-invalid={amountTooLow || amountTooHigh}
+          className={`${fieldCls} pl-8 tabular-nums`}
+        />
+      </div>
+      {config && (amountTooLow || amountTooHigh) ? (
+        <p className="cf-flow-error">
+          {amountTooLow
+            ? `The smallest top-up is ${money(config.min_topup_rupees)}.`
+            : `The largest top-up is ${money(config.max_topup_rupees)}.`}
+        </p>
+      ) : config && amountFocused ? (
+        <p className={helperCls}>
+          {money(config.min_topup_rupees)} to {money(config.max_topup_rupees)}
+        </p>
+      ) : null}
     </>
   );
 
-  // The minimal step's headline: what is paid and what the wallet gets, with
-  // the extra credit as the one yellow line (the builder's receipt, again).
+  // What is paid and what the wallet gets: one line, the receipt above Pay.
   const bonusNow = payingOk && !pack ? (intro ? introBonusFor(paying) : laterBonusFor(paying)) : 0;
   const payGet = pack && payingOk ? (
-    <div aria-live="polite">
-      <div className="grid grid-cols-2 gap-3">
-        <div className="min-w-0">
-          <p className="text-[13px] leading-5 text-ink-2">You pay</p>
-          <p className="font-heading text-[30px] leading-none font-semibold tracking-[-0.02em] tabular-nums text-ink">{money(paying)}</p>
-        </div>
-        <div className="min-w-0 text-right">
-          <p className="text-[13px] leading-5 text-ink-2">You get</p>
-          <p className="font-heading text-[20px] leading-6 font-semibold text-ink">{pack.label}</p>
-        </div>
-      </div>
-      <p className="mt-2 text-[13px] leading-5 text-ink-2">{pack.summary}</p>
+    <div aria-live="polite" className="flex items-baseline justify-between gap-4">
+      <p className="min-w-0 text-[15px] leading-5 font-medium text-ink">{pack.label}</p>
+      <p className="cf-flow-amount text-[28px] leading-8 text-ink">{money(paying)}</p>
     </div>
   ) : payingOk ? (
     <div aria-live="polite">
-      <div className="grid grid-cols-2 gap-3">
-        <div className="min-w-0">
-          <p className="text-[13px] leading-5 text-ink-2">You pay</p>
-          <p className="font-heading text-[30px] leading-none font-semibold tracking-[-0.02em] tabular-nums text-ink">{money(paying)}</p>
-        </div>
-        <div className="min-w-0 text-right">
-          <p className="text-[13px] leading-5 text-ink-2">You get</p>
-          <p key={paying + bonusNow} className={`cf-total-bump font-heading text-[30px] leading-none font-semibold tracking-[-0.02em] tabular-nums ${bonusNow > 0 ? "text-blue-ink" : "text-ink"}`}>
-            {bonusMoney(paying + bonusNow, currency)}
-          </p>
-        </div>
+      <div className="flex items-baseline justify-between gap-4">
+        <p className="text-[14px] leading-5 text-ink-2">Your wallet gets</p>
+        <p key={paying + bonusNow} className="cf-total-bump cf-flow-amount text-[28px] leading-8 text-ink">
+          {bonusMoney(paying + bonusNow, currency)}
+        </p>
       </div>
       {bonusNow > 0 ? (
-        <p key={bonusNow} className="cf-total-bump mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[13px] leading-5 text-ink-2">
-          <span className="rounded-[6px] bg-hl px-2 py-0.5 text-[15px] font-bold tabular-nums text-hl-ink">+{bonusMoney(bonusNow, currency)} extra credit</span>
-          <span>
-            {intro
-              ? `First top-up bonus${introPct ? ` (${introPct}% extra)` : ""}, for GPU hours${intro.validityDays ? `, use within ${intro.validityDays} days` : ""}`
-              : "Top-up bonus"}
-          </span>
+        <p className="mt-1 text-right text-[13px] leading-[18px] text-ink-2">
+          {money(paying)} + <span className="font-medium text-[oklch(42%_0.11_150)]">{bonusMoney(bonusNow, currency)} bonus</span>
         </p>
-      ) : (
-        <p className="mt-2 text-[13px] leading-5 text-ink-2">All of it goes into your wallet.</p>
-      )}
+      ) : null}
     </div>
   ) : null;
 
   const trustLine = isUsd
-    ? "Secure payment by Razorpay · international cards · no GST (export of services)"
+    ? "Secure payment by Razorpay. Cards from any country."
     : isIndia
-      ? "Secure payment by Razorpay · UPI, cards, netbanking · GST included"
+      ? "Secure payment by Razorpay. UPI, cards, netbanking."
       : // Owner decision 16 Oct 2026: on a rupee account, a billing country
         // outside India is an export (no GST) only when the card was issued
         // outside India; otherwise GST is included in the same rupee amount.
-        "Secure payment by Razorpay · GST included unless your card was issued outside India";
+        "Secure payment by Razorpay. GST included unless your card was issued outside India.";
 
-  // The builder's step rows (6 Dec 2026). Only the screen changed: every
-  // control below calls the same handlers as before.
   const showAmount = !choosingPack;
   const showCode = !pack && !isUsd && Boolean(config);
-  const stepNo = { amount: 1, code: showAmount ? 2 : 1, billing: (showAmount ? 1 : 0) + (showCode ? 1 : 0) + 1 };
-  const amountDone = payingOk;
-  const billingDone = Boolean(countryIso) && (!isIndia || Boolean(stateCode));
-  const sectionCls = "min-w-0 px-4 py-4 sm:px-5";
-  const stepHead = (n: number, isDone: boolean, title: string, id: string, aside?: string) => (
-    <div className="flex items-center gap-2.5">
-      <StepTick done={isDone} n={n} />
-      <h3 id={id} className="text-[15px] font-semibold text-ink">{title}</h3>
-      {aside ? <span className="ml-auto text-right text-[13px] leading-5 text-ink-3">{aside}</span> : null}
-    </div>
-  );
+  const compactAmountHead = compact && fixedAmount;
   // Pack or top-up: the amount moves with the choice and comes back unchanged.
   const choose = (c: "pack" | "funds") => {
     const startOffer = starter ?? offer;
@@ -1111,225 +1147,206 @@ export default function TopUpDialog({
     setError("");
   };
   const payDisabled = busy || !config || amountTooLow || amountTooHigh || (gst.wanted && !gst.ready && isIndia && !isUsd);
-  const barOn = !payInView && Boolean(config?.enabled) && !countryRequired && !done;
-  const payBtn =
-    "flex min-h-[52px] items-center justify-between gap-3 rounded-full bg-hl px-6 text-[17px] font-bold text-hl-ink shadow-[inset_0_0_0_1px_oklch(17.74%_0.0044_264.46/0.12)] transition hover:brightness-[0.97] active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-blue disabled:opacity-50";
+  const barOn = !payInView && Boolean(config?.enabled) && !countryRequired && !done && !stopped;
+  const countryName = countries.find((c) => c.iso === countryIso)?.country ?? "";
+  const showCountry = countryOpen || !countryIso;
+  const showGst = config?.enabled && isIndia && !isUsd;
+
+  const closeBtn = (
+    <button
+      type="button"
+      onClick={onClose}
+      aria-label="Close"
+      className="-mt-2 -mr-3 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-3 transition hover:bg-paper-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-ink"
+    >
+      <svg aria-hidden width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+        <path d="M2 2l10 10M12 2 2 12" />
+      </svg>
+    </button>
+  );
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-stretch justify-center overflow-y-auto overscroll-contain bg-ink/30 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-[100] flex items-stretch justify-center overflow-y-auto overscroll-contain bg-ink/40 backdrop-blur-[2px] sm:items-center sm:p-6"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="cf-topup-title"
       data-closing={closing || undefined}
     >
-      <div
-        className="cf-glass bg-paper min-h-dvh w-full overflow-y-auto p-5 max-sm:overflow-visible max-sm:rounded-none max-sm:border-0 max-sm:bg-paper max-sm:shadow-none sm:min-h-0 sm:max-h-[calc(100dvh-2rem)] sm:max-w-[620px] sm:p-6"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="cf-flow cf-flow-sheet" onClick={(e) => e.stopPropagation()}>
         {done ? (
-          <div className="text-center" role="status">
-            {/* The end of sign-up (27 Nov 2026): three steps ticked, one left,
-                and that one is the button below. */}
-            {paidFirst ? <SignupSteps current={4} gpuFlowOnly className="mb-6 text-left" /> : null}
-            <span aria-hidden="true" className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-tint-mint text-[#1f7a70]">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
+          <div role="status">
+            <div className="flex items-start gap-4">
+              <div className="min-w-0 flex-1">
+                {/* The end of sign-up (27 Nov 2026): three steps done, one left,
+                    and that one is the button below. */}
+                {paidFirst ? <FlowProgress current={4} gpuFlowOnly /> : null}
+              </div>
+              {closeBtn}
+            </div>
+            <span aria-hidden="true" className="mb-6 grid h-11 w-11 place-items-center rounded-full bg-ink text-paper">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
                 <path d="M5 12.5l4.5 4.5L19 7.5" />
               </svg>
             </span>
-            <p id="cf-topup-title" data-sound="success" className="mt-4 font-heading text-[26px] leading-8 font-medium text-ink">Payment received</p>
+            <h2 id="cf-topup-title" data-sound="success" className="cf-flow-title">Payment received</h2>
             {/* A fixed-price plan (pass, pack, Warm-up) is not wallet money: show what was
                 paid, not a "new balance" (21 Dec 2026). */}
-            <p className="mt-2 font-display text-3xl font-bold tabular-nums text-ink">
-              {money(packProp ? packProp.price : done.credited)}
-            </p>
-            <p className="mt-2 text-[15px] leading-6 text-ink-2">
-              {packProp ? "The invoice is in My Activity." : `New balance ${money(done.balance)}. The invoice is in My Activity.`}
+            <p className="cf-flow-sub">
+              {packProp
+                ? <><strong>{money(packProp.price)}</strong> paid. The invoice is in My Activity.</>
+                : <><strong>{money(done.credited)}</strong> added. Your balance is {money(done.balance)}, and the invoice is in My Activity.</>}
             </p>
 
+
             {nextStep ? (
-              <>
-                {nextStep.text ? <p className="mt-5 text-[15px] leading-6 font-medium text-ink">{nextStep.text}</p> : null}
+              <div className="mt-8">
+                {nextStep.text ? <p className="mb-4 text-[15px] leading-[22px] text-ink">{nextStep.text}</p> : null}
                 {nextStep.href ? (
-                  <a href={nextStep.href} onClick={nextStep.onClick} className="cf-btn-primary mt-5 w-full">{nextStep.label}</a>
+                  <a href={nextStep.href} onClick={nextStep.onClick} className="cf-flow-btn">{nextStep.label}</a>
                 ) : (
-                  <button type="button" onClick={nextStep.onClick ?? onClose} className="cf-btn-primary mt-5 w-full">{nextStep.label}</button>
+                  <button type="button" onClick={nextStep.onClick ?? onClose} className="cf-flow-btn">{nextStep.label}</button>
                 )}
-                <button type="button" onClick={onClose} className="mt-2 inline-flex min-h-11 items-center justify-center px-4 text-[14px] font-medium text-ink-2 hover:text-ink">
-                  Close
-                </button>
-              </>
+              </div>
             ) : (
-              <>
-                <Link href={downloadHref} className="cf-btn-dl mt-6 w-full px-6">
-                  {forGpu ? `Download Connect for your ${forGpu.name}` : "Download Coreframe Cloud Connect"}
+              <div className="mt-8">
+                <p className="mb-4 text-[15px] leading-[22px] text-ink">Last step: get Connect, the app that opens your workstation.<span className="sm:hidden"> It runs on a Windows PC or Mac, so open the download page there.</span></p>
+                <Link href={downloadHref} className="cf-flow-btn">
+                  {forGpu ? `Download Connect for your ${forGpu.name}` : "Download Connect"}
                 </Link>
                 {leaving ? (
-                  <p className="mt-3 text-[13px] leading-5 text-ink-2">
-                    Taking you to the download page…{" "}
-                    <button type="button" onClick={() => stopLeaving.current()} className="font-medium text-blue underline-offset-2 hover:underline">
+                  <p className="cf-flow-hint mt-3">
+                    Taking you to the download page.{" "}
+                    <button type="button" onClick={() => stopLeaving.current()} className="font-medium text-ink underline underline-offset-2">
                       Stay here
                     </button>
                   </p>
-                ) : (
-                  <button type="button" onClick={onClose} className="mt-2 inline-flex min-h-11 items-center justify-center px-4 text-[14px] font-medium text-ink-2 hover:text-ink">
-                    Close
-                  </button>
-                )}
-              </>
+                ) : null}
+              </div>
             )}
+
+            {/* Optional, after the real next step (Fable review, 30 Dec 2026). */}
+            {askName && !nameDone ? <AfterPayName india={isIndia && !isUsd} onDone={() => setNameDone(true)} /> : null}
           </div>
         ) : (
           <>
-            {isFirstTopup && !packProp ? <SignupSteps current={3} gpuFlowOnly className="mb-5" /> : null}
-            <div className="flex items-center justify-between">
-              <h2 id="cf-topup-title" className="font-heading text-[26px] leading-8 font-medium tracking-[-0.01em] text-ink">
-                {offer ? "Get started" : checkout != null ? "Checkout" : "Add funds"}
-              </h2>
-              <button
-                onClick={onClose}
-                aria-label="Close"
-                className="-mr-3 inline-flex h-11 w-11 shrink-0 items-center justify-center text-ink-3 transition hover:text-ink"
-              >
-                ✕
-              </button>
+            <div className="flex items-start gap-4">
+              <div className="min-w-0 flex-1">
+                {isFirstTopup && !packProp ? <FlowProgress current={3} gpuFlowOnly /> : null}
+              </div>
+              {closeBtn}
             </div>
-            {forGpu ? (
-              <p className="mt-1 text-[14px] leading-5 text-ink-2">
-                {checkout != null ? `For your ${forGpu.name} workstation.` : `For your ${forGpu.name} workstation. You pay first, then download Connect and start it.`}
-              </p>
+            <h2 id="cf-topup-title" className="cf-flow-title">
+              {stopped ? "Before you go" : offer || starter ? "Get started" : checkout != null ? "Checkout" : "Add funds"}
+            </h2>
+            {forGpu && !stopped ? (
+              <p className="cf-flow-sub">For your {forGpu.name} workstation.{checkout != null ? "" : " Pay, then download Connect and start it."}</p>
             ) : null}
 
-            {config && !config.enabled ? (
-              <div className="mt-6 rounded-cf border border-rule px-4 py-3">
-                <p className="text-sm leading-6 text-ink">Online recharge is off right now.</p>
-                <p className="mt-1 text-sm leading-6 text-ink-2">
-                  Email{" "}
-                  <a className="break-all text-blue underline" href="mailto:support@coreframecloud.com">
-                    support@coreframecloud.com
-                  </a>{" "}
-                  and we will credit your wallet within one business day.
-                </p>
+            {stopped ? (
+              <div className="mt-6">
+                <WhatStoppedYou
+                  topupId={stopped.topupId}
+                  onRetry={() => { setStopped(null); setError(""); }}
+                  onClose={onClose}
+                />
               </div>
+            ) : config && !config.enabled ? (
+              <p className="cf-flow-sub">
+                Online payment is off right now. Email{" "}
+                <a className="break-all font-medium text-ink underline underline-offset-2" href="mailto:support@coreframecloud.com">
+                  support@coreframecloud.com
+                </a>{" "}
+                and we&apos;ll add the funds within one business day.
+              </p>
             ) : countryRequired ? (
               // No billing country on the account yet. It is chosen once, here,
               // before the first top-up, and it fixes the account's currency:
               // India is billed in rupees with GST, anywhere else in US dollars.
               <>
-                <p className="mt-2 text-sm leading-6 text-ink-2">
-                  Where are you billed? This sets your currency for good: rupees in India, US dollars elsewhere.
-                </p>
-                <div className="mt-5 min-w-0 rounded-[20px] border border-rule bg-paper">
-                  <section className={sectionCls} aria-labelledby="cf-topup-step-country">
-                    {stepHead(1, Boolean(countryIso) && (!isIndia || Boolean(stateCode)), "Billing country", "cf-topup-step-country", isIndia ? "For the GST invoice" : undefined)}
-                    <div className={`mt-4 grid grid-cols-1 gap-5 ${isIndia ? "sm:grid-cols-2 sm:gap-x-3" : ""}`}>
-                      {countryField(countries)}
-                      {isIndia && stateField}
-                    </div>
-                  </section>
-                </div>
+                <p className="cf-flow-sub">This sets your currency for good: rupees in India, US dollars elsewhere.</p>
+                <div className="mt-7">{countryField(countries)}</div>
                 {errorLine}
                 {askIndia && ipCountry ? (
-                  <div className="mt-6 rounded-cf border border-rule px-4 py-3">
-                    <p className="text-sm leading-6 text-ink">{ipMismatchMessage(ipCountry)}</p>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      <button
-                        onClick={() => saveCountry(true)}
-                        disabled={savingCountry}
-                        className="cf-btn-primary disabled:opacity-50"
-                      >
-                        {savingCountry ? "Saving…" : "Continue in US dollars"}
-                      </button>
-                      <button
-                        onClick={() => { setAskIndia(false); setCountryIso(""); setCountryTouched(true); }}
-                        className="min-h-11 px-3 text-[13px] text-ink-2 hover:text-ink"
-                      >
-                        Change my country
-                      </button>
-                    </div>
+                  <div className="mt-5">
+                    <p className="cf-flow-note">{ipMismatchMessage(ipCountry)}</p>
+                    <button type="button" onClick={() => saveCountry(true)} disabled={savingCountry} aria-busy={savingCountry || undefined} className="cf-flow-btn mt-4">
+                      {savingCountry ? "Saving" : "Continue in US dollars"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setAskIndia(false); setCountryIso(""); setCountryTouched(true); }}
+                      className="cf-flow-link mt-1"
+                    >
+                      Change my country
+                    </button>
                   </div>
                 ) : (
-                <button
-                  onClick={() => saveCountry()}
-                  disabled={savingCountry || !countryIso || (isIndia && !stateCode)}
-                  className="cf-btn-primary mt-6 w-full disabled:opacity-50"
-                >
-                  {savingCountry ? "Saving…" : "Continue"}
-                </button>
+                  <button type="button" onClick={() => saveCountry()} disabled={savingCountry || !countryIso} aria-busy={savingCountry || undefined} className="cf-flow-btn mt-5">
+                    {savingCountry ? "Saving" : "Continue"}
+                  </button>
                 )}
               </>
             ) : (
               <>
-                {justFixedUsd && (
-                  <p className="mt-2 text-sm leading-6 text-ink-2">Your account is billed in US dollars.</p>
-                )}
+                {justFixedUsd && <p className="cf-flow-sub">Your account is billed in US dollars.</p>}
 
-                {/* Start small or add funds (owner, 6 Dec 2026): two option
-                    cards; every number on the pack card is the API's. */}
+                {/* Start small or add funds (owner, 6 Dec 2026): every number on the pack card is the API's. */}
                 {offer || starter ? (
-                  <section className="mt-5 min-w-0" aria-labelledby="cf-topup-start">
-                    <h3 id="cf-topup-start" className="font-heading text-[19px] leading-7 font-medium text-ink">Start small, then go big</h3>
-                    <p className="mt-1 text-[14px] leading-5 text-ink-2">
-                      Try one small job first, then top up when the work grows. Your first top-up still gets its bonus.
-                    </p>
-                    <div role="radiogroup" aria-labelledby="cf-topup-start" className="mt-3 grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
+                  <section className="mt-7 min-w-0" aria-label="How to start">
+                    <div role="radiogroup" aria-label="How to start" className="grid grid-cols-1 gap-2">
                       <div className="relative min-w-0">
-                      <button
-                        type="button"
-                        role="radio"
-                        aria-checked={choosingPack}
-                        onClick={() => choose("pack")}
-                        className={`${optionCardClass(choosingPack)} relative flex h-full w-full min-w-0 flex-col gap-1.5 rounded-cf px-4 pt-4 ${starter ? "pb-3.5" : "pb-12"} text-left`}
-                      >
-                        <span className="absolute -top-2.5 left-4 rounded-full bg-hl px-2 py-px text-[12px] leading-4 font-bold whitespace-nowrap text-hl-ink shadow-[0_0_0_2px_var(--color-paper,#fff)]">
-                          Start here
-                        </span>
-                        <span className="flex items-baseline justify-between gap-3">
-                          <span className={`font-heading text-[17px] leading-6 font-semibold ${choosingPack ? "text-blue-ink" : "text-ink"}`}>Start small</span>
-                          <span className="font-heading text-[20px] leading-6 font-semibold tabular-nums text-ink">{money((starter ?? offer)!.price)}</span>
-                        </span>
-                        {starter ? (
-                          <span className="text-[13px] leading-[18px] text-ink-2">
-                            <span className="block">{warmUpTitle(starter, currency)}</span>
-                            <span className="block">
-                              {starter.disk_included && starter.disk_gb
-                                ? `Your own ${starter.disk_gb} GB disk for ${starter.days} days. Upgrade within ${starter.days} days to keep it.`
-                                : `Use within ${starter.days} days. Each session starts a fresh Windows.`}
+                        <button
+                          type="button"
+                          role="radio"
+                          aria-checked={choosingPack}
+                          onClick={() => choose("pack")}
+                          className={`cf-flow-tile w-full gap-1 !px-4 !py-3.5 ${offer && !starter ? "pb-11!" : ""}`}
+                        >
+                          <span className="flex items-baseline justify-between gap-3">
+                            <b>{starter ? WARM_UP_NAME : "Start small"}</b>
+                            <b>{money((starter ?? offer)!.price)}</b>
+                          </span>
+                          {/* Facts, not sentences (owner, 30 Dec 2026): every number is the API's.
+                              Folded to one row while Add funds is chosen, so Pay stays in view. */}
+                          {!choosingPack ? null : starter ? (
+                            <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                              {[
+                                `${starter.minutes} min`,
+                                shortGpu(starter.gpu_name),
+                                starter.disk_included && starter.disk_gb ? `${starter.disk_gb} GB disk` : null,
+                                `Use within ${starter.days} days`,
+                              ].filter(Boolean).map((f) => <span key={f as string} className="cf-flow-chip">{f}</span>)}
+                              <span className="cf-flow-chip cf-flow-chip-tag">{starterLimitedLine(starter)}</span>
                             </span>
-                            <span className="mt-1 block font-semibold text-blue-ink">{starterLimitedLine(starter)}</span>
-                          </span>
-                        ) : offer ? (
-                        <span className="text-[13px] leading-[18px] text-ink-2">
-                          <span className="block">{packHoursLine(offer)} within {offer.days} days</span>
-                          <span className="block">
-                            My disk {offer.disk_gb} GB{packAdobe(offer) ? " with Adobe Premiere Pro and After Effects installed" : ""}
-                          </span>
-                          <span className="mt-1 block font-semibold text-blue-ink">One time, for new accounts</span>
-                        </span>
-                        ) : null}
-                      </button>
-                      {/* Outside the radio (no button inside a button), drawn on the card. */}
-                      {offer ? <PackIncluded offer={offer} currency={currency} className="absolute bottom-1 left-4" /> : null}
+                          ) : offer ? (
+                            <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                              <span className="cf-flow-chip">{packHoursLine(offer)}</span>
+                              <span className="cf-flow-chip">{offer.disk_gb} GB disk</span>
+                              <span className="cf-flow-chip">{offer.days} days</span>
+                              {packAdobe(offer) ? <span className="cf-flow-chip">Adobe apps</span> : null}
+                              <span className="cf-flow-chip cf-flow-chip-tag">New accounts, once</span>
+                            </span>
+                          ) : null}
+                        </button>
+                        {/* Outside the radio (no button inside a button), drawn on the tile. */}
+                        {offer ? <PackIncluded offer={offer} currency={currency} className="absolute bottom-1 left-4" /> : null}
                       </div>
                       <button
                         type="button"
                         role="radio"
                         aria-checked={!choosingPack}
                         onClick={() => choose("funds")}
-                        className={`${optionCardClass(!choosingPack)} relative flex min-w-0 flex-col gap-1.5 rounded-cf px-4 pt-4 pb-3.5 text-left`}
+                        className="cf-flow-tile w-full gap-1 !px-4 !py-3.5"
                       >
                         <span className="flex items-baseline justify-between gap-3">
-                          <span className={`font-heading text-[17px] leading-6 font-semibold ${!choosingPack ? "text-blue-ink" : "text-ink"}`}>Add funds</span>
-                          {config ? (
-                            <span className="text-[14px] leading-6 tabular-nums text-ink-2">from {money(config.min_topup_rupees)}</span>
-                          ) : null}
+                          <b>Add funds</b>
+                          {config ? <span className="text-[15px] tabular-nums text-ink-2">from <b className="text-[15px]!">{money(config.min_topup_rupees)}</b></span> : null}
                         </span>
-                        <span className="text-[13px] leading-[18px] text-ink-2">
-                          <span className="block">Any amount, billed per minute on any GPU</span>
-                          {intro && introPct ? (
-                            <span className="mt-1 block font-semibold text-blue-ink">{introPct}% extra on your first top-up</span>
-                          ) : null}
+                        <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                          {intro && introPct ? <span className="cf-flow-chip cf-flow-chip-bonus">+{introPct}% on first top-up</span> : null}
+                          <span className="cf-flow-chip">Billed per minute</span>
                         </span>
                       </button>
                     </div>
@@ -1344,7 +1361,7 @@ export default function TopUpDialog({
                               role="radio"
                               aria-checked={on}
                               onClick={() => setPackSlug(c.profile_slug)}
-                              className={`${chipClass(on)} min-h-10 rounded-full px-4 text-[14px] font-semibold tabular-nums`}
+                              className="cf-flow-tile !min-h-11 !flex-row items-center !py-0 text-[14px] font-medium tabular-nums"
                             >
                               {c.gpu_name} · {c.hours} h
                             </button>
@@ -1355,261 +1372,211 @@ export default function TopUpDialog({
                   </section>
                 ) : null}
 
-                {/* The builder's look (owner, 6 Dec 2026): the steps as rows of
-                    one card, each with its ring that fills once it is done. */}
-                <div className="mt-5 min-w-0 divide-y divide-rule rounded-[20px] border border-rule bg-paper">
-                  {/* 1. Amount */}
-                  {showAmount ? (
-                    <section className={sectionCls} aria-labelledby="cf-topup-step-amount">
-                      {compact && fixedAmount
-                        ? stepHead(stepNo.amount, amountDone, pack ? pack.label : "Amount", "cf-topup-step-amount", money(paying))
-                        : stepHead(stepNo.amount, amountDone, "Amount", "cf-topup-step-amount", isUsd ? "No GST" : "GST included")}
-
-                      {compact ? (
-                        // The minimal step: no preset cards. A fixed amount is shown
-                        // in the receipt, not asked for; "any amount" is one field.
-                        fixedAmount ? null : (
-                          <div className="mt-4 min-w-0">
-                            <label htmlFor="cf-topup-amount" className="sr-only">Amount</label>
-                            {amountInput(true)}
-                          </div>
-                        )
-                      ) : (
-                        <fieldset className="mt-4 min-w-0">
-                          <legend className="sr-only">Amount</legend>
-                          <div className="grid grid-cols-3 gap-x-2 gap-y-4 pt-2 sm:grid-cols-5">
-                            {presets.map((p) => {
-                              const selected = !isOther && amount === String(p);
-                              const note = cardNote(p);
-                              // The one recommended card (owner, 6 Dec 2026): the smallest
-                              // amount that reaches the largest bonus on offer.
-                              const recommended = p === recommendedAmount;
-                              return (
-                                <button
-                                  key={p}
-                                  type="button"
-                                  aria-pressed={selected}
-                                  onClick={() => { setOtherMode(false); pickAmount(p, true); }}
-                                  className={`${optionCardClass(selected)} relative flex min-h-[68px] min-w-0 flex-col items-center justify-center rounded-cf px-1 py-2 tabular-nums`}
-                                >
-                                  {recommended && note ? (
-                                    <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-hl px-2 py-px text-[11px] leading-4 font-bold whitespace-nowrap text-hl-ink shadow-[0_0_0_2px_var(--color-paper,#fff)]">
-                                      Recommended
-                                    </span>
-                                  ) : null}
-                                  <span className={`font-heading text-[17px] leading-6 font-semibold ${selected ? "text-blue-ink" : "text-ink"}`}>
-                                    {money(p)}
-                                  </span>
-                                  <span className={`mt-0.5 text-[13px] leading-5 whitespace-nowrap ${note ? "font-semibold text-blue-ink" : "text-ink-2"}`}>
-                                    {note || " "}
-                                  </span>
-                                </button>
-                              );
-                            })}
-                            <button
-                              type="button"
-                              aria-pressed={isOther}
-                              onClick={() => { setOtherMode(true); setError(""); }}
-                              className={`flex min-h-[68px] min-w-0 flex-col items-center justify-center rounded-cf px-1 py-2 ${
-                                presets.length % 3 === 2 ? "col-span-1" : presets.length % 3 === 1 ? "col-span-2 sm:col-span-1" : ""
-                              } ${optionCardClass(isOther)}`}
-                            >
-                              <span className={`font-heading text-[17px] leading-6 font-semibold ${isOther ? "text-blue-ink" : "text-ink"}`}>Other</span>
-                              <span className="mt-0.5 text-[13px] leading-5 text-ink-2">Any amount</span>
-                            </button>
-                          </div>
-
-                          {isOther && <div className="mt-3">{amountInput(otherMode)}</div>}
-                        </fieldset>
-                      )}
-                      {newYear ? (
-                        <NewYearOfferNote
-                          offer={newYear}
-                          currency={currency}
-                          onPick={(v) => { setOtherMode(false); pickAmount(v, true); }}
-                          className="mt-4"
-                        />
-                      ) : null}
-                    </section>
-                  ) : null}
-
-                  {/* 2. Code (5 Dec 2026): rupee accounts only. */}
-                  {showCode && config ? (
-                    <section className={sectionCls} aria-labelledby="cf-topup-step-code">
-                      {config.coupon ? (
-                        <>
-                          {stepHead(stepNo.code, config.coupon.active, "Code", "cf-topup-step-code")}
-                          <div
-                            className={`mt-4 flex items-start gap-3 rounded-cf border px-3.5 py-3 ${
-                              config.coupon.active ? "border-blue/40 bg-blue-soft" : "border-rule bg-paper-2"
-                            }`}
-                            role="status"
-                          >
-                            <span
-                              aria-hidden="true"
-                              className={`mt-px grid h-7 w-7 flex-none place-items-center rounded-full ${config.coupon.active ? "bg-blue text-white" : "bg-rule text-ink-2"}`}
-                            >
-                              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
-                                <path d="M3 8.5l3.2 3L13 4.5" />
-                              </svg>
-                            </span>
-                            <div className="min-w-0 text-[13px] leading-5 text-ink-2">
-                              <p className="text-[15px] leading-6 font-semibold text-ink">
-                                Code <span className="tracking-[0.02em]">{config.coupon.code}</span> applied.
-                              </p>
-                              <p className="mt-0.5">
-                                {config.coupon.active
-                                  ? `${config.coupon.first_percent}% extra on your first recharge and ${config.coupon.second_percent}% on your second within 30 days, each up to ${money(config.coupon.first_cap)}.`
-                                  : "This code has ended, so the usual bonuses apply."}
-                              </p>
-                            </div>
-                          </div>
-                        </>
-                      ) : codeOpen ? (
-                        <>
-                          {stepHead(stepNo.code, false, "Code", "cf-topup-step-code", "Optional")}
-                          <div className="mt-4 min-w-0">
-                            <label htmlFor="cf-topup-code" className="sr-only">Code</label>
-                            <div className="flex gap-2">
-                              <input
-                                id="cf-topup-code"
-                                value={codeText}
-                                onChange={(e) => { setCodeText(e.target.value.toUpperCase()); setCodeError(""); }}
-                                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyCode(); } }}
-                                autoCapitalize="characters"
-                                autoComplete="off"
-                                maxLength={40}
-                                aria-invalid={Boolean(codeError)}
-                                className={`${codeError ? fieldCls.replace("border-rule", "border-destructive") : fieldCls} uppercase tracking-[0.04em]`}
-                              />
-                              <button
-                                type="button"
-                                onClick={() => applyCode()}
-                                disabled={codeBusy}
-                                className={`${chipClass(Boolean(codeText.trim()))} h-11 shrink-0 rounded-cf px-5 text-sm font-semibold disabled:opacity-50`}
-                              >
-                                {codeBusy ? "Applying…" : "Apply"}
-                              </button>
-                            </div>
-                            {codeError ? (
-                              <p className="mt-1 text-[13px] leading-5 text-destructive" role="alert">{codeError}</p>
-                            ) : (
-                              <p className={helperCls}>For new accounts, before the first recharge</p>
-                            )}
-                          </div>
-                        </>
-                      ) : (
-                        <div className="flex items-center gap-2.5">
-                          <StepTick done={false} n={stepNo.code} />
-                          <button
-                            id="cf-topup-step-code"
-                            type="button"
-                            onClick={() => setCodeOpen(true)}
-                            className="-my-2.5 inline-flex min-h-11 items-center text-[15px] font-semibold text-blue-ink hover:underline hover:underline-offset-4"
-                          >
-                            Have a code?
-                          </button>
-                          <span className="ml-auto text-[13px] text-ink-3">Optional</span>
-                        </div>
-                      )}
-                    </section>
-                  ) : null}
-
-                  {/* 3. Billing: country (and state in India) for the invoice. */}
-                  <section className={sectionCls} aria-labelledby="cf-topup-step-billing">
-                    {stepHead(stepNo.billing, billingDone, "Billing", "cf-topup-step-billing", isIndia ? "For the GST invoice" : "For your invoice")}
-                    <div className={`mt-4 grid grid-cols-1 gap-5 ${isIndia ? "sm:grid-cols-[3fr_2fr] sm:gap-x-3" : ""}`}>
-                      {countryField(countryOptions)}
-                      {isIndia && stateField}
+                {/* Amount: tiles, or one field in the minimal step. */}
+                {showAmount ? (
+                  <section className="mt-7 min-w-0" aria-labelledby="cf-topup-step-amount">
+                    <div className="mb-3 flex items-baseline justify-between gap-3">
+                      <h3 id="cf-topup-step-amount" className="text-[13px] leading-4 font-medium text-ink">
+                        {compactAmountHead && pack ? pack.label : "Amount"}
+                      </h3>
+                      <span className="text-[13px] leading-4 text-ink-3">{compactAmountHead ? money(paying) : isUsd ? "" : "GST included"}</span>
                     </div>
-
-                    {/* Funnel review, 3 Nov 2026: only country and (in India) state
-                        are needed for the invoice's tax, so the rest is optional
-                        and folded away. */}
-                    {config?.enabled && isIndia && !isUsd ? (
-                      <GstInvoiceFields fieldCls={fieldCls} labelCls={labelCls} helperCls={helperCls} onChange={onGstChange} />
+                    {compact ? (
+                      fixedAmount ? null : <div className="min-w-0">{amountInput(true)}</div>
+                    ) : (
+                      <fieldset className="min-w-0">
+                        <legend className="sr-only">Amount</legend>
+                        <div className="grid grid-cols-3 gap-2 pt-1">
+                          {presets.map((p) => {
+                            const selected = !isOther && amount === String(p);
+                            const note = cardNote(p);
+                            const recommended = p === recommendedAmount;
+                            return (
+                              <button
+                                key={p}
+                                type="button"
+                                aria-pressed={selected}
+                                onClick={() => { setOtherMode(false); pickAmount(p, true); }}
+                                className="cf-flow-tile"
+                              >
+                                {recommended && note ? <span className="cf-flow-tag">Best value</span> : null}
+                                <b>{money(p)}</b>
+                                <small data-bonus={note ? "" : undefined}>{note || "\u00a0"}</small>
+                              </button>
+                            );
+                          })}
+                          <button
+                            type="button"
+                            aria-pressed={isOther}
+                            onClick={() => { setOtherMode(true); setError(""); }}
+                            className={`cf-flow-tile ${presets.length % 3 === 1 ? "col-span-2" : presets.length % 3 === 0 ? "col-span-3" : ""}`}
+                          >
+                            <b>Other</b>
+                            <small>Any amount</small>
+                          </button>
+                        </div>
+                        {isOther && <div className="mt-3">{amountInput(otherMode)}</div>}
+                      </fieldset>
+                    )}
+                    {newYear ? (
+                      <NewYearOfferNote
+                        offer={newYear}
+                        currency={currency}
+                        onPick={(v) => { setOtherMode(false); pickAmount(v, true); }}
+                        className="mt-4"
+                      />
                     ) : null}
-
-                    <details className={`group mt-4 ${gst.wanted && isIndia && !isUsd ? "hidden" : ""}`}>
-                      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm leading-5 font-medium text-blue-ink [&::-webkit-details-marker]:hidden">
-                        <span aria-hidden="true" className="inline-block transition-transform group-open:rotate-90 motion-reduce:transition-none">›</span>
-                        Add name and address <span className="font-normal text-ink-2">(optional)</span>
-                      </summary>
-                      <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-[2fr_1.4fr_1fr]">
-                        <div className="col-span-2 sm:col-span-1">
-                          <label htmlFor="cf-topup-name" className={labelCls}>Name on invoice</label>
-                          <input
-                            id="cf-topup-name"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            className={`mt-2 ${fieldCls}`}
-                          />
-                        </div>
-                        <div>
-                          <label htmlFor="cf-topup-city" className={labelCls}>City</label>
-                          <input
-                            id="cf-topup-city"
-                            value={city}
-                            onChange={(e) => setCity(e.target.value)}
-                            className={`mt-2 ${fieldCls}`}
-                          />
-                        </div>
-                        <div>
-                          <label htmlFor="cf-topup-pin" className={labelCls}>{isIndia ? "PIN code" : "Postal code"}</label>
-                          <input
-                            id="cf-topup-pin"
-                            value={pincode}
-                            onChange={(e) => { setPincode(e.target.value); setError(""); }}
-                            inputMode={isIndia ? "numeric" : "text"}
-                            maxLength={isIndia ? 6 : 12}
-                            className={`mt-2 tabular-nums ${fieldCls}`}
-                          />
-                        </div>
-                      </div>
-                    </details>
                   </section>
-                </div>
+                ) : null}
 
-                {/* The receipt, as in the builder: pay and get side by side, the
-                    extra credit as the one yellow line, then the yellow Pay. */}
-                <div
-                  className="mt-4 flex min-w-0 flex-col gap-3 rounded-[20px] border border-rule bg-paper p-4 shadow-[0_18px_48px_-16px_rgb(20_30_70/0.16)] sm:p-5"
-                  aria-label="Your order"
-                >
-                  <p className="text-[13px] font-semibold tracking-[0.08em] text-ink-2 uppercase">Your order</p>
+                {/* The code (5 Dec 2026): rupee accounts only, behind a quiet link. */}
+                {showCode && config ? (
+                  config.coupon ? (
+                    <p className="cf-flow-note mt-5" role="status">
+                      Code <span className="font-medium tracking-[0.02em] text-ink">{config.coupon.code}</span>{" "}
+                      {config.coupon.active
+                        ? `applied: ${config.coupon.first_percent}% extra on your first top-up and ${config.coupon.second_percent}% on your second within 30 days, each up to ${money(config.coupon.first_cap)}.`
+                        : "has ended, so the usual bonuses apply."}
+                    </p>
+                  ) : codeOpen ? (
+                    <div className="mt-5 min-w-0">
+                      <label htmlFor="cf-topup-code" className={labelCls}>Code</label>
+                      <div className="flex gap-2">
+                        <input
+                          id="cf-topup-code"
+                          value={codeText}
+                          onChange={(e) => { setCodeText(e.target.value.toUpperCase()); setCodeError(""); }}
+                          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyCode(); } }}
+                          autoCapitalize="characters"
+                          autoComplete="off"
+                          maxLength={40}
+                          aria-invalid={Boolean(codeError)}
+                          className={`${fieldCls} uppercase tracking-[0.04em]`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => applyCode()}
+                          disabled={codeBusy}
+                          aria-busy={codeBusy || undefined}
+                          className="cf-flow-btn cf-flow-btn-quiet w-auto shrink-0"
+                        >
+                          Apply
+                        </button>
+                      </div>
+                      {codeError ? <p className="cf-flow-error" role="alert">{codeError}</p> : <p className={helperCls}>For new accounts, before the first top-up</p>}
+                    </div>
+                  ) : null
+                ) : null}
+
+                {/* Billing, folded to one line (owner, 30 Dec 2026). */}
+                <section className="mt-5 min-w-0" aria-label="Billing">
+                  <div className="flex flex-wrap items-center gap-x-5 text-[13px] leading-5 text-ink-2">
+                    {countryName && !showCountry ? (
+                      <button type="button" onClick={() => setCountryOpen(true)} className="cf-flow-link text-[13px]!" aria-label={`Billed to ${countryName}. Change the country`}>
+                        Billed to&nbsp;<span className="text-ink">{countryName}</span>
+                      </button>
+                    ) : null}
+                    {showGst && gstAvailable && !gst.wanted ? (
+                      <button type="button" onClick={() => setGstSignal((n) => n + 1)} className="cf-flow-link text-[13px]!">GST invoice for my company</button>
+                    ) : null}
+                    {!addrOpen && !(gst.wanted && showGst) ? (
+                      <button type="button" onClick={() => setAddrOpen(true)} className="cf-flow-link text-[13px]!">Add name and address</button>
+                    ) : null}
+                    {showCode && config && !config.coupon && !codeOpen ? (
+                      <button type="button" onClick={() => setCodeOpen(true)} className="cf-flow-link text-[13px]!">Have a code?</button>
+                    ) : null}
+                  </div>
+
+                  {showCountry || needState ? (
+                    <div className={`mt-3 grid grid-cols-1 gap-4 ${needState && showCountry ? "sm:grid-cols-[3fr_2fr] sm:gap-x-3" : ""}`}>
+                      {showCountry ? countryField(countryOptions) : null}
+                      {needState && stateField}
+                    </div>
+                  ) : null}
+
+                  {/* Always mounted, so an already verified company gets its GST invoice by default. */}
+                  {showGst ? (
+                    <div hidden={!gst.wanted && gstSignal === 0}>
+                      <GstInvoiceFields
+                        fieldCls={fieldCls}
+                        labelCls={labelCls}
+                        helperCls={helperCls}
+                        onChange={onGstChange}
+                        wantSignal={gstSignal}
+                        onAvailable={setGstAvailable}
+                      />
+                    </div>
+                  ) : null}
+
+                  {addrOpen && !(gst.wanted && showGst) ? (
+                    <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-4">
+                      <div className="col-span-2">
+                        <label htmlFor="cf-topup-name" className={labelCls}>Name on invoice</label>
+                        <input id="cf-topup-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" className={fieldCls} />
+                      </div>
+                      <div>
+                        <label htmlFor="cf-topup-city" className={labelCls}>City</label>
+                        <input id="cf-topup-city" value={city} onChange={(e) => setCity(e.target.value)} autoComplete="address-level2" className={fieldCls} />
+                      </div>
+                      <div>
+                        <label htmlFor="cf-topup-pin" className={labelCls}>{isIndia ? "PIN code" : "Postal code"}</label>
+                        <input
+                          id="cf-topup-pin"
+                          value={pincode}
+                          onChange={(e) => { setPincode(e.target.value); setError(""); }}
+                          inputMode={isIndia ? "numeric" : "text"}
+                          maxLength={isIndia ? 6 : 12}
+                          autoComplete="postal-code"
+                          className={`${fieldCls} tabular-nums`}
+                        />
+                      </div>
+                    </div>
+                  ) : null}
+                </section>
+
+                {/* The receipt and Pay: the one yellow on the screen. */}
+                <div className="mt-6 border-t border-[var(--flow-line)] pt-5" aria-label="Your order">
                   {payGet}
-                  {detail ? <p className="-mt-1 text-[13px] leading-[18px] text-ink-2">{detail}</p> : null}
-                  {errorInReceipt}
+                  {detail ? <p className="mt-1 text-right text-[12.5px] leading-[18px] text-ink-3">{detail}</p> : null}
+                  {errorLine}
                   <button
                     ref={payRef}
+                    type="button"
                     onClick={pay}
                     disabled={payDisabled}
+                    aria-busy={busy || undefined}
                     data-cf-cta={checkout != null ? "checkout_pay" : undefined}
-                    className={`${payBtn} mt-1 w-full`}
+                    className="cf-flow-btn cf-flow-btn-pay mt-4"
                   >
-                    <span className="tabular-nums">{busy ? "Opening payment…" : `Pay ${money(Number(amount || 0) || 0)}`}</span>
-                    {!busy ? <span aria-hidden="true">→</span> : null}
+                    <span className="tabular-nums">{busy ? "Opening payment" : `Pay ${money(Number(amount || 0) || 0)}`}</span>
+                    {!busy ? (
+                      <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M3 8h10M9 4l4 4-4 4" />
+                      </svg>
+                    ) : null}
                   </button>
-                  <p className="text-center text-[13px] leading-5 text-ink-2">{trustLine}</p>
+                  <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-[12.5px] leading-[18px] text-ink-3">
+                    <svg aria-hidden width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="3" y="7" width="10" height="7" rx="1.5" />
+                      <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
+                    </svg>
+                    {trustLine}
+                  </p>
                 </div>
 
                 {/* While the receipt's Pay is off screen: the total and Pay. */}
                 {barOn ? (
-                  <div className="sticky bottom-0 z-10 -mx-5 mt-4 border-t border-rule bg-paper/95 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-4">
+                  <div className="sticky bottom-0 z-10 -mx-5 mt-4 border-t border-[var(--flow-line)] bg-paper/95 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:-mx-8 sm:px-8 sm:pb-4">
                     <div className="flex items-center gap-3">
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[13px] leading-4 text-ink-2">{pack ? pack.label : "You pay"}</p>
-                        <p className="flex flex-wrap items-baseline gap-x-2 tabular-nums">
-                          <span className="font-heading text-[22px] leading-7 font-semibold text-ink">{money(Number(amount || 0) || 0)}</span>
-                          {bonusNow > 0 ? (
-                            <span className="rounded-[5px] bg-hl px-1.5 text-[13px] leading-5 font-bold text-hl-ink">
-                              get {bonusMoney(paying + bonusNow, currency)}
-                            </span>
-                          ) : null}
-                        </p>
+                        <p className="truncate text-[12px] leading-4 text-ink-3">{pack ? pack.label : bonusNow > 0 ? `Wallet gets ${bonusMoney(paying + bonusNow, currency)}` : "You pay"}</p>
+                        <p className="cf-flow-amount text-[20px] leading-7 text-ink">{money(Number(amount || 0) || 0)}</p>
                       </div>
-                      <button type="button" onClick={pay} disabled={payDisabled} className={`${payBtn} shrink-0 px-5 text-[16px]`}>
-                        Pay <span aria-hidden="true">→</span>
+                      <button type="button" onClick={pay} disabled={payDisabled} className="cf-flow-btn cf-flow-btn-pay w-auto shrink-0 gap-3">
+                        Pay
+                        <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M3 8h10M9 4l4 4-4 4" />
+                        </svg>
                       </button>
                     </div>
                   </div>

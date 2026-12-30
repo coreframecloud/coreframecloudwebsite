@@ -106,13 +106,18 @@ export function ExplainerVideo({
   const [muted, setMuted] = useState(true);
   const [started, setStarted] = useState(false);
   const [full, setFull] = useState(false);
+  // Reduced motion: never starts by itself, so it shows the play button.
+  const [still, setStill] = useState(false);
   const sent = useRef(false);
 
   useEffect(() => {
     const el = ref.current;
     if (!el || !autoPlay) return;
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (reduce || typeof IntersectionObserver === "undefined") return;
+    if (reduce || typeof IntersectionObserver === "undefined") {
+      setStill(true); // eslint-disable-line react-hooks/set-state-in-effect -- read once from the browser
+      return;
+    }
     const io = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) {
@@ -171,7 +176,7 @@ export function ExplainerVideo({
           onEnded={() => track("video_done", { video, where })}
           aria-label={v.aria}
         />
-        {!started && !autoPlay ? (
+        {!started && (!autoPlay || still) ? (
           <button
             type="button"
             onClick={start}

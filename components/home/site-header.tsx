@@ -377,7 +377,7 @@ export function SiteHeader() {
       ? formatMoney(Math.floor(x * 100) / 100, "USD")
       : `₹${Math.floor(x).toLocaleString("en-IN")}`;
   const balance =
-    auth?.wallet != null
+    auth?.wallet != null && Number.isFinite(auth.wallet.wallet_total_rupees ?? auth.wallet.wallet_balance_rupees)
       ? `Wallet ${money0(auth.wallet.wallet_total_rupees ?? auth.wallet.wallet_balance_rupees)}`
       : null;
   const gpuOnly = auth?.wallet?.gpu_only_bonus_rupees ?? 0;

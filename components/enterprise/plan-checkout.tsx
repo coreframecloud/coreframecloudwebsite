@@ -323,7 +323,7 @@ export function PlanCheckout({
                 void pay();
               }}
               onPending={() => setWaiting(true)}
-              user={(cachedUser() as { full_name?: string; email?: string; id?: string } | null) ?? null}
+              user={(cachedUser() as { full_name?: string; email?: string; id?: string; phone_number?: string | null } | null) ?? null}
               minTopupNow={wallet?.min_topup_rupees_now ?? null}
               introOffer={null}
               isFirstTopup={wallet?.intro_offer_available === true}

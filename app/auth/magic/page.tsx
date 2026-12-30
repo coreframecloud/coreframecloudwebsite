@@ -3,8 +3,9 @@
 import { takeReturnPath } from "@/lib/return-path";
 import { forgetLinkRequest, takeLinkToken } from "@/lib/link-token";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import Link from "next/link";
-import { CheckCircle, XCircle, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { FlowHead, FlowShell } from "@/components/flow/flow-shell";
+import { FlowProgress } from "@/components/flow/flow-progress";
 import { Suspense } from "react";
 import { trackSignupIfNew } from "@/lib/analytics";
 import { API_BASE } from "@/lib/api-base";
@@ -131,84 +132,54 @@ function MagicLinkVerifier() {
   }, [token]);
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center px-4">
-      {/* Subtle background glow */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute left-1/2 top-1/3 h-[400px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue/8 blur-[100px]" />
-      </div>
-
-      <div className="relative w-full max-w-sm text-center">
-        {/* Logo */}
-        <Link href="/" className="mb-10 inline-block text-2xl font-extrabold tracking-tight">
-          <span className="text-ink">CORE</span>
-          <span className="text-blue">FRAME</span>
-        </Link>
-
-        <div className="rounded-cf border border-rule bg-paper-2 p-6 sm:p-8">
-          {status === "loading" && (
-            <>
-              <Loader2 className="mx-auto mb-4 h-10 w-10 animate-spin text-blue" />
-              <p className="font-semibold text-ink">Signing you in…</p>
-              <p className="mt-1 text-sm text-ink-2">Verifying your sign-in link.</p>
-            </>
-          )}
-
-          {status === "confirm" && token && (
-            <>
-              <p className="font-semibold text-ink">Sign in to Coreframe Cloud</p>
-              <p className="mt-2 text-sm break-words text-ink-2">
-                {account ? <>This link signs you in as <span className="font-semibold text-ink">{account}</span>.</> : "This link signs you in to the account it was sent to."}
-              </p>
-              <button
-                type="button"
-                onClick={() => redeem(token)}
-                className="cf-btn-primary mt-5 min-h-11 w-full"
-              >
-                Continue
-              </button>
-              <a href="/login" className="mt-3 inline-block text-sm text-ink-2 underline">
-                Not your account? Request your own link
-              </a>
-            </>
-          )}
-
-          {status === "success" && (
-            <>
-              <CheckCircle className="mx-auto mb-4 h-10 w-10 text-blue" />
-              <p className="font-semibold text-ink">You&apos;re in.</p>
-              <p className="mt-1 text-sm text-ink-2">Taking you to your dashboard.</p>
-            </>
-          )}
-
-          {status === "error" && (
-            <>
-              <XCircle className="mx-auto mb-4 h-10 w-10 text-destructive" />
-              <p className="font-semibold text-ink">That link will not work.</p>
-              <p className="mt-2 text-sm break-words text-ink-2">{errorMsg}</p>
-              <a
-                href="/login"
-                className="cf-btn-primary mt-5 min-h-11 w-full sm:w-auto"
-              >
-                Request a new link
-              </a>
-            </>
-          )}
+    <div className="w-full" aria-live="polite">
+      {status === "loading" && (
+        <div className="flex items-center gap-3 pt-10 text-[15px] text-ink-2">
+          <Loader2 className="h-4 w-4 animate-spin text-ink-3" />
+          Signing you in
         </div>
-      </div>
+      )}
+
+      {status === "confirm" && token && (
+        <>
+          <FlowHead
+            title="Continue to Coreframe"
+            sub={account ? <>This link signs you in as <strong className="break-all">{account}</strong>.</> : "This link signs you in to the account it was sent to."}
+          />
+          <button type="button" onClick={() => redeem(token)} className="cf-flow-btn">
+            Continue
+          </button>
+          <a href="/login" className="cf-flow-link mt-2">Not you? Request your own link</a>
+        </>
+      )}
+
+      {status === "success" && (
+        <>
+          <FlowProgress current={2} />
+          <FlowHead title="Email confirmed" sub="Next, a code to your mobile." />
+          <div className="flex items-center gap-3 text-[14px] text-ink-3">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            One moment
+          </div>
+        </>
+      )}
+
+      {status === "error" && (
+        <>
+          <FlowHead title="That link didn't work" sub={errorMsg} />
+          <a href="/login" className="cf-flow-btn">Email me a new link</a>
+        </>
+      )}
     </div>
   );
 }
 
 export default function MagicLinkPage() {
   return (
-    <div className="min-h-screen bg-paper text-ink">
-      <Suspense fallback={
-        <div className="flex min-h-screen items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-blue" />
-        </div>
-      }>
+    <FlowShell>
+      <Suspense fallback={<Loader2 className="mt-10 h-4 w-4 animate-spin text-ink-3" />}>
         <MagicLinkVerifier />
       </Suspense>
-    </div>
+    </FlowShell>
   );
 }
