@@ -71,11 +71,14 @@ export default async function SignupView({ currency }: { currency: Currency }) {
     : "Your email and mobile, no paperwork. Pay by the minute.";
 
   return (
-    <FlowShell>
+    <FlowShell wide>
+      {/* Desktop (owner, 30 Dec 2026): the form on the left and the walkthrough on the right,
+          playing and staying in view while they sign up. Phones and tablets: form, video, steps. */}
+      <div className="lg:grid lg:grid-cols-[minmax(0,440px)_minmax(0,1fr)] lg:items-start lg:gap-x-20">
       {/* Email, then mobile, then the code, then pay (owner, 30 Dec 2026). The
           offer is one line under the title, from the live rate card; nothing
           else goes above the email field on this page. */}
-      <div data-cf-section="signup_form">
+      <div data-cf-section="signup_form" className="lg:col-start-1 lg:row-start-1">
         <LoginForm variant="start" offer={offer} />
       </div>
 
@@ -87,13 +90,14 @@ export default async function SignupView({ currency }: { currency: Currency }) {
         video="first"
         currency={currency}
         where="signup"
-        className="mt-12"
-        widthClass="max-w-[360px]"
+        className="mt-12 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:self-start"
+        widthClass="max-w-[360px] lg:max-w-none lg:w-[min(460px,calc((100dvh-230px)*0.5625))]"
+        fitPhone
         caption="What happens after sign-up · 75 sec"
       />
 
       {/* The steps in full, collapsed. Still in the HTML for search, as <details>. */}
-      <details className="group mt-4 border-t border-[var(--flow-line)]" data-cf-section="how">
+      <details className="group mt-4 border-t border-[var(--flow-line)] lg:col-start-1 lg:row-start-2 lg:mt-10" data-cf-section="how">
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden">
           <h2 className="text-[14px] leading-5 font-medium text-ink">How sign-up works</h2>
           <span aria-hidden className="shrink-0 text-lg leading-none font-light text-ink-3 transition-transform duration-200 group-open:rotate-45">+</span>
@@ -112,6 +116,7 @@ export default async function SignupView({ currency }: { currency: Currency }) {
           <li className="text-ink-3">No Aadhaar, passport or other ID to upload.</li>
         </ol>
       </details>
+      </div>
     </FlowShell>
   );
 }

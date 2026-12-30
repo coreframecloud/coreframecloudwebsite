@@ -10,7 +10,7 @@ import { CookieSettingsLink } from "@/components/consent/consent-banner";
  * (the one way back to the site), one narrow column, and the legal links in a
  * single line at the foot. Styles: app/flow.css.
  */
-export function FlowShell({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
+export function FlowShell({ children, aside, wide = false }: { children: ReactNode; aside?: ReactNode; wide?: boolean }) {
   return (
     <div className="cf-flow cf-flow-page">
       <header className="cf-flow-bar">
@@ -19,7 +19,7 @@ export function FlowShell({ children, aside }: { children: ReactNode; aside?: Re
         </Link>
         {aside}
       </header>
-      <main className="cf-flow-main">{children}</main>
+      <main className={`cf-flow-main${wide ? " cf-flow-main--wide" : ""}`}>{children}</main>
       <footer className="cf-flow-foot">
         <span className="inline-flex min-h-11 items-center">© {new Date().getFullYear()} Coreframe Compute Labs</span>
         <Link href="/privacy-policy">Privacy</Link>

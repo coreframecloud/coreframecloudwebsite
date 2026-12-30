@@ -76,6 +76,10 @@ function PlayIcon({ size = 22 }: { size?: number }) {
   );
 }
 
+const PHONE_FIT =
+  "max-sm:max-w-none max-sm:w-[min(calc(100vw-16px),calc((100dvh-120px)*0.5625))] max-sm:ml-[calc(50%-min(calc(50vw-8px),calc((100dvh-120px)*0.28125)))]";
+// Margin, not a transform: a transform would trap the fixed full-screen player inside the frame.
+
 /** The reel in a phone-shaped frame. */
 export function ExplainerVideo({
   video,
@@ -86,6 +90,7 @@ export function ExplainerVideo({
   preload = "none",
   caption,
   widthClass = "max-w-[300px]",
+  fitPhone = false,
 }: {
   video: ExplainerId;
   currency?: Currency;
@@ -100,6 +105,9 @@ export function ExplainerVideo({
   /** The frame's width cap. The home page shows it larger so the reel's own
    *  on-screen text is readable (owner, 1 Dec 2026). */
   widthClass?: string;
+  /** Phones: as wide as the screen allows (8 px from each edge) but never taller than the screen,
+   *  centred on the page even past its padding (owner, 30 Dec 2026: "adjustable to the screen"). */
+  fitPhone?: boolean;
 }) {
   const v = VIDEOS[video];
   const ref = useRef<HTMLVideoElement>(null);
@@ -160,7 +168,7 @@ export function ExplainerVideo({
   };
 
   return (
-    <figure className={`relative mx-auto w-full ${widthClass} ${className}`}>
+    <figure className={`relative mx-auto w-full ${widthClass} ${fitPhone ? PHONE_FIT : ""} ${className}`}>
       <div className="relative overflow-hidden rounded-[22px] bg-night shadow-[0_24px_60px_-28px_rgba(16,17,19,0.6)] ring-1 ring-black/10">
         <video
           ref={ref}

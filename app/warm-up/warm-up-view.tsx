@@ -141,7 +141,7 @@ export default async function WarmUpView({ currency }: { currency: Currency }) {
           <h2 id="watch" className="font-heading text-[22px] leading-[1.2] font-medium tracking-[-0.01em] text-ink sm:text-[28px]">
             See it start to finish
           </h2>
-          <ExplainerVideo video="first" currency={currency} where="warm_up_page" preload="metadata" widthClass="max-w-[440px]" className="mt-5" />
+          <ExplainerVideo video="first" currency={currency} where="warm_up_page" preload="metadata" widthClass="max-w-[440px]" fitPhone className="mt-5" />
         </div>
       </section>
 

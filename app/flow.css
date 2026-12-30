@@ -63,6 +63,8 @@
     padding: 20px 20px 16px;
   }
   @media (min-width: 768px) { .cf-flow-main { padding-top: 9vh; } }
+  /* /signup on desktop: the form on the left, the walkthrough playing beside it (owner, 30 Dec 2026). */
+  @media (min-width: 1024px) { .cf-flow-main--wide { max-width: 1040px; padding-top: 4vh; } }
   .cf-flow-foot {
     width: 100%;
     max-width: 1200px;
