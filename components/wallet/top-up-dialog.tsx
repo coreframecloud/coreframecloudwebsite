@@ -81,6 +81,7 @@ import Link from "next/link";
 import { GstInvoiceFields } from "@/components/wallet/gst-invoice-fields";
 import { FlowProgress } from "@/components/flow/flow-progress";
 import { confettiBurst } from "@/lib/confetti";
+import { RollingNumber } from "@/components/ui/rolling-number";
 import { PACK_NAME, packAdobe, packCards, packHoursLine, packOnCard, packSummary, type ProjectPackOffer } from "@/lib/project-pack";
 import { PackIncluded } from "@/components/pricing/pack-included";
 import { cameFromAd } from "@/lib/attribution";
@@ -357,10 +358,11 @@ export default function TopUpDialog({
   const [pincode, setPincode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [done, setDone] = useState<null | { credited: number; balance: number }>(null);
+  const [done, setDone] = useState<null | { credited: number; balance: number; bonus: number }>(null);
   // This payment was the account's first (27 Nov 2026). Kept apart from the
   // prop, which turns false as soon as the wallet is re-read after paying.
   const [paidFirst, setPaidFirst] = useState(false);
+  const bonusNowRef = useRef(0);
   // A new opening is a new payment: never show the last one's receipt.
   useEffect(() => {
     if (open) setDone(null);
@@ -389,7 +391,8 @@ export default function TopUpDialog({
     // 2026); returning customers already have Connect and stay put.
     if (nextStep || !paidFirst || !nameDone || onPhone) return;
     setLeaving(true);
-    const t = setTimeout(() => window.location.assign(downloadHref), 2200);
+    // Long enough to enjoy the celebration first (owner, 30 Dec 2026).
+    const t = setTimeout(() => window.location.assign(downloadHref), 4500);
     const stop = () => clearTimeout(t);
     stopLeaving.current = () => {
       stop();
@@ -828,6 +831,8 @@ export default function TopUpDialog({
               setDone({
                 credited: v.net_wallet_credit_rupees ?? rupees,
                 balance: v.wallet_balance_rupees ?? 0,
+                // The bonus the server adds for this amount (same rule the cards show).
+                bonus: Math.max(0, bonusNowRef.current || 0),
               });
               onCredited(v.wallet_balance_rupees ?? 0);
               resolve();
@@ -1109,6 +1114,7 @@ export default function TopUpDialog({
 
   // What is paid and what the wallet gets: one line, the receipt above Pay.
   const bonusNow = payingOk && !pack ? (intro ? introBonusFor(paying) : laterBonusFor(paying)) : 0;
+  bonusNowRef.current = bonusNow;
   const payGet = pack && payingOk ? (
     <div aria-live="polite" className="flex items-baseline justify-between gap-4">
       <p className="min-w-0 text-[15px] leading-5 font-medium text-ink">{pack.label}</p>
@@ -1199,14 +1205,32 @@ export default function TopUpDialog({
                 <path d="M5 12.5l4.5 4.5L19 7.5" />
               </svg>
             </span>
-            <h2 id="cf-topup-title" data-sound="success" className="cf-flow-title">Payment received</h2>
             {/* A fixed-price plan (pass, pack, Warm-up) is not wallet money: show what was
-                paid, not a "new balance" (21 Dec 2026). */}
-            <p className="cf-flow-sub">
-              {packProp
-                ? <><strong>{money(packProp.price)}</strong> paid. The invoice is in My Activity.</>
-                : <><strong>{money(done.credited)}</strong> added. Your balance is {money(done.balance)}, and the invoice is in My Activity.</>}
-            </p>
+                paid, not a "new balance" (21 Dec 2026). Wallet money: a celebration,
+                the total rolls up, the bonus is shown (owner, 30 Dec 2026). */}
+            {packProp ? (
+              <>
+                <h2 id="cf-topup-title" data-sound="success" className="cf-flow-title">Payment received</h2>
+                <p className="cf-flow-sub"><strong>{money(packProp.price)}</strong> paid.</p>
+              </>
+            ) : (
+              <>
+                <p className="text-[15px] leading-[22px] font-medium text-ink-2">Payment received 🎉</p>
+                <h2 id="cf-topup-title" data-sound="success" className="cf-flow-title mt-2 tabular-nums">
+                  <RollingNumber text={money(done.credited + done.bonus)} rollIn />
+                  <span className="block text-[20px] leading-7 tracking-normal text-ink-2" style={{ fontFamily: "var(--font-flow-body)" }}>in your wallet</span>
+                </h2>
+                {done.bonus > 0 ? (
+                  <p className="cf-flow-sub">
+                    You paid {money(done.credited)} and got{" "}
+                    <span className="font-medium text-[oklch(42%_0.11_150)]">{money(done.bonus)} extra</span> on top.
+                  </p>
+                ) : null}
+                {done.balance > done.credited + done.bonus + 0.5 ? (
+                  <p className="cf-flow-hint mt-1">Total balance {money(done.balance)}.</p>
+                ) : null}
+              </>
+            )}
 
 
             {/* The friendly name ask comes FIRST, right before "hop on" (owner, 30 Dec 2026). */}
@@ -1250,6 +1274,7 @@ export default function TopUpDialog({
                 ) : null}
               </div>
             )}
+            {nameDone || !askName ? <p className="cf-flow-hint mt-6">Your invoice is in My Activity.</p> : null}
 
           </div>
         ) : (
