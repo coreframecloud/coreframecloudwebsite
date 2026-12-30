@@ -88,7 +88,7 @@ export default async function SignupView({ currency }: { currency: Currency }) {
         currency={currency}
         where="signup"
         className="mt-12"
-        widthClass="max-w-[240px]"
+        widthClass="max-w-[360px]"
         caption="What happens after sign-up · 75 sec"
       />
 

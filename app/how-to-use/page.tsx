@@ -166,7 +166,7 @@ export default function HowToUsePage() {
           {/* 24 Dec 2026 (owner): Bala's first-session walkthrough leads; the
               older 1-minute setup + quick answers reel stays as a button. No
               price in either, so one copy serves all. */}
-          <ExplainerVideo video="first" where="how_to_use" className="mt-8" />
+          <ExplainerVideo video="first" where="how_to_use" className="mt-8" widthClass="max-w-[440px]" />
           <ExplainerVideoButton video="faq" where="how_to_use_faq" label="Setup in 6 steps + quick answers" className="mx-auto mt-4 max-w-[26rem]" />
           <ol className="mt-8 grid max-w-none gap-6 lg:grid-cols-2">
             {STEPS.map((step) => (
