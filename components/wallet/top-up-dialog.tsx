@@ -1211,7 +1211,7 @@ export default function TopUpDialog({
 
             {/* The friendly name ask comes FIRST, right before "hop on" (owner, 30 Dec 2026). */}
             {askName && !nameDone ? (
-              <AfterPayName india={isIndia && !isUsd} onDone={(n) => { setGreetName((n || "").split(" ")[0]); setNameDone(true); }} />
+              <AfterPayName india={isIndia && !isUsd} onDone={(n) => { setGreetName((n || "").split(" ")[0]); setNameDone(true); confettiBurst(); }} />
             ) : nextStep ? (
               <div className="mt-8">
                 {nextStep.text ? <p className="mb-4 text-[15px] leading-[22px] text-ink">{nextStep.text}</p> : null}
@@ -1223,12 +1223,21 @@ export default function TopUpDialog({
               </div>
             ) : (
               <div className="mt-8">
-                {greetName ? <p className="mb-1 text-[17px] leading-6 font-medium text-ink">Nice to meet you, {greetName}!</p> : null}
+                {/* Celebratory, in the flow serif (owner, 30 Dec 2026). */}
+                {greetName ? (
+                  <p className="mb-2 text-[30px] leading-[1.1] text-ink" style={{ fontFamily: "var(--font-flow-head)", letterSpacing: "var(--flow-head-track)" }}>
+                    Nice to meet you, {greetName}!
+                  </p>
+                ) : null}
                 {onPhone ? (
-                  <p className="text-[15px] leading-[22px] text-ink-2">Now hop onto your PC or Mac. You&apos;ll be working in under 2 minutes.</p>
+                  <p className="text-[17px] leading-6 text-ink">
+                    You&apos;re all set 🎉 Hop onto your PC or Mac and start working on {forGpu ? `your ${forGpu.name} workstation` : "your GPU workstation"} in under 2 minutes.
+                  </p>
                 ) : (
                   <>
-                    <p className="mb-4 text-[15px] leading-[22px] text-ink-2">Last step: get Connect. You&apos;ll be working in under 2 minutes.</p>
+                    <p className="mb-4 text-[17px] leading-6 text-ink">
+                      You&apos;re all set 🎉 Get Connect and start working on {forGpu ? `your ${forGpu.name} workstation` : "your GPU workstation"} in under 2 minutes.
+                    </p>
                     <Link href={downloadHref} className="cf-flow-btn">
                       {forGpu ? `Download Connect for your ${forGpu.name}` : "Download Connect"}
                     </Link>
