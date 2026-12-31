@@ -92,3 +92,10 @@ export function CardSwitch({
     </div>
   );
 }
+
+/** The best saving on the card the switch has chosen ("Save up to 31%" on the 5070, 28% on the 5080). */
+export function SaveUpTo({ values }: { values: number[] }) {
+  const [i] = useSharedCard();
+  const at = Math.min(i, Math.max(0, values.length - 1));
+  return <>{values[at] || Math.max(0, ...values)}</>;
+}

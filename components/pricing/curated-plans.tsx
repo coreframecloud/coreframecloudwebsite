@@ -24,7 +24,7 @@ import { publicGpus, type RateCard } from "@/lib/rate-card";
 import { starterOfferFor, withArticle, WARM_UP_BUY_PATH, type StarterOffer } from "@/lib/starter-offer";
 import { cardLabel, packBullets, passBullets, passExtraTag, saveTag, warmUpBullets, type PlanBullet } from "@/lib/plan-bullets";
 import { OfferGate } from "@/components/pricing/offer-gate";
-import { CardSwitch } from "@/components/pricing/card-switch";
+import { CardSwitch, SaveUpTo } from "@/components/pricing/card-switch";
 import { PlanBuyButton } from "@/components/pricing/plan-buy";
 import { PlanBulletList, PlanPill } from "@/components/pricing/plan-bullet-list";
 import { PackIncluded } from "@/components/pricing/pack-included";
@@ -234,7 +234,9 @@ export function CuratedPlansStrip({
   const plans = planSets[0];
   if (!plans.length) return null;
   const cardLabels = cards.map((o) => cardLabel(o.profile_name));
-  const best = Math.max(0, ...planSets.flat().map((p) => Number(/(\d+)%/.exec(p.save ?? "")?.[1] ?? 0)));
+  // The best saving on each card, so "Save up to" follows the switch (owner, 31 Dec 2026).
+  const bests = planSets.map((set) => Math.max(0, ...set.map((p) => Number(/(\d+)%/.exec(p.save ?? "")?.[1] ?? 0))));
+  const best = Math.max(0, ...bests);
   // Same tile width on every card, so a card with fewer plans centres them instead of stretching.
   const most = Math.max(...planSets.map((set) => set.length));
   const titleId = `${where}-plans-title`;
@@ -284,7 +286,9 @@ export function CuratedPlansStrip({
           <Scribble className="absolute left-[2%] top-0 h-[84px] w-[150px] text-white/70" />
           {best ? (
             <div className="absolute right-[6%] top-0 flex items-start gap-2 text-white/85">
-              <span className="mt-1 -rotate-3 font-heading text-[18px] font-medium">Save up to {best}%</span>
+              <span className="mt-1 -rotate-3 font-heading text-[18px] font-medium">
+                Save up to <SaveUpTo values={bests} />%
+              </span>
               <Scribble className="h-[78px] w-[120px] -scale-x-100 rotate-6" />
             </div>
           ) : null}
