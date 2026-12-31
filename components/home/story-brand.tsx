@@ -8,7 +8,6 @@ import { WarmUpOrPack } from "@/components/home/warm-up-cta";
 import { shortGpuName, taxWords } from "@/lib/rate-card";
 import { PASS_ORDER, rateCardOffers, windowLabel, type BlockOfferPack } from "@/lib/block-bookings";
 import { diskHasAdobe } from "@/lib/disk-adobe";
-import { GpuChip, SHOW_GPU_TAGS } from "@/components/pricing/plan-bullet-list";
 import { ArrowRight, Building2, Check, Clock, Cpu, Hourglass, MapPin, MessageCircle, Timer, Users, X, Zap } from "lucide-react";
 import { ArtChat, ArtDownscale, ArtFrozen, ArtSlowRender, IconTile } from "@/components/home/story-art";
 
@@ -236,17 +235,17 @@ const gpuShort = (n: string) => shortGpuName(n.replace(/^NVIDIA\s+(GeForce\s+)?/
 function AllPacks({ card, currency }: { card: RateCard | null; currency: Currency }) {
   const warm = starterOfferFor(card?.starter_offer, currency);
   const side = packOfferFor(card?.project_pack, currency);
-  const items: { key: string; title: string; points: string[]; price: string; href: string; gpus?: string[] }[] = [];
+  const items: { key: string; title: string; points: string[]; price: string; href: string }[] = [];
   if (warm) {
     items.push({
-      key: "warm", title: WARM_UP_NAME, price: formatMoney(warm.price, currency), href: "/warm-up", gpus: [gpuShort(warm.gpu_name)],
+      key: "warm", title: WARM_UP_NAME, price: formatMoney(warm.price, currency), href: "/warm-up",
       points: [`${warm.minutes} min on ${gpuShort(warm.gpu_name)}`, warm.disk_included && warm.disk_gb ? `Your own ${warm.disk_gb} GB disk` : "Fresh machine each session", READY, `Use within ${warm.days} days`],
     });
   }
   if (side) {
     const cards = packCards(side);
     items.push({
-      key: "side", title: PACK_NAME, price: formatMoney(side.price, currency), href: "/pricing#project-pack", gpus: cards.map((c) => gpuShort(c.gpu_name)),
+      key: "side", title: PACK_NAME, price: formatMoney(side.price, currency), href: "/pricing#project-pack",
       points: [cards.map((c) => `${c.hours} h on ${gpuShort(c.gpu_name)}`).join(" or "), `Your own ${side.disk_gb} GB disk${packAdobe(side) ? " + Adobe" : ""}`, READY, `Use within ${side.days} days`],
     });
   }
@@ -265,7 +264,7 @@ function AllPacks({ card, currency }: { card: RateCard | null; currency: Currenc
     const d = b.pack.disk;
     const size = d?.included ? (d.size_gb ?? null) : null;
     items.push({
-      key: k, title: b.pack.label, price: `from ${formatMoney(b.pack.price, currency)}`, href: "/pricing#passes", gpus: b.gpus,
+      key: k, title: b.pack.label, price: `from ${formatMoney(b.pack.price, currency)}`, href: "/pricing#passes",
       points: [
         `${b.pack.hours} GPU hours on ${b.gpus.join(" or ")}`,
         size ? `Your own ${size} GB disk${diskHasAdobe(size, d?.adobe) ? " + Adobe" : ""}` : "Fresh machine each session, no disk",
@@ -291,9 +290,6 @@ function AllPacks({ card, currency }: { card: RateCard | null; currency: Currenc
                 <span className="text-[15.5px] leading-tight font-semibold text-ink">{x.title}</span>
                 <span className="shrink-0 text-[15px] font-semibold tabular-nums text-ink">{x.price}</span>
               </span>
-              {SHOW_GPU_TAGS && x.gpus?.length ? (
-                <span className="flex flex-wrap gap-1.5">{[...new Set(x.gpus)].map((g) => <GpuChip key={g} name={g} />)}</span>
-              ) : null}
               <ul className="space-y-1 text-[13.5px] leading-5 text-ink-2">
                 {x.points.map((pt) => (
                   <li key={pt} className="flex gap-2"><Check size={15} strokeWidth={2.4} className="mt-0.5 shrink-0 text-ink/60" />{pt}</li>

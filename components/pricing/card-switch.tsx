@@ -40,7 +40,7 @@ export function CardTabs({
           aria-selected={index === n}
           data-cf-cta={`${where}_plans_card_${n}`}
           onClick={() => onChange(n)}
-          className={`relative min-h-10 rounded-full px-4 text-[14px] font-semibold whitespace-nowrap transition focus-visible:outline-2 focus-visible:outline-offset-2 ${
+          className={`relative min-h-10 rounded-full px-4 text-[14px] font-semibold whitespace-nowrap transition active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transform-none focus-visible:outline-2 focus-visible:outline-offset-2 ${
             dark ? "focus-visible:outline-white" : "focus-visible:outline-blue"
           } ${
             index === n
@@ -59,7 +59,18 @@ export function CardTabs({
   );
 }
 
-export function CardSwitch({ labels, panes, where }: { labels: string[]; panes: React.ReactNode[]; where: string }) {
+export function CardSwitch({
+  labels,
+  panes,
+  where,
+  caption,
+}: {
+  labels: string[];
+  panes: React.ReactNode[];
+  where: string;
+  /** A plain line under the switch naming the chosen card, "{card}" filled in (owner, 31 Dec 2026: "be very clear"). */
+  caption?: string;
+}) {
   const [i, setI] = useSharedCard();
   const at = Math.min(i, Math.max(0, panes.length - 1));
   // Next card's plans come in from the right, the previous card's from the left.
@@ -68,6 +79,11 @@ export function CardSwitch({ labels, panes, where }: { labels: string[]; panes: 
   return (
     <div>
       <CardTabs labels={labels} where={where} index={at} onChange={setI} className="mt-5" />
+      {caption ? (
+        <p aria-live="polite" className="mt-2.5 text-[14px] leading-6 text-white/75">
+          {caption.replace("{card}", labels[at] ?? "")}
+        </p>
+      ) : null}
       {panes.map((p, n) => (
         <div key={n} role="tabpanel" hidden={at !== n} data-cf-slide={dir ?? undefined}>
           {p}

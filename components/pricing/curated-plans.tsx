@@ -26,7 +26,7 @@ import { cardLabel, packBullets, passBullets, passExtraTag, saveTag, warmUpBulle
 import { OfferGate } from "@/components/pricing/offer-gate";
 import { CardSwitch } from "@/components/pricing/card-switch";
 import { PlanBuyButton } from "@/components/pricing/plan-buy";
-import { GpuChip, PlanBulletList, PlanPill, SHOW_GPU_TAGS } from "@/components/pricing/plan-bullet-list";
+import { PlanBulletList, PlanPill } from "@/components/pricing/plan-bullet-list";
 import { PackIncluded } from "@/components/pricing/pack-included";
 
 export type CuratedPlan = {
@@ -49,11 +49,8 @@ export type CuratedPlan = {
   more?: PlanBullet[];
   /** My Activity's own buy flow for this plan (PlansNudge there). */
   buyHref: string;
-  /** The card a pass is on (the band's switch picks it); absent for plans that ask. */
+  /** The card the band's switch picked: a pass's card, and the entry plans on it (31 Dec 2026). */
   card?: string;
-  /** Every card the plan runs on, as shown ("RTX 5070"): the Warm-up's one card, the
-   *  Side Project's cards, a pass's card (31 Dec 2026: the entry tiles had none). */
-  gpus?: string[];
   /** Who it is for (owner, 21 Dec 2026: "brand the packs for who"). */
   audience?: string;
   /** One line over the card: "Recommended" on the pick, who a plan is for on others. */
@@ -80,16 +77,22 @@ function warmUpAudience(w: StarterOffer): string {
 }
 
 function packAudience(p: ProjectPackOffer): string {
-  const names = [...new Set(packCards(p).map((c) => cardLabel(c.gpu_name)))];
+  const names = p.chosen ? [cardLabel(p.gpu_name)] : [...new Set(packCards(p).map((c) => cardLabel(c.gpu_name)))];
   const on = names.length ? ` on the ${names.join(" or ")}` : "";
   return `One project${on}, with your own ${p.disk_gb} GB disk`;
 }
 
-export function curatedPlans(card: RateCard | null, currency: Currency, offerIndex = 0): CuratedPlan[] {
+/** `perCard`: the /pricing band's view, only the plans that run on the switch's card, with that
+ *  card's hours (My Activity keeps the whole list). */
+export function curatedPlans(card: RateCard | null, currency: Currency, offerIndex = 0, perCard = false): CuratedPlan[] {
   const out: CuratedPlan[] = [];
+  const offers = rateCardOffers(card?.block_bookings, currency);
+  // The band's switch picks one card and the band shows only what runs on it (owner,
+  // 31 Dec 2026): the Warm-up on its own card, the Side Project with that card's hours.
+  const slug = perCard ? offers[offerIndex]?.profile_slug ?? null : null;
   // The Warm-up leads while the API has it on sale (owner, 21 Dec 2026).
   const warm = starterOfferFor(card?.starter_offer, currency);
-  if (warm) {
+  if (warm && (!slug || !warm.profile_slug || warm.profile_slug === slug)) {
     out.push({
       key: "warm_up",
       name: warm.label,
@@ -114,10 +117,11 @@ export function curatedPlans(card: RateCard | null, currency: Currency, offerInd
         ...(warm.first_topup_bonus_percent > 0 ? [{ text: `First top-up after it: ${warm.first_topup_bonus_percent}% extra` }] : []),
       ],
       buyHref: WARM_UP_BUY_PATH,
-      gpus: warm.gpu_name ? [cardLabel(warm.gpu_name)] : undefined,
+      card: slug ?? undefined,
     });
   }
-  const pack = packOfferFor(card?.project_pack, currency);
+  const anyPack = packOfferFor(card?.project_pack, currency);
+  const pack = anyPack && slug ? (packCards(anyPack).some((c) => c.profile_slug === slug) ? packOnCard(anyPack, slug) : null) : anyPack;
   if (pack) {
     out.push({
       key: "project_pack",
@@ -133,11 +137,10 @@ export function curatedPlans(card: RateCard | null, currency: Currency, offerInd
         { text: `Keep it: ${keepLine(pack, currency)}` },
         { text: "Once per account, before your first top-up" },
       ],
-      buyHref: "/my-activity?pack=1#project-pack",
-      gpus: [...new Set(packCards(pack).map((c) => cardLabel(c.gpu_name)))],
+      buyHref: `/my-activity?pack=1${slug ? `&card=${encodeURIComponent(slug)}` : ""}#project-pack`,
+      card: slug ?? undefined,
     });
   }
-  const offers = rateCardOffers(card?.block_bookings, currency);
   // The cheapest card first (owner, 8 Dec 2026: the RTX 5070, same prices, more hours);
   // the band's switch asks for the other cards by index (owner, 21 Dec 2026).
   const offer = offers[offerIndex];
@@ -158,7 +161,6 @@ export function curatedPlans(card: RateCard | null, currency: Currency, offerInd
         extra: null,
         buyHref: `/my-activity?pass=${encodeURIComponent(`${offer.profile_slug}.${p.key}`)}#passes`,
         card: offer.profile_slug,
-        gpus: [gpu],
       });
     }
   }
@@ -228,18 +230,22 @@ export function CuratedPlansStrip({
   id?: string;
 }) {
   const cards = rateCardOffers(card?.block_bookings, currency);
-  const planSets = (cards.length ? cards : [null]).map((_, n) => curatedPlans(card, currency, n));
+  const planSets = (cards.length ? cards : [null]).map((_, n) => curatedPlans(card, currency, n, true));
   const plans = planSets[0];
   if (!plans.length) return null;
   const cardLabels = cards.map((o) => cardLabel(o.profile_name));
   const best = Math.max(0, ...planSets.flat().map((p) => Number(/(\d+)%/.exec(p.save ?? "")?.[1] ?? 0)));
-  const entry = starFirst ? plans[0]?.key : null;
+  // Same tile width on every card, so a card with fewer plans centres them instead of stretching.
+  const most = Math.max(...planSets.map((set) => set.length));
   const titleId = `${where}-plans-title`;
   // The Side Project's "What's included" pop-up rides on its tile (it sat in the
   // section below until 23 Dec 2026).
   const pack = packOfferFor(card?.project_pack, currency);
-  const packOn = pack ? packOnCard(pack) : null;
-  const packGpu = pack ? publicGpus(card).find((g) => g.slug === packOn?.profile_slug) ?? publicGpus(card).find((g) => g.slug === pack.profile_slug) ?? null : null;
+  const packGpuFor = (slug?: string) => {
+    if (!pack) return null;
+    const on = packOnCard(pack, slug);
+    return publicGpus(card).find((g) => g.slug === on.profile_slug) ?? publicGpus(card).find((g) => g.slug === pack.profile_slug) ?? null;
+  };
   return (
     <section
       className={`relative isolate mt-10 scroll-mt-20 overflow-hidden bg-night py-12 text-white sm:mt-14 sm:py-16 ${className}`}
@@ -287,8 +293,13 @@ export function CuratedPlansStrip({
         <CardSwitch
           where={where}
           labels={cardLabels}
+          caption="Showing plans for the {card}"
           panes={planSets.map((set, n) => (
-            <ul key={n} className="mt-7 grid items-stretch gap-x-3 gap-y-6 sm:grid-cols-2 lg:mt-5 lg:grid-cols-[repeat(auto-fit,minmax(200px,1fr))] lg:gap-x-4">
+            <ul
+              key={n}
+              style={{ "--cf-n": set.length, "--cf-most": most } as React.CSSProperties}
+              className="mt-7 grid items-stretch gap-x-3 gap-y-6 sm:grid-cols-2 lg:mt-5 lg:grid-cols-[repeat(var(--cf-n),calc((100%_-_(var(--cf-most)_-_1)*1rem)/var(--cf-most)))] lg:justify-center lg:gap-x-4"
+            >
               {set.map((p) => {
                 const gate = p.key === "warm_up" ? "starter_offer" : p.key === "project_pack" ? "project_pack" : null;
                 const tile = (
@@ -298,9 +309,9 @@ export function CuratedPlansStrip({
                       plan={p}
                       where={where}
                       featured={p.key === PASS_PICK}
-                      halo={p.key === entry}
-                      gpu={p.card ? cardLabels[n] : p.gpus?.join(" or ")}
-                      pack={p.key === "project_pack" && pack ? { offer: pack, gpu: packGpu, currency } : undefined}
+                      halo={starFirst && p.key === set[0]?.key}
+                      gpu={p.card ? cardLabels[n] : undefined}
+                      pack={p.key === "project_pack" && pack ? { offer: p.card ? packOnCard(pack, p.card) : pack, gpu: packGpuFor(p.card), currency } : undefined}
                     />
                   </li>
                 );
@@ -345,7 +356,6 @@ function PlanTile({
 }) {
   const pill = (
     <>
-      {SHOW_GPU_TAGS ? p.gpus?.map((g) => <GpuChip key={g} name={g} onBlue={featured} />) : null}
       {p.save ? <PlanPill tone={featured ? "hl" : "save"}>{p.save}</PlanPill> : p.tag ? <PlanPill>{p.tag}</PlanPill> : null}
       {p.badge ? <PlanPill tone={featured ? "onBlue" : "neutral"}>{p.badge}</PlanPill> : null}
     </>
