@@ -26,7 +26,7 @@ import { cardLabel, packBullets, passBullets, passExtraTag, saveTag, warmUpBulle
 import { OfferGate } from "@/components/pricing/offer-gate";
 import { CardSwitch } from "@/components/pricing/card-switch";
 import { PlanBuyButton } from "@/components/pricing/plan-buy";
-import { GpuChip, PlanBulletList, PlanPill } from "@/components/pricing/plan-bullet-list";
+import { GpuChip, PlanBulletList, PlanPill, SHOW_GPU_TAGS } from "@/components/pricing/plan-bullet-list";
 import { PackIncluded } from "@/components/pricing/pack-included";
 
 export type CuratedPlan = {
@@ -51,6 +51,9 @@ export type CuratedPlan = {
   buyHref: string;
   /** The card a pass is on (the band's switch picks it); absent for plans that ask. */
   card?: string;
+  /** Every card the plan runs on, as shown ("RTX 5070"): the Warm-up's one card, the
+   *  Side Project's cards, a pass's card (31 Dec 2026: the entry tiles had none). */
+  gpus?: string[];
   /** Who it is for (owner, 21 Dec 2026: "brand the packs for who"). */
   audience?: string;
   /** One line over the card: "Recommended" on the pick, who a plan is for on others. */
@@ -111,6 +114,7 @@ export function curatedPlans(card: RateCard | null, currency: Currency, offerInd
         ...(warm.first_topup_bonus_percent > 0 ? [{ text: `First top-up after it: ${warm.first_topup_bonus_percent}% extra` }] : []),
       ],
       buyHref: WARM_UP_BUY_PATH,
+      gpus: warm.gpu_name ? [cardLabel(warm.gpu_name)] : undefined,
     });
   }
   const pack = packOfferFor(card?.project_pack, currency);
@@ -130,6 +134,7 @@ export function curatedPlans(card: RateCard | null, currency: Currency, offerInd
         { text: "Once per account, before your first top-up" },
       ],
       buyHref: "/my-activity?pack=1#project-pack",
+      gpus: [...new Set(packCards(pack).map((c) => cardLabel(c.gpu_name)))],
     });
   }
   const offers = rateCardOffers(card?.block_bookings, currency);
@@ -153,6 +158,7 @@ export function curatedPlans(card: RateCard | null, currency: Currency, offerInd
         extra: null,
         buyHref: `/my-activity?pass=${encodeURIComponent(`${offer.profile_slug}.${p.key}`)}#passes`,
         card: offer.profile_slug,
+        gpus: [gpu],
       });
     }
   }
@@ -236,7 +242,7 @@ export function CuratedPlansStrip({
   const packGpu = pack ? publicGpus(card).find((g) => g.slug === packOn?.profile_slug) ?? publicGpus(card).find((g) => g.slug === pack.profile_slug) ?? null : null;
   return (
     <section
-      className={`relative isolate mt-10 scroll-mt-20 overflow-hidden bg-deep py-12 text-white sm:mt-14 sm:py-16 ${className}`}
+      className={`relative isolate mt-10 scroll-mt-20 overflow-hidden bg-night py-12 text-white sm:mt-14 sm:py-16 ${className}`}
       id={id ?? `${where === "home" ? "home" : "plans"}-band`}
       aria-labelledby={titleId}
       data-cf-section="curated-plans"
@@ -293,7 +299,7 @@ export function CuratedPlansStrip({
                       where={where}
                       featured={p.key === PASS_PICK}
                       halo={p.key === entry}
-                      gpu={p.card ? cardLabels[n] : undefined}
+                      gpu={p.card ? cardLabels[n] : p.gpus?.join(" or ")}
                       pack={p.key === "project_pack" && pack ? { offer: pack, gpu: packGpu, currency } : undefined}
                     />
                   </li>
@@ -339,7 +345,7 @@ function PlanTile({
 }) {
   const pill = (
     <>
-      {gpu ? <GpuChip name={gpu} onBlue={featured} /> : null}
+      {SHOW_GPU_TAGS ? p.gpus?.map((g) => <GpuChip key={g} name={g} onBlue={featured} />) : null}
       {p.save ? <PlanPill tone={featured ? "hl" : "save"}>{p.save}</PlanPill> : p.tag ? <PlanPill>{p.tag}</PlanPill> : null}
       {p.badge ? <PlanPill tone={featured ? "onBlue" : "neutral"}>{p.badge}</PlanPill> : null}
     </>
@@ -352,14 +358,14 @@ function PlanTile({
       className={`relative flex h-full flex-col gap-3 rounded-[20px] p-4 pt-5 shadow-[0_18px_40px_-18px_rgb(0_0_0/0.6)] sm:p-5 sm:pt-6 ${
         featured
           ? "z-10 bg-blue text-white shadow-[0_26px_60px_-20px_rgb(47_107_224/0.75)] lg:scale-[1.04]"
-          : `bg-white text-ink ${halo ? "ring-2 ring-white/60 ring-offset-2 ring-offset-deep" : ""}`
+          : `bg-white text-ink ${halo ? "ring-2 ring-white/60 ring-offset-2 ring-offset-night" : ""}`
       }`}
     >
       {/* The ribbon sits on the top edge, so every tile's name lines up (owner, 21 Dec 2026). */}
       {p.ribbon ? (
         <p
           className={`absolute -top-3 left-1/2 -translate-x-1/2 rounded-full px-3 py-0.5 text-[12px] leading-5 font-semibold whitespace-nowrap shadow-sm ${
-            featured ? "bg-hl text-hl-ink" : p.ribbonTone === "ink" ? "bg-ink text-white ring-1 ring-white/45" : "bg-blue text-white ring-2 ring-deep"
+            featured ? "bg-hl text-hl-ink" : p.ribbonTone === "ink" ? "bg-ink text-white ring-1 ring-white/45" : "bg-blue text-white ring-2 ring-night"
           }`}
         >
           {p.ribbon}

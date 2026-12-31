@@ -84,7 +84,7 @@ export default async function WarmUpView({ currency }: { currency: Currency }) {
           Not any more information." The ads land here: the offer, one button, three steps, the button again.
           Everything else sits in one closed row at the end, so the terms are there for anyone who looks. */}
       <section className="px-5 pt-6 sm:pt-10" data-cf-section="hero">
-        <div className="relative mx-auto w-full max-w-[880px] overflow-hidden rounded-[28px] bg-deep p-6 text-white shadow-[0_30px_60px_-30px_rgba(15,23,42,0.7)] sm:p-10">
+        <div className="relative mx-auto w-full max-w-[880px] overflow-hidden rounded-[28px] bg-ink p-6 text-white shadow-[0_30px_60px_-30px_rgba(15,23,42,0.7)] sm:p-10">
           <div aria-hidden className="pointer-events-none absolute -top-24 -right-20 h-72 w-72 rounded-full bg-gradient-to-br from-[#38bdf8] via-[#4f46e5] to-[#d946ef] opacity-40 blur-3xl" />
           <div className="relative">
             <p className="inline-flex rounded-full bg-[#fcd34d] px-3 py-1 text-[12.5px] font-semibold text-ink">{starterLimitedLine(o)}</p>
@@ -141,9 +141,7 @@ export default async function WarmUpView({ currency }: { currency: Currency }) {
           <h2 id="watch" className="font-heading text-[22px] leading-[1.2] font-medium tracking-[-0.01em] text-ink sm:text-[28px]">
             See it start to finish
           </h2>
-          <div className="mt-5 rounded-[28px] bg-blue-soft px-4 py-6 sm:py-8">
-            <ExplainerVideo video="first" currency={currency} where="warm_up_page" preload="metadata" widthClass="max-w-[440px]" fitPhone />
-          </div>
+          <ExplainerVideo video="first" currency={currency} where="warm_up_page" preload="metadata" widthClass="max-w-[440px]" fitPhone className="mt-5" />
         </div>
       </section>
 

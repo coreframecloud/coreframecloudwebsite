@@ -8,7 +8,7 @@ import { WarmUpOrPack } from "@/components/home/warm-up-cta";
 import { shortGpuName, taxWords } from "@/lib/rate-card";
 import { PASS_ORDER, rateCardOffers, windowLabel, type BlockOfferPack } from "@/lib/block-bookings";
 import { diskHasAdobe } from "@/lib/disk-adobe";
-import { GpuChip } from "@/components/pricing/plan-bullet-list";
+import { GpuChip, SHOW_GPU_TAGS } from "@/components/pricing/plan-bullet-list";
 import { ArrowRight, Building2, Check, Clock, Cpu, Hourglass, MapPin, MessageCircle, Timer, Users, X, Zap } from "lucide-react";
 import { ArtChat, ArtDownscale, ArtFrozen, ArtSlowRender, IconTile } from "@/components/home/story-art";
 
@@ -85,7 +85,7 @@ export function ProblemBand() {
               className="cf-art-rise flex flex-col gap-5 rounded-3xl border border-rule bg-white/80 p-5 backdrop-blur lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-center lg:gap-6"
               style={{ animationDelay: `${j * 90}ms` }}
             >
-              <div className="rounded-2xl bg-blue-soft p-3 sm:p-4">{m.art}</div>
+              <div className="lg:pb-3">{m.art}</div>
               <p className="text-[16px] leading-[1.5] text-ink">{m.text}</p>
             </li>
           ))}
@@ -291,7 +291,7 @@ function AllPacks({ card, currency }: { card: RateCard | null; currency: Currenc
                 <span className="text-[15.5px] leading-tight font-semibold text-ink">{x.title}</span>
                 <span className="shrink-0 text-[15px] font-semibold tabular-nums text-ink">{x.price}</span>
               </span>
-              {x.gpus?.length ? (
+              {SHOW_GPU_TAGS && x.gpus?.length ? (
                 <span className="flex flex-wrap gap-1.5">{[...new Set(x.gpus)].map((g) => <GpuChip key={g} name={g} />)}</span>
               ) : null}
               <ul className="space-y-1 text-[13.5px] leading-5 text-ink-2">
@@ -332,7 +332,7 @@ export function PackBand({ card, currency }: { card: RateCard | null; currency: 
         packHref={PACK_BUY_HREF}
         packLine={o ? `Or ${PACK_NAME}: ${formatMoney(o.price, currency)} for a longer project with My disk` : null}
         fallback={o && first ? (
-        <div className="cf-art-rise relative overflow-hidden rounded-[28px] bg-deep p-5 text-white shadow-[0_30px_60px_-30px_rgba(15,23,42,0.7)] md:p-9">
+        <div className="cf-art-rise relative overflow-hidden rounded-[28px] bg-ink p-5 text-white shadow-[0_30px_60px_-30px_rgba(15,23,42,0.7)] md:p-9">
           <div aria-hidden className="pointer-events-none absolute -top-24 -right-20 h-72 w-72 rounded-full bg-gradient-to-br from-[#38bdf8] via-[#4f46e5] to-[#d946ef] opacity-40 blur-3xl" />
           <div className="relative grid gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-7">
             <div className="min-w-0">

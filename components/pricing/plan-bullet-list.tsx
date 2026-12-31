@@ -43,16 +43,20 @@ export function PlanPill({ children, tone = "neutral" }: { children: React.React
   return <span className={`inline-flex h-6 shrink-0 items-center whitespace-nowrap rounded-full border px-2.5 text-[12px] font-semibold ${t}`}>{children}</span>;
 }
 
+/** GPU tags on plan cards (colour preview, 31 Dec 2026): on unless the build sets
+ *  NEXT_PUBLIC_CF_GPU_TAGS=0, so both looks can be shown to the owner. */
+export const SHOW_GPU_TAGS = process.env.NEXT_PUBLIC_CF_GPU_TAGS !== "0";
+
 /**
- * Which card a plan runs on, as a small colour tag (colour preview, 31 Dec 2026):
- * RTX 5080 = FRAME blue, RTX 5070 = the light blue tint, so plan cards are not grey boxes.
+ * Which card a plan runs on, as a small tag: RTX 5080 = solid FRAME blue, RTX 5070 =
+ * outlined in FRAME blue on white (so it does not read as the light-blue "Save" pill).
  * On a blue (featured) tile the tag turns white so it still reads.
  */
 export function GpuChip({ name, onBlue = false }: { name: string; onBlue?: boolean }) {
   const t = onBlue
     ? "border-transparent bg-white text-blue-ink"
     : /5080/.test(name)
-      ? "border-transparent bg-blue text-white"
-      : "border-blue/25 bg-tint-blue text-blue-ink";
-  return <span className={`inline-flex h-6 shrink-0 items-center whitespace-nowrap rounded-full border px-2.5 text-[12px] font-semibold ${t}`}>{name}</span>;
+      ? "border-blue bg-blue text-white"
+      : "border-blue bg-white text-blue-ink";
+  return <span className={`inline-flex h-6 shrink-0 items-center whitespace-nowrap rounded-full border-[1.5px] px-2.5 text-[12px] font-semibold ${t}`}>{name}</span>;
 }

@@ -22,7 +22,7 @@ export function ProblemMobile() {
   return (
     <div className={`${WRAP} py-4`}>
       <h2 className="cf-section-title">You know the wait.</h2>
-      <div className="cf-art-rise mt-4 rounded-2xl bg-blue-soft p-3">
+      <div className="cf-art-rise mt-4">
         <ArtSlowRender />
       </div>
       <p className="mt-5 text-[15px] leading-[1.45] text-ink">The render bar says three hours. The meeting is in two.</p>
