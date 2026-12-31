@@ -191,7 +191,7 @@ export default async function PricingView({ currency }: { currency: Currency }) 
         wrapClass="mx-auto w-full max-w-[1220px] px-5 2xl:max-w-[1440px]"
         className="mt-5! sm:mt-6!"
         starFirst
-        title={<>Start with a ready-made plan</>}
+        title={<>Start with a <span className="cf-hl-marker">ready-made plan</span></>}
         sub={<>Pay once. On a plan with a disk, your setup stays on it while the plan runs. {usdView ? "No GST." : "GST included."}</>}
       />
 

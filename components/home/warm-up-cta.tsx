@@ -124,13 +124,13 @@ export function WarmUpOrPack({
   const href = useWarmUpHref(offer != null);
   if (!offer || !href) return <>{fallback}</>;
   return (
-    <div className="cf-art-rise relative overflow-hidden rounded-[28px] bg-ink p-5 text-white shadow-[0_30px_60px_-30px_rgba(15,23,42,0.7)] md:p-9">
+    <div className="cf-art-rise relative overflow-hidden rounded-[28px] bg-deep p-5 text-white shadow-[0_30px_60px_-30px_rgba(15,23,42,0.7)] md:p-9">
       <div aria-hidden className="pointer-events-none absolute -top-24 -right-20 h-72 w-72 rounded-full bg-gradient-to-br from-[#38bdf8] via-[#4f46e5] to-[#d946ef] opacity-40 blur-3xl" />
       <div className="relative grid gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-7">
         <div className="min-w-0">
           <p className="inline-flex rounded-full bg-[#fcd34d] px-3 py-1 text-[12.5px] font-semibold text-ink">{starterLimitedLine(offer)}</p>
           <h2 id="home-pack" className="mt-3 cf-head text-[clamp(25px,4vw,44px)] leading-[1.12] md:mt-4">
-            {WARM_UP_NAME}
+            <span className="cf-hl-marker">{WARM_UP_NAME}</span>
           </h2>
           <p className="mt-2 max-w-[36rem] text-[14.5px] leading-[1.5] text-white/85 md:mt-3 md:text-[17px] md:leading-[1.6]">
             {warmUpOneLine(offer, currency)}

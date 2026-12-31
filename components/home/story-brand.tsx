@@ -8,6 +8,7 @@ import { WarmUpOrPack } from "@/components/home/warm-up-cta";
 import { shortGpuName, taxWords } from "@/lib/rate-card";
 import { PASS_ORDER, rateCardOffers, windowLabel, type BlockOfferPack } from "@/lib/block-bookings";
 import { diskHasAdobe } from "@/lib/disk-adobe";
+import { GpuChip } from "@/components/pricing/plan-bullet-list";
 import { ArrowRight, Building2, Check, Clock, Cpu, Hourglass, MapPin, MessageCircle, Timer, Users, X, Zap } from "lucide-react";
 import { ArtChat, ArtDownscale, ArtFrozen, ArtSlowRender, IconTile } from "@/components/home/story-art";
 
@@ -84,7 +85,7 @@ export function ProblemBand() {
               className="cf-art-rise flex flex-col gap-5 rounded-3xl border border-rule bg-white/80 p-5 backdrop-blur lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-center lg:gap-6"
               style={{ animationDelay: `${j * 90}ms` }}
             >
-              <div className="lg:pb-3">{m.art}</div>
+              <div className="rounded-2xl bg-blue-soft p-3 sm:p-4">{m.art}</div>
               <p className="text-[16px] leading-[1.5] text-ink">{m.text}</p>
             </li>
           ))}
@@ -235,17 +236,17 @@ const gpuShort = (n: string) => shortGpuName(n.replace(/^NVIDIA\s+(GeForce\s+)?/
 function AllPacks({ card, currency }: { card: RateCard | null; currency: Currency }) {
   const warm = starterOfferFor(card?.starter_offer, currency);
   const side = packOfferFor(card?.project_pack, currency);
-  const items: { key: string; title: string; points: string[]; price: string; href: string }[] = [];
+  const items: { key: string; title: string; points: string[]; price: string; href: string; gpus?: string[] }[] = [];
   if (warm) {
     items.push({
-      key: "warm", title: WARM_UP_NAME, price: formatMoney(warm.price, currency), href: "/warm-up",
+      key: "warm", title: WARM_UP_NAME, price: formatMoney(warm.price, currency), href: "/warm-up", gpus: [gpuShort(warm.gpu_name)],
       points: [`${warm.minutes} min on ${gpuShort(warm.gpu_name)}`, warm.disk_included && warm.disk_gb ? `Your own ${warm.disk_gb} GB disk` : "Fresh machine each session", READY, `Use within ${warm.days} days`],
     });
   }
   if (side) {
     const cards = packCards(side);
     items.push({
-      key: "side", title: PACK_NAME, price: formatMoney(side.price, currency), href: "/pricing#project-pack",
+      key: "side", title: PACK_NAME, price: formatMoney(side.price, currency), href: "/pricing#project-pack", gpus: cards.map((c) => gpuShort(c.gpu_name)),
       points: [cards.map((c) => `${c.hours} h on ${gpuShort(c.gpu_name)}`).join(" or "), `Your own ${side.disk_gb} GB disk${packAdobe(side) ? " + Adobe" : ""}`, READY, `Use within ${side.days} days`],
     });
   }
@@ -264,7 +265,7 @@ function AllPacks({ card, currency }: { card: RateCard | null; currency: Currenc
     const d = b.pack.disk;
     const size = d?.included ? (d.size_gb ?? null) : null;
     items.push({
-      key: k, title: b.pack.label, price: `from ${formatMoney(b.pack.price, currency)}`, href: "/pricing#passes",
+      key: k, title: b.pack.label, price: `from ${formatMoney(b.pack.price, currency)}`, href: "/pricing#passes", gpus: b.gpus,
       points: [
         `${b.pack.hours} GPU hours on ${b.gpus.join(" or ")}`,
         size ? `Your own ${size} GB disk${diskHasAdobe(size, d?.adobe) ? " + Adobe" : ""}` : "Fresh machine each session, no disk",
@@ -290,6 +291,9 @@ function AllPacks({ card, currency }: { card: RateCard | null; currency: Currenc
                 <span className="text-[15.5px] leading-tight font-semibold text-ink">{x.title}</span>
                 <span className="shrink-0 text-[15px] font-semibold tabular-nums text-ink">{x.price}</span>
               </span>
+              {x.gpus?.length ? (
+                <span className="flex flex-wrap gap-1.5">{[...new Set(x.gpus)].map((g) => <GpuChip key={g} name={g} />)}</span>
+              ) : null}
               <ul className="space-y-1 text-[13.5px] leading-5 text-ink-2">
                 {x.points.map((pt) => (
                   <li key={pt} className="flex gap-2"><Check size={15} strokeWidth={2.4} className="mt-0.5 shrink-0 text-ink/60" />{pt}</li>
@@ -328,7 +332,7 @@ export function PackBand({ card, currency }: { card: RateCard | null; currency: 
         packHref={PACK_BUY_HREF}
         packLine={o ? `Or ${PACK_NAME}: ${formatMoney(o.price, currency)} for a longer project with My disk` : null}
         fallback={o && first ? (
-        <div className="cf-art-rise relative overflow-hidden rounded-[28px] bg-ink p-5 text-white shadow-[0_30px_60px_-30px_rgba(15,23,42,0.7)] md:p-9">
+        <div className="cf-art-rise relative overflow-hidden rounded-[28px] bg-deep p-5 text-white shadow-[0_30px_60px_-30px_rgba(15,23,42,0.7)] md:p-9">
           <div aria-hidden className="pointer-events-none absolute -top-24 -right-20 h-72 w-72 rounded-full bg-gradient-to-br from-[#38bdf8] via-[#4f46e5] to-[#d946ef] opacity-40 blur-3xl" />
           <div className="relative grid gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-7">
             <div className="min-w-0">

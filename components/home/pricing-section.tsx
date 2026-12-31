@@ -102,7 +102,7 @@ export function PricingSection({
             as you go, team plans, more storage) instead of two tall cards and
             a bar. The pay-as-you-go card lost its own "Sign up" button: the
             builder at the top of the page is the one place to pay. */}
-        <h2 className="cf-section-title">Pay per minute from a prepaid wallet. Nothing is charged automatically.</h2>
+        <h2 className="cf-section-title">Pay per minute from a prepaid wallet. <span className="cf-hl-marker">Nothing is charged automatically.</span></h2>
         {/* NO HEADER HERE. This component used to carry its own "PRICING /
             Two ways to render." because it lived three-quarters of the way
             down the homepage and needed to announce itself. It is now the body

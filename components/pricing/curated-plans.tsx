@@ -26,7 +26,7 @@ import { cardLabel, packBullets, passBullets, passExtraTag, saveTag, warmUpBulle
 import { OfferGate } from "@/components/pricing/offer-gate";
 import { CardSwitch } from "@/components/pricing/card-switch";
 import { PlanBuyButton } from "@/components/pricing/plan-buy";
-import { PlanBulletList, PlanPill } from "@/components/pricing/plan-bullet-list";
+import { GpuChip, PlanBulletList, PlanPill } from "@/components/pricing/plan-bullet-list";
 import { PackIncluded } from "@/components/pricing/pack-included";
 
 export type CuratedPlan = {
@@ -236,7 +236,7 @@ export function CuratedPlansStrip({
   const packGpu = pack ? publicGpus(card).find((g) => g.slug === packOn?.profile_slug) ?? publicGpus(card).find((g) => g.slug === pack.profile_slug) ?? null : null;
   return (
     <section
-      className={`relative isolate mt-10 scroll-mt-20 overflow-hidden bg-night py-12 text-white sm:mt-14 sm:py-16 ${className}`}
+      className={`relative isolate mt-10 scroll-mt-20 overflow-hidden bg-deep py-12 text-white sm:mt-14 sm:py-16 ${className}`}
       id={id ?? `${where === "home" ? "home" : "plans"}-band`}
       aria-labelledby={titleId}
       data-cf-section="curated-plans"
@@ -339,6 +339,7 @@ function PlanTile({
 }) {
   const pill = (
     <>
+      {gpu ? <GpuChip name={gpu} onBlue={featured} /> : null}
       {p.save ? <PlanPill tone={featured ? "hl" : "save"}>{p.save}</PlanPill> : p.tag ? <PlanPill>{p.tag}</PlanPill> : null}
       {p.badge ? <PlanPill tone={featured ? "onBlue" : "neutral"}>{p.badge}</PlanPill> : null}
     </>
@@ -351,14 +352,14 @@ function PlanTile({
       className={`relative flex h-full flex-col gap-3 rounded-[20px] p-4 pt-5 shadow-[0_18px_40px_-18px_rgb(0_0_0/0.6)] sm:p-5 sm:pt-6 ${
         featured
           ? "z-10 bg-blue text-white shadow-[0_26px_60px_-20px_rgb(47_107_224/0.75)] lg:scale-[1.04]"
-          : `bg-white text-ink ${halo ? "ring-2 ring-white/60 ring-offset-2 ring-offset-night" : ""}`
+          : `bg-white text-ink ${halo ? "ring-2 ring-white/60 ring-offset-2 ring-offset-deep" : ""}`
       }`}
     >
       {/* The ribbon sits on the top edge, so every tile's name lines up (owner, 21 Dec 2026). */}
       {p.ribbon ? (
         <p
           className={`absolute -top-3 left-1/2 -translate-x-1/2 rounded-full px-3 py-0.5 text-[12px] leading-5 font-semibold whitespace-nowrap shadow-sm ${
-            featured ? "bg-hl text-hl-ink" : p.ribbonTone === "ink" ? "bg-ink text-white ring-1 ring-white/45" : "bg-blue text-white ring-2 ring-night"
+            featured ? "bg-hl text-hl-ink" : p.ribbonTone === "ink" ? "bg-ink text-white ring-1 ring-white/45" : "bg-blue text-white ring-2 ring-deep"
           }`}
         >
           {p.ribbon}

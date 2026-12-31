@@ -42,3 +42,17 @@ export function PlanPill({ children, tone = "neutral" }: { children: React.React
         : "border-rule bg-paper text-ink-2";
   return <span className={`inline-flex h-6 shrink-0 items-center whitespace-nowrap rounded-full border px-2.5 text-[12px] font-semibold ${t}`}>{children}</span>;
 }
+
+/**
+ * Which card a plan runs on, as a small colour tag (colour preview, 31 Dec 2026):
+ * RTX 5080 = FRAME blue, RTX 5070 = the light blue tint, so plan cards are not grey boxes.
+ * On a blue (featured) tile the tag turns white so it still reads.
+ */
+export function GpuChip({ name, onBlue = false }: { name: string; onBlue?: boolean }) {
+  const t = onBlue
+    ? "border-transparent bg-white text-blue-ink"
+    : /5080/.test(name)
+      ? "border-transparent bg-blue text-white"
+      : "border-blue/25 bg-tint-blue text-blue-ink";
+  return <span className={`inline-flex h-6 shrink-0 items-center whitespace-nowrap rounded-full border px-2.5 text-[12px] font-semibold ${t}`}>{name}</span>;
+}
