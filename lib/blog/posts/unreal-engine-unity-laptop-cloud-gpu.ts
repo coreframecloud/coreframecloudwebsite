@@ -27,7 +27,7 @@ const IMG = `/blog/${SLUG}`;
  *     needs OpenCL 1.2, 2 GB dedicated VRAM, SSE4.1 CPU; bake times can
  *     significantly increase if the scene needs more VRAM than the card has.
  * Unreal Engine 5.8 + Quixel Bridge preinstalled (lib/software-pages.ts).
- * CPU: RTX 5070 workstation 12 vCPU, RTX 5080 14 vCPU (owner, live fleet):
+ * CPU: RTX 5070 and RTX 5080 workstations both 14 vCPU (live fleet, 1 Jan 2027):
  * stated honestly against Epic's 12 to 16 core compile baseline. No bake or
  * compile times: none measured. No controller / gamepad claims: not verified.
  * First-hand: install sizes read off base image v10 (26 Dec 2026), read-only:
@@ -132,7 +132,7 @@ export const unrealEngineUnityLaptopCloudGpu: BlogPost = {
       { type: "h3", text: "Shader compiles" },
       {
         type: "p",
-        text: "Shader compiling runs on the CPU, not the GPU. More cores help, and Epic's documentation suggests 12 to 16 cores for local compiles. A cloud workstation helps here mainly because the compile runs on the remote machine while your laptop stays usable. The RTX 5070 workstation has 12 vCPU and the RTX 5080 workstation has 14 vCPU, both with 48 GB of RAM, so the 5080 is the better pick when compiles are the bottleneck.",
+        text: "Shader compiling runs on the CPU, not the GPU. More cores help, and Epic's documentation suggests 12 to 16 cores for local compiles. A cloud workstation helps here mainly because the compile runs on the remote machine while your laptop stays usable. The RTX 5070 and RTX 5080 workstations both have 14 vCPU and 48 GB of RAM, so pick the card by the GPU work you do.",
       },
       { type: "h3", text: "Packaging builds" },
       {
